@@ -70,3 +70,20 @@ test('falls back to the illustrated room when WebGL is unavailable', async ({ pa
   await roomMenu(page).getByRole('button', { name: 'Mantelpiece' }).click();
   await expect(page.getByRole('region', { name: 'Keepsakes of your journeys' })).toBeVisible();
 });
+
+test('curtains draw and lamps dim from the room panels, and the choice is remembered', async ({ page }) => {
+  await enterNook(page);
+  await roomMenu(page).getByRole('button', { name: 'Window' }).click();
+  const win = page.getByRole('region', { name: 'At the window' });
+  await win.getByRole('button', { name: 'Drawn' }).click();
+  await expect(win.getByRole('button', { name: 'Drawn' })).toHaveAttribute('aria-pressed', 'true');
+  await win.getByRole('button', { name: 'Back to the armchair' }).click();
+  await roomMenu(page).getByRole('button', { name: 'Desk' }).click();
+  const desk = page.getByRole('region', { name: 'Your desk' });
+  await desk.getByLabel(/Lamplight/).fill('0');
+  await expect(desk.getByText('Lamplight: off')).toBeVisible();
+  await page.reload();
+  const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}').state);
+  expect(env.curtains).toBe('closed');
+  expect(env.lampLevel).toBe(0);
+});

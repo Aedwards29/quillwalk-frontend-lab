@@ -19,7 +19,7 @@ const room = TIMELESS_NOOK;
 export default function NookScene({ reducedMotion, paused = false, onReady }: { reducedMotion: boolean; paused?: boolean; onReady?(): void }) {
   const view = useNook((s) => s.view);
   const setHovered = useNook((s) => s.setHovered);
-  const { time, weather, lightning, animateAtmosphere } = useEnvironment();
+  const { time, weather, lightning, animateAtmosphere, curtains } = useEnvironment();
   const [lowPower, setLowPower] = useState(false);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 640px)').matches);
   const atmosphere = atmosphereFor(time, weather);
@@ -50,9 +50,9 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
       <ambientLight intensity={atmosphere.ambient} color={atmosphere.ambientColor} />
       <hemisphereLight args={['#f4e8d0', '#1b1426', 0.4]} />
       {/* Warm ceiling fill so the room never reads as a black box */}
-      <pointLight position={[0, 2.6, 0]} intensity={0.9} color="#f1c98a" distance={8} decay={1.4} />
+      <pointLight position={[0, 2.6, 0.4]} intensity={0.45} color="#f1c98a" distance={8} decay={1.4} />
       {/* Daylight through the window */}
-      <directionalLight position={[6, 3.2, -0.6]} intensity={atmosphere.sun} color={atmosphere.sunColor} />
+      <directionalLight position={[0.7, 3.4, -7]} intensity={atmosphere.sun * (curtains === 'closed' ? 0.15 : 1)} color={atmosphere.sunColor} />
       <Room room={room} atmosphere={atmosphere} animate={animate} />
       <Weather kind={weather} animate={animate} lightning={lightning} lowPower={lowPower} />
       <CameraRig room={room} view={view} reducedMotion={reducedMotion} compact={compact} />

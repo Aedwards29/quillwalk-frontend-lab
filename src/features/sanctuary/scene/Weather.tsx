@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { Weather as WeatherKind } from '../../../state/environment';
 
 /** Weather is concentrated in a thin volume behind the window glass, not simulated across the scene. */
-const VOL = { x0: 3.08, x1: 3.5, y0: 0.6, y1: 2.6, z0: -1.25, z1: 0.05 };
+const VOL = { x0: -0.15, x1: 1.55, y0: 0.6, y1: 2.9, z0: -3.6, z1: -3.12 };
 
 function seeded(n: number) {
   let s = n;
@@ -56,7 +56,7 @@ function Snow({ count, animate }: { count: number; animate: boolean }) {
       let y = a.getY(i) - speeds[i]! * Math.min(dt, 0.05);
       if (y < VOL.y0) y = VOL.y1;
       a.setY(i, y);
-      a.setZ(i, a.getZ(i) + Math.sin(clock.elapsedTime + i) * 0.0008);
+      a.setX(i, a.getX(i) + Math.sin(clock.elapsedTime + i) * 0.0008);
     }
     a.needsUpdate = true;
   });
