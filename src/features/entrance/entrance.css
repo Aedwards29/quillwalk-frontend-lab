@@ -1,0 +1,54 @@
+.qw-entrance { position: fixed; inset: 0; display: grid; place-items: center; background: var(--color-night); overflow: hidden; perspective: 1400px; }
+
+.qw-entrance__light {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 40% 55% at 50% 55%, rgb(244 232 208 / 0.95), rgb(232 195 106 / 0.65) 30%, rgb(196 106 52 / 0.25) 60%, transparent 80%);
+  opacity: 0; animation: qw-light 1.6s 0.7s var(--ease-settle) forwards;
+}
+
+.qw-entrance__frame {
+  position: relative; display: flex; width: min(62vw, 360px); aspect-ratio: 9 / 16; max-height: 78vh;
+  box-shadow: 0 0 0 14px #1c1216, 0 0 0 16px #3a2a1c, 0 40px 120px rgb(0 0 0 / 0.7);
+  border-radius: 999px 999px 0 0; transform-style: preserve-3d;
+  animation: qw-approach 2.6s var(--ease-settle) forwards;
+}
+
+.qw-entrance__door {
+  position: relative; flex: 1; transform-style: preserve-3d; backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 15% 85%, rgb(0 0 0 / 0.3)),
+    repeating-linear-gradient(90deg, #4a2f1e 0 9px, #452b1b 9px 11px, #50331f 11px 23px),
+    #4a2f1e;
+  border: 1px solid #2a1a12;
+}
+.qw-entrance__door::before {
+  content: ""; position: absolute; inset: 12% 14% 50% 14%;
+  border: 2px solid rgb(212 168 75 / 0.25); border-radius: 999px 999px 4px 4px;
+}
+.qw-entrance__door--left { border-top-left-radius: 999px; transform-origin: left center; animation: qw-door-left 1.7s 0.55s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.qw-entrance__door--right { border-top-right-radius: 999px; transform-origin: right center; animation: qw-door-right 1.7s 0.55s cubic-bezier(0.6, 0, 0.2, 1) forwards; }
+.qw-entrance__handle { position: absolute; top: 56%; width: 10px; height: 10px; border-radius: 50%; background: var(--color-ember); box-shadow: 0 0 8px rgb(212 168 75 / 0.6); }
+.qw-entrance__door--left .qw-entrance__handle { right: 12%; }
+.qw-entrance__door--right .qw-entrance__handle { left: 12%; }
+
+.qw-entrance__caption {
+  position: absolute; bottom: 9vh; margin: 0; font-family: var(--font-display); font-style: italic;
+  font-size: 1.25rem; color: var(--color-parchment-dim); opacity: 0; animation: qw-fade-in 0.8s 0.3s forwards;
+}
+.qw-entrance__skip { position: absolute; top: 1rem; right: 1rem; z-index: 2; }
+
+.qw-entrance--leaving { animation: qw-fade-out 0.25s forwards; }
+
+@keyframes qw-door-left { to { transform: rotateY(-105deg); } }
+@keyframes qw-door-right { to { transform: rotateY(105deg); } }
+@keyframes qw-light { to { opacity: 1; } }
+@keyframes qw-approach { from { transform: scale(0.92); } to { transform: scale(1.35); } }
+@keyframes qw-fade-in { to { opacity: 1; } }
+@keyframes qw-fade-out { to { opacity: 0; } }
+
+/* Reduced motion: no doors swinging, no camera push; a short cross-fade only */
+.qw-entrance--reduced .qw-entrance__frame,
+.qw-entrance--reduced .qw-entrance__door { animation: none; }
+.qw-entrance--reduced .qw-entrance__frame { opacity: 0; }
+.qw-entrance--reduced .qw-entrance__light { animation: none; opacity: 0.6; }
+.qw-entrance--reduced .qw-entrance__caption { animation: none; opacity: 1; }
