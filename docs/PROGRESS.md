@@ -42,3 +42,9 @@
 - Green curtains open and close from the Window panel or by clicking a curtain. Drawn curtains cut the daylight.
 - The writing desk sits close to the armchair and holds a teal armillary, a quill, an hourglass and tea. The Desk panel shows "Continue reading" for the latest story.
 - Reduced motion snaps the curtains and lamps instead of animating them.
+
+## Milestone 4: the reader (2026-12-07)
+- Mock story engine (`src/adapters/mock/story.ts`), behind the `StoryAdapter` contract. Passages stream in paragraph by paragraph. Branching follows the choice or your own action, which is capped at 200 characters. Idempotency keys mean a repeat returns the same page. A failure can be simulated, and retry recovers from it. History is kept per story on this device.
+- `/read/:storyId`: a paper reader over the blurred room. It shows the running head, the chapter title and a drop cap, the choices and a box for your own action. "The ink is still drying" shows while text streams. Previous and next page work by button or arrow keys. Text size has 5 steps and is remembered. The chapter ends with "Close the book".
+- Resume: the Desk panel's "Continue reading" reopens the latest story at its last page.
+- Tests: unit tests for the story engine (12 unit tests in total), plus `reader.spec.ts` on all 5 viewports. The Nook hotspot test is marked slow, because CI renders WebGL on the CPU.

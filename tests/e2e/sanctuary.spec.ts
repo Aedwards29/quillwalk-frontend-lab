@@ -9,6 +9,8 @@ async function enterNook(page: Page) {
 const roomMenu = (page: Page) => page.getByRole('navigation', { name: 'Room' });
 
 test('3D room renders a single canvas and every hotspot opens and closes from the Room menu', async ({ page }) => {
+  // CI renders WebGL on the CPU (SwiftShader), which is slow at desktop sizes; allow extra time.
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await enterNook(page);

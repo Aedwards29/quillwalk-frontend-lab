@@ -55,7 +55,15 @@ export interface CatalogueAdapter {
 
 /* Story contracts are defined now so later milestones code against them; mocks arrive in Milestone 4. */
 export interface Choice { id: string; text: string; tone?: string }
-export interface Passage { id: string; chapter: number; beat: number; paragraphs: string[]; decision?: { chosen: string } }
+export interface Passage {
+  id: string; chapter: number; beat: number; paragraphs: string[];
+  /** What the reader chose that led to this passage. */
+  decision?: { chosen: string };
+  /** Choices offered at the end of this passage (latest passage only). */
+  choices?: Choice[];
+  /** True when this passage closes the chapter. */
+  end?: boolean;
+}
 export type NarrativeChunk =
   | { type: 'paragraph'; text: string }
   | { type: 'choices'; beatId: string; choices: Choice[] }
@@ -79,4 +87,5 @@ export interface StoryAdapter {
 export interface Adapters {
   auth: AuthAdapter;
   catalogue: CatalogueAdapter;
+  story: StoryAdapter;
 }

@@ -1,9 +1,12 @@
 import type { Adapters, AuthAdapter, CatalogueAdapter, Reader } from '../contracts';
 import { GENRES, WORKS } from '../../fixtures/catalogue';
+import { createMockStory } from './story';
 
 const READER_KEY = 'qwlab.reader';
 
 export interface MockOptions {
+  /** Delay between streamed paragraphs in ms. */
+  streamMs?: number;
   /** Simulated network latency in ms. Tests pass 0. */
   latencyMs?: number;
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -50,5 +53,5 @@ export function createMockCatalogue({ latencyMs = 250 }: MockOptions = {}): Cata
 }
 
 export function createMockAdapters(opts?: MockOptions): Adapters {
-  return { auth: createMockAuth(opts), catalogue: createMockCatalogue(opts) };
+  return { auth: createMockAuth(opts), catalogue: createMockCatalogue(opts), story: createMockStory(opts) };
 }
