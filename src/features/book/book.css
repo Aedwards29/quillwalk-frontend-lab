@@ -1,0 +1,79 @@
+/* ---------- Covers ---------- */
+.qw-cover {
+  --w: 9rem; position: relative; width: var(--w); aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; flex: none;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.45) 0 4%, rgb(255 255 255 / 0.08) 5%, transparent 9%),
+    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 0.08), transparent 60%),
+    var(--cloth);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.5);
+  color: var(--ink); font-family: var(--font-display); container-type: inline-size;
+}
+.qw-cover--sm { --w: 6.5rem; }
+.qw-cover--lg { --w: min(68vw, 17rem); }
+.qw-cover__frame {
+  position: absolute; inset: 7% 8% 7% 13%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6cqi;
+  border: 1px solid color-mix(in srgb, var(--foil) 70%, transparent); outline: 1px solid color-mix(in srgb, var(--foil) 35%, transparent); outline-offset: 2.5cqi;
+  padding: 6cqi; text-align: center;
+}
+.qw-cover__title { font-size: 11cqi; line-height: 1.1; color: var(--foil); text-wrap: balance; letter-spacing: 0.02em; }
+.qw-cover__author { font-size: 6.5cqi; font-style: italic; opacity: 0.85; }
+.qw-cover__rule { width: 40%; height: 1px; background: var(--foil); opacity: 0.6; }
+.qw-cover__ornament { width: 18cqi; aspect-ratio: 1; border: 1px solid var(--foil); opacity: 0.7; }
+.qw-cover--arches .qw-cover__ornament { border-radius: 999px 999px 0 0; }
+.qw-cover--knotwork .qw-cover__ornament { transform: rotate(45deg); width: 13cqi; }
+.qw-cover--geometric .qw-cover__ornament { border-radius: 50%; box-shadow: inset 0 0 0 3cqi var(--cloth), inset 0 0 0 4cqi var(--foil); }
+.qw-cover--floral .qw-cover__ornament { border-radius: 50% 0; }
+.qw-cover--cartouche .qw-cover__ornament { border-radius: 40%; width: 26cqi; aspect-ratio: 2 / 1; }
+.qw-cover--stamp .qw-cover__ornament { border-style: double; border-width: 3px; }
+
+/* ---------- Bookshelf panel ---------- */
+.qw-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1rem 0.75rem; }
+.qw-shelf__book { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; border-radius: 6px; padding: 0.25rem; }
+.qw-shelf__book:hover .qw-cover, .qw-shelf__book:focus-visible .qw-cover { transform: translateY(-4px); }
+.qw-shelf__book .qw-cover { transition: transform 0.2s var(--ease-settle); }
+
+/* ---------- Book page ---------- */
+.qw-book { position: relative; z-index: 10; min-height: 100dvh; display: grid; place-items: center; padding: 4.5rem 1rem 2rem; perspective: 1800px; }
+.qw-book__opening { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
+.qw-book__cover-wrap { transform-style: preserve-3d; transform-origin: left center; transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1), opacity 0.9s; }
+.qw-book__cover-wrap--open { transform: rotateY(-160deg); opacity: 0; }
+
+.qw-page {
+  position: relative; width: min(100%, 44rem); min-height: min(78dvh, 40rem);
+  background:
+    linear-gradient(90deg, rgb(120 90 50 / 0.18), transparent 6% 94%, rgb(120 90 50 / 0.12)),
+    radial-gradient(ellipse at 50% 0%, #fbf3e2, #efe2c4 70%, #e2d0aa);
+  color: #2b2118; border-radius: 4px 10px 10px 4px; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6), inset 0 0 40px rgb(120 90 50 / 0.18);
+  padding: clamp(1.5rem, 5vw, 3.25rem); font-family: var(--font-reading); display: flex; flex-direction: column; color-scheme: light;
+  transform-origin: left center;
+}
+.qw-page h2 { font-family: var(--font-display); color: #4a2a1a; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+.qw-page p { line-height: 1.7; font-size: 1.075rem; }
+.qw-page__folio { margin-top: auto; padding-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.qw-page__count { font-size: 0.85rem; color: #6b5640; }
+.qw-page--enter-next { animation: qw-turn-in-next 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
+.qw-page--enter-prev { animation: qw-turn-in-prev 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
+@keyframes qw-turn-in-next { from { transform: rotateY(28deg) translateX(3%); opacity: 0.2; } }
+@keyframes qw-turn-in-prev { from { transform: rotateY(-28deg) translateX(-3%); opacity: 0.2; } }
+
+/* Ink buttons on paper */
+.qw-ink-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.55rem 1.1rem; border-radius: 6px; font-family: var(--font-display); font-size: 1rem; border: 1px solid #6b4a2a; color: #3a2416; background: transparent; }
+.qw-ink-btn:hover { background: rgb(107 74 42 / 0.1); }
+.qw-ink-btn--primary { background: #5a2e22; color: #f7ecd6; border-color: #5a2e22; }
+.qw-ink-btn--primary:hover { background: #6d3829; }
+.qw-ink-btn:focus-visible, .qw-choice:has(input:focus-visible) { outline: 3px solid #1f6f6f; outline-offset: 2px; }
+
+/* Option cards */
+.qw-fieldset { border: 0; padding: 0; margin: 1.1rem 0 0; }
+.qw-fieldset legend { font-family: var(--font-display); font-size: 1.1rem; color: #4a2a1a; margin-bottom: 0.5rem; }
+.qw-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; }
+.qw-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1px solid rgb(107 74 42 / 0.35); border-radius: 8px; cursor: pointer; background: rgb(255 250 240 / 0.45); }
+.qw-choice:has(input:checked) { border-color: #5a2e22; background: rgb(90 46 34 / 0.08); box-shadow: inset 0 0 0 1px #5a2e22; }
+.qw-choice input { margin-top: 0.3rem; accent-color: #5a2e22; }
+.qw-choice small { display: block; color: #5c4a38; font-size: 0.9rem; line-height: 1.4; }
+.qw-input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #6b4a2a; background: #fffaf0; color: #2b2118; font-size: 1.05rem; }
+.qw-portraits { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.qw-portrait { width: 3.25rem; height: 3.25rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; color: #f7ecd6; }
+
+[data-motion="reduced"] .qw-page--enter-next, [data-motion="reduced"] .qw-page--enter-prev { animation: none; }
+[data-motion="reduced"] .qw-book__cover-wrap { transition: none; }

@@ -7,10 +7,10 @@ type Art = 'doors' | 'nook';
 
 const SRC: Record<Art, string> = { doors: '/art/entrance-closed', nook: '/art/nook-master' };
 
-export function RoomBackdrop({ art = 'doors', dim = false }: { art?: Art; dim?: boolean }) {
+export function RoomBackdrop({ art = 'doors', dim = false, focus = false }: { art?: Art; dim?: boolean; focus?: boolean }) {
   const base = SRC[art];
   return (
-    <div aria-hidden="true" className={`qw-room qw-room--${art} ${dim ? 'qw-room--dim' : ''}`}>
+    <div aria-hidden="true" className={`qw-room qw-room--${art} ${dim ? 'qw-room--dim' : ''} ${focus ? 'qw-room--focus' : ''}`}>
       <img
         className="qw-room__art"
         src={`${base}.webp`}

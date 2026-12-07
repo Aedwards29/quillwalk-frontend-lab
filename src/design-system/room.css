@@ -11,3 +11,5 @@
 }
 .qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(15 10 20 / 0.45), transparent 25% 75%, rgb(15 10 20 / 0.55)); }
 .qw-room--dim .qw-room__art { filter: brightness(0.85); }
+/* Book focus: the room recedes so the book and its pages hold all attention */
+.qw-room--focus .qw-room__art { filter: blur(6px) brightness(0.45) saturate(0.8); transform: scale(1.04); }

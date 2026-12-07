@@ -4,7 +4,10 @@ import { usePreferences, type MotionPreference } from '../../state/preferences';
 import { useAudioMix } from '../../state/audio';
 import { audio, CHANNELS } from '../audio/audioController';
 import { adapters } from '../../adapters';
-import type { Genre } from '../../adapters/contracts';
+import { Link } from 'react-router';
+import type { Genre, GenreId, WorkSummary } from '../../adapters/contracts';
+import { BookCover } from '../book/BookCover';
+import '../book/book.css';
 
 const pill = 'min-h-11 rounded-full border px-4 text-sm transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
 
@@ -100,19 +103,35 @@ export function ComfortPanel() {
 
 export function BookshelfPanel() {
   const [genres, setGenres] = useState<Genre[] | null>(null);
+  const [works, setWorks] = useState<WorkSummary[] | null>(null);
+  const [genre, setGenre] = useState<GenreId | 'all'>('all');
   useEffect(() => { void adapters.catalogue.genres().then(setGenres); }, []);
+  useEffect(() => {
+    setWorks(null);
+    void adapters.catalogue.works(genre === 'all' ? undefined : { genre }).then(setWorks);
+  }, [genre]);
   return (
     <div>
-      <p className="text-parchment-dim">Choosing a book, the cover reveal and opening it arrive in Milestone 3. These are the shelves that will hold them.</p>
-      <ul className="mt-4 flex flex-col gap-2" aria-busy={!genres}>
-        {(genres ?? []).map((g) => (
-          <li key={g.id} className="rounded-md border border-ember-dim/30 px-3 py-2">
-            <span className="font-display text-ember-bright">{g.label}</span>
-            <span className="block text-sm text-parchment-dim">{g.blurb}</span>
+      <div role="group" aria-label="Shelves" className="flex flex-wrap gap-2">
+        {[{ id: 'all' as const, label: 'All shelves' }, ...(genres ?? [])].map((g) => (
+          <button key={g.id} type="button" aria-pressed={genre === g.id}
+            className={pill}
+            onClick={() => setGenre(g.id)}>{g.label}</button>
+        ))}
+      </div>
+      <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
+        {(works ?? []).map((w) => (
+          <li key={w.id}>
+            <Link to={`/book/${w.id}`} className="qw-shelf__book">
+              <BookCover work={w} size="sm" />
+              <span className="text-sm leading-tight text-parchment">{w.title}</span>
+              <span className="text-xs text-parchment-dim">{w.author}</span>
+            </Link>
           </li>
         ))}
-        {!genres && <li className="text-sm text-parchment-dim">Reading the shelf labels…</li>}
       </ul>
+      {!works && <p className="text-sm text-parchment-dim" role="status">Reading the shelf labels…</p>}
+      {works?.length === 0 && <p className="text-sm text-parchment-dim">This shelf is waiting for its first book.</p>}
     </div>
   );
 }
