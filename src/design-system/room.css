@@ -1,48 +1,13 @@
-.qw-room { position: fixed; inset: 0; overflow: hidden; background: var(--color-night); z-index: 0; }
-.qw-room > div { position: absolute; }
+.qw-room { position: fixed; inset: 0; overflow: hidden; background: #2a1a12; z-index: 0; }
+.qw-room__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.qw-room--nook .qw-room__art { object-position: 50% 60%; }
 
-/* Tall window, upper right: cool dusk light with mullions */
-.qw-room__window {
-  right: 8vw; top: 8vh; width: clamp(140px, 18vw, 300px); aspect-ratio: 3 / 5;
-  border-radius: 999px 999px 6px 6px;
+/* Scrim keeps text legible over busy artwork without crushing the warm mid-tones */
+.qw-room__vignette {
+  position: absolute; inset: 0;
   background:
-    linear-gradient(90deg, transparent 48.5%, rgb(15 10 20 / 0.9) 48.5% 51.5%, transparent 51.5%),
-    linear-gradient(0deg, transparent 54%, rgb(15 10 20 / 0.9) 54% 56%, transparent 56%),
-    linear-gradient(180deg, #2b3d55 0%, #3d5a6d 45%, #6f6a73 80%, #8a6f5c 100%);
-  box-shadow: 0 0 0 10px #241a22, 0 0 120px 40px rgb(61 139 139 / 0.18);
-  opacity: 0.85;
+    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(15 10 20 / 0.55), rgb(15 10 20 / 0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgb(15 10 20 / 0.35), transparent 30% 70%, rgb(15 10 20 / 0.5));
 }
-
-/* Bookshelf silhouette, left: rows of spines */
-.qw-room__shelves {
-  left: 0; bottom: 0; width: clamp(160px, 28vw, 460px); height: 78vh;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 calc(13vh - 10px), #120c10 calc(13vh - 10px) 13vh),
-    repeating-linear-gradient(90deg,
-      #3a1f24 0 14px, #2a2230 14px 22px, #4a3524 22px 38px, #1f2a26 38px 47px,
-      #5a3a28 47px 58px, #2b2238 58px 70px, #3d2a1c 70px 82px, #1c1418 82px 90px);
-  mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.25) 85%, transparent);
-  opacity: 0.55;
-}
-
-/* Reading lamp glow, lower left of centre */
-.qw-room__lamp {
-  left: 18vw; top: 42vh; width: 70vmax; height: 70vmax; translate: -50% -50%;
-  background: radial-gradient(circle, rgb(232 195 106 / 0.32) 0%, rgb(212 168 75 / 0.12) 28%, transparent 60%);
-}
-
-/* Fireplace warmth along the floor */
-.qw-room__fire {
-  left: 50%; bottom: -30vh; width: 90vw; height: 60vh; translate: -50% 0;
-  background: radial-gradient(ellipse at center, rgb(196 106 52 / 0.28) 0%, rgb(114 47 55 / 0.12) 40%, transparent 70%);
-  animation: qw-fire 5s ease-in-out infinite alternate;
-}
-@keyframes qw-fire { from { opacity: 0.85; } to { opacity: 1; } }
-
-.qw-room__vignette { inset: 0; background: radial-gradient(ellipse at 45% 45%, transparent 35%, rgb(15 10 20 / 0.85) 100%); }
-.qw-room--dim .qw-room__vignette { background: radial-gradient(ellipse at 45% 45%, rgb(15 10 20 / 0.35) 20%, rgb(15 10 20 / 0.92) 100%); }
-
-@media (max-width: 640px) {
-  .qw-room__window { right: -6vw; top: 4vh; width: 38vw; opacity: 0.55; }
-  .qw-room__shelves { width: 40vw; opacity: 0.35; }
-}
+.qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(15 10 20 / 0.45), transparent 25% 75%, rgb(15 10 20 / 0.55)); }
+.qw-room--dim .qw-room__art { filter: brightness(0.85); }

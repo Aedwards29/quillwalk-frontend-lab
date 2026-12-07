@@ -42,10 +42,12 @@ export function EntrancePage() {
   return (
     <main id="main" className={`qw-entrance ${reduced ? 'qw-entrance--reduced' : ''} ${leaving ? 'qw-entrance--leaving' : ''}`}>
       <h1 className="sr-only">Entering your reading nook</h1>
-      <div className="qw-entrance__light" aria-hidden="true" />
-      <div className="qw-entrance__frame" aria-hidden="true">
-        <div className="qw-entrance__door qw-entrance__door--left"><span className="qw-entrance__handle" /></div>
-        <div className="qw-entrance__door qw-entrance__door--right"><span className="qw-entrance__handle" /></div>
+      <div className="qw-entrance__stage" aria-hidden="true">
+        <img className="qw-entrance__art qw-entrance__art--open" src="/art/entrance-open.webp"
+          srcSet="/art/entrance-open-960.webp 960w, /art/entrance-open.webp 1672w" sizes="100vw" alt="" />
+        <img className="qw-entrance__art qw-entrance__art--closed" src="/art/entrance-closed.webp"
+          srcSet="/art/entrance-closed-960.webp 960w, /art/entrance-closed.webp 1672w" sizes="100vw" alt="" />
+        <div className="qw-entrance__light" />
       </div>
       <p className="qw-entrance__caption" aria-live="polite">The door opens onto lamplight&hellip;</p>
       <button ref={skipRef} type="button" className="qw-btn qw-btn--quiet qw-entrance__skip" onClick={finish}>
