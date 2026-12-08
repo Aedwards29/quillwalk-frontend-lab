@@ -13,3 +13,11 @@
 .qw-room--dim .qw-room__art { filter: brightness(0.85); }
 /* Book focus: the room recedes so the book and its pages hold all attention */
 .qw-room--focus .qw-room__art { filter: blur(6px) brightness(0.45) saturate(0.8); transform: scale(1.04); }
+
+/* Shelf → reader morph (REA_HYBRID_INTERFACE §4.2). The 3D canvas is paused underneath. */
+.qw-morph {
+  position: fixed; z-index: 40; pointer-events: none;
+  background: linear-gradient(90deg, var(--cloth, #3a1f24) 0 3%, #efe4cf 3% 50%, #e9dcc2 50% 51%, #efe4cf 51%);
+  box-shadow: 0 30px 80px rgb(0 0 0 / .55);
+}
+.qw-morph--return { background: #efe4cf; }

@@ -20,7 +20,7 @@ test('3D room renders a single canvas and every hotspot opens and closes from th
     const region = page.getByRole('region', { name: title });
     await expect(region).toBeVisible();
     await expect(region.getByRole('heading', { name: title })).toBeFocused();
-    await region.getByRole('button', { name: 'Back to the armchair' }).click();
+    await region.getByRole('button', { name: 'Return to my chair' }).click();
     await expect(region).toBeHidden();
     await expect(roomMenu(page).getByRole('button', { name: label })).toBeFocused();
   }
@@ -79,7 +79,7 @@ test('curtains draw and lamps dim from the room panels, and the choice is rememb
   const win = page.getByRole('region', { name: 'At the window' });
   await win.getByRole('button', { name: 'Drawn' }).click();
   await expect(win.getByRole('button', { name: 'Drawn' })).toHaveAttribute('aria-pressed', 'true');
-  await win.getByRole('button', { name: 'Back to the armchair' }).click();
+  await win.getByRole('button', { name: 'Return to my chair' }).click();
   await roomMenu(page).getByRole('button', { name: 'Desk' }).click();
   const desk = page.getByRole('region', { name: 'Your desk' });
   await desk.getByLabel(/Lamplight/).fill('0');

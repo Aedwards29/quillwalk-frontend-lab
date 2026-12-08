@@ -4,6 +4,7 @@ import { AdaptiveDpr, PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { TIMELESS_NOOK } from '../rooms';
 import { useNook } from '../../../state/nook';
+import { useShelf } from '../../../state/shelf';
 import { useEnvironment } from '../../../state/environment';
 import { Room } from './Room';
 import { Weather } from './Weather';
@@ -20,6 +21,7 @@ const room = TIMELESS_NOOK;
 export default function NookScene({ reducedMotion, paused = false, onReady }: { reducedMotion: boolean; paused?: boolean; onReady?(): void }) {
   const view = useNook((s) => s.view);
   const setHovered = useNook((s) => s.setHovered);
+  const shelfPhase = useShelf((s) => s.phase);
   const { time, weather, lightning, animateAtmosphere, curtains } = useEnvironment();
   const [software] = useState(isSoftwareRenderer);
   const [lowPower, setLowPower] = useState(software);
@@ -38,7 +40,7 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
     <Canvas
       className="qw-nook-canvas"
       // Continuous frames only for the seated view on a real GPU; panels and CPU rendering draw on demand.
-      frameloop={paused ? 'never' : animate && view.kind === 'seated' && !software ? 'always' : 'demand'}
+      frameloop={paused || shelfPhase === 'morph' ? 'never' : animate && view.kind === 'seated' && !software ? 'always' : 'demand'}
       dpr={[1, lowPower ? 1 : 1.5]}
       gl={{ antialias: !lowPower, powerPreference: 'high-performance' }}
       camera={{ position: room.seated.position, fov: room.seated.fov, near: 0.05, far: 30 }}
@@ -56,7 +58,7 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
       <pointLight position={[0, 2.6, 0.4]} intensity={0.45} color="#f1c98a" distance={8} decay={1.4} />
       {/* Daylight through the window */}
       <directionalLight position={[0.7, 3.4, -7]} intensity={atmosphere.sun * (curtains === 'closed' ? 0.15 : 1)} color={atmosphere.sunColor} />
-      <Room room={room} atmosphere={atmosphere} animate={animate} />
+      <Room room={room} atmosphere={atmosphere} animate={animate} reduced={reducedMotion} />
       <Weather kind={weather} animate={animate} lightning={lightning} lowPower={lowPower} />
       <CameraRig room={room} view={view} reducedMotion={reducedMotion} compact={compact} />
     </Canvas>

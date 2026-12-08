@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useShelf } from '../../state/shelf';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
 import { useAudioMix } from '../../state/audio';
@@ -105,6 +106,15 @@ export function ComfortPanel() {
   );
 }
 
+/** With the 3D shelf on show, a book link takes the book off the shelf instead of leaving the room. */
+function pullFromShelf(e: MouseEvent, work: WorkSummary) {
+  const shelf = useShelf.getState();
+  const slot = shelf.works.findIndex((w) => w.id === work.id);
+  if (!shelf.live || slot < 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  shelf.pull({ kind: 'work', work, slot });
+}
+
 export function BookshelfPanel() {
   const [genres, setGenres] = useState<Genre[] | null>(null);
   const [works, setWorks] = useState<WorkSummary[] | null>(null);
@@ -126,7 +136,7 @@ export function BookshelfPanel() {
       <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
         {(works ?? []).map((w) => (
           <li key={w.id}>
-            <Link to={`/book/${w.id}`} className="qw-shelf__book">
+            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id} onClick={(e) => pullFromShelf(e, w)}>
               <BookCover work={w} size="sm" />
               <span className="text-sm leading-tight text-parchment">{w.title}</span>
               <span className="text-xs text-parchment-dim">{w.author}</span>

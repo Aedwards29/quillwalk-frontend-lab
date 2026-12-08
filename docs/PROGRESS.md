@@ -56,3 +56,11 @@
 - Position is remembered by block, not by page number, so it survives a resize or a text-size change.
 - Escape returns to the nook. Each page is a labelled group ("Page i of N") and turns are announced.
 - Tests: `reader.spec.ts` covers the whole journey (pages, choices, own action, simulated failure and retry, resume) on all 5 viewports.
+
+## The bookshelf in 3D (2026-12-08)
+- This follows REA_COMPLETE_SHELF §5, REA_HYBRID_INTERFACE §4.2 and the owner's REA_CASEBOUND §10 choices. The code is written fresh, with nothing taken from Complete Shelf, Kage or myroom.
+- The eight genre books stand on the eye-level shelf. Their covers and spines are painted from the catalogue cloth and foil, with the titles as text. Clicking a book on the shelf, or its link in the Bookshelf panel, runs one deterministic timeline. The book slides straight out of its slot, then arcs to an inspection pose computed from the bookshelf camera pose, and ends exactly there. A cover card with "Open the book" and "Put it back" replaces the panel.
+- Open: the front board swings on its hinge. The book's on-screen rectangle then morphs into the reader's rectangle while the 3D canvas is paused, and the book view starts at its first page. Back to the shelf: the page shrinks back into the book's slot, and focus returns to that book's link.
+- Decorative books: every one can be clicked. It tilts out of the row and shows an invented title, with "Put it back". Only genre books start a story.
+- Escape puts a pulled book back. Reduced motion snaps every timeline. "Go straight to my books" is a skip link to the first book. "Back to the armchair" is now "Return to my chair".
+- Screens: `docs/screens/shelf-inspect.png`, `docs/screens/shelf-inspect-phone.png`. Tests: `shelf.spec.ts` on all 5 viewports. `book.spec.ts` now runs the book flow from the illustrated room.

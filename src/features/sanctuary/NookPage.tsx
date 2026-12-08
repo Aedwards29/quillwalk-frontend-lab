@@ -1,11 +1,13 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Wordmark } from '../../design-system/Wordmark';
 import { RoomBackdrop } from '../../design-system/RoomBackdrop';
 import { useSession } from '../../state/session';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { useEnvironment } from '../../state/environment';
 import { useNook } from '../../state/nook';
+import { useShelf } from '../../state/shelf';
+import { ShelfCard, ShelfMorph, ShelfReturn, focusShelfBook } from './shelf/ShelfOverlay';
 import { audio } from '../audio/audioController';
 import { TIMELESS_NOOK, type HotspotId } from './rooms';
 import { hasWebGL } from './webgl';
@@ -44,10 +46,35 @@ export function NookPage() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const ready = useRef(false);
   const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
+  const location = useLocation();
+  const pulled = useShelf((s) => s.pulled);
+  const lastPulled = useRef<string | null>(null);
+  const lastDecor = useRef(false);
+  const [returning, setReturning] = useState<string | null>(() => (location.state as { returnBook?: string } | null)?.returnBook ?? null);
+
+  // Coming back from a book: go to the shelf, play the page back into its slot, then focus that book.
+  useEffect(() => {
+    if (!returning) return;
+    navigate('/nook', { replace: true, state: null });
+    focus('bookshelf');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // After "Put it back", focus returns to the book's link in the Bookshelf panel.
+  useEffect(() => {
+    if (pulled?.kind === 'work') lastPulled.current = pulled.work.id;
+    else if (pulled?.kind === 'decor') lastDecor.current = true;
+    else if (lastPulled.current) { focusShelfBook(lastPulled.current); lastPulled.current = null; }
+    else if (lastDecor.current) { lastDecor.current = false; requestAnimationFrame(() => panelHeading.current?.focus()); }
+  }, [pulled]);
 
   useEffect(() => { document.title = `Quillwalk · ${room.displayName}`; }, []);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && useNook.getState().panel) { e.preventDefault(); back(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const shelf = useShelf.getState();
+      if (shelf.pulled) { e.preventDefault(); shelf.putBack(); return; }
+      if (useNook.getState().panel) { e.preventDefault(); back(); }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [back]);
@@ -55,6 +82,8 @@ export function NookPage() {
     if (panel) panelHeading.current?.focus();
     else returnFocus.current?.focus();
   }, [panel]);
+  // Leaving the shelf (or the panel) puts any pulled book back at once.
+  useEffect(() => { if (panel !== 'bookshelf') useShelf.getState().reset(); }, [panel]);
   useEffect(() => { if (!use3d) return; const t = window.setTimeout(() => { if (!ready.current) setSlow(true); }, 8000); return () => window.clearTimeout(t); }, [use3d]);
   // Reset the room view when leaving the page.
   useEffect(() => () => useNook.getState().back(), []);
@@ -85,6 +114,7 @@ export function NookPage() {
       ) : <RoomBackdrop art="nook" dim />}
 
       <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
+        <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
         <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 to-transparent px-3 py-2 sm:px-6 sm:py-3">
           <Wordmark compact className="h-auto w-28 sm:w-36" />
           <div className="flex items-center gap-1">
@@ -119,16 +149,21 @@ export function NookPage() {
 
           {current && (
             <section
+              id={panel === 'bookshelf' ? 'books' : undefined}
               aria-labelledby="nook-panel-title"
               className="qw-lantern pointer-events-auto mx-3 mb-3 max-h-[48dvh] overflow-y-auto p-5 sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[24rem] sm:max-h-[calc(100dvh-12rem)]"
             >
-              <div className="flex items-start justify-between gap-3">
-                <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="text-2xl">{current.title}</h2>
-                <button type="button" className="qw-btn qw-btn--quiet -mr-2 -mt-1 whitespace-nowrap px-3 text-sm" onClick={back}>
-                  {view.kind === 'focus' ? 'Back to the armchair' : 'Close'}
-                </button>
-              </div>
-              <div className="mt-3">{current.body()}</div>
+              {pulled && panel === 'bookshelf' ? <ShelfCard /> : (
+                <>
+                  <div className="flex items-start justify-between gap-3">
+                    <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="text-2xl">{current.title}</h2>
+                    <button type="button" className="qw-btn qw-btn--quiet -mr-2 -mt-1 whitespace-nowrap px-3 text-sm" onClick={back}>
+                      {view.kind === 'focus' ? 'Return to my chair' : 'Close'}
+                    </button>
+                  </div>
+                  <div className="mt-3">{current.body()}</div>
+                </>
+              )}
             </section>
           )}
 
@@ -159,6 +194,11 @@ export function NookPage() {
           </nav>
         </main>
       </div>
+      {use3d && <ShelfMorph reduced={reduced} />}
+      {returning && (
+        <ShelfReturn workId={returning} pose={room.hotspots.find((h) => h.id === 'bookshelf')!.pose!} animate={use3d && !reduced}
+          onDone={() => { const id = returning; setReturning(null); focusShelfBook(id); }} />
+      )}
     </>
   );
 }
