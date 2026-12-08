@@ -1,0 +1,20 @@
+# Meshy prompts for the nook props (2026-12-08)
+
+Preview prompts end with: ". Single standalone prop, realistic Victorian library style, warm walnut, aged brass, oxblood leather and stone materials, clean silhouette, game-ready". Refine used 2K PBR textures and the texture prompt below.
+
+| Prop | Prompt | Texture prompt |
+|---|---|---|
+| armillary-sphere | Brass armillary sphere on a turned brass stand, thin interlocking brass rings around a small glowing teal glass orb at the centre, elegant desk ornament | aged polished brass rings and stand, glowing teal glass orb centre |
+| brass-globe | Antique desk globe with aged sepia map and a brass meridian ring on a turned walnut stand | aged sepia parchment map with brown oceans, brass meridian ring, dark walnut stand |
+| candlestick | Antique brass candlestick holder with a tall cream wax candle | aged polished brass candlestick, cream ivory wax candle |
+| desk-lamp | Antique brass desk lamp with a weighted round brass base, slim brass stem and a cream parchment fabric conical shade | aged brass base and stem, warm cream parchment shade |
+| fern-pot | Lush green Boston fern in a round polished brass planter pot | vivid green fern fronds, polished aged brass pot |
+| fireplace-surround | Stone fireplace surround, carved grey limestone with a simple classical mantel shelf on top, open dark firebox opening, flat back to sit against a wall | weathered warm grey limestone, soot-darkened firebox interior with dark brick |
+| gramophone | Antique gramophone with a large flared polished brass horn on a walnut wooden box base with a black record platter and a small crank handle | polished warm brass horn with slight patina, dark walnut box, black record, brass crank |
+| hourglass | Antique hourglass with clear glass bulbs and pale sand, framed by a turned walnut top and base joined by three slim brass pillars | dark walnut top and base, brass pillars, clear glass, pale golden sand |
+| inkwell-quill | Antique glass inkwell with a brass hinged lid, filled with dark ink, with a long white feather quill pen standing in it | clear glass inkwell with black ink, brass lid and base, white feather quill |
+| library-ladder | Tall wooden library ladder in warm walnut with round rungs and brass hooks at the top, freestanding straight ladder | warm dark walnut wood, brass hooks |
+| mantel-clock | Antique walnut mantel clock with an arched top, cream enamel dial with black numerals, brass bezel and small brass feet | dark walnut case, cream enamel dial with black numerals and hands, brass bezel and feet |
+| model-ship | Model sailing ship, a wooden three-masted tall ship with cream canvas sails and rigging on a small walnut display stand | warm honey and dark walnut wooden hull, cream canvas sails, dark rigging, walnut stand |
+| wingback-armchair | Victorian wingback armchair in deep oxblood leather with brass nailhead trim, rolled arms, turned walnut legs, a burgundy wool throw blanket draped over one arm | deep oxblood leather with subtle wear, brass nailheads, dark walnut legs, burgundy wool throw |
+| writing-desk | Antique Victorian walnut pedestal writing desk with a tooled oxblood leather writing surface inset, two pedestals of drawers with small brass pulls, carved edges, warm polished wood | rich dark walnut wood with visible grain, oxblood leather writing inset with gold tooled border, aged brass drawer pulls |
