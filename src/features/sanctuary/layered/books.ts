@@ -14,7 +14,8 @@ export interface BookSpec {
 }
 
 const SPINES = Array.from({ length: 8 }, (_, i) => `/art/room/spines/spine-${String(i + 1).padStart(2, '0')}.webp`);
-const BOARD = ['#4a1a14', '#20352a', '#1c2436', '#3d2a18', '#551f17', '#2a3324', '#3a2414', '#5a3a1e'];
+// Cover leather as it reads under lamplight (the end book of each run shows its whole cover to the room).
+const BOARD = ['#7c3427', '#3b5e48', '#38466a', '#6e4c2c', '#8c3b2a', '#4e5e3c', '#62401f', '#8a6434'];
 
 function rand(seed: number) {
   let s = seed >>> 0;
@@ -30,7 +31,7 @@ function materials() {
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     return {
       spine: new THREE.MeshStandardMaterial({ map, roughness: 0.6, metalness: 0.05 }),
-      board: new THREE.MeshStandardMaterial({ color: BOARD[i % BOARD.length], roughness: 0.75 }),
+      board: new THREE.MeshStandardMaterial({ color: BOARD[i % BOARD.length], roughness: 0.62, emissive: BOARD[i % BOARD.length], emissiveIntensity: 0.12 }),
     };
   });
   return palette;

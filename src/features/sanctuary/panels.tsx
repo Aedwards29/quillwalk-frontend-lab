@@ -268,7 +268,7 @@ export function MantelPanel() {
   const { fireColour, setFireColour } = useEnvironment();
   return (
     <div>
-      <Choice legend="Fire colour (illustrated room)" value={fireColour}
+      <Choice legend="Fire colour" value={fireColour}
         options={(Object.keys(FIRE_HUE) as FireColour[]).map((c) => [c, c === 'natural' ? 'Natural' : c.charAt(0).toUpperCase() + c.slice(1)]) as [FireColour, string][]}
         onChange={setFireColour} />
       <div className="mt-5" />

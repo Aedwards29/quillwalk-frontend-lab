@@ -17,6 +17,8 @@ import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
 import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
+import { useEnvironment } from '../../../state/environment';
+import { FIRE_HUE } from '../painted/media';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 
@@ -103,8 +105,16 @@ function WindowView() {
 }
 
 const FIRE_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform float uTime;
+uniform sampler2D uMap; uniform float uTime; uniform float uHue;
 varying vec2 vUv;
+// Hue rotation in YIQ, for the fire colour choice (only the flames change, the logs and stone don't).
+vec3 hue(vec3 c, float a) {
+  mat3 toY = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+  mat3 toR = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+  vec3 y = toY * c; float ca = cos(a), sa = sin(a);
+  y.yz = vec2(y.y * ca - y.z * sa, y.y * sa + y.z * ca);
+  return toR * y;
+}
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
@@ -116,7 +126,9 @@ void main() {
   vec2 w = vec2(n(vec2(vUv.x * 9.0, vUv.y * 6.0 - uTime * 2.4)) - 0.5, n(vec2(vUv.x * 7.0 + 3.0, vUv.y * 5.0 - uTime * 3.1)) - 0.5);
   vec4 c = texture2D(uMap, vUv + w * vec2(0.035, 0.05) * hot * rise);
   float flick = 0.9 + 0.18 * n(vec2(uTime * 4.0, 1.7)) + 0.06 * n(vec2(uTime * 13.0, 5.1));
-  c.rgb *= mix(1.0, flick, smoothstep(0.35, 0.8, dot(c.rgb, vec3(0.5, 0.4, 0.1))));
+  float flame = smoothstep(0.35, 0.8, dot(c.rgb, vec3(0.5, 0.4, 0.1)));
+  c.rgb *= mix(1.0, flick, flame);
+  c.rgb = mix(c.rgb, max(hue(c.rgb, -uHue), 0.0), smoothstep(0.2, 0.6, flame) * step(0.001, abs(uHue)));
   gl_FragColor = c;
   #include <colorspace_fragment>
 }`;
@@ -127,11 +139,13 @@ function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false,
-    uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 } },
+    uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 }, uHue: { value: 0 } },
   }), []);
   useFrame((s) => {
     const t = s.clock.elapsedTime;
     mat.uniforms.uTime!.value = t;
+    const want = FIRE_HUE[useEnvironment.getState().fireColour];
+    mat.uniforms.uHue!.value += (want - (mat.uniforms.uHue!.value as number)) * 0.08;
     if (light.current) light.current.intensity = 2.2 + 0.6 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
   });
   return <mesh geometry={geo} material={mat} renderOrder={2} />;

@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+const [w,h,tag] = process.argv.slice(2);
+const p = await b.newPage({ viewport: { width: +w, height: +h } });
+await p.goto('http://127.0.0.1:4173/');
+await p.getByRole('button', { name: 'Enter as a guest' }).click();
+await p.waitForURL('**/enter'); await p.keyboard.press('s'); await p.waitForURL('**/nook');
+await p.waitForTimeout(7000);
+await p.screenshot({ path: `/tmp/s-${tag}.png` });
+await b.close();
