@@ -39,7 +39,7 @@ export const TIMELESS_NOOK: RoomManifest = {
   displayName: 'The Timeless Reading Nook',
   summary: 'A warm, lamplit study seen from a worn leather armchair: tall shelves, a fire beneath the mantel, and a window onto changing weather.',
   seated: { position: [0, 1.18, 1.6], target: [0.1, 1.15, -2], fov: 58 },
-  lookLimits: { yaw: 35, pitch: [-12, 14], mobileYaw: 25 },
+  lookLimits: { yaw: 180, pitch: [-14, 16], mobileYaw: 180 },   // the armchair swivels a full turn
   hotspots: [
     { id: 'bookshelf', label: 'Bookshelf', description: 'Tall oak shelves holding the literary worlds you can enter.', availableFrom: 3,
       pose: { position: [-0.8, 1.4, 0.6], target: [-2.7, 1.35, -1.1], fov: 50 }, anchor: [-2.7, 1.45, -1.1] },

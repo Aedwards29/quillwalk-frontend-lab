@@ -93,3 +93,12 @@
   - Weather, fire and room ambience step back 6 dB while a book is open, and a hidden tab goes quiet.
   - All sounds are still synthesised in the browser, so there is no third-party audio.
 - Tests: 19 unit tests, plus `sound.spec.ts`. The shelf test now waits for the 3D shelf before pulling a book.
+
+## Photoreal pass, 360° swivel and spinning armillary (branch `claude/photoreal`, on top of the props PR)
+- Owner feedback (2026-12-08): "more photo realistic", turn round to see the fireplace and mantel on a phone, the desk sphere should spin, and swivel 360°.
+- Swivel: the seated view now turns all the way round on every device (drag, arrows, touch), easing the short way round. The armchair hides while facing back so it doesn't block the view.
+- Behind the chair: the room is deeper and finished with a panelled wall, a procedural framed landscape under a picture light, two sconces and a console with a candle and a vase. Nothing is downloaded for it.
+- Armillary: turns slowly on its own; a tap or click spins it fast (a quarter-turn with reduced motion).
+- Look: wood grain, floor planks and plaster are procedural textures mapped in world space (no seams, no downloads). Soft shadows, reflections from a generated studio environment, and by detail level: A = ambient occlusion + bloom + filmic tone + vignette + SMAA; B = bloom only; C = none, no shadows.
+- New dependencies: `@react-three/postprocessing` 3.2.2 (MIT) and `postprocessing` 6.39.6 (Zlib), loaded in their own chunk only on levels A and B. Budget: initial 118.6 KB; NookScene 176.1 KB; Effects 179.8 KB gzip.
+- Tests: 19 unit, 100 browser checks across 5 viewports, all passing in the software renderer. Not yet seen on a real GPU or phone.
