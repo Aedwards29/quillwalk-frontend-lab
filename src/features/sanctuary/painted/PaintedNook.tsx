@@ -110,7 +110,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
       spin: u('uSpin'), cloud: u('uCloud'), rain: u('uRain'), snow: u('uSnow'), flash: u('uFlash'), night: u('uNight'),
       skyTint: u('uSkyTint'), skyLight: u('uSkyLight'), hover: u('uHover'), hoverOn: u('uHoverOn'),
       winVidOn: u('uWinVidOn'), fireVidOn: u('uFireVidOn'), winVidAspect: u('uWinVidAspect'), fireVidAspect: u('uFireVidAspect'),
-      fireHue: u('uFireHue'), dolly: u('uDolly'), reveal: u('uReveal'), smear: u('uSmear'), spine: u('uSpine'), pull: u('uPull'), flip: u('uFlip'), quill: u('uQuill'), steam: u('uSteam'),
+      fireHue: u('uFireHue'), sharp: u('uSharp'), dolly: u('uDolly'), reveal: u('uReveal'), smear: u('uSmear'), spine: u('uSpine'), pull: u('uPull'), flip: u('uFlip'), quill: u('uQuill'), steam: u('uSteam'),
     };
     gl.uniform1i(u('uArt'), 0);
     gl.uniform1i(u('uMaps'), 1);
@@ -248,6 +248,8 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
       gl.uniform1f(U.smear, reduced ? 0 : Math.max(camSpeed, walk.smear));
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
+      // How much the painting is enlarged on this screen (device pixels per painting pixel).
+      gl.uniform1f(U.sharp, Math.max(0, Math.min(0.45, (el.width / (cam.w * ART.w) - 1.1) * 0.5)));
       gl.uniform2f(U.look, focus || reduced ? 0 : seen.x, focus || reduced ? 0 : seen.y + walk.eye);
       gl.uniform1f(U.time, clock);
       gl.uniform1f(U.lamp, anim.lamp);

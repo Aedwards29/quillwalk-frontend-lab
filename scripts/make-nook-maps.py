@@ -114,7 +114,11 @@ cv2.grabCut(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), gc, None, np.zeros((1, 65)), n
 fg = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8)
 _, lab = cv2.connectedComponents(fg)
 fg = np.isin(lab, np.unique(lab[sure])) & (lab > 0)
-fg = cv2.morphologyEx(fg.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 127
+fg = cv2.morphologyEx(fg.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+# Shave off thin slivers of rug and floor GrabCut caught along the edges, then smooth the outline so it
+# never shows a stair-stepped cut on a big screen.
+fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+fg = cv2.GaussianBlur(fg.astype(np.float32), (0, 0), 2.0) > 127
 
 # Depth, half size, blurred inside and outside the front layer separately (normalised convolution).
 def blur_within(values, inside, sigma):
@@ -128,11 +132,34 @@ fgb = fgh > 0.5
 dd = np.where(fgb, blur_within(dh, fgb, 4.4), blur_within(dh, ~fgb, 4.4))
 depth = Image.fromarray((np.clip(dd, 0, 1) * 255).astype(np.uint8), mode='L')
 
-# The room behind the front layer, painted in from around it.
-holes = cv2.dilate(fg.astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
-small = cv2.resize(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), (hw, hh), interpolation=cv2.INTER_AREA)
-back = cv2.inpaint(small, cv2.resize(holes, (hw, hh), interpolation=cv2.INTER_NEAREST), 9, cv2.INPAINT_TELEA)
-Image.fromarray(cv2.cvtColor(back, cv2.COLOR_BGR2RGB)).save('public/art/nook-back.webp', quality=70, method=6)
+# The room behind the front layer. Looking around only ever uncovers thin vertical slivers beside the desk
+# and chairs, so each hidden run of a row is filled by mirroring the rug or floor on either side of it:
+# real texture, not a smear. Full size, so it holds up on big screens.
+def mirror_fill(img, hole):
+    out = img.copy()
+    for y in range(hole.shape[0]):
+        row = hole[y]
+        if not row.any():
+            continue
+        xs = np.flatnonzero(np.diff(np.concatenate(([0], row.astype(np.int8), [0]))))
+        for a, b in zip(xs[::2], xs[1::2]):
+            mid = (a + b) // 2
+            for i in range(a, b):
+                if (i < mid and a > 0) or b >= W:
+                    j = max(0, a - 1 - (i - a))
+                    while j > 0 and row[j]: j -= 1
+                else:
+                    j = min(W - 1, b + (b - 1 - i))
+                    while j < W - 1 and row[j]: j += 1
+                out[y, i] = img[y, j]
+    return out
+holes = cv2.dilate(fg.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+back = mirror_fill(src, holes)
+back = np.where(holes[..., None], cv2.GaussianBlur(back, (0, 0), sigmaX=0.6, sigmaY=1.6), back)
+# Only the filled runs are ever shown, so everything else is reduced to a blur that costs nothing to store.
+band = cv2.dilate(holes.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+back = np.where(band[..., None], back, cv2.GaussianBlur(src, (0, 0), 12))
+Image.fromarray(back).save('public/art/nook-back.webp', quality=72, method=6)
 
 art = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32) / 255
 r, g, b = art[..., 0], art[..., 1], art[..., 2]

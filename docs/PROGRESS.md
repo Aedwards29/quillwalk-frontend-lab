@@ -145,3 +145,7 @@
 - The opening is our own, taking the Magical Book page (sindakhenine.com) only as visual reference. The journal rests asleep on the desk, stirs and lifts towards you as you come near (on touch it wakes by itself), and when opened the cover lifts with light spilling from the pages and gold motes rising.
 - Turn the pages by dragging, with the arrow keys, or with the Back and Next buttons. Phones show one page at a time. "Read as a list" shows the accessible list view, and Esc or "Return to my chair" closes the book.
 - Story books get the same opening on their cover page. The book rests and breathes, and lifts and warms as you come near (on touch it wakes by itself). Gold dust drifts off it. When you open it, the cover swings back to show the marbled inside board, and light spills from the pages. CSS only, with no extra download.
+
+### Big screens (Auson: "I clearly see boxes cutouts of the picture")
+- Reproduced at 2560×1440 and at 3840×2160 (1920×1080 at 2×). Found ragged cut-out edges round the desk, a flat brown smear where the desk uncovers the rug, the sky tint landing on the window frame as a box, a box-shaped hover glow, and the painting going soft when enlarged.
+- Fixes: the desk layer's outline is smoothed and blended across a soft seam. The room behind the desk is filled by mirroring the real rug and floor (full size, 40 KB). The window tint now falls on the glass only. The hover glow, heat shimmer and river glints have soft round edges. A light sharpen is applied when the painting is shown larger than its pixels.

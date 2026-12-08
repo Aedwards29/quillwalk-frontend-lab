@@ -15,6 +15,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uArt;
 uniform sampler2D uBack;
+uniform float uSharp;
 uniform sampler2D uMaps;
 uniform sampler2D uWinVid;
 uniform sampler2D uFireVid;
@@ -89,6 +90,14 @@ float shellDepth(vec2 p) {
   return clamp((d - 1.0) / 3.0, 0.0, 1.0);
 }
 vec3 art(vec2 px) { return texture2D(uArt, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
+// On big screens the painting is enlarged; a light unsharp mask keeps brushwork crisp instead of mushy.
+vec3 artSharp(vec2 px) {
+  vec3 c = art(px);
+  if (uSharp < 0.01) return c;
+  vec3 n = art(px + vec2(1.0, 0.0)) + art(px - vec2(1.0, 0.0)) + art(px + vec2(0.0, 1.0)) + art(px - vec2(0.0, 1.0));
+  return max(c + uSharp * (c - n * 0.25), 0.0);
+}
+vec3 plate(vec2 px) { return texture2D(uBack, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
 
 void main() {
   vec2 uv = uCenter + (vUv - 0.5) * uSize;
@@ -110,9 +119,14 @@ void main() {
     float d = texture2D(uMaps, suvF).r;
     suvF = dc + (uv + shift * (d - 0.3) - dc) / (1.0 + uDolly * (0.5 + 0.45 * d));
   }
-  float inFront = step(0.5, front(suvF * IMG, texture2D(uMaps, suvF).b));
+  float frontF = front(suvF * IMG, texture2D(uMaps, suvF).b);
+  float inFront = step(0.5, frontF);
+  // A soft seam between the layers (never a hard cut-out edge), blending the two across the mask's edge.
+  float aF = smoothstep(0.25, 0.75, frontF);
   vec2 suv = mix(suvB, suvF, inFront);
-  float behindFront = (1.0 - inFront) * smoothstep(0.01, 0.2, front(suvB * IMG, texture2D(uMaps, suvB).b));
+  float plateB = smoothstep(0.01, 0.2, front(suvB * IMG, texture2D(uMaps, suvB).b));
+  float behindFront = (1.0 - inFront) * plateB;
+  vec3 otherLayer = inFront > 0.5 ? mix(art(suvB * IMG), plate(suvB * IMG), plateB) : art(suvF * IMG);
   vec2 p = suv * IMG;
   // A living painting: brushstrokes drift very gently, more in the view outside, and smear a little
   // while the view is moving (the walk in, or gliding to a place).
@@ -154,15 +168,16 @@ void main() {
   }
 
   // Heat shimmer over the flames, rising.
-  float fireBox = box(p, vec4(1395.0, 555.0, 1505.0, 700.0), 10.0);
+  float fireBox = box(p, vec4(1395.0, 555.0, 1505.0, 700.0), 28.0);
   float rise = clamp((700.0 - p.y) / 140.0, 0.0, 1.0);
   vec2 wob = vec2(noise(vec2(p.x * 0.05, p.y * 0.04 + uTime * 3.2)) - 0.5, noise(vec2(p.x * 0.04 + 7.0, p.y * 0.05 + uTime * 4.1)) - 0.5);
   p += fireBox * rise * wob * vec2(7.0, 12.0);
   // The river glints.
-  float river = box(p, vec4(1000.0, 385.0, 1150.0, 470.0), 4.0);
+  float river = box(p, vec4(1000.0, 385.0, 1150.0, 470.0), 18.0) * maps.g;
   p.x += river * sin(p.y * 0.9 + uTime * 1.6) * 0.7;
 
-  vec3 col = mix(art(p), texture2D(uBack, clamp(p / IMG, 0.0005, 0.9995)).rgb, behindFront);
+  vec3 col = mix(artSharp(p), plate(p), behindFront);
+  col = inFront > 0.5 ? mix(otherLayer, col, aF) : mix(col, otherLayer, aF);
   if (hourFill > 0.0) {
     float t = clamp((p.x - (hc.x - 15.0)) / 30.0, 0.0, 1.0);
     col = mix(art(vec2(hc.x - 19.0, p.y)), art(vec2(hc.x + 19.0, p.y)), t);
@@ -182,7 +197,8 @@ void main() {
   }
 
   // Window: the hour, cloud, rain, snow, lightning.
-  float glass = box(p, vec4(997.0, 147.0, 1155.0, 500.0), 2.0);
+  // Only the glass takes the sky's tint, never the painted frame around it (that showed as a box).
+  float glass = box(p, vec4(997.0, 147.0, 1155.0, 500.0), 6.0) * smoothstep(0.15, 0.85, maps.g);
   if (glass > 0.0) {
     float l = lum(col);
     float sky = glass * (1.0 - smoothstep(330.0, 360.0, p.y)) * smoothstep(0.32, 0.55, l);
@@ -268,7 +284,11 @@ void main() {
   col += uFlash * 0.08;
 
   // Hover glow on a place.
-  col *= 1.0 + uHoverOn * 0.1 * box(p, uHover, 24.0);
+  {
+    vec2 hc2 = (uHover.xy + uHover.zw) * 0.5; vec2 hh = max((uHover.zw - uHover.xy) * 0.5, vec2(1.0));
+    float e = length((p - hc2) / (hh * 1.15));
+    col *= 1.0 + uHoverOn * 0.1 * (1.0 - smoothstep(0.55, 1.0, e));
+  }
 
   // Painted reveal: the room arrives in strokes rather than a plain fade.
   if (uReveal < 0.999) {
