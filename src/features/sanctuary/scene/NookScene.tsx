@@ -9,6 +9,7 @@ import { Room } from './Room';
 import { Weather } from './Weather';
 import { CameraRig } from './CameraRig';
 import { atmosphereFor } from './atmosphere';
+import { isSoftwareRenderer } from '../webgl';
 
 const room = TIMELESS_NOOK;
 
@@ -20,7 +21,8 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
   const view = useNook((s) => s.view);
   const setHovered = useNook((s) => s.setHovered);
   const { time, weather, lightning, animateAtmosphere, curtains } = useEnvironment();
-  const [lowPower, setLowPower] = useState(false);
+  const [software] = useState(isSoftwareRenderer);
+  const [lowPower, setLowPower] = useState(software);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 640px)').matches);
   const atmosphere = atmosphereFor(time, weather);
   const animate = animateAtmosphere && !reducedMotion;
@@ -35,7 +37,8 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
   return (
     <Canvas
       className="qw-nook-canvas"
-      frameloop={paused ? 'never' : animate ? 'always' : 'demand'}
+      // Continuous frames only for the seated view on a real GPU; panels and CPU rendering draw on demand.
+      frameloop={paused ? 'never' : animate && view.kind === 'seated' && !software ? 'always' : 'demand'}
       dpr={[1, lowPower ? 1 : 1.5]}
       gl={{ antialias: !lowPower, powerPreference: 'high-performance' }}
       camera={{ position: room.seated.position, fov: room.seated.fov, near: 0.05, far: 30 }}
