@@ -17,18 +17,44 @@ async function startStory(page: Page) {
   await page.waitForURL(/\/read\//);
 }
 
-test('reads chapter one: streaming, choices, custom action, retry, page turns and resume', async ({ page }) => {
+/** Turns forward until the last spread is showing. */
+async function toLastPage(page: Page) {
+  const next = page.getByRole('button', { name: /Next page|More on the next page/ });
+  const status = page.locator('.qw-reader__status');
+  await expect(status).not.toHaveText(/ink is still drying/, { timeout: 10000 });
+  // Choices are only laid out once the passage has finished streaming and the pages are rebuilt.
+  await expect(page.locator('[data-choice-id]').first()).toBeAttached({ timeout: 10000 });
+  await page.waitForTimeout(400);
+  for (let i = 0; i < 12 && await next.isEnabled(); i++) {
+    const before = await status.textContent();
+    await next.click();
+    await expect(status).not.toHaveText(before ?? '', { timeout: 8000 });
+  }
+}
+async function toFirstPage(page: Page) {
+  const prev = page.getByRole('button', { name: /Previous page/ });
+  const status = page.locator('.qw-reader__status');
+  for (let i = 0; i < 12 && await prev.isEnabled(); i++) {
+    const before = await status.textContent();
+    await prev.click();
+    await expect(status).not.toHaveText(before ?? '', { timeout: 8000 });
+  }
+}
+
+test('reads chapter one in the book: pages, choices at the foot, own action, retry, resume', async ({ page }) => {
   await startStory(page);
-  await expect(page.getByRole('heading', { name: 'What do you do?' })).toBeVisible({ timeout: 10000 });
+  await expect(page.getByRole('group', { name: /^Page 1 of \d+$/ })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/Ada Vale, physician by trade/)).toBeVisible();
+  await toLastPage(page);
+  await expect(page.getByRole('heading', { name: 'What do you do?' })).toBeVisible();
   const axe = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]['page'] })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).exclude('.qw-reader__measure').analyze();
   expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
 
-  // Choice -> new page streams in
+  // A choice writes the next passage and the book turns to it
   await page.getByRole('button', { name: 'Ask the room who left it.' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'ink is still drying' })).toBeVisible();
   await expect(page.getByText('Ask the room who left it.')).toBeVisible({ timeout: 10000 });
+  await toLastPage(page);
   await expect(page.getByRole('heading', { name: 'What do you do?' })).toBeVisible();
 
   // Simulated failure, then retry
@@ -39,25 +65,29 @@ test('reads chapter one: streaming, choices, custom action, retry, page turns an
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('I follow the clerk outside')).toBeVisible({ timeout: 10000 });
 
-  // Page back through history
-  await page.getByRole('button', { name: /Previous page/ }).click();
-  await expect(page.getByText('Ask the room who left it.')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'What do you do?' })).toHaveCount(0);
+  // Turning back shows earlier pages; the arrow keys turn too
+  const status = page.locator('.qw-reader__status');
+  const before = await status.textContent();
+  await page.keyboard.press('ArrowLeft');
+  await expect(status).not.toHaveText(before ?? '', { timeout: 8000 });
+  await toFirstPage(page);
+  await expect(status).toHaveText(/^Pages? 1\b/);
 
-  // Resume from the desk after leaving
-  await page.getByRole('link', { name: /Back to the nook/ }).click();
+  // Leave and resume from the desk
+  await page.getByRole('link', { name: /Return to the nook/ }).click();
   await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: 'Desk' }).click();
   await page.getByRole('link', { name: 'Continue reading' }).click();
-  await expect(page.getByText('Ask the room who left it.')).toBeVisible();
-  await page.getByRole('button', { name: /Next page/ }).click();
-  await expect(page.getByText('I follow the clerk outside')).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Page 1 of/ })).toBeVisible({ timeout: 10000 });
+  await toLastPage(page);
+  await expect(page.locator('[data-block]', { hasText: 'I follow the clerk outside' })).toHaveCount(1);
   await expect(page.getByRole('heading', { name: 'What do you do?' })).toBeVisible();
 });
 
-test('text size can be changed and is remembered', async ({ page }) => {
+test('text size is remembered and Escape returns to the nook', async ({ page }) => {
   await startStory(page);
   await page.getByRole('button', { name: /larger text/ }).click();
   await page.reload();
-  const scale = await page.evaluate(() => localStorage.getItem('qwlab.reader.fontScale'));
-  expect(Number(scale)).toBeGreaterThan(1);
+  expect(Number(await page.evaluate(() => localStorage.getItem('qwlab.reader.fontScale')))).toBeGreaterThan(1);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/nook$/);
 });

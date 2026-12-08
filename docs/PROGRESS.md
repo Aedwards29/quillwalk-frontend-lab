@@ -48,3 +48,11 @@
 - `/read/:storyId`: a paper reader over the blurred room. It shows the running head, the chapter title and a drop cap, the choices and a box for your own action. "The ink is still drying" shows while text streams. Previous and next page work by button or arrow keys. Text size has 5 steps and is remembered. The chapter ends with "Close the book".
 - Resume: the Desk panel's "Continue reading" reopens the latest story at its last page.
 - Tests: unit tests for the story engine (12 unit tests in total), plus `reader.spec.ts` on all 5 viewports. The Nook hotspot test is marked slow, because CI renders WebGL on the CPU.
+
+## Reader as a page-turning book (2026-12-08)
+- The reader now follows REA_READING_ENGINE and the owner's REA_CASEBOUND §10 choices. It uses `@openpageflip/core` 0.7.0 (MIT, pinned) over our own DOM pagination in `src/features/reader/paginate.ts`.
+- Desktop and laptop show a two-page spread. Tablet portrait and phones show a single, taller page. Pages turn by dragging a corner, by the Previous and Next buttons, or by the arrow and Page Up/Down keys. Reduced motion turns pages instantly.
+- Each page has a spine strip with the character fields (name, background, location). The strip is hidden on a single page, where a "You" drawer shows the same fields instead. The story text sits on the page, and the choices and your own action sit at the foot of the last page.
+- Position is remembered by block, not by page number, so it survives a resize or a text-size change.
+- Escape returns to the nook. Each page is a labelled group ("Page i of N") and turns are announced.
+- Tests: `reader.spec.ts` covers the whole journey (pages, choices, own action, simulated failure and retry, resume) on all 5 viewports.

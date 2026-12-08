@@ -18,8 +18,8 @@ export interface StoryRecord {
   prefs: StoryPrefs;
   createdAt: number;
   updatedAt: number;
-  /** Last page the reader was on, for resume. */
-  page?: number;
+  /** First block on the page the reader was on (survives repagination), for resume. */
+  anchor?: string;
 }
 
 export const DEFAULT_PREFS: StoryPrefs = { pace: 'reading', tone: 'dramatic', creativity: 2, departure: 'balanced', narration: false };
@@ -29,7 +29,7 @@ interface LibraryState {
   stories: StoryRecord[];
   saveDraft(workId: string, d: { character: CharacterDraft; prefs: StoryPrefs }): void;
   createStory(workId: string): Promise<StoryRecord>;
-  touch(storyId: string, page?: number): void;
+  touch(storyId: string, anchor?: string): void;
 }
 
 export const useLibrary = create<LibraryState>()(
@@ -48,10 +48,10 @@ export const useLibrary = create<LibraryState>()(
         set((s) => ({ stories: [story, ...s.stories] }));
         return story;
       },
-      touch: (storyId, page) => set((s) => {
+      touch: (storyId, anchor) => set((s) => {
         const found = s.stories.find((x) => x.id === storyId);
         if (!found) return s;
-        const updated = { ...found, updatedAt: Date.now(), ...(page !== undefined ? { page } : {}) };
+        const updated = { ...found, updatedAt: Date.now(), ...(anchor !== undefined ? { anchor } : {}) };
         return { stories: [updated, ...s.stories.filter((x) => x.id !== storyId)] };
       }),
     }),
