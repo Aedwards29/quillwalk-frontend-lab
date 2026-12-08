@@ -9,7 +9,9 @@ import { useNook } from '../../state/nook';
 import { useShelf } from '../../state/shelf';
 import { ShelfCard, ShelfMorph, ShelfReturn, focusShelfBook } from './shelf/ShelfOverlay';
 import { audio } from '../audio/audioController';
-import { TIMELESS_NOOK, type HotspotId } from './rooms';
+import { type HotspotId } from './rooms';
+import { DEFAULT_THEME } from '../../themes';
+import { MenuFrame } from '../../themes/MenuFrame';
 import { hasWebGL } from './webgl';
 import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
@@ -19,7 +21,8 @@ const LayeredNook = lazy(() => import('./layered/LayeredNook'));
 // The layered room (real depth and 3D objects) is in progress; preview it with ?room=layered.
 const layeredPreview = () => new URLSearchParams(window.location.search).get('room') === 'layered';
 const JournalBook = lazy(() => import('../journal/JournalBook'));
-const room = TIMELESS_NOOK;
+const theme = DEFAULT_THEME;
+const room = theme.room;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
   bookshelf: { title: 'The bookshelf', body: () => <BookshelfPanel /> },
@@ -181,8 +184,9 @@ export function NookPage() {
             <section
               id={panel === 'bookshelf' ? 'books' : undefined}
               aria-labelledby="nook-panel-title"
-              className="qw-lantern pointer-events-auto mx-3 mb-3 max-h-[48dvh] overflow-y-auto p-5 sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[24rem] sm:max-h-[calc(100dvh-12rem)]"
+              className="pointer-events-auto mx-3 mb-3 max-h-[52dvh] overflow-y-auto sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[26rem] sm:max-h-[calc(100dvh-11rem)]"
             >
+              <MenuFrame pack={theme} kind={theme.frames[panel ?? 'settings']}>
               {pulled && panel === 'bookshelf' ? <ShelfCard /> : (
                 <>
                   <div className="flex items-start justify-between gap-3">
@@ -194,6 +198,7 @@ export function NookPage() {
                   <div className="mt-3">{current.body()}</div>
                 </>
               )}
+              </MenuFrame>
             </section>
           )}
 
