@@ -6,6 +6,7 @@
  */
 import * as THREE from 'three';
 import { Sheet, approach, clamp } from './page';
+import { isSoftwareRenderer } from '../../sanctuary/webgl';
 
 export interface BookFaces {
   /** Every face in order: cover outside, cover inside, then each inner sheet front/back, back cover inside, back cover outside. */
@@ -42,7 +43,7 @@ export class Flipbook {
   private wakeTarget = 0;
   private flare = 0;
   private clock = 0;
-  private openT = 0;
+  private openStart = 0;
   phase: BookPhase = 'asleep';
   onPhase: (p: BookPhase) => void = () => {};
   onSpread: (spread: number) => void = () => {};
@@ -50,10 +51,12 @@ export class Flipbook {
 
   constructor(private readonly book: BookFaces, private readonly reduced: boolean) {
     this.canvas = document.createElement('canvas');
-    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
+    // On a software renderer (no GPU) keep it light: no shadows, no antialiasing, one pixel per pixel.
+    const lite = isSoftwareRenderer();
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !lite, alpha: true });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.setPixelRatio(lite ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.shadowMap.enabled = !lite;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const n = book.faces.length / 2;
@@ -150,7 +153,8 @@ export class Flipbook {
     this.wakeTarget = 1;
     this.setPhase('opening');
     this.target = 1;
-    if (this.reduced) { this.progress = 1; this.setPhase('open'); }
+    this.openStart = performance.now();
+    if (this.reduced) { this.progress = 1; this.setPhase('open'); this.announce(); }
   }
 
   turn(dir: 1 | -1) {
@@ -164,6 +168,7 @@ export class Flipbook {
     this.target = clamp(Math.round(this.target) + dir, 1, this.sheets.length - 1);
     if (this.vertical) this.sideTarget = dir > 0 ? -1 : 1;
     if (this.reduced) this.progress = this.target;
+    this.announce();
   }
 
   /** Dragging across the page turns it with your finger; let go and it finishes the turn. */
@@ -181,7 +186,11 @@ export class Flipbook {
     const d = this.progress - from;
     this.target = clamp(Math.abs(d) > 0.18 ? Math.round(from) + Math.sign(d) : Math.round(from), 1, this.sheets.length - 1);
     if (this.vertical && this.target !== Math.round(from)) this.sideTarget = this.target > from ? -1 : 1;
+    this.announce();
   }
+
+  /** Says which spread is coming as soon as a turn is decided, not when the animation lands. */
+  private announce() { const s = Math.round(this.target); if (s !== this.lastSpread) { this.lastSpread = s; this.onSpread(s); } }
 
   private setPhase(p: BookPhase) { if (p !== this.phase) { this.phase = p; this.onPhase(p); } }
 
@@ -191,12 +200,12 @@ export class Flipbook {
     const was = this.progress;
     if (this.phase === 'opening' && !this.reduced) {
       // The cover lifts on a set curve: a slow start as it unsticks, then it falls open.
-      this.openT = Math.min(1, this.openT + dt / 1.7);
-      const u = this.openT;
+      // Wall-clock timed, so a slow device opens it on time rather than in slow motion.
+      const u = Math.min(1, (performance.now() - this.openStart) / 1700);
       this.progress = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     } else if (this.dragFrom === null) this.progress = this.reduced ? this.target : approach(this.progress, this.target, 4.5, dt);
     if (this.phase !== 'opening' && Math.abs(this.progress - this.target) < 0.0015 && this.dragFrom === null) this.progress = this.target;
-    if (this.phase === 'opening' && this.progress >= 0.999) { this.progress = 1; this.setPhase('open'); }
+    if (this.phase === 'opening' && this.progress >= 0.999) { this.progress = 1; this.setPhase('open'); this.announce(); }
     this.sideShift = this.reduced ? this.sideTarget : approach(this.sideShift, this.sideTarget, 5, dt);
     this.wake = this.reduced ? this.wakeTarget : approach(this.wake, this.wakeTarget, 3, dt);
     const opening = clamp(this.progress, 0, 1);
@@ -238,7 +247,6 @@ export class Flipbook {
     this.updateMotes(dt);
 
     this.renderer.render(this.scene, this.camera);
-    if (this.spread !== this.lastSpread && Math.abs(this.progress - this.target) < 0.01) { this.lastSpread = this.spread; this.onSpread(this.spread); }
     return was !== this.progress || Math.abs(this.sideShift - this.sideTarget) > 0.001 || Math.abs(this.wake - this.wakeTarget) > 0.001
       || this.phase !== 'open' || this.flare > 0.001 || this.sheets.some((s) => s.needsUpdate());
   }
