@@ -14,6 +14,7 @@ import { isSoftwareRenderer } from '../webgl';
 import { DETAIL_TIER, DROP_P95_MS, TIERS, WINDOW_S, lowerTier, p95, probeTier, type Tier } from '../tiers';
 import { useBlendedAtmosphere } from './useBlendedAtmosphere';
 import { Reflections, RendererTone } from './Look';
+import { setSurfaceLite } from './surfaces';
 const Effects = lazy(() => import('./Effects'));
 
 const room = TIMELESS_NOOK;
@@ -32,6 +33,7 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
   const [autoTier, setAutoTier] = useState<Tier>(probeTier);
   const tier: Tier = detail === 'auto' ? autoTier : DETAIL_TIER[detail];
   const settings = TIERS[tier];
+  setSurfaceLite(!settings.shadows);
   const [compact, setCompact] = useState(() => window.matchMedia('(max-width: 640px)').matches);
   const atmosphere = useBlendedAtmosphere(atmosphereFor(time, weather), reducedMotion);
   const animate = animateAtmosphere && !reducedMotion;
@@ -69,7 +71,7 @@ export default function NookScene({ reducedMotion, paused = false, onReady }: { 
       <directionalLight position={[0.7, 3.4, -7]} intensity={atmosphere.sun * (curtains === 'closed' ? 0.15 : 1)} color={atmosphere.sunColor}
         castShadow={settings.shadows} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03}
         shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={4} shadow-camera-bottom={-4} shadow-camera-near={1} shadow-camera-far={14} />
-      <Reflections intensity={settings.post === 'none' ? 0.25 : 0.4} />
+      {settings.shadows && <Reflections intensity={settings.post === 'none' ? 0.25 : 0.4} />}
       <Room room={room} atmosphere={atmosphere} animate={animate} reduced={reducedMotion} tier={settings} />
       <Weather kind={weather} animate={animate} lightning={lightning} density={settings.weather} />
       <RendererTone post={settings.post !== 'none'} />

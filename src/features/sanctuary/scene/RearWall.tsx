@@ -46,7 +46,7 @@ function Box({ args, position, color, rough = 0.8, metal = 0 }: { args: [number,
   return <mesh position={position} castShadow receiveShadow><boxGeometry args={args} /><meshStandardMaterial color={color} roughness={rough} metalness={metal} /></mesh>;
 }
 
-export function RearWall() {
+export function RearWall({ lights = true }: { lights?: boolean }) {
   const art = useMemo(painting, []);
   useEffect(() => () => art.dispose(), [art]);
   const f = Z - 0.06; // face of the wall, towards the room
@@ -62,7 +62,7 @@ export function RearWall() {
         <Box args={[1.5, 1.06, 0.06]} position={[0, 0, 0]} color={BRASS} rough={0.35} metal={0.8} />
         <mesh position={[0, 0, -0.035]} rotation={[0, Math.PI, 0]}><planeGeometry args={[1.34, 0.9]} /><meshStandardMaterial map={art} roughness={0.85} /></mesh>
         <Box args={[0.5, 0.03, 0.08]} position={[0, 0.62, -0.06]} color={BRASS} rough={0.3} metal={0.9} />
-        <pointLight position={[0, 0.55, -0.3]} intensity={0.5} distance={1.6} decay={2} color="#ffd9a0" />
+        {lights && <pointLight position={[0, 0.55, -0.3]} intensity={0.5} distance={1.6} decay={2} color="#ffd9a0" />}
       </group>
       {/* sconces either side */}
       {[-1.6, 1.6].map((x) => (
@@ -71,7 +71,7 @@ export function RearWall() {
           <mesh position={[0, 0.12, -0.12]}><cylinderGeometry args={[0.07, 0.05, 0.12, 16, 1, true]} /><meshStandardMaterial color="#f0d7a0" emissive="#ffcf87" emissiveIntensity={0.9} side={THREE.DoubleSide} /></mesh>
         </group>
       ))}
-      <pointLight position={[0, 2.05, Z - 0.4]} color="#ffcf87" intensity={0.6} distance={3.5} decay={1.6} />
+      {lights && <pointLight position={[0, 2.05, Z - 0.4]} color="#ffcf87" intensity={0.6} distance={3.5} decay={1.6} />}
       {/* console with a candle and a vase */}
       <group position={[1.6, 0, f - 0.2]}>
         <Box args={[1.1, 0.05, 0.36]} position={[0, 0.82, 0]} color={OAK} rough={0.45} />

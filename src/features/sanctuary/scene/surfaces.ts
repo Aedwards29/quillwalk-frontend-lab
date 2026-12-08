@@ -79,10 +79,15 @@ const SCALE: Record<SurfaceKind, number> = { wood: 0.9, planks: 0.42, plaster: 0
 const cache = new Map<string, THREE.MeshStandardMaterial>();
 
 /** A shared PBR material for a shell surface, tinted by `color`. */
+let lite = false;
+/** The lowest detail level (no shadows) skips the textured surfaces: plain colours are far cheaper to draw. */
+export function setSurfaceLite(on: boolean) { lite = on; }
+
 export function surface(kind: SurfaceKind, color: string, roughness = 0.75, metalness = 0): THREE.MeshStandardMaterial {
-  const key = `${kind}|${color}|${roughness}|${metalness}`;
+  const key = `${kind}|${color}|${roughness}|${metalness}|${lite ? 'lite' : 'rich'}`;
   const hit = cache.get(key); if (hit) return hit;
   const m = new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  if (lite) { cache.set(key, m); return m; }
   const map = texture(kind);
   m.customProgramCacheKey = () => `tri-${kind}`;
   m.onBeforeCompile = (shader) => {

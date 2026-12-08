@@ -514,7 +514,7 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
       <Lamps atmosphere={atmosphere} animate={animate} models={tier.models} />
 
       {/* The wall behind the chair: the seat swivels a full turn */}
-      <RearWall />
+      <RearWall lights={tier.shadows} />
 
       {/* Armchair arms and a burgundy throw in the foreground: the reader is seated */}
       <SeatShell>

@@ -100,6 +100,7 @@
 - Behind the chair: the room is deeper and finished with a panelled wall, a procedural framed landscape under a picture light, two sconces and a console with a candle and a vase. Nothing is downloaded for it.
 - Armillary: turns slowly on its own; a tap or click spins it fast (a quarter-turn with reduced motion).
 - Look: wood grain, floor planks and plaster are procedural textures mapped in world space (no seams, no downloads). Soft shadows, reflections from a generated studio environment, and by detail level: A = ambient occlusion + bloom + filmic tone + vignette + SMAA; B = bloom only; C = none, no shadows.
+  - The lowest level (C, also used without a graphics card) keeps plain colours, no image reflections and no extra rear-wall lights, so slow devices draw as fast as before.
 - New dependencies: `@react-three/postprocessing` 3.2.2 (MIT) and `postprocessing` 6.39.6 (Zlib), loaded in their own chunk only on levels A and B. Budget: initial 118.6 KB; NookScene 176.1 KB; Effects 179.8 KB gzip.
 - Tests: 19 unit, 100 browser checks across 5 viewports, all passing in the software renderer. Not yet seen on a real GPU or phone.
 - Hero props re-textured at 4K PBR for the photoreal pass (90 credits) and served with 2K (or 1.5K) textures, 0.94 to 1.45 MB each. Models total 14 MB; the NookScene chunk is unchanged at 173.3 KB gzip.
