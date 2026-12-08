@@ -1,0 +1,45 @@
+{
+  "room_shell": {
+    "size": [
+      5120,
+      2160
+    ],
+    "from_master": "x_shell = 1.015873 * x_master + 609.5, y_shell = y_master (master = nook-master-photoreal 3840x2160)",
+    "depth": "room-shell-depth.png: 16-bit, relative inverse depth, white = near (Depth Anything V2 Small)"
+  },
+  "cutouts": {
+    "desk": {
+      "frame": "room-shell (5120x2160)",
+      "x": 1763,
+      "y": 1423,
+      "w": 1602,
+      "h": 570
+    },
+    "armchair-left": {
+      "frame": "nook-master-photoreal (3840x2160)",
+      "x": 0,
+      "y": 1815,
+      "w": 913,
+      "h": 345,
+      "in_room_shell": {
+        "x": 610,
+        "y": 1815,
+        "w": 927,
+        "h": 345
+      }
+    },
+    "armchair-right": {
+      "frame": "nook-master-photoreal (3840x2160)",
+      "x": 3115,
+      "y": 1891,
+      "w": 725,
+      "h": 269,
+      "in_room_shell": {
+        "x": 3774,
+        "y": 1891,
+        "w": 737,
+        "h": 269
+      }
+    }
+  }
+}
