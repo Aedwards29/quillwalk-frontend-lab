@@ -15,6 +15,7 @@ async function axe(page: Page) {
 }
 
 test('choose a book from the shelf, set up a character and preferences, and begin', async ({ page }) => {
+  test.slow(); // long journey; CI renders WebGL in software and needs more than 30 s
   await intoNook(page);
   // The illustrated room: book links go straight to the book (the 3D pull-out is covered in shelf.spec).
   await page.getByRole('button', { name: 'Comfort' }).click();
