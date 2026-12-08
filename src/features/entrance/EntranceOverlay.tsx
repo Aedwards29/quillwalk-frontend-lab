@@ -58,6 +58,8 @@ export function EntranceOverlay({ intro, roomWrap, reduced, onSeated, onDone }: 
     skipBtn?.addEventListener('click', finish);
     const cleanup = () => { window.clearTimeout(watchdog); window.removeEventListener('keydown', onKey); skipBtn?.removeEventListener('click', finish); };
     if (reduced) {
+      // Straight to the seat, before the room even starts drawing.
+      if (REDUCED_MS <= 0) { finish(); return cleanup; }
       const t = window.setTimeout(finish, REDUCED_MS);
       return () => { window.clearTimeout(t); cleanup(); };
     }
@@ -102,8 +104,9 @@ export function EntranceOverlay({ intro, roomWrap, reduced, onSeated, onDone }: 
       if (f.seated > 0 && !seatedSent) { seatedSent = true; onSeated(); }
     };
     const tick = (now: number) => {
-      // One clock, advanced only while visible and clamped so a tab switch never jumps a shot.
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      // One clock, advanced only while visible. Slow frames still advance it (up to a quarter second
+      // each), so a slow device sees a choppier entrance, never a longer one.
+      const dt = Math.min(0.25, (now - last) / 1000); last = now;
       if (!document.hidden && !fixed) t += dt;
       draw();
       if (done.current) return;
