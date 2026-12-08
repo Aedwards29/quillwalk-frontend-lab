@@ -93,7 +93,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       spin: u('uSpin'), cloud: u('uCloud'), rain: u('uRain'), snow: u('uSnow'), flash: u('uFlash'), night: u('uNight'),
       skyTint: u('uSkyTint'), skyLight: u('uSkyLight'), hover: u('uHover'), hoverOn: u('uHoverOn'),
       winVidOn: u('uWinVidOn'), fireVidOn: u('uFireVidOn'), winVidAspect: u('uWinVidAspect'), fireVidAspect: u('uFireVidAspect'),
-      fireHue: u('uFireHue'), spine: u('uSpine'), pull: u('uPull'), flip: u('uFlip'), quill: u('uQuill'), steam: u('uSteam'),
+      fireHue: u('uFireHue'), dolly: u('uDolly'), reveal: u('uReveal'), smear: u('uSmear'), spine: u('uSpine'), pull: u('uPull'), flip: u('uFlip'), quill: u('uQuill'), steam: u('uSteam'),
     };
     gl.uniform1i(u('uArt'), 0);
     gl.uniform1i(u('uMaps'), 1);
@@ -141,6 +141,8 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     // Spines pulled out by a finger or the mouse, each easing in and out on its own.
     const pulls: { r: Rect; a: number; t: number }[] = [];
     let flip = 0; let flipTarget = 0; let quill = 0; let quillV = 0;
+    // Arrival: walk in through the doorway and let the painting appear in strokes.
+    let arrive = 0; let arriving = false;
 
     // Look state: target from input, shown eases towards it.
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -151,6 +153,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     let clock = 0;
     // Without a graphics card the painting still answers every change, but doesn't animate on its own.
     const software = isSoftwareRenderer();
+    if (reduced || software) arrive = 1;
     const live = () => useEnvironment.getState().animateAtmosphere && !reduced && !software;
 
     const resize = () => {
@@ -206,7 +209,14 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       quillV += (-quill * 60 - quillV * 4) * dt; quill += quillV * dt;
       if (Math.abs(quill) < 0.0005 && Math.abs(quillV) < 0.001) { quill = 0; quillV = 0; }
 
+      if (arriving) { arrive = Math.min(1, arrive + dt / 3.2); if (arrive >= 1) arriving = false; }
+      const eo = 1 - Math.pow(1 - arrive, 3);
+      const camSpeed = Math.min(1, (Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)) * 8);
+
       const sky = SKY[env.time];
+      gl.uniform1f(U.dolly, 1.1 * (1 - eo));
+      gl.uniform1f(U.reveal, Math.min(1, arrive * 2.4));
+      gl.uniform1f(U.smear, reduced ? 0 : Math.max(camSpeed, 1 - eo));
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
       gl.uniform2f(U.look, focus || reduced ? 0 : look.x, focus || reduced ? 0 : look.y);
@@ -239,7 +249,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
 
       const settling = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) + Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)
         + Math.abs(curtainTarget - anim.curtain) + Math.abs(env.lampLevel - anim.lamp) + anim.boost + anim.flash + Math.abs((hovered ? 1 : 0) - anim.hover)
-        + pulls.reduce((n, sp) => n + Math.abs(sp.t - sp.a), 0) + Math.abs(flipTarget - flip) + Math.abs(quill) + Math.abs(quillV) > 0.002;
+        + pulls.reduce((n, sp) => n + Math.abs(sp.t - sp.a), 0) + Math.abs(flipTarget - flip) + Math.abs(quill) + Math.abs(quillV) + (arriving ? 1 : 0) > 0.002;
       if (winOn || fireOn) { if (!document.hidden) raf = requestAnimationFrame(frame); return; }
       if (!document.hidden && (moving || settling)) raf = requestAnimationFrame(frame);
     };
@@ -348,6 +358,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       resize();
       el.dataset.ready = 'true';
       setReady(true);
+      arriving = arrive < 1; last = performance.now();
       kick();
     }).catch(() => { /* the plain painting underneath stays */ });
 

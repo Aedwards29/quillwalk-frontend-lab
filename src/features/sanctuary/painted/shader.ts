@@ -27,6 +27,9 @@ uniform float uPull[6];
 uniform float uFlip;
 uniform float uQuill;
 uniform float uSteam;
+uniform float uDolly;
+uniform float uReveal;
+uniform float uSmear;
 uniform vec2 uCenter;
 uniform vec2 uSize;
 uniform vec2 uLook;
@@ -79,8 +82,21 @@ void main() {
   // Depth parallax: near things slide further than the back wall as you look around.
   vec2 shift = uLook * vec2(0.02, 0.012);
   vec2 suv = uv;
-  for (int i = 0; i < 3; i++) { float d = texture2D(uMaps, suv).r; suv = uv + shift * (d - 0.3); }
+  // Walking in: near things rush towards you faster than the far wall.
+  vec2 dc = vec2(0.5, 0.52);
+  for (int i = 0; i < 3; i++) {
+    float d = texture2D(uMaps, suv).r;
+    suv = dc + (uv + shift * (d - 0.3) - dc) / (1.0 + uDolly * (0.5 + 0.45 * d));
+  }
   vec2 p = suv * IMG;
+  // A living painting: brushstrokes drift very gently, more in the view outside, and smear a little
+  // while the view is moving (the walk in, or gliding to a place).
+  {
+    vec3 m0 = texture2D(uMaps, suv).rgb;
+    float amp = 0.5 + 1.6 * m0.g + uSmear * 2.5;
+    vec2 sp = p * vec2(0.018, 0.045);
+    p += amp * vec2(noise(sp + vec2(uTime * 0.06, 0.0)) - 0.5, noise(sp.yx * 1.3 + vec2(5.0, uTime * 0.05)) - 0.5);
+  }
   vec3 maps = texture2D(uMaps, suv).rgb;
 
   // Book spines slide out of the shelf towards the room; the gap behind goes dark.
@@ -228,6 +244,12 @@ void main() {
 
   // Hover glow on a place.
   col *= 1.0 + uHoverOn * 0.1 * box(p, uHover, 24.0);
+
+  // Painted reveal: the room arrives in strokes rather than a plain fade.
+  if (uReveal < 0.999) {
+    float stroke = fbm(vec2(vUv.x * 3.0 + vUv.y * 0.8, vUv.y * 14.0)) * 0.75 + vUv.y * 0.25;
+    col = mix(vec3(0.03, 0.02, 0.04), col, smoothstep(stroke - 0.08, stroke + 0.08, uReveal * 1.25 - 0.1));
+  }
 
   // Soft vignette.
   vec2 vv = vUv - 0.5;

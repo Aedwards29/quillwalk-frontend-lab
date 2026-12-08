@@ -122,3 +122,4 @@
   - Maps: `public/art/nook-maps.png` (depth, glass, hearth) from `scripts/make-nook-maps.py`.
   - Phones and tablets (coarse pointer) now start in the illustrated room; the 3D room stays in Comfort.
   - From the owner's phone references (baptistebouault.com: pre-rendered stills; orangepanda.nl: layered flat plates): tilt to look on phones (one-tap permission on iPhone), a "Lighting the lamps… %" loading line while the painting arrives, and touch wording for the hint.
+  - From the owner's Monet reference (100yearsmonet.com, studied by eye only): the nook now opens with a walk in (a dolly where near things approach faster than the far wall) and a brushstroke reveal. The painting drifts very gently, more in the view outside, and smears slightly while the view glides to a place. Reduced motion and software rendering skip it.
