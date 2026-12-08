@@ -4,6 +4,7 @@ import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
 import { ART, HOTSPOT_RECTS, touchAt, viewFor, type Rect } from './regions';
 import { FRAG, VERT } from './shader';
+import { isSoftwareRenderer } from '../webgl';
 
 const SKY: Record<TimeOfDay, { tint: [number, number, number]; night: number; light: number }> = {
   morning: { tint: [0.86, 0.98, 1.12], night: 0, light: 1 },
@@ -86,7 +87,9 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
     let hoverRect: Rect = [0, 0, 0, 0];
     let last = performance.now();
     let clock = 0;
-    const live = () => useEnvironment.getState().animateAtmosphere && !reduced;
+    // Without a graphics card the painting still answers every change, but doesn't animate on its own.
+    const software = isSoftwareRenderer();
+    const live = () => useEnvironment.getState().animateAtmosphere && !reduced && !software;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
