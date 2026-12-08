@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { useSession } from '../../state/session';
+import { useEnvironment } from '../../state/environment';
 import { DURATION, HANDOFF, frameAt } from './shots';
 import './entrance.css';
 
@@ -29,6 +30,7 @@ export function EntrancePage() {
   const light = useRef<HTMLDivElement>(null);
   const closedArt = useRef<HTMLImageElement>(null);
   const cover = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLImageElement>(null);
 
   const finish = useCallback(() => {
     if (done.current) return;
@@ -39,6 +41,11 @@ export function EntrancePage() {
 
   useEffect(() => {
     document.title = 'Quillwalk · Entering';
+    // Warm the room up while the doors open, so the nook carries on the move with no loading pause.
+    if (useEnvironment.getState().room === 'illustrated') {
+      void import('../sanctuary/painted/PaintedNook').catch(() => {});
+      for (const src of ['/art/nook-master.webp', '/art/nook-maps.png', '/art/nook-back.webp']) void fetch(src).catch(() => {});
+    }
     skipRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key.toLowerCase() === 's') { e.preventDefault(); finish(); } };
     window.addEventListener('keydown', onKey);
@@ -60,7 +67,8 @@ export function EntrancePage() {
       if (closedArt.current) closedArt.current.style.opacity = String(f.closed);
       if (light.current) light.current.style.opacity = String(f.light);
       if (light.current) light.current.style.setProperty('--seam', String(1 + f.doors * 9));
-      if (cover.current) cover.current.style.opacity = String(f.fade);
+      if (room.current) room.current.style.opacity = String(f.room);
+      if (cover.current) cover.current.style.opacity = '0';
       if (f.caption !== lastCaption) { lastCaption = f.caption; setCaption(f.caption); }
     };
     const tick = (now: number) => {
@@ -98,6 +106,10 @@ export function EntrancePage() {
           )}
         </div>
       </div>
+      {!reduced && (
+        <img ref={room} className="qw-entrance__room" aria-hidden="true" alt="" src="/art/nook-master.webp"
+          srcSet="/art/nook-master-960.webp 960w, /art/nook-master.webp 1672w" sizes="100vw" />
+      )}
       <div className="qw-entrance__cover" ref={cover} aria-hidden="true" />
       <p className="qw-entrance__caption" aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>
       <button ref={skipRef} type="button" className="qw-btn qw-btn--quiet qw-entrance__skip" onClick={finish} aria-keyshortcuts="Escape S">

@@ -134,3 +134,8 @@
 - Hovering or focusing a place in the room menu turns the view towards it and leans in slightly, while the place glows.
 - Scroll (desktop) or pinch (touch) leans in up to 1.35×. The look-around hint names this and fades after your first look.
 - If the room hasn't loaded after 15 s, or fails, a card offers "Try again" or "Use the still painting".
+
+### One continuous entrance (Auson: "just enter the room and head towards desk and stop and sit")
+- The entrance is shorter (3.4 s) and never cuts to black. The push runs straight through the doorway, and the nook painting dissolves in at the same framing.
+- While the doors open, the illustrated room's code and art are fetched, so the nook appears with no loading pause.
+- The nook then carries on the same move: you walk towards the desk, stop, and the eye dips as you sit and settle into the chair's view (2.6 s). The brushstroke reveal from black is gone.

@@ -98,7 +98,7 @@ void main() {
   // they uncover comes from a painted-out copy of the scene.
   vec2 shift = uLook * vec2(0.02, 0.012);
   // Walking in: near things rush towards you faster than the far wall.
-  vec2 dc = vec2(0.5, 0.52);
+  vec2 dc = vec2(0.5, 0.64);   // the desk
   vec2 suvB = uv;
   for (int i = 0; i < 3; i++) {
     vec3 m = texture2D(uMaps, suvB).rgb;

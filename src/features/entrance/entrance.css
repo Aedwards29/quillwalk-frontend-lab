@@ -40,6 +40,7 @@
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0;
   background: radial-gradient(ellipse calc(4% * var(--seam, 1)) 50% at 50% 55%, rgb(244 232 208 / 0.9), rgb(232 195 106 / 0.35) 50%, transparent 100%);
 }
+.qw-entrance__room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: 0; pointer-events: none; }
 .qw-entrance__cover { position: absolute; inset: 0; background: var(--color-night); opacity: 0; pointer-events: none; }
 
 .qw-entrance__caption {

@@ -15,6 +15,20 @@ const SKY: Record<TimeOfDay, { tint: [number, number, number]; night: number; li
 };
 const CLOUD: Record<Weather, number> = { clear: 0, cloudy: 0.7, rain: 0.85, snow: 0.6, storm: 1 };
 
+/**
+ * Arriving from the entrance: the doorway has already dissolved into this exact view, so carry on the
+ * same move. Walk towards the desk, stop, then sit: the eye dips as you settle and you lean back into
+ * the chair's view. One continuous curve, no cut. `a` runs 0..1 over ARRIVAL_S.
+ */
+const ARRIVAL_S = 2.6;
+function arrival(a: number): { dolly: number; eye: number; smear: number } {
+  const c = (v: number) => Math.max(0, Math.min(1, v));
+  const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  const f = ease(c(a / 0.6));                 // walking in
+  const sit = ease(c((a - 0.6) / 0.4));       // stopping and sitting
+  return { dolly: 0.24 * f * (1 - sit), eye: 0.3 * Math.sin(Math.PI * sit) * (a < 1 ? 1 : 0), smear: 0.35 * f * (1 - sit) };
+}
+
 /** Fetches an image while reporting how much has arrived (0..1), then decodes it. */
 async function loadWithProgress(src: string, onProgress: (f: number) => void): Promise<HTMLImageElement> {
   try {
@@ -224,17 +238,17 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
       quillV += (-quill * 60 - quillV * 4) * dt; quill += quillV * dt;
       if (Math.abs(quill) < 0.0005 && Math.abs(quillV) < 0.001) { quill = 0; quillV = 0; }
 
-      if (arriving) { arrive = Math.min(1, arrive + dt / 3.2); if (arrive >= 1) arriving = false; }
-      const eo = 1 - Math.pow(1 - arrive, 3);
+      if (arriving) { arrive = Math.min(1, arrive + dt / ARRIVAL_S); if (arrive >= 1) arriving = false; }
+      const walk = arrival(arrive);
       const camSpeed = Math.min(1, (Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)) * 8);
 
       const sky = SKY[env.time];
-      gl.uniform1f(U.dolly, 1.1 * (1 - eo));
-      gl.uniform1f(U.reveal, Math.min(1, arrive * 2.4));
-      gl.uniform1f(U.smear, reduced ? 0 : Math.max(camSpeed, 1 - eo));
+      gl.uniform1f(U.dolly, walk.dolly);
+      gl.uniform1f(U.reveal, 1);
+      gl.uniform1f(U.smear, reduced ? 0 : Math.max(camSpeed, walk.smear));
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
-      gl.uniform2f(U.look, focus || reduced ? 0 : seen.x, focus || reduced ? 0 : seen.y);
+      gl.uniform2f(U.look, focus || reduced ? 0 : seen.x, focus || reduced ? 0 : seen.y + walk.eye);
       gl.uniform1f(U.time, clock);
       gl.uniform1f(U.lamp, anim.lamp);
       gl.uniform1f(U.curtain, anim.curtain);

@@ -9,13 +9,15 @@ export interface Shot {
 }
 
 export const SHOTS: Shot[] = [
-  { id: 'doors', start: 0, end: 1.3, caption: 'A door you have always known.' },
-  { id: 'opening', start: 1.3, end: 2.6, caption: 'It opens onto lamplight…' },
-  { id: 'push', start: 2.6, end: 4.4, caption: 'Your chair is waiting by the fire.' },
+  { id: 'doors', start: 0, end: 0.9, caption: 'A door you have always known.' },
+  { id: 'opening', start: 0.9, end: 2.0, caption: 'It opens onto lamplight…' },
+  { id: 'push', start: 2.0, end: 3.4, caption: 'Your chair is waiting.' },
 ];
 export const DURATION = SHOTS.at(-1)!.end;
-/** A short fade to the nook after the last shot. */
-export const HANDOFF = 0.3;
+/** No cut to black: through the doorway the room itself dissolves in, and the nook carries on the move. */
+export const HANDOFF = 0;
+/** Where the push ends: the doorway fills the screen. Scale about the stage origin (50% 55%). */
+export const PUSH_SCALE = 2.6;
 
 export interface Frame {
   shot: Shot['id'];
@@ -28,7 +30,9 @@ export interface Frame {
   light: number;
   /** Camera push: scale and a small drift towards the armchair, in % of the stage. */
   scale: number; panX: number; panY: number;
-  /** Cover fade for the hand-off, 0 to 1. */
+  /** The nook painting dissolving in through the doorway at the end of the push, 0 to 1. */
+  room: number;
+  /** Cover fade for the hand-off, 0 to 1 (kept for the reduced-motion path; the full move never fades to black). */
   fade: number;
 }
 
@@ -50,9 +54,11 @@ export function frameAt(t: number): Frame {
     closed: 1 - film(clamp01((uOpen - 0.5) / 0.45)),
     // The seam glows as the latch lifts, flares as the doors part, then settles into the room light.
     light: t < opening.start ? 0.25 + 0.5 * film(uDoors) : t < opening.end ? 0.75 + 0.25 * Math.sin(Math.PI * uOpen) : 0.75 * (1 - film(uPush)),
-    scale: 1 + 0.04 * film(uDoors) + 0.06 * film(uOpen) + 0.22 * film(uPush),
-    panX: -3 * film(uPush),
-    panY: 2 * film(uPush),
-    fade: clamp01((t - DURATION) / HANDOFF),
+    // One unbroken push: a slow lean while the latch lifts, then straight through the doorway.
+    scale: 1 + 0.04 * film(uDoors) + 0.08 * film(uOpen) + (PUSH_SCALE - 1.12) * Math.pow(clamp01(uPush), 1.6),
+    panX: -1.5 * film(uPush),
+    panY: -1 * film(uPush),
+    room: film(clamp01((uPush - 0.55) / 0.45)),
+    fade: HANDOFF > 0 ? clamp01((t - DURATION) / HANDOFF) : t >= DURATION ? 1 : 0,
   };
 }
