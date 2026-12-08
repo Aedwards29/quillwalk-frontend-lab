@@ -43,6 +43,7 @@ export class Flipbook {
   private wakeTarget = 0;
   private flare = 0;
   private clock = 0;
+  private lite = false;
   private openStart = 0;
   phase: BookPhase = 'asleep';
   onPhase: (p: BookPhase) => void = () => {};
@@ -53,6 +54,7 @@ export class Flipbook {
     this.canvas = document.createElement('canvas');
     // On a software renderer (no GPU) keep it light: no shadows, no antialiasing, one pixel per pixel.
     const lite = isSoftwareRenderer();
+    this.lite = lite;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !lite, alpha: true });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.setPixelRatio(lite ? 1 : Math.min(window.devicePixelRatio || 1, 2));
@@ -248,7 +250,9 @@ export class Flipbook {
 
     this.renderer.render(this.scene, this.camera);
     return was !== this.progress || Math.abs(this.sideShift - this.sideTarget) > 0.001 || Math.abs(this.wake - this.wakeTarget) > 0.001
-      || this.phase !== 'open' || this.flare > 0.001 || this.sheets.some((s) => s.needsUpdate());
+      || this.phase === 'opening' || Math.abs(this.flare - flareTarget) > 0.002 || this.sheets.some((s) => s.needsUpdate())
+      // Resting on the desk it breathes and the dust drifts; skipped where there is no GPU to spare.
+      || ((this.phase === 'asleep' || this.phase === 'awake') && !this.lite && !this.reduced);
   }
 
   private frameCamera(openFactor: number) {
