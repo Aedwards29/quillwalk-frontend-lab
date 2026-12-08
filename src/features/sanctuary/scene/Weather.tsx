@@ -83,8 +83,8 @@ function Lightning() {
   return null;
 }
 
-export function Weather({ kind, animate, lightning, lowPower }: { kind: WeatherKind; animate: boolean; lightning: boolean; lowPower: boolean }) {
-  const n = lowPower ? 0.4 : 1;
+export function Weather({ kind, animate, lightning, density }: { kind: WeatherKind; animate: boolean; lightning: boolean; density: number }) {
+  const n = density;
   return (
     <group>
       {(kind === 'rain' || kind === 'storm') && <Rain count={Math.round((kind === 'storm' ? 420 : 260) * n)} animate={animate} />}

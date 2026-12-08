@@ -1,7 +1,8 @@
 import '@openpageflip/core/styles.css';
 import { createBook, computeLayout, type Book } from '@openpageflip/core';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
+import { ChapterIntro } from './ChapterIntro';
 import type { Passage, WorkSummary } from '../../adapters/contracts';
 import { adapters } from '../../adapters';
 import { FAIL_FLAG } from '../../adapters/mock/story';
@@ -34,6 +35,14 @@ export function ReaderPage() {
   const reduced = prefersReducedMotion(usePreferences((s) => s.motion));
 
   const [work, setWork] = useState<WorkSummary | null>(null);
+  const location = useLocation();
+  // A story just begun opens with its chapter introduction (only then, not on resume).
+  const [intro, setIntro] = useState(() => (location.state as { intro?: boolean } | null)?.intro === true);
+  const endIntro = useCallback(() => {
+    setIntro(false);
+    navigate('.', { replace: true, state: null });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>('.qw-reader__title')?.focus());
+  }, [navigate]);
   const [passages, setPassages] = useState<Passage[] | null>(null);
   const [streaming, setStreaming] = useState<{ id: string; paragraphs: string[] } | null>(null);
   const [error, setError] = useState<{ message: string; retry?: Request } | null>(null);
@@ -262,10 +271,14 @@ export function ReaderPage() {
   return (
     <>
       <RoomBackdrop art="nook" dim focus />
-      <div className="qw-reader" style={{ ['--reader-scale' as string]: scale }}>
+      {intro && work && character && (
+        <ChapterIntro kicker="Chapter One" title={work.title} reduced={reduced}
+          line={`${character.name}, ${character.background.toLowerCase()}, steps into the story.`} onDone={endIntro} />
+      )}
+      <div className="qw-reader" inert={intro && !!work && !!character} style={{ ['--reader-scale' as string]: scale }}>
         <header className="qw-reader__bar">
           <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet">← Return to the nook</Link>
-          <h1 className="qw-reader__title">{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
+          <h1 className="qw-reader__title" tabIndex={-1}>{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
           <div className="flex items-center gap-1">
             <button type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
               {single ? 'You' : 'Your character'}

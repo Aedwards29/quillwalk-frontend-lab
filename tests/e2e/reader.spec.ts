@@ -15,6 +15,7 @@ async function startStory(page: Page) {
   await page.getByRole('button', { name: /Turn the page/ }).click();
   await page.getByRole('button', { name: 'Begin Chapter One' }).click();
   await page.waitForURL(/\/read\//);
+  await page.getByRole('button', { name: 'Skip introduction' }).click();
 }
 
 /** Turns forward until the last spread is showing. */
@@ -90,4 +91,25 @@ test('text size is remembered and Escape returns to the nook', async ({ page }) 
   expect(Number(await page.evaluate(() => localStorage.getItem('qwlab.reader.fontScale')))).toBeGreaterThan(1);
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/\/nook$/);
+});
+
+test('a new story opens with a chapter introduction that can be skipped and is shown only once', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Enter as a guest' }).click();
+  await page.getByRole('button', { name: /Skip/ }).click();
+  await page.waitForURL('**/nook');
+  await page.goto('/book/dracula');
+  await page.getByRole('button', { name: /Express setup/ }).click();
+  await page.getByRole('button', { name: 'Begin Chapter One' }).click();
+  const intro = page.getByRole('region', { name: 'Chapter introduction' });
+  await expect(intro).toBeVisible();
+  // The title is announced as a word, not letter by letter.
+  await expect(intro.getByRole('heading', { level: 2, name: 'Dracula' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Skip introduction' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(intro).toHaveCount(0);
+  await expect(page).toHaveURL(/\/read\//);   // Escape skipped the intro, it did not leave the book
+  await page.reload();
+  await expect(page.locator('.qw-reader__status')).toBeVisible();
+  await expect(intro).toHaveCount(0);
 });

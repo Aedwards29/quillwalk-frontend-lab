@@ -72,7 +72,7 @@ export function BookPage() {
   const begin = async () => {
     if (!work || starting) return;
     setStarting(true);
-    try { const story = await createStory(work.id); navigate(`/read/${story.id}`); } finally { setStarting(false); }
+    try { const story = await createStory(work.id); navigate(`/read/${story.id}`, { state: { intro: true } }); } finally { setStarting(false); }
   };
 
   return (

@@ -17,6 +17,9 @@ interface EnvironmentState {
   /** Lamplight dimmer, 0 (off) to 1 (full). */
   lampLevel: number;
   curtains: 'open' | 'closed';
+  /** Room detail level; auto picks from the device and steps down if frames run slow. */
+  detail: 'auto' | 'high' | 'balanced' | 'low';
+  setDetail(d: 'auto' | 'high' | 'balanced' | 'low'): void;
   setLampLevel(v: number): void;
   toggleLamps(): void;
   setCurtains(c: 'open' | 'closed'): void;
@@ -38,7 +41,8 @@ export const useEnvironment = create<EnvironmentState>()(
       setLightning: (lightning) => set({ lightning }),
       setAnimateAtmosphere: (animateAtmosphere) => set({ animateAtmosphere }),
       setRoom: (room) => set({ room }),
-      lampLevel: 0.85, curtains: 'open',
+      lampLevel: 0.85, curtains: 'open', detail: 'auto',
+      setDetail: (detail) => set({ detail }),
       setLampLevel: (v) => set({ lampLevel: Math.max(0, Math.min(1, v)) }),
       toggleLamps: () => set((s) => ({ lampLevel: s.lampLevel > 0.05 ? 0 : 0.85 })),
       setCurtains: (curtains) => set({ curtains }),
