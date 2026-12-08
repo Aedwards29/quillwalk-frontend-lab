@@ -66,6 +66,7 @@ test('illustrated room works without 3D and keeps the full Room menu', async ({ 
 });
 
 test('the illustrated room comes alive: click the painting to visit a place, switch the lamp and look around', async ({ page }, info) => {
+  test.slow(); // drives the WebGL room, which CI renders in software
   test.skip(!info.project.name.startsWith('desktop'), 'Painting coordinates are worked out for the desktop view.');
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
