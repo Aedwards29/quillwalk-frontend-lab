@@ -88,7 +88,8 @@ test('the illustrated room comes alive: click the painting to visit a place, swi
   await expect(page.getByRole('region', { name: 'Keepsakes of your journeys' })).toBeVisible();
   await page.getByRole('button', { name: 'Return to my chair' }).click();
   await expect(page.getByRole('region')).toHaveCount(0);
-  await page.waitForTimeout(2500); // the view eases back to the chair
+  // The view eases back to the chair; on slow software rendering that can take well over 2 s.
+  await expect(page.locator('canvas[data-painted-nook]')).toHaveAttribute('data-settled', 'true', { timeout: 15000 });
   // The desk lamp switches the lamps off and on again.
   const lamp = at(613 / 1672, 540 / 941);
   await page.mouse.click(lamp.x, lamp.y);
