@@ -94,3 +94,5 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing:
 [data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {
   animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important;
 }
+
+.qw-nook-canvas { touch-action: none; }

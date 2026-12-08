@@ -1,0 +1,47 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
+export type Weather = 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm';
+
+interface EnvironmentState {
+  mode: 'auto' | 'manual';
+  time: TimeOfDay;
+  weather: Weather;
+  /** Lightning flashes are off by default (photosensitivity). */
+  lightning: boolean;
+  /** Animated weather and fire flicker. */
+  animateAtmosphere: boolean;
+  /** Reader's choice to use the illustrated room instead of 3D. */
+  room: '3d' | 'illustrated';
+  setMode(m: 'auto' | 'manual'): void;
+  setTime(t: TimeOfDay): void;
+  setWeather(w: Weather): void;
+  setLightning(on: boolean): void;
+  setAnimateAtmosphere(on: boolean): void;
+  setRoom(r: '3d' | 'illustrated'): void;
+}
+
+export const useEnvironment = create<EnvironmentState>()(
+  persist(
+    (set) => ({
+      mode: 'auto', time: timeFromClock(new Date()), weather: 'rain', lightning: false, animateAtmosphere: true, room: '3d',
+      setMode: (mode) => set(mode === 'auto' ? { mode, time: timeFromClock(new Date()) } : { mode }),
+      setTime: (time) => set({ time, mode: 'manual' }),
+      setWeather: (weather) => set({ weather }),
+      setLightning: (lightning) => set({ lightning }),
+      setAnimateAtmosphere: (animateAtmosphere) => set({ animateAtmosphere }),
+      setRoom: (room) => set({ room }),
+    }),
+    { name: 'qwlab.environment', version: 1 },
+  ),
+);
+
+/** Device local time only. No location is requested. Weather in auto mode is simulated. */
+export function timeFromClock(d: Date): TimeOfDay {
+  const h = d.getHours();
+  if (h >= 6 && h < 11) return 'morning';
+  if (h >= 11 && h < 17) return 'afternoon';
+  if (h >= 17 && h < 20) return 'sunset';
+  return 'night';
+}

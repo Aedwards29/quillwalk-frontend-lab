@@ -8,3 +8,19 @@
   - Bundle: about 86 KB of JS and about 6.4 KB of CSS, gzipped. The budget is 180 and 30 KB.
 - **Not tested:** physical iPhone or Android, Safari, Firefox.
 - **Blocked:** the five environment concept images from the owner.
+
+## 2026-12-07: Milestone 2 (sanctuary vertical slice)
+- **Done:**
+  - One lazy-loaded React Three Fiber canvas showing a procedural Timeless Reading Nook. It is built only from primitives, with no external models or textures, so there is nothing to license.
+  - The objects are a bookshelf with instanced books, a fireplace with flicker light, a mantel with heirlooms (clock, medals, candles, a brass orrery), a ceremonial spear, a window with a sky shader, a desk with the current book, a gramophone, a reading lamp, and the armchair arms in the foreground.
+  - The seated camera rig has clamped look-around by drag or arrow keys, eased moves to each hotspot pose that can be interrupted, and instant cuts in reduced motion.
+  - The HTML Room menu mirrors every hotspot. Escape or "Back to the armchair" always returns, and focus moves into each panel and back out to the chip that opened it.
+  - Time of day can be automatic (device clock) or chosen. Weather is clear, cloudy, rain, snow or thunderstorm, and is confined to the volume behind the window. Lightning is off by default and is a slow glow, never a strobe.
+  - The audio controller has 7 channels, is muted by default, and synthesises its ambience (room tone, rain, fire crackle).
+  - If 3D fails, the room falls back to the illustrated version: on no WebGL, on a scene error, after 8 seconds of slow loading, or by the reader's choice.
+- **Evidence (local Chromium emulation only):**
+  - `playwright`: 50 of 50 pass across 5 viewports. The tests cover every hotspot opening and closing, focus return, rapid clicks, window controls, sound off by default, the illustrated room, and a forced no-WebGL fallback.
+  - `vitest`: 8 of 8 pass.
+  - Bundle: 90 KB of initial JS and a 241 KB lazy 3D chunk, gzipped, against budgets of 180 KB and 350 KB.
+  - Frame rate was only measured under SwiftShader, which is CPU rendering: about 10 FPS at 1440×900 and about 36 FPS at 390×844. **This is not a GPU benchmark.** Gate 2a still needs a real-GPU check on the preview or on the owner's devices.
+- **Not done:** final art (waiting on concept images, plus optional Meshy props with an approved budget), licensed music, and physical-device tests.

@@ -1,105 +1,164 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { Wordmark } from '../../design-system/Wordmark';
-import { Dialog } from '../../design-system/Dialog';
 import { RoomBackdrop } from '../../design-system/RoomBackdrop';
 import { useSession } from '../../state/session';
-import { usePreferences, type MotionPreference } from '../../state/preferences';
-import { TIMELESS_NOOK, type Hotspot } from './rooms';
+import { usePreferences, prefersReducedMotion } from '../../state/preferences';
+import { useEnvironment } from '../../state/environment';
+import { useNook } from '../../state/nook';
+import { audio } from '../audio/audioController';
+import { TIMELESS_NOOK, type HotspotId } from './rooms';
+import { hasWebGL } from './webgl';
+import { BookshelfPanel, ComfortPanel, DeskPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
+const NookScene = lazy(() => import('./scene/NookScene'));
 const room = TIMELESS_NOOK;
+
+const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
+  bookshelf: { title: 'The bookshelf', body: () => <BookshelfPanel /> },
+  desk: { title: 'Your desk', body: () => <DeskPanel /> },
+  mantel: { title: 'Keepsakes of your journeys', body: () => <MantelPanel /> },
+  window: { title: 'At the window', body: () => <WindowPanel /> },
+  gramophone: { title: 'The gramophone', body: () => <GramophonePanel /> },
+  settings: { title: 'Comfort settings', body: () => <ComfortPanel /> },
+};
+
+/** If the 3D scene throws (driver issue, lost context), fall back to the illustrated room. */
+class SceneBoundary extends Component<{ onError(): void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 export function NookPage() {
   const navigate = useNavigate();
   const { reader, signOut } = useSession();
-  const { motion, setMotion, soundEnabled, setSoundEnabled } = usePreferences();
-  const [panel, setPanel] = useState<null | 'mantel' | 'settings'>(null);
-  const [notice, setNotice] = useState('');
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const { motion, soundEnabled } = usePreferences();
+  const roomMode = useEnvironment((s) => s.room);
+  const { view, panel, hovered, focus, back, setHovered } = useNook();
+  const reduced = prefersReducedMotion(motion);
+  const [sceneFailed, setSceneFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const ready = useRef(false);
+  const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
 
-  useEffect(() => { document.title = `Quillwalk · ${room.displayName}`; headingRef.current?.focus(); }, []);
+  useEffect(() => { document.title = `Quillwalk · ${room.displayName}`; }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && useNook.getState().panel) { e.preventDefault(); back(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [back]);
+  useEffect(() => {
+    if (panel) panelHeading.current?.focus();
+    else returnFocus.current?.focus();
+  }, [panel]);
+  useEffect(() => { if (!use3d) return; const t = window.setTimeout(() => { if (!ready.current) setSlow(true); }, 8000); return () => window.clearTimeout(t); }, [use3d]);
+  // Reset the room view when leaving the page.
+  useEffect(() => () => useNook.getState().back(), []);
 
   if (!reader) return <Navigate to="/" replace />;
 
-  const activate = (h: Hotspot) => {
-    if (h.id === 'mantel' || h.id === 'settings') { setPanel(h.id); return; }
-    setNotice(`${h.label}: arriving in Milestone ${h.availableFrom}. ${h.description}`);
+  const open = (id: HotspotId, el: HTMLElement) => { returnFocus.current = el; focus(id); };
+  const current = panel ? PANELS[panel] : null;
+  const toggleSound = async () => {
+    const p = usePreferences.getState();
+    if (p.soundEnabled) { await audio.stop(); p.setSoundEnabled(false); }
+    else { focus('gramophone'); }
   };
 
   return (
     <>
-      <RoomBackdrop dim />
-      <div className="relative z-10 flex min-h-dvh flex-col">
-        <header className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Wordmark compact className="h-auto w-28 sm:w-40" />
+      {use3d ? (
+        <>
+          <RoomBackdrop dim />
+          <SceneBoundary onError={() => setSceneFailed(true)}>
+            <Suspense fallback={<p className="fixed inset-x-0 top-1/2 z-10 text-center font-display text-parchment-dim italic">Lighting the lamps&hellip;</p>}>
+              <div className="fixed inset-0 z-0" onPointerDown={() => setSlow(false)}>
+                <NookScene reducedMotion={reduced} onReady={() => { ready.current = true; setSlow(false); }} />
+              </div>
+            </Suspense>
+          </SceneBoundary>
+        </>
+      ) : <RoomBackdrop dim />}
+
+      <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
+        <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 to-transparent px-3 py-2 sm:px-6 sm:py-3">
+          <Wordmark compact className="h-auto w-28 sm:w-36" />
           <div className="flex items-center gap-1">
-            <button
-              type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base"
-              aria-pressed={soundEnabled} onClick={() => setSoundEnabled(!soundEnabled)}
-            >
+            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
               {soundEnabled ? 'Sound on' : 'Sound off'}
             </button>
-            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={() => setPanel('settings')}>Comfort</button>
-            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={() => { void signOut(); navigate('/'); }}>Leave</button>
+            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={(e) => open('settings', e.currentTarget)}>Comfort</button>
+            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={() => { void audio.stop(); void signOut(); navigate('/'); }}>Leave</button>
           </div>
         </header>
 
-        <main id="main" className="flex flex-1 flex-col items-center justify-center px-5 pb-16 pt-6">
-          <h1 ref={headingRef} tabIndex={-1} className="text-center text-3xl sm:text-4xl">{room.displayName}</h1>
-          <p className="mt-3 max-w-xl text-center text-pretty text-parchment-dim">{room.summary}</p>
-          <p className="mt-2 text-center text-xs text-parchment-dim/80">
-            Illustrated placeholder. The 3D room arrives in Milestone 2; this menu stays as its accessible twin.
-          </p>
+        <main id="main" className="flex flex-1 flex-col">
+          <h1 className="sr-only">{room.displayName}</h1>
+          <p className="sr-only">{room.summary} Use the room menu below to visit each part of the room.</p>
+          {!use3d && (
+            <div className="pointer-events-auto mx-auto mt-10 max-w-xl px-5 text-center">
+              <p className="font-display text-3xl">{room.displayName}</p>
+              <p className="mt-3 text-parchment-dim">{room.summary}</p>
+              <p className="mt-2 text-xs text-parchment-dim/80">
+                {sceneFailed ? 'The 3D room couldn’t start on this device, so you’re in the illustrated room.' : hasWebGL() ? 'Illustrated room (chosen in Comfort settings).' : 'This browser can’t show the 3D room, so you’re in the illustrated room.'}
+              </p>
+            </div>
+          )}
+          {use3d && slow && (
+            <p role="status" className="pointer-events-auto mx-auto mt-6 rounded-md bg-night/80 px-4 py-2 text-sm">
+              The room is taking a while.{' '}
+              <button type="button" className="underline" onClick={() => useEnvironment.getState().setRoom('illustrated')}>Use the illustrated room</button>
+            </p>
+          )}
 
-          <nav aria-label="Room" className="qw-lantern mt-8 w-full max-w-2xl p-3 sm:p-4">
+          <div className="flex-1" />
+
+          {current && (
+            <section
+              aria-labelledby="nook-panel-title"
+              className="qw-lantern pointer-events-auto mx-3 mb-3 max-h-[48dvh] overflow-y-auto p-5 sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[24rem] sm:max-h-[calc(100dvh-12rem)]"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="text-2xl">{current.title}</h2>
+                <button type="button" className="qw-btn qw-btn--quiet -mr-2 -mt-1 whitespace-nowrap px-3 text-sm" onClick={back}>
+                  {view.kind === 'focus' ? 'Back to the armchair' : 'Close'}
+                </button>
+              </div>
+              <div className="mt-3">{current.body()}</div>
+            </section>
+          )}
+
+          <nav aria-label="Room" className="pointer-events-auto bg-gradient-to-t from-night/90 to-transparent px-3 pb-4 pt-6">
             <h2 className="sr-only">Room menu</h2>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {room.hotspots.map((h) => {
-                const ready = h.availableFrom <= 1;
+            <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-2 pb-1">
+              {room.hotspots.filter((h) => h.id !== 'settings').map((h) => {
+                const active = view.kind === 'focus' && view.hotspot === h.id;
                 return (
                   <li key={h.id}>
                     <button
-                      type="button" onClick={() => activate(h)}
-                      className="group flex min-h-16 w-full flex-col items-start rounded-lg border border-transparent px-4 py-3 text-left transition-colors hover:border-ember-dim/50 hover:bg-night/50"
+                      type="button" aria-pressed={active} aria-describedby={`hs-${h.id}`}
+                      onClick={(e) => (active ? back() : open(h.id, e.currentTarget))}
+                      onMouseEnter={() => setHovered(h.id)} onMouseLeave={() => setHovered(null)}
+                      onFocus={() => setHovered(h.id)} onBlur={() => setHovered(null)}
+                      className={`min-h-11 whitespace-nowrap rounded-full border px-4 font-display text-base transition-colors ${active ? 'border-ember bg-ember text-night' : hovered === h.id ? 'border-ember bg-night/80 text-ember-bright' : 'border-ember-dim/50 bg-night/70 text-parchment'}`}
                     >
-                      <span className="flex w-full items-center justify-between gap-2 font-display text-lg text-parchment group-hover:text-ember-bright">
-                        {h.label}
-                        {!ready && <span className="font-sans text-xs font-medium text-teal-bright">Coming in M{h.availableFrom}</span>}
-                      </span>
-                      <span className="text-sm text-parchment-dim">{h.description}</span>
+                      {h.label}
                     </button>
+                    <span id={`hs-${h.id}`} className="sr-only">{h.description}</span>
                   </li>
                 );
               })}
             </ul>
+            {use3d && view.kind === 'seated' && !panel && (
+              <p className="mt-2 text-center text-xs text-parchment-dim/80">Drag or use the arrow keys to look around. Choose a place to visit it.</p>
+            )}
           </nav>
-          <p aria-live="polite" className="mt-4 min-h-6 max-w-xl text-center text-sm text-parchment-dim">{notice}</p>
         </main>
       </div>
-
-      <Dialog open={panel === 'mantel'} title="Keepsakes of your journeys" onClose={() => setPanel(null)}>
-        <p className="font-display text-lg text-ember">Coming soon</p>
-        <p className="mt-2 text-parchment-dim">
-          One day the mantel will hold what your stories leave behind: a medal from a campaign, a letter from a friend, a crown you earned.
-          For now it holds the nook&rsquo;s own heirlooms, which are decorations and not achievements.
-        </p>
-      </Dialog>
-
-      <Dialog open={panel === 'settings'} title="Comfort settings" onClose={() => setPanel(null)}>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm text-parchment-dim">Motion</legend>
-          {([['system', 'Follow my device'], ['reduced', 'Reduce motion'], ['full', 'Full motion']] as [MotionPreference, string][]).map(([v, label]) => (
-            <label key={v} className="flex min-h-11 items-center gap-3">
-              <input type="radio" name="motion" value={v} checked={motion === v} onChange={() => setMotion(v)} className="size-5 accent-[var(--color-ember)]" />
-              {label}
-            </label>
-          ))}
-        </fieldset>
-        <label className="mt-4 flex min-h-11 items-center gap-3">
-          <input type="checkbox" checked={soundEnabled} onChange={(e) => setSoundEnabled(e.target.checked)} className="size-5 accent-[var(--color-ember)]" />
-          Room sound (music and ambience arrive in Milestone 2)
-        </label>
-      </Dialog>
     </>
   );
 }

@@ -29,14 +29,16 @@ test('guest enters, watches or skips the entrance, and reaches the nook', async 
   await expect(page).toHaveURL(/\/enter$/);
   await page.getByRole('button', { name: /Skip/ }).click();
   await expect(page).toHaveURL(/\/nook$/);
-  await expect(page.getByRole('heading', { name: 'The Timeless Reading Nook' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Room' }).getByRole('button')).toHaveCount(6);
+  await expect(page.getByRole('heading', { name: 'The Timeless Reading Nook' })).toBeAttached();
+  await expect(page.getByRole('navigation', { name: 'Room' }).getByRole('button')).toHaveCount(5);
   await expectNoSeriousA11yIssues(page);
 
-  await page.getByRole('button', { name: /Mantelpiece/ }).click();
-  await expect(page.getByRole('dialog')).toContainText('Coming soon');
+  await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: 'Mantelpiece' }).click();
+  const panel = page.getByRole('region', { name: 'Keepsakes of your journeys' });
+  await expect(panel).toContainText('Coming soon');
+  await expect(panel).toContainText('not achievements');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(panel).toBeHidden();
 
   expect(offending).toEqual([]);
 });
