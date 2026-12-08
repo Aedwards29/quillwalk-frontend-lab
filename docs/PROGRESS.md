@@ -33,3 +33,12 @@
 - `/read/:storyId` is a holding page until the Milestone 4 reader.
 - ADR 0002: custom CSS page turns.
 - Tests: book.spec.ts, with 3 journeys × 5 viewports, including axe checks.
+
+## Nook polish from owner feedback (2026-12-07)
+- The room is re-laid out after the refined master: bookcase and ladder on the left, a decorated door and gramophone cabinet on the far wall, a tall arched window (1.8 × 2.4 m) with a hill, river and castle view, and the fireplace and mantel on the right wall. The coffered ceiling is now 3.4 m high.
+- The real Quillwalk quill mark (`public/brand/quillwalk-icon-on-dark.png`) is gilded into the room as a crest on the door, the chimney breast and the cover of the book on the desk.
+- Living fire made of layered noise-shader flames, with flickering embers and light.
+- Lamps (desk, floor, pendant and sconces) dim with a Lamplight slider in the Desk panel. Clicking the desk lamp switches them on or off.
+- Green curtains open and close from the Window panel or by clicking a curtain. Drawn curtains cut the daylight.
+- The writing desk sits close to the armchair and holds a teal armillary, a quill, an hourglass and tea. The Desk panel shows "Continue reading" for the latest story.
+- Reduced motion snaps the curtains and lamps instead of animating them.

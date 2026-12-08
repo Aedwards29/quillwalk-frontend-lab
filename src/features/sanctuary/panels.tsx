@@ -7,6 +7,7 @@ import { adapters } from '../../adapters';
 import { Link } from 'react-router';
 import type { Genre, GenreId, WorkSummary } from '../../adapters/contracts';
 import { BookCover } from '../book/BookCover';
+import { useLibrary } from '../../state/library';
 import '../book/book.css';
 
 const pill = 'min-h-11 rounded-full border px-4 text-sm transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
@@ -44,6 +45,9 @@ export function WindowPanel() {
       <Choice legend="Weather" value={env.weather}
         options={[['clear', 'Clear'], ['cloudy', 'Cloudy'], ['rain', 'Rain'], ['snow', 'Snow'], ['storm', 'Thunderstorm']] as [Weather, string][]}
         onChange={env.setWeather} />
+      <Choice legend="Curtains" value={env.curtains}
+        options={[['open', 'Open'], ['closed', 'Drawn']] as ['open' | 'closed', string][]}
+        onChange={env.setCurtains} />
       {env.weather === 'storm' && (
         <Toggle label="Show distant lightning" checked={env.lightning} onChange={env.setLightning} hint="Off by default. A slow, soft glow, never rapid flashing." />
       )}
@@ -137,7 +141,29 @@ export function BookshelfPanel() {
 }
 
 export function DeskPanel() {
-  return <p className="text-parchment-dim">No story is open yet. When you begin one, it will wait for you here, open at your page.</p>;
+  const story = useLibrary((s) => s.stories[0]);
+  const [title, setTitle] = useState('');
+  useEffect(() => { if (story) void adapters.catalogue.work(story.workId).then((w) => setTitle(w?.title ?? 'Your story')); }, [story]);
+  const { lampLevel, setLampLevel } = useEnvironment();
+  const pct = Math.round(lampLevel * 100);
+  return (
+    <div>
+      {story ? (
+        <div className="rounded-md border border-ember-dim/40 p-3">
+          <p className="text-sm text-parchment-dim">Open on your desk</p>
+          <p className="font-display text-lg text-ember-bright">{title || '\u00a0'}</p>
+          <p className="text-sm text-parchment-dim">as {story.character.name}</p>
+          <Link to={`/read/${story.id}`} className="qw-btn qw-btn--ember mt-3 inline-flex">Continue reading</Link>
+        </div>
+      ) : (
+        <p className="text-parchment-dim">No story is open yet. When you begin one, it will wait for you here, open at your page.</p>
+      )}
+      <label htmlFor="lamp-level" className="mt-5 block text-sm text-parchment-dim">Lamplight: {pct === 0 ? 'off' : `${pct}%`}</label>
+      <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full accent-[#D4A84B]"
+        aria-valuetext={pct === 0 ? 'Lamps off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
+      <p className="mt-1 text-xs text-parchment-dim">You can also click the desk lamp in the room to switch the lamps on or off, and click a curtain to draw it.</p>
+    </div>
+  );
 }
 
 export function MantelPanel() {

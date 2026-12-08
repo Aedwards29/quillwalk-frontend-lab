@@ -1,20 +1,24 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { RoomManifest } from '../rooms';
 import { Hotspot } from './Hotspot';
 import type { Atmosphere } from './atmosphere';
+import { useEnvironment } from '../../../state/environment';
 
 /**
- * The Timeless Reading Nook, built procedurally from primitives (blockout for Milestone 2).
- * No external models or textures are loaded, so there is nothing to license. Final art replaces
- * these meshes object by object; hotspot ids and positions come from the room manifest.
+ * The Timeless Reading Nook, built procedurally from primitives and laid out after the owner's
+ * refined master concept: bookcase left, writing desk centre (close to the armchair), tall window
+ * on the far wall, fireplace and mantel right. No external models are loaded; the only texture is
+ * the Quillwalk quill mark from the brand assets. Final art replaces these meshes object by object.
  */
 const C = {
-  floor: '#4e3220', wall: '#4a3a44', wainscot: '#4e3220', trim: '#5a3a24', ceiling: '#2e2428',
-  oak: '#5b3a22', oakDark: '#3e2716', leather: '#5a2a1e', brass: '#b8913e', stone: '#5c5450',
-  rug: '#5e1f28', rugBorder: '#c49a4a', shade: '#e9cf9a', iron: '#2a2624',
+  floor: '#5a3a22', wall: '#5a3b26', panel: '#4c311f', trim: '#6b4529', ceiling: '#3b271a',
+  oak: '#6a4426', oakDark: '#432a18', leather: '#5a2a1e', brass: '#c49a45', stone: '#6e655e',
+  rug: '#5e1f28', rugBorder: '#c49a4a', shade: '#f0d7a0', curtain: '#1f4a32',
 };
+const H = 3.4; // ceiling height
+const WIN = { x: 0.7, w: 1.8, y0: 0.55, y1: 2.95 }; // window opening in the back wall (z = -3)
 
 const SPINES = ['#3a1f24', '#2f3f5c', '#2d5a27', '#6b4a2b', '#1c1418', '#722F37', '#243a2e', '#4a3524', '#26323a', '#5a3a28', '#2b2238', '#8a6a3a', '#efe6d6'];
 
@@ -29,6 +33,27 @@ function Box({ args, position, color, rough = 0.85, metal = 0, rotation }: {
   );
 }
 
+/** The real Quillwalk quill mark, gilded. Used as the nook's crest. */
+function Crest({ position, rotation, height = 0.32, disc = true }: { position: [number, number, number]; rotation?: [number, number, number]; height?: number; disc?: boolean }) {
+  const tex = useLoader(THREE.TextureLoader, '/brand/quillwalk-icon-on-dark.png');
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const w = height * (91 / 160);
+  return (
+    <group position={position} rotation={rotation}>
+      {disc && (
+        <>
+          <mesh position={[0, 0, -0.012]}><circleGeometry args={[height * 0.68, 48]} /><meshStandardMaterial color={C.oakDark} roughness={0.6} /></mesh>
+          <mesh position={[0, 0, -0.008]}><ringGeometry args={[height * 0.64, height * 0.7, 48]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+        </>
+      )}
+      <mesh>
+        <planeGeometry args={[w, height]} />
+        <meshStandardMaterial map={tex} color="#e8c36a" metalness={0.6} roughness={0.35} transparent alphaTest={0.1} emissive="#3a2508" />
+      </mesh>
+    </group>
+  );
+}
+
 function Books({ x, z0, z1, shelves }: { x: number; z0: number; z1: number; shelves: number[] }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const items = useMemo(() => {
@@ -39,9 +64,9 @@ function Books({ x, z0, z1, shelves }: { x: number; z0: number; z1: number; shel
       let z = z0 + 0.04;
       while (z < z1 - 0.06) {
         const w = 0.03 + rnd() * 0.035;
-        const h = 0.24 + rnd() * 0.12;
+        const h = 0.26 + rnd() * 0.12;
         const d = 0.17 + rnd() * 0.05;
-        if (rnd() < 0.06) { z += 0.08; continue; } // gaps
+        if (rnd() < 0.06) { z += 0.08; continue; } // gaps for future books
         const tilt = rnd() < 0.05 ? 0.25 : 0;
         out.push({ pos: new THREE.Vector3(x, y + h / 2, z + w / 2), scale: new THREE.Vector3(d, h, w), tilt, color: SPINES[Math.floor(rnd() * SPINES.length)]! });
         z += w + 0.004;
@@ -69,33 +94,93 @@ function Books({ x, z0, z1, shelves }: { x: number; z0: number; z1: number; shel
   );
 }
 
+/* ---------- Fire: layered shader flames with a flickering light ---------- */
+const FLAME_FRAG = `
+uniform float time; uniform float seed; varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
+void main(){
+  vec2 uv = vUv; float t = time * 1.6 + seed * 10.0;
+  float n = noise(vec2(uv.x * 4.0 + seed, uv.y * 3.0 - t)) * 0.6 + noise(vec2(uv.x * 9.0, uv.y * 7.0 - t * 1.7)) * 0.4;
+  float width = (1.0 - uv.y) * 0.42 + 0.04;
+  float d = abs(uv.x - 0.5 + (n - 0.5) * 0.25 * uv.y);
+  float shape = smoothstep(width, width * 0.35, d) * smoothstep(1.0, 0.25, uv.y + n * 0.35) * smoothstep(0.0, 0.08, uv.y);
+  vec3 col = mix(vec3(1.0, 0.32, 0.05), vec3(1.0, 0.82, 0.45), smoothstep(0.2, 0.9, shape));
+  gl_FragColor = vec4(col * 1.4, shape);
+}`;
+const PLAIN_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
+
+function Flame({ position, scale, seed, animate }: { position: [number, number, number]; scale: [number, number]; seed: number; animate: boolean }) {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { time: { value: seed }, seed: { value: seed } },
+    vertexShader: PLAIN_VERT, fragmentShader: FLAME_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+  }), [seed]);
+  useFrame((_, dt) => { if (animate) mat.uniforms.time!.value += Math.min(dt, 0.05); });
+  return <mesh position={position} material={mat}><planeGeometry args={scale} /></mesh>;
+}
+
 function Fire({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boolean }) {
   const light = useRef<THREE.PointLight>(null);
-  const glow = useRef<THREE.MeshBasicMaterial>(null);
+  const embers = useRef<THREE.MeshBasicMaterial>(null);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
-    const f = animate ? 0.85 + Math.sin(t * 7.3) * 0.06 + Math.sin(t * 13.1) * 0.05 + Math.sin(t * 2.1) * 0.04 : 1;
-    if (light.current) light.current.intensity = atmosphere.fire * 2.2 * f;
-    if (glow.current) glow.current.opacity = 0.75 * f;
+    const f = animate ? 0.82 + Math.sin(t * 7.3) * 0.07 + Math.sin(t * 13.1) * 0.05 + Math.sin(t * 2.1) * 0.05 : 1;
+    if (light.current) light.current.intensity = atmosphere.fire * 2.6 * f;
+    if (embers.current) embers.current.opacity = 0.7 + (f - 0.8) * 1.2;
   });
+  // Local frame faces +z; rotated so the hearth faces into the room from the right wall.
   return (
-    <group position={[0, 0, -2.78]}>
-      <pointLight ref={light} position={[0, 0.35, 0.35]} color="#ff8a3d" distance={6} decay={1.6} />
-      <mesh position={[0, 0.28, 0.02]}>
-        <planeGeometry args={[0.62, 0.42]} />
-        <meshBasicMaterial ref={glow} color="#ff9a4a" transparent toneMapped={false} />
+    <group position={[2.8, 0, -1.0]} rotation={[0, -Math.PI / 2, 0]}>
+      <pointLight ref={light} position={[0, 0.4, 0.45]} color="#ff8a3d" distance={7} decay={1.5} />
+      <mesh position={[0, 0.1, 0.05]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.55, 0.22]} />
+        <meshBasicMaterial ref={embers} color="#ff5a1a" transparent toneMapped={false} />
       </mesh>
-      {/* logs */}
-      <Box args={[0.5, 0.07, 0.08]} position={[0, 0.1, 0.12]} color="#2a1a10" rotation={[0, 0.2, 0]} />
-      <Box args={[0.45, 0.07, 0.08]} position={[0, 0.15, 0.08]} color="#33200f" rotation={[0, -0.3, 0]} />
+      <Box args={[0.5, 0.07, 0.08]} position={[0, 0.1, 0.1]} color="#2a1a10" rotation={[0, 0.2, 0]} />
+      <Box args={[0.45, 0.07, 0.08]} position={[0, 0.15, 0.05]} color="#33200f" rotation={[0, -0.3, 0]} />
+      <Flame position={[-0.1, 0.33, 0.06]} scale={[0.32, 0.46]} seed={1.3} animate={animate} />
+      <Flame position={[0.09, 0.36, 0.08]} scale={[0.36, 0.52]} seed={4.7} animate={animate} />
+      <Flame position={[0, 0.3, 0.1]} scale={[0.5, 0.4]} seed={8.1} animate={animate} />
     </group>
   );
 }
 
-function Window({ atmosphere }: { atmosphere: Atmosphere }) {
+/* ---------- Window on the far wall, with curtains that open and close ---------- */
+function Curtain({ side, animate }: { side: -1 | 1; animate: boolean }) {
+  const closed = useEnvironment((s) => s.curtains === 'closed');
+  const ref = useRef<THREE.Group>(null);
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, WIN.y1 - WIN.y0 + 0.6, 24, 1);
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + 0.5) * Math.PI * 7) * 0.035);
+    g.computeVertexNormals();
+    g.translate(0.5, 0, 0); // pivot on the outer edge
+    return g;
+  }, []);
+  const open = 0.32; const shut = WIN.w / 2 + 0.3;
+  useFrame((state, dt) => {
+    const g = ref.current; if (!g) return;
+    const target = closed ? shut : open;
+    const k = animate ? 1 - Math.exp(-dt * 4) : 1;
+    g.scale.x += (target - g.scale.x) * k;
+    if (Math.abs(target - g.scale.x) > 0.002) state.invalidate();
+  });
+  const toggle = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); useEnvironment.getState().setCurtains(closed ? 'open' : 'closed'); };
+  const edge = WIN.x + side * (WIN.w / 2 + 0.3);
+  return (
+    <group ref={ref} position={[edge, (WIN.y0 + WIN.y1) / 2 + 0.15, -2.79]} scale={[closed ? shut : open, 1, 1]} rotation={[0, side === 1 ? Math.PI : 0, 0]}>
+      <mesh geometry={geo} onClick={toggle} name="curtain">
+        <meshStandardMaterial color={C.curtain} roughness={0.9} side={THREE.DoubleSide} />
+      </mesh>
+    </group>
+  );
+}
+
+function Window({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boolean }) {
   const sky = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, flash: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    vertexShader: PLAIN_VERT,
     fragmentShader: 'uniform vec3 top; uniform vec3 bottom; uniform float flash; varying vec2 vUv; void main(){ vec3 c = mix(bottom, top, smoothstep(0.0, 1.0, vUv.y)); gl_FragColor = vec4(c + flash, 1.0); }',
     toneMapped: false,
   }), []);
@@ -103,164 +188,239 @@ function Window({ atmosphere }: { atmosphere: Atmosphere }) {
     sky.uniforms.top!.value.set(atmosphere.skyTop);
     sky.uniforms.bottom!.value.set(atmosphere.skyBottom);
   }, [sky, atmosphere]);
-
-  // Right wall at x = 3 with an opening centred at z = -0.6, y = 1.6 (1.2 wide, 1.8 tall).
+  const cy = (WIN.y0 + WIN.y1) / 2; const wh = WIN.y1 - WIN.y0;
+  const hill = new THREE.Color(atmosphere.skyBottom).multiplyScalar(0.32);
+  const far = new THREE.Color(atmosphere.skyBottom).multiplyScalar(0.5);
+  const river = new THREE.Color(atmosphere.skyTop).lerp(new THREE.Color(atmosphere.skyBottom), 0.5).multiplyScalar(0.7);
   return (
     <group>
-      <mesh position={[3.6, 1.6, -0.6]} rotation={[0, -Math.PI / 2, 0]} name="sky" material={sky}>
-        <planeGeometry args={[4, 3.4]} />
-      </mesh>
-      {/* distant hills silhouette */}
-      <mesh position={[3.55, 0.95, -0.6]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[4, 0.7]} />
-        <meshBasicMaterial color={new THREE.Color(atmosphere.skyBottom).multiplyScalar(0.35)} toneMapped={false} />
-      </mesh>
-      {/* frame + mullions */}
-      <Box args={[0.08, 0.06, 1.3]} position={[3, 0.68, -0.6]} color={C.trim} />
-      <Box args={[0.08, 0.06, 1.3]} position={[3, 2.52, -0.6]} color={C.trim} />
-      <Box args={[0.08, 1.9, 0.06]} position={[3, 1.6, -1.23]} color={C.trim} />
-      <Box args={[0.08, 1.9, 0.06]} position={[3, 1.6, 0.03]} color={C.trim} />
-      <Box args={[0.05, 1.8, 0.03]} position={[3, 1.6, -0.6]} color={C.oakDark} />
-      <Box args={[0.05, 0.03, 1.2]} position={[3, 1.75, -0.6]} color={C.oakDark} />
-      {/* sill */}
-      <Box args={[0.3, 0.05, 1.4]} position={[2.9, 0.66, -0.6]} color={C.oak} />
-      {/* glass */}
-      <mesh position={[3.01, 1.6, -0.6]} rotation={[0, -Math.PI / 2, 0]}>
-        <planeGeometry args={[1.2, 1.8]} />
-        <meshPhysicalMaterial color="#a8c4d8" transparent opacity={0.12} roughness={0.05} transmission={0} />
-      </mesh>
-      {/* curtains */}
-      <Box args={[0.06, 2.3, 0.35]} position={[2.94, 1.45, -1.45]} color="#4a1d24" />
-      <Box args={[0.06, 2.3, 0.35]} position={[2.94, 1.45, 0.25]} color="#4a1d24" />
+      <mesh position={[WIN.x, cy + 0.3, -4.2]} name="sky" material={sky}><planeGeometry args={[6, 4.4]} /></mesh>
+      {/* distant hills, a river and a far castle silhouette */}
+      <mesh position={[WIN.x - 0.6, 1.05, -4.0]}><circleGeometry args={[1.4, 32, 0, Math.PI]} /><meshBasicMaterial color={far} toneMapped={false} /></mesh>
+      <mesh position={[WIN.x + 1.1, 0.95, -3.95]}><circleGeometry args={[1.2, 32, 0, Math.PI]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
+      <mesh position={[WIN.x + 0.35, 1.35, -3.98]}><planeGeometry args={[0.08, 0.22]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
+      <mesh position={[WIN.x + 0.35, 1.5, -3.98]}><coneGeometry args={[0.06, 0.1, 4]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
+      <mesh position={[WIN.x, 0.62, -3.6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 1.2]} /><meshBasicMaterial color={river} toneMapped={false} /></mesh>
+      {/* frame, arch and mullions */}
+      <Box args={[WIN.w + 0.16, 0.08, 0.14]} position={[WIN.x, WIN.y0, -2.95]} color={C.trim} />
+      <Box args={[0.08, wh, 0.14]} position={[WIN.x - WIN.w / 2, cy, -2.95]} color={C.trim} />
+      <Box args={[0.08, wh, 0.14]} position={[WIN.x + WIN.w / 2, cy, -2.95]} color={C.trim} />
+      <mesh position={[WIN.x, WIN.y1, -2.95]}><torusGeometry args={[WIN.w / 2, 0.045, 8, 40, Math.PI]} /><meshStandardMaterial color={C.trim} /></mesh>
+      <Box args={[0.04, wh + 0.85, 0.04]} position={[WIN.x, cy + 0.42, -2.96]} color={C.oakDark} />
+      {[0.35, 0.55, 0.75, 1.0].map((f) => <Box key={f} args={[WIN.w, 0.035, 0.04]} position={[WIN.x, WIN.y0 + wh * f, -2.96]} color={C.oakDark} />)}
+      <Box args={[WIN.w + 0.3, 0.06, 0.3]} position={[WIN.x, WIN.y0 - 0.02, -2.86]} color={C.oak} />
+      {/* curtain rod and the two green curtains (click a curtain to draw it) */}
+      <mesh position={[WIN.x, WIN.y1 + 0.55, -2.79]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.018, 0.018, WIN.w + 0.9, 10]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+      <Curtain side={-1} animate={animate} />
+      <Curtain side={1} animate={animate} />
+    </group>
+  );
+}
+
+/* ---------- Lamps: dimmable; the desk lamp switches them on or off when clicked ---------- */
+function Lamps({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boolean }) {
+  const level = useEnvironment((s) => s.lampLevel);
+  const cur = useRef(level);
+  const desk = useRef<THREE.PointLight>(null);
+  const floor = useRef<THREE.PointLight>(null);
+  const pendant = useRef<THREE.PointLight>(null);
+  const sconces = useRef<THREE.PointLight>(null);
+  const shades = useRef<THREE.MeshStandardMaterial[]>([]);
+  useFrame((state, dt) => {
+    cur.current += (level - cur.current) * (animate ? 1 - Math.exp(-dt * 6) : 1);
+    const l = cur.current; const base = atmosphere.lamp;
+    if (desk.current) desk.current.intensity = base * 2.0 * l;
+    if (floor.current) floor.current.intensity = base * 2.2 * l;
+    if (pendant.current) pendant.current.intensity = (0.5 + base * 0.6) * l;
+    if (sconces.current) sconces.current.intensity = base * 1.2 * l;
+    shades.current.forEach((m) => { m.emissiveIntensity = 0.05 + base * 0.7 * l; });
+    if (Math.abs(level - cur.current) > 0.003) state.invalidate();
+  });
+  const shade = (i: number) => (m: THREE.MeshStandardMaterial | null) => { if (m) shades.current[i] = m; };
+  const toggle = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); useEnvironment.getState().toggleLamps(); };
+  return (
+    <group>
+      <group position={[-0.62, 0.8, -0.1]} onClick={toggle} name="desk-lamp">
+        <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.07, 0.08, 0.03, 20]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.012, 0.012, 0.36, 8]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.4, 0]}><coneGeometry args={[0.11, 0.12, 24, 1, true]} /><meshStandardMaterial ref={shade(0)} color={C.shade} emissive={C.shade} side={THREE.DoubleSide} /></mesh>
+        <pointLight ref={desk} position={[0, 0.32, 0]} color="#ffd08a" distance={5} decay={1.4} />
+      </group>
+      <group position={[-1.25, 0, 1.15]}>
+        <mesh position={[0, 0.78, 0]}><cylinderGeometry args={[0.015, 0.015, 1.56, 8]} /><meshStandardMaterial color={C.brass} metalness={0.8} roughness={0.4} /></mesh>
+        <mesh position={[0, 1.6, 0]}><coneGeometry args={[0.22, 0.25, 24, 1, true]} /><meshStandardMaterial ref={shade(1)} color={C.shade} emissive={C.shade} side={THREE.DoubleSide} /></mesh>
+        <pointLight ref={floor} position={[0, 1.5, 0]} color="#ffd08a" distance={9} decay={1.3} />
+      </group>
+      <group position={[0, H - 0.75, -0.6]}>
+        <mesh position={[0, 0.38, 0]}><cylinderGeometry args={[0.006, 0.006, 0.7, 6]} /><meshStandardMaterial color={C.brass} metalness={0.8} /></mesh>
+        <mesh><sphereGeometry args={[0.16, 24, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]} /><meshStandardMaterial ref={shade(2)} color="#f4e2b8" emissive="#f4d39a" side={THREE.DoubleSide} /></mesh>
+        <pointLight ref={pendant} position={[0, -0.1, 0]} color="#f1c98a" distance={8} decay={1.3} />
+      </group>
+      {[-2.4, -1.1].map((x, i) => (
+        <group key={x} position={[x, 1.95, -2.9]}>
+          <Box args={[0.06, 0.12, 0.04]} position={[0, 0, 0]} color={C.brass} metal={0.8} rough={0.3} />
+          <mesh position={[0, 0.1, 0.08]}><coneGeometry args={[0.06, 0.1, 16, 1, true]} /><meshStandardMaterial ref={shade(3 + i)} color={C.shade} emissive={C.shade} side={THREE.DoubleSide} /></mesh>
+        </group>
+      ))}
+      <pointLight ref={sconces} position={[-1.75, 2.0, -2.6]} color="#ffcf87" distance={4} decay={1.5} />
     </group>
   );
 }
 
 export function Room({ room, atmosphere, animate }: { room: RoomManifest; atmosphere: Atmosphere; animate: boolean }) {
   const hs = Object.fromEntries(room.hotspots.map((h) => [h.id, h]));
-  const lamp = useRef<THREE.PointLight>(null);
+  const wl = WIN.x - WIN.w / 2; const wr = WIN.x + WIN.w / 2;
+  const top = WIN.y1 + 0.9;
 
   return (
     <group>
-      {/* Shell: floor, ceiling, walls (right wall built around the window opening) */}
-      <Box args={[6.2, 0.05, 6]} position={[0, -0.025, -0.4]} color={C.floor} rough={0.7} />
-      <Box args={[6.2, 0.05, 6]} position={[0, 3, -0.4]} color={C.ceiling} />
-      <Box args={[6.2, 3, 0.1]} position={[0, 1.5, -3]} color={C.wall} />
-      <Box args={[0.1, 3, 6]} position={[-3.05, 1.5, -0.4]} color={C.wall} />
-      <Box args={[0.1, 0.65, 6]} position={[3.05, 0.325, -0.4]} color={C.wall} />
-      <Box args={[0.1, 0.45, 6]} position={[3.05, 2.775, -0.4]} color={C.wall} />
-      <Box args={[0.1, 1.9, 1.8]} position={[3.05, 1.6, -2.1]} color={C.wall} />
-      <Box args={[0.1, 1.9, 2.4]} position={[3.05, 1.6, 1.4]} color={C.wall} />
-      {/* wainscot and beams */}
-      <Box args={[6.1, 0.9, 0.04]} position={[0, 0.45, -2.94]} color={C.wainscot} />
-      {[-1.6, 0, 1.6].map((z) => <Box key={z} args={[6.2, 0.18, 0.2]} position={[0, 2.9, z - 0.8]} color={C.oakDark} />)}
+      {/* Shell: floor, coffered ceiling, walls (back wall built around the window opening) */}
+      <Box args={[6.2, 0.05, 6]} position={[0, -0.025, -0.4]} color={C.floor} rough={0.55} />
+      <Box args={[6.2, 0.05, 6]} position={[0, H, -0.4]} color={C.ceiling} />
+      {[-2.2, -1.1, 0, 1.1, 2.2].map((x) => <Box key={`cx${x}`} args={[0.12, 0.14, 6]} position={[x, H - 0.08, -0.4]} color={C.oakDark} />)}
+      {[-2.6, -1.4, -0.2, 1.0, 2.2].map((z) => <Box key={`cz${z}`} args={[6.2, 0.14, 0.12]} position={[0, H - 0.08, z]} color={C.oakDark} />)}
+      <Box args={[wl + 3.05, H, 0.1]} position={[(wl - 3.05) / 2, H / 2, -3]} color={C.wall} />
+      <Box args={[3.05 - wr, H, 0.1]} position={[(wr + 3.05) / 2, H / 2, -3]} color={C.wall} />
+      <Box args={[WIN.w, WIN.y0, 0.1]} position={[WIN.x, WIN.y0 / 2, -3]} color={C.wall} />
+      <Box args={[WIN.w, H - top, 0.1]} position={[WIN.x, (H + top) / 2, -3]} color={C.wall} />
+      {/* arch spandrels close the opening above the round head */}
+      {[-1, 1].map((s) => <Box key={s} args={[0.45, 0.9, 0.1]} position={[WIN.x + s * (WIN.w / 2 - 0.2), WIN.y1 + 0.45 + 0.25, -3]} color={C.wall} rotation={[0, 0, s * 0.55]} />)}
+      <Box args={[0.1, H, 6]} position={[-3.05, H / 2, -0.4]} color={C.wall} />
+      <Box args={[0.1, H, 6]} position={[3.05, H / 2, -0.4]} color={C.wall} />
+      {/* wainscot panelling */}
+      <Box args={[wl + 3.0, 0.95, 0.04]} position={[(wl - 3.0) / 2, 0.475, -2.94]} color={C.panel} />
+      <Box args={[3.0 - wr, 0.95, 0.04]} position={[(wr + 3.0) / 2, 0.475, -2.94]} color={C.panel} />
+      <Box args={[0.04, 0.95, 6]} position={[2.98, 0.475, -0.4]} color={C.panel} />
+      <Box args={[6.1, 0.06, 0.06]} position={[0, 0.98, -2.92]} color={C.trim} />
       {/* rug */}
-      <mesh position={[0, 0.006, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[3.2, 2.2]} />
-        <meshStandardMaterial color={C.rug} roughness={1} />
-      </mesh>
-      <mesh position={[0, 0.005, -0.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[3.4, 2.4]} />
-        <meshStandardMaterial color={C.rugBorder} roughness={1} />
-      </mesh>
+      <mesh position={[0, 0.006, -0.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.4, 2.6]} /><meshStandardMaterial color={C.rug} roughness={1} /></mesh>
+      <mesh position={[0, 0.005, -0.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.6, 2.8]} /><meshStandardMaterial color={C.rugBorder} roughness={1} /></mesh>
 
-      {/* Bookshelf (left wall) */}
+      {/* Bookcase (left wall), floor to near ceiling, with a library ladder */}
       <Hotspot def={hs.bookshelf!}>
         <group>
-          <Box args={[0.36, 2.7, 2.7]} position={[-2.86, 1.35, -0.9]} color={C.oakDark} />
-          {[0.12, 0.62, 1.12, 1.62, 2.12, 2.62].map((y) => <Box key={y} args={[0.38, 0.04, 2.6]} position={[-2.7, y, -0.9]} color={C.oak} />)}
-          {[-2.22, -0.9, 0.42].map((z) => <Box key={z} args={[0.38, 2.7, 0.05]} position={[-2.7, 1.35, z]} color={C.oak} />)}
-          <Books x={-2.72} z0={-2.2} z1={0.4} shelves={[0.14, 0.64, 1.14, 1.64, 2.14]} />
+          <Box args={[0.4, 3.0, 3.3]} position={[-2.88, 1.5, -1.1]} color={C.oakDark} />
+          {[0.12, 0.62, 1.12, 1.62, 2.12, 2.62, 2.98].map((y) => <Box key={y} args={[0.42, 0.04, 3.2]} position={[-2.7, y, -1.1]} color={C.oak} />)}
+          {[-2.7, -1.63, -0.56, 0.5].map((z) => <Box key={z} args={[0.42, 3.0, 0.05]} position={[-2.7, 1.5, z]} color={C.oak} />)}
+          <Books x={-2.72} z0={-2.68} z1={0.48} shelves={[0.14, 0.64, 1.14, 1.64, 2.14, 2.64]} />
+          <group position={[-2.35, 1.4, -0.2]} rotation={[0, 0, -0.18]}>
+            {[-0.18, 0.18].map((z) => <Box key={z} args={[0.04, 2.9, 0.04]} position={[0, 0, z]} color={C.oak} />)}
+            {Array.from({ length: 9 }, (_, i) => <Box key={i} args={[0.03, 0.03, 0.36]} position={[0, -1.3 + i * 0.32, 0]} color={C.oak} />)}
+          </group>
         </group>
       </Hotspot>
 
-      {/* Fireplace and mantel (back wall) */}
-      <group position={[0, 0, -2.9]}>
-        <Box args={[1.6, 1.15, 0.25]} position={[0, 0.575, 0.05]} color={C.stone} rough={0.95} />
-        <Box args={[0.75, 0.6, 0.3]} position={[0, 0.3, 0.06]} color="#120c0a" />
+      {/* Decorated interior door (back wall, left) bearing the quill crest */}
+      <group position={[-1.75, 0, -2.93]}>
+        <Box args={[1.1, 2.4, 0.06]} position={[0, 1.2, 0]} color={C.trim} />
+        <Box args={[0.92, 2.25, 0.05]} position={[0, 1.13, 0.03]} color="#5b3a21" />
+        <Box args={[0.7, 0.75, 0.02]} position={[0, 0.55, 0.06]} color={C.panel} />
+        <Box args={[0.7, 0.95, 0.02]} position={[0, 1.55, 0.06]} color={C.panel} />
+        <mesh position={[0.36, 1.1, 0.08]}><sphereGeometry args={[0.03, 12, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.25} /></mesh>
+        <Crest position={[0, 1.6, 0.075]} height={0.34} />
+      </group>
+
+      {/* Gramophone on a cabinet against the back wall */}
+      <Hotspot def={hs.gramophone!}>
+        <group position={[-0.8, 0, -2.72]}>
+          <Box args={[0.62, 0.72, 0.4]} position={[0, 0.36, 0]} color={C.oak} rough={0.6} />
+          <Box args={[0.66, 0.04, 0.44]} position={[0, 0.74, 0]} color={C.oakDark} />
+          <Box args={[0.32, 0.12, 0.32]} position={[0, 0.82, 0]} color={C.oakDark} />
+          <mesh position={[0, 0.885, 0]}><cylinderGeometry args={[0.12, 0.12, 0.01, 24]} /><meshStandardMaterial color="#111" roughness={0.3} /></mesh>
+          <mesh position={[0.05, 1.18, -0.05]} rotation={[0.45, 0, -0.3]}><coneGeometry args={[0.14, 0.3, 24, 1, true]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} side={THREE.DoubleSide} /></mesh>
+          <mesh position={[-0.22, 0.86, 0.1]}><sphereGeometry args={[0.07, 12, 12]} /><meshStandardMaterial color="#2d5a27" roughness={0.9} /></mesh>
+        </group>
+      </Hotspot>
+
+      {/* Window (back wall) */}
+      <Hotspot def={hs.window!}>
+        <Window atmosphere={atmosphere} animate={animate} />
+      </Hotspot>
+
+      {/* Fireplace and chimney breast (right wall) with the Quillwalk crest */}
+      <group position={[2.92, 0, -1.0]}>
+        <Box args={[0.3, 1.15, 1.7]} position={[0, 0.575, 0]} color={C.stone} rough={0.95} />
+        <Box args={[0.32, 0.62, 0.8]} position={[-0.02, 0.31, 0]} color="#120c0a" />
+        <Box args={[0.6, 0.04, 1.9]} position={[-0.2, 0.02, 0]} color={C.stone} rough={0.9} />
+        <Box args={[0.12, 2.0, 1.4]} position={[0.05, 2.25, 0]} color={C.panel} />
+        <Crest position={[-0.02, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} height={0.46} />
       </group>
       <Fire atmosphere={atmosphere} animate={animate} />
       <Hotspot def={hs.mantel!}>
-        <group>
-          <Box args={[1.9, 0.07, 0.36]} position={[0, 1.2, -2.78]} color={C.oak} />
-          {/* clock */}
-          <group position={[0, 1.38, -2.78]}>
+        <group position={[2.74, 0, -1.0]}>
+          <Box args={[0.38, 0.07, 2.0]} position={[0, 1.2, 0]} color={C.oak} />
+          <group position={[0.02, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]}>
             <Box args={[0.22, 0.3, 0.1]} position={[0, 0, 0]} color={C.oakDark} />
             <mesh position={[0, 0.03, 0.055]}><circleGeometry args={[0.075, 32]} /><meshStandardMaterial color="#efe4cb" /></mesh>
             <mesh position={[0, 0.03, 0.058]}><ringGeometry args={[0.072, 0.082, 32]} /><meshStandardMaterial color={C.brass} metalness={0.8} roughness={0.35} /></mesh>
           </group>
-          {/* campaign medals (decorative heirlooms, not achievements) */}
-          {[-0.62, -0.5].map((x, i) => (
-            <group key={x} position={[x, 1.3, -2.68]}>
+          {/* campaign medals and a ship model: decorative heirlooms, not achievements */}
+          {[-0.85, -0.75].map((z, i) => (
+            <group key={z} position={[0.12, 1.42, z]} rotation={[0, -Math.PI / 2, 0]}>
               <Box args={[0.04, 0.09, 0.005]} position={[0, 0.05, 0]} color={i ? '#2f3f5c' : '#722F37'} />
               <mesh position={[0, -0.02, 0.004]}><circleGeometry args={[0.028, 24]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
             </group>
           ))}
-          {/* candles */}
-          {[-0.82, 0.82].map((x) => (
-            <group key={x} position={[x, 1.24, -2.78]}>
+          <group position={[0, 1.3, 0.62]}>
+            <Box args={[0.08, 0.06, 0.3]} position={[0, 0, 0]} color={C.oakDark} />
+            <Box args={[0.01, 0.2, 0.12]} position={[0, 0.13, 0.03]} color="#efe4cb" />
+          </group>
+          {[-0.95, 0.95].map((z) => (
+            <group key={z} position={[0, 1.24, z]}>
               <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.03, 0.035, 0.12, 12]} /><meshStandardMaterial color={C.brass} metalness={0.7} roughness={0.4} /></mesh>
               <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.018, 0.018, 0.16, 12]} /><meshStandardMaterial color="#efe4cb" /></mesh>
               <mesh position={[0, 0.3, 0]}><sphereGeometry args={[0.014, 8, 8]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
             </group>
           ))}
-          {/* restrained futuristic device: a small brass orrery with a faint teal core */}
-          <group position={[0.55, 1.33, -2.76]}>
-            <mesh><sphereGeometry args={[0.035, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={0.8} /></mesh>
-            <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.075, 0.004, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-            <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.095, 0.004, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-            <Box args={[0.08, 0.04, 0.08]} position={[0, -0.1, 0]} color={C.oakDark} />
+        </group>
+      </Hotspot>
+      {/* ceremonial spear and shield on the right wall */}
+      <group position={[2.96, 2.0, 0.55]} rotation={[-0.35, 0, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.014, 0.014, 1.5, 10]} /><meshStandardMaterial color={C.oakDark} /></mesh>
+        <mesh position={[0, 0, -0.82]} rotation={[-Math.PI / 2, 0, 0]}><coneGeometry args={[0.035, 0.18, 4]} /><meshStandardMaterial color="#9a9a9e" metalness={0.85} roughness={0.35} /></mesh>
+      </group>
+      <mesh position={[2.97, 1.7, 0.2]} rotation={[0, -Math.PI / 2, 0]}><circleGeometry args={[0.16, 6]} /><meshStandardMaterial color="#8a8c90" metalness={0.8} roughness={0.35} /></mesh>
+
+      {/* Writing desk, close to the armchair, with the current book */}
+      <Hotspot def={hs.desk!}>
+        <group position={[0, 0, 0.05]}>
+          <Box args={[1.6, 0.06, 0.8]} position={[0, 0.77, 0]} color={C.oak} rough={0.5} />
+          <Box args={[0.42, 0.7, 0.72]} position={[-0.58, 0.37, 0]} color={C.oakDark} />
+          <Box args={[0.42, 0.7, 0.72]} position={[0.58, 0.37, 0]} color={C.oakDark} />
+          {[0.15, 0.37, 0.59].flatMap((y) => [-0.58, 0.58].map((x) => (
+            <mesh key={`${x}${y}`} position={[x, y, 0.37]}><boxGeometry args={[0.08, 0.015, 0.015]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+          )))}
+          <group position={[0.05, 0.81, 0.02]} rotation={[0, 0.18, 0]}>
+            <Box args={[0.26, 0.045, 0.34]} position={[0, 0, 0]} color="#5a2e22" />
+            <Box args={[0.25, 0.035, 0.33]} position={[0.004, 0, 0]} color="#efe4cb" />
+            <Crest position={[0, 0.024, 0]} rotation={[-Math.PI / 2, 0, 0]} height={0.16} disc={false} />
+          </group>
+          <mesh position={[0.38, 0.84, -0.12]}><cylinderGeometry args={[0.035, 0.04, 0.07, 14]} /><meshStandardMaterial color="#1c1418" roughness={0.2} /></mesh>
+          <mesh position={[0.4, 0.98, -0.12]} rotation={[0, 0, -0.35]}><coneGeometry args={[0.012, 0.26, 6]} /><meshStandardMaterial color="#efe6d6" roughness={0.8} /></mesh>
+          <group position={[0.62, 0.8, 0.1]}>
+            <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.04, 0.008, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
+            <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.008, 0.04, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
+          </group>
+          <mesh position={[-0.3, 0.83, 0.15]}><cylinderGeometry args={[0.04, 0.032, 0.06, 16]} /><meshStandardMaterial color="#e9e2d2" roughness={0.4} /></mesh>
+          {/* restrained futuristic device: a brass armillary with a teal core */}
+          <group position={[0.35, 1.0, -0.22]}>
+            <mesh><sphereGeometry args={[0.05, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={1.1} /></mesh>
+            <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.1, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+            <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.125, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+            <mesh position={[0, -0.17, 0]}><cylinderGeometry args={[0.012, 0.05, 0.1, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
           </group>
         </group>
       </Hotspot>
-      {/* ceremonial spear above the mantel */}
-      <group position={[0, 2.05, -2.92]} rotation={[0, 0, -0.32]}>
-        <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.014, 0.014, 1.7, 10]} /><meshStandardMaterial color={C.oakDark} /></mesh>
-        <mesh position={[0.92, 0, 0]} rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.035, 0.18, 4]} /><meshStandardMaterial color="#9a9a9e" metalness={0.85} roughness={0.35} /></mesh>
-      </group>
 
-      {/* Window (right wall) */}
-      <Hotspot def={hs.window!}>
-        <Window atmosphere={atmosphere} />
-      </Hotspot>
+      <Lamps atmosphere={atmosphere} animate={animate} />
 
-      {/* Desk / low table with the current book */}
-      <Hotspot def={hs.desk!}>
-        <group position={[0.35, 0, -0.1]}>
-          <Box args={[1.1, 0.06, 0.62]} position={[0, 0.5, 0]} color={C.oak} rough={0.6} />
-          {[[-0.48, -0.25], [0.48, -0.25], [-0.48, 0.25], [0.48, 0.25]].map(([x, z]) => (
-            <Box key={`${x}${z}`} args={[0.05, 0.47, 0.05]} position={[x!, 0.235, z!]} color={C.oakDark} />
-          ))}
-          <Box args={[0.24, 0.045, 0.32]} position={[0.1, 0.555, 0.02]} color="#1c1418" rotation={[0, 0.25, 0]} />
-          <Box args={[0.235, 0.03, 0.31]} position={[0.1, 0.556, 0.02]} color="#efe4cb" rotation={[0, 0.25, 0]} />
-          <mesh position={[-0.3, 0.6, 0.05]}><cylinderGeometry args={[0.04, 0.035, 0.1, 16]} /><meshStandardMaterial color="#e9e2d2" roughness={0.4} /></mesh>
-        </group>
-      </Hotspot>
-
-      {/* Gramophone on a side table (right) */}
-      <Hotspot def={hs.gramophone!}>
-        <group position={[2.15, 0, 0.6]}>
-          <mesh position={[0, 0.3, 0]}><cylinderGeometry args={[0.28, 0.28, 0.04, 24]} /><meshStandardMaterial color={C.oak} /></mesh>
-          <mesh position={[0, 0.15, 0]}><cylinderGeometry args={[0.03, 0.05, 0.3, 12]} /><meshStandardMaterial color={C.oakDark} /></mesh>
-          <Box args={[0.3, 0.12, 0.3]} position={[0, 0.38, 0]} color={C.oakDark} />
-          <mesh position={[0, 0.445, 0]}><cylinderGeometry args={[0.12, 0.12, 0.01, 24]} /><meshStandardMaterial color="#111" roughness={0.3} /></mesh>
-          <mesh position={[-0.05, 0.75, -0.1]} rotation={[0.5, 0, 0.35]}><coneGeometry args={[0.2, 0.42, 24, 1, true]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} side={THREE.DoubleSide} /></mesh>
-        </group>
-      </Hotspot>
-
-      {/* Reading lamp beside the armchair */}
-      <group position={[-1.2, 0, 1.0]}>
-        <mesh position={[0, 0.75, 0]}><cylinderGeometry args={[0.015, 0.015, 1.5, 8]} /><meshStandardMaterial color={C.brass} metalness={0.8} roughness={0.4} /></mesh>
-        <mesh position={[0, 1.55, 0]}><coneGeometry args={[0.22, 0.25, 24, 1, true]} /><meshStandardMaterial color={C.shade} emissive={C.shade} emissiveIntensity={atmosphere.lamp * 0.6} side={THREE.DoubleSide} /></mesh>
-        <pointLight ref={lamp} position={[0, 1.45, 0]} intensity={atmosphere.lamp * 3.2} color="#ffd08a" distance={9} decay={1.3} />
-      </group>
-
-      {/* Armchair arms in the foreground: the reader is seated */}
+      {/* Armchair arms and a burgundy throw in the foreground: the reader is seated */}
       <Box args={[0.22, 0.2, 0.9]} position={[-0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
       <Box args={[0.22, 0.2, 0.9]} position={[0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
       {[-0.62, 0.62].map((x) => (
         <mesh key={x} position={[x, 0.83, 1.3]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.11, 0.11, 0.22, 16]} /><meshStandardMaterial color={C.leather} roughness={0.55} /></mesh>
       ))}
+      <Box args={[0.05, 0.3, 0.5]} position={[-0.74, 0.7, 1.5]} color="#6a1e26" rough={1} rotation={[0, 0, 0.12]} />
 
       {/* Reserved trophy anchors (empty in the prototype) */}
       {room.trophyAnchors.map((p, i) => <group key={i} position={p} name={`trophy-anchor-${i}`} />)}
