@@ -113,3 +113,14 @@ For the layered rebuild (spec: project files `room-rebuild/ASSET_SPEC.md`). Ever
 | frames/window-*.png | 01a25751-c7d3-70b7-be89-25e9c2ac8186 | 9 |
 | frames/mantel-*.png | 01a25751-cc88-70cb-a146-41fd22f3734b | 9 |
 | frames/blotter-*.png | 01a25751-d138-73e2-9a53-f31784cdbf81 | 9 |
+
+#### Additions for the layered room (2026-12-08)
+- `public/models/room/gramophone.glb`: the PR 10 gramophone (4K re-texture), simplified to 13.9k triangles. No new credits.
+- `public/models/room/fire-grate.glb`: a new cast-iron grate with oak logs, 14.3k triangles.
+- `public/art/room/velvet-green.webp` (1024, tileable): made tileable locally with a wrap crossfade and lighting flattening.
+
+| Asset | Task id | Credits |
+|---|---|---|
+| fire-grate preview | 01a25761-ac45-746e-89ed-d583f291c08d | 20 |
+| fire-grate refine 4K PBR | 01a25762-7e55-75e9-adab-7bee2dc868b8 | 10 |
+| velvet-green texture (text-to-image, gpt-image-2) | 01a25761-b86c-7789-b868-ec27c2ee1137 | 9 |
