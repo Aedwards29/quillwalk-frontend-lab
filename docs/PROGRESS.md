@@ -172,6 +172,6 @@
 
 ## 2026-12-08 (late): one room, one entrance (PR 13)
 - The layered room is now the room everyone lands in (`room: 'layered'`, stored settings migrate at v3). The 3D room and the flat painting stay in Comfort as "Earlier 3D room" and "Earlier painting".
-- New entrance: it plays over the live room on the same page (`/enter` renders `NookPage entering`, so the room is not remounted when you reach `/nook`). The hall (`entrance-hall.webp`, the closed-door art with the arched doorway cut to alpha) opens onto the real room; the camera pushes through, walks on (dolly with matched zoom so the plate's edges never show) and sits; the armchairs and the room controls arrive with the seat. Skip with the button, Esc or S; reduced motion is a 300 ms fade.
+- New entrance: it plays over the live room on the same page (`/enter` renders `NookPage entering`, so the room is not remounted when you reach `/nook`). The hall (`entrance-hall.webp`, the closed-door art with the arched doorway cut to alpha) opens onto the real room; the camera pushes through, walks on (dolly with matched zoom so the plate's edges never show) and sits; the armchairs and the room controls arrive with the seat. Skip with the button, Esc or S; reduced motion goes straight to the seat with a fade.
 - Window menu: the menu's parts are panes of old glass in wooden muntins, with the view outside behind them.
 - Full e2e (130) and unit tests pass; checked in browser emulation at 3954×1281, 1600×900 and 390×844.

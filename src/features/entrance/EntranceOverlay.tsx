@@ -5,7 +5,8 @@ import './entrance.css';
 /** What the entrance drives in the room underneath: the room camera's walk and its seat. */
 export interface IntroPose { walk: number; stand: number; active: boolean }
 
-const REDUCED_MS = 300;
+// Reduced motion: straight to the seat; the room controls fade in (the only movement is that fade).
+const REDUCED_MS = 0;
 /** Hard ceiling: the reader can never be stuck in the entrance. */
 const WATCHDOG_MS = DURATION * 1000 + 2500;
 
