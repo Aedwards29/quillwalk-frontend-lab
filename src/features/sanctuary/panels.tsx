@@ -221,6 +221,7 @@ export function JournalPanel() {
   const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <div className="space-y-5">
+      <button type="button" className="qw-btn qw-btn--brass min-h-11" onClick={() => window.dispatchEvent(new Event('qw:journal-book'))}>Open the journal book</button>
       <section aria-labelledby="journal-saved">
         <h3 id="journal-saved" className="font-display text-lg text-ember-bright">Saved stories</h3>
         {stories.length ? (

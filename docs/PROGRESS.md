@@ -139,3 +139,8 @@
 - The entrance is shorter (3.4 s) and never cuts to black. The push runs straight through the doorway, and the nook painting dissolves in at the same framing.
 - While the doors open, the illustrated room's code and art are fetched, so the nook appears with no loading pause.
 - The nook then carries on the same move: you walk towards the desk, stop, and the eye dips as you sit and settle into the chair's view (2.6 s). The brushstroke reveal from black is gone.
+
+### The desk journal as a real book (Book of Qbject, MIT)
+- Choosing the journal opens a 3D book built on the flipbook code from Qbject/the-book-of-qbject (MIT). The licence is kept in `src/features/journal/flipbook/NOTICE.md` and listed in LICENSES.md. None of its images or videos are used: our pages are drawn on canvases.
+- The opening is our own, taking the Magical Book page (sindakhenine.com) only as visual reference. The journal rests asleep on the desk, stirs and lifts towards you as you come near (on touch it wakes by itself), and when opened the cover lifts with light spilling from the pages and gold motes rising.
+- Turn the pages by dragging, with the arrow keys, or with the Back and Next buttons. Phones show one page at a time. "Read as a list" shows the accessible list view, and Esc or "Return to my chair" closes the book.

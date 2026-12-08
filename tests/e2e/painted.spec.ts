@@ -26,6 +26,15 @@ test.describe('in the illustrated room', () => {
     await enterNook(page);
     await roomMenu(page).getByRole('button', { name: 'Desk' }).click();
     await page.getByRole('button', { name: 'Open my journal' }).click();
+    // It opens as a real book first: asleep, then opened, then turned, then read as a list.
+    const book = page.getByRole('dialog', { name: 'Your journal book' });
+    await expect(book).toBeVisible();
+    await book.getByRole('button', { name: 'Open the journal', exact: true }).click();
+    await expect(book.getByRole('button', { name: 'Next page' })).toBeEnabled({ timeout: 15000 });
+    await book.getByRole('button', { name: 'Next page' }).click();
+    await expect(book.getByText('Showing: Saved stories and finished playthroughs.')).toBeAttached({ timeout: 15000 });
+    await book.getByRole('button', { name: 'Read as a list' }).click();
+    await expect(book).toHaveCount(0);
     const journal = page.getByRole('region', { name: 'Your journal' });
     await expect(journal).toBeVisible();
     for (const h of ['Saved stories', 'Finished playthroughs', 'Moments that mattered']) await expect(journal.getByRole('heading', { name: h })).toBeVisible();

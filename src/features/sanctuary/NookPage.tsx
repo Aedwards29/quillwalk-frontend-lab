@@ -15,6 +15,7 @@ import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel,
 
 const NookScene = lazy(() => import('./scene/NookScene'));
 const PaintedNook = lazy(() => import('./painted/PaintedNook'));
+const JournalBook = lazy(() => import('../journal/JournalBook'));
 const room = TIMELESS_NOOK;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
@@ -49,6 +50,14 @@ export function NookPage() {
   const ready = useRef(false);
   const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
   const [paintedFailed, setPaintedFailed] = useState(false);
+  // The journal opens as a real book first; "Read as a list" shows the panel underneath.
+  const [bookOpen, setBookOpen] = useState(false);
+  useEffect(() => { setBookOpen(panel === 'journal' && hasWebGL()); }, [panel]);
+  useEffect(() => {
+    const on = () => setBookOpen(true);
+    window.addEventListener('qw:journal-book', on);
+    return () => window.removeEventListener('qw:journal-book', on);
+  }, []);
   // The how-to-look hint fades once you've looked around for the first time.
   const [explored, setExplored] = useState(false);
   useEffect(() => {
@@ -217,6 +226,11 @@ export function NookPage() {
         </main>
       </div>
       {use3d && <ShelfMorph reduced={reduced} />}
+      {panel === 'journal' && bookOpen && (
+        <Suspense fallback={null}>
+          <JournalBook reduced={reduced} onClose={() => { setBookOpen(false); back(); }} onList={() => { setBookOpen(false); window.setTimeout(() => panelHeading.current?.focus(), 0); }} />
+        </Suspense>
+      )}
       {returning && (
         <ShelfReturn workId={returning} pose={room.hotspots.find((h) => h.id === 'bookshelf')!.pose!} animate={use3d && !reduced}
           onDone={() => { const id = returning; setReturning(null); focusShelfBook(id); }} />
