@@ -71,3 +71,4 @@ On 2026-12-08 the nine hero props (armchair, desk lamp, armillary, gramophone, i
 | public/art/nook-master-photoreal*.webp, tile 20 (row 2, column 0) | 01a2572d-a6e7-73f7-9e62-ddd55c33c200 | 12 | gpt-image-2-5-sunburst |
 | public/art/nook-master-photoreal*.webp, tile 21 (row 2, column 1) | 01a2572d-b0db-778f-89bc-a22bb40fd0d2 | 12 | gpt-image-2-5-sunburst |
 | public/art/nook-master-photoreal*.webp, tile 22 (row 2, column 2) | 01a2572d-bb94-714e-ba29-bdbdd5afa9be | 12 | gpt-image-2-5-sunburst |
+| public/art/room/{shell,front,ladder}.webp | Placeholder plates for the layered room, cut from the photoreal nook master by `scripts/make-room-layers.py` | Quillwalk (owner) | Owner's art | 2026-12-08 | To be replaced by the generated empty-room plate and cut-outs | No |

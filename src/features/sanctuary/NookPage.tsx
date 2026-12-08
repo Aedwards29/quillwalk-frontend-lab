@@ -15,6 +15,9 @@ import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel,
 
 const NookScene = lazy(() => import('./scene/NookScene'));
 const PaintedNook = lazy(() => import('./painted/PaintedNook'));
+const LayeredNook = lazy(() => import('./layered/LayeredNook'));
+// The layered room (real depth and 3D objects) is in progress; preview it with ?room=layered.
+const layeredPreview = () => new URLSearchParams(window.location.search).get('room') === 'layered';
 const JournalBook = lazy(() => import('../journal/JournalBook'));
 const room = TIMELESS_NOOK;
 
@@ -136,7 +139,7 @@ export function NookPage() {
       ) : (
         <>
           <RoomBackdrop art="nook" dim={!painted} />
-          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} onGiveUp={() => setPaintedFailed(true)} /></Suspense></SceneBoundary>}
+          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}>{layeredPreview() ? <LayeredNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} /> : <PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} onGiveUp={() => setPaintedFailed(true)} />}</Suspense></SceneBoundary>}
         </>
       )}
 
