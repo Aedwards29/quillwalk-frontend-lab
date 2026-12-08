@@ -29,6 +29,7 @@ export function BookPage() {
   const [character, setCharacter] = useState<CharacterDraft | null>(saved?.character ?? null);
   const [prefs, setPrefs] = useState<StoryPrefs>(saved?.prefs ?? DEFAULT_PREFS);
   const [nameError, setNameError] = useState('');
+  const [starting, setStarting] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const openBtn = useRef<HTMLButtonElement>(null);
 
@@ -65,10 +66,10 @@ export function BookPage() {
     setPage(Math.max(0, Math.min(PAGES.length - 1, to)));
   };
 
-  const begin = () => {
-    if (!work) return;
-    const story = createStory(work.id);
-    navigate(`/read/${story.id}`);
+  const begin = async () => {
+    if (!work || starting) return;
+    setStarting(true);
+    try { const story = await createStory(work.id); navigate(`/read/${story.id}`); } finally { setStarting(false); }
   };
 
   return (
@@ -107,7 +108,7 @@ export function BookPage() {
               <span className="qw-page__count" aria-hidden="true">{page + 1} / {PAGES.length}</span>
               {page < PAGES.length - 1
                 ? <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={() => go(page + 1)}>Turn the page →</button>
-                : <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={begin}>Begin Chapter One</button>}
+                : <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={() => void begin()} disabled={starting} aria-busy={starting}>{starting ? 'Dipping the pen…' : 'Begin Chapter One'}</button>}
             </nav>
           </article>
         )}

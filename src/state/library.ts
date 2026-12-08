@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StoryPrefs } from '../adapters/contracts';
+import { adapters } from '../adapters';
 
 export interface CharacterDraft {
   name: string;
@@ -17,6 +18,8 @@ export interface StoryRecord {
   prefs: StoryPrefs;
   createdAt: number;
   updatedAt: number;
+  /** Last page the reader was on, for resume. */
+  page?: number;
 }
 
 export const DEFAULT_PREFS: StoryPrefs = { pace: 'reading', tone: 'dramatic', creativity: 2, departure: 'balanced', narration: false };
@@ -25,7 +28,8 @@ interface LibraryState {
   drafts: Record<string, { character: CharacterDraft; prefs: StoryPrefs }>;
   stories: StoryRecord[];
   saveDraft(workId: string, d: { character: CharacterDraft; prefs: StoryPrefs }): void;
-  createStory(workId: string): StoryRecord;
+  createStory(workId: string): Promise<StoryRecord>;
+  touch(storyId: string, page?: number): void;
 }
 
 export const useLibrary = create<LibraryState>()(
@@ -34,14 +38,22 @@ export const useLibrary = create<LibraryState>()(
       drafts: {},
       stories: [],
       saveDraft: (workId, d) => set((s) => ({ drafts: { ...s.drafts, [workId]: d } })),
-      createStory: (workId) => {
+      createStory: async (workId) => {
         const draft = get().drafts[workId];
         if (!draft) throw new Error('No setup found for this book.');
+        const { name, background, location, relationship } = draft.character;
+        const { storyId } = await adapters.story.create({ workId, character: { name, background, location, relationship }, prefs: draft.prefs });
         const now = Date.now();
-        const story: StoryRecord = { id: `s-${now.toString(36)}`, workId, ...draft, createdAt: now, updatedAt: now };
+        const story: StoryRecord = { id: storyId, workId, ...draft, createdAt: now, updatedAt: now };
         set((s) => ({ stories: [story, ...s.stories] }));
         return story;
       },
+      touch: (storyId, page) => set((s) => {
+        const found = s.stories.find((x) => x.id === storyId);
+        if (!found) return s;
+        const updated = { ...found, updatedAt: Date.now(), ...(page !== undefined ? { page } : {}) };
+        return { stories: [updated, ...s.stories.filter((x) => x.id !== storyId)] };
+      }),
     }),
     { name: 'qwlab.library', version: 1 },
   ),

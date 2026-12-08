@@ -4,7 +4,7 @@ import { WelcomePage } from '../features/welcome/WelcomePage';
 import { EntrancePage } from '../features/entrance/EntrancePage';
 import { NookPage } from '../features/sanctuary/NookPage';
 import { BookPage } from '../features/book/BookPage';
-import { ReadPlaceholderPage } from '../features/book/ReadPlaceholderPage';
+import { ReaderPage } from '../features/reader/ReaderPage';
 import { useSession } from '../state/session';
 import { usePreferences, prefersReducedMotion } from '../state/preferences';
 
@@ -29,7 +29,7 @@ export function App() {
         <Route path="/enter" element={<EntrancePage />} />
         <Route path="/nook" element={<NookPage />} />
         <Route path="/book/:id" element={<BookPage />} />
-        <Route path="/read/:storyId" element={<ReadPlaceholderPage />} />
+        <Route path="/read/:storyId" element={<ReaderPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>
