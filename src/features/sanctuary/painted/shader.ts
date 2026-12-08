@@ -14,6 +14,7 @@ export const FRAG = `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uArt;
+uniform sampler2D uBack;
 uniform sampler2D uMaps;
 uniform sampler2D uWinVid;
 uniform sampler2D uFireVid;
@@ -74,20 +75,44 @@ vec2 coverUv(vec2 p, vec4 r, vec2 aspect) {
   if (ma > ra) { uv.x = 0.5 + (uv.x - 0.5) * ra / ma; } else { uv.y = 1.0 - (1.0 - uv.y) * ma / ra; }
   return clamp(uv, 0.001, 0.999);
 }
+// The front layer is packed into blue outside the hearth box.
+float hearthBox(vec2 p) { return step(1360.0, p.x) * step(p.x, 1512.0) * step(505.0, p.y) * step(p.y, 715.0); }
+float front(vec2 p, float b) { return b * (1.0 - hearthBox(p)); }
+// Depth of the bare room (no furniture): a box seen from the armchair, as in make-nook-maps.py.
+float shellDepth(vec2 p) {
+  vec2 vp = vec2(850.0, 440.0);
+  float d = 1.0;
+  d = max(d, (vp.x - p.x) / (vp.x - 500.0));
+  d = max(d, (p.x - vp.x) / (1207.0 - vp.x));
+  d = max(d, (p.y - vp.y) / (593.0 - vp.y));
+  d = max(d, (vp.y - p.y) / (vp.y - 113.0));
+  return clamp((d - 1.0) / 3.0, 0.0, 1.0);
+}
 vec3 art(vec2 px) { return texture2D(uArt, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
 
 void main() {
   vec2 uv = uCenter + (vUv - 0.5) * uSize;
 
-  // Depth parallax: near things slide further than the back wall as you look around.
+  // Depth parallax in two layers. The room slides by its own depth; the desk and the armchairs are a
+  // separate cut-out layer in front (blue outside the hearth), so their edges stay crisp, and the room
+  // they uncover comes from a painted-out copy of the scene.
   vec2 shift = uLook * vec2(0.02, 0.012);
-  vec2 suv = uv;
   // Walking in: near things rush towards you faster than the far wall.
   vec2 dc = vec2(0.5, 0.52);
+  vec2 suvB = uv;
   for (int i = 0; i < 3; i++) {
-    float d = texture2D(uMaps, suv).r;
-    suv = dc + (uv + shift * (d - 0.3) - dc) / (1.0 + uDolly * (0.5 + 0.45 * d));
+    vec3 m = texture2D(uMaps, suvB).rgb;
+    float d = mix(m.r, shellDepth(suvB * IMG), front(suvB * IMG, m.b));
+    suvB = dc + (uv + shift * (d - 0.3) - dc) / (1.0 + uDolly * (0.5 + 0.45 * d));
   }
+  vec2 suvF = uv;
+  for (int i = 0; i < 3; i++) {
+    float d = texture2D(uMaps, suvF).r;
+    suvF = dc + (uv + shift * (d - 0.3) - dc) / (1.0 + uDolly * (0.5 + 0.45 * d));
+  }
+  float inFront = step(0.5, front(suvF * IMG, texture2D(uMaps, suvF).b));
+  vec2 suv = mix(suvB, suvF, inFront);
+  float behindFront = (1.0 - inFront) * smoothstep(0.01, 0.2, front(suvB * IMG, texture2D(uMaps, suvB).b));
   vec2 p = suv * IMG;
   // A living painting: brushstrokes drift very gently, more in the view outside, and smear a little
   // while the view is moving (the walk in, or gliding to a place).
@@ -137,7 +162,7 @@ void main() {
   float river = box(p, vec4(1000.0, 385.0, 1150.0, 470.0), 4.0);
   p.x += river * sin(p.y * 0.9 + uTime * 1.6) * 0.7;
 
-  vec3 col = art(p);
+  vec3 col = mix(art(p), texture2D(uBack, clamp(p / IMG, 0.0005, 0.9995)).rgb, behindFront);
   if (hourFill > 0.0) {
     float t = clamp((p.x - (hc.x - 15.0)) / 30.0, 0.0, 1.0);
     col = mix(art(vec2(hc.x - 19.0, p.y)), art(vec2(hc.x + 19.0, p.y)), t);
@@ -147,7 +172,7 @@ void main() {
   col *= 1.0 - gap * 0.72;
   float flick = 0.86 + 0.28 * noise(vec2(uTime * 5.0, 1.3)) + 0.08 * noise(vec2(uTime * 17.0, 4.0));
   col *= 1.0 + fireBox * smoothstep(0.35, 0.8, lum(col)) * (flick - 0.9) * 1.4;
-  float flames = maps.b;
+  float flames = maps.b * hearthBox(p);
   if (uFireVidOn > 0.5) {
     vec3 fv = texture2D(uFireVid, coverUv(p, vec4(1372.0, 520.0, 1500.0, 700.0), uFireVidAspect)).rgb;
     col = mix(col, col * 0.3, flames * 0.85);

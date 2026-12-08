@@ -1,14 +1,20 @@
 """Builds public/art/nook-maps.png, the hand-made maps for the illustrated nook.
 
 Red: depth. Green: window glass (where a video or sky shows through the painted frame).
-Blue: the fireplace opening, minus the iron grate in front (where a fire video shows).
+Blue: the fireplace opening, minus the iron grate in front (where a fire video shows). Outside the
+hearth box (x 1360-1512, y 505-715) blue instead marks the front layer: the desk, everything on it and
+the two armchairs, cut out with GrabCut so they glide over the room as a layer of their own. Depth is
+blurred separately inside and outside that layer, so its edges stay crisp.
+Also writes public/art/nook-back.webp: the painting with the front layer painted out (inpainted). It
+shows in the thin slivers the desk uncovers as you look around.
+Needs numpy, pillow and opencv-python-headless.
 
 The room in the refined master painting is a box seen from the armchair. For a box, how near a
 wall, floor or ceiling point is grows in step with its distance from the vanishing point, so the
 shell is computed from the painting's back-wall rectangle. Furniture standing on the floor takes
 the nearness of the floor where it stands. Output: 8-bit grey, 0 = back wall, 255 = nearness 4.
 Coordinates are in pixels of the 1672 x 941 master.
-Usage: python3 scripts/make-nook-depth.py <refined-master.png>
+Usage: python3 scripts/make-nook-maps.py <refined-master.png>
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -71,9 +77,63 @@ d[mantel] += 0.12
 
 d = np.where(over > 0, over, d)
 d = np.clip((d - 1.0) / (NEAR_MAX - 1.0), 0, 1)
-depth = Image.fromarray((d * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(4.4))
 
 import sys
+import cv2
+src = np.asarray(Image.open(sys.argv[1]).convert('RGB'))
+
+# --- Front layer: the desk and what stands on it, and the two armchair backs. ---
+def polys_mask(polys):
+    m = Image.new('L', (W, H), 0); dr = ImageDraw.Draw(m)
+    for p in polys: dr.polygon([tuple(map(float, q)) for q in p], fill=255)
+    return np.asarray(m) > 0
+FRONT = [
+    [(512, 608), (1170, 608), (1178, 700), (505, 700)],    # desk top and apron
+    [(515, 690), (712, 690), (712, 862), (515, 862)],      # left pedestal
+    [(960, 690), (1166, 690), (1166, 862), (960, 862)],    # right pedestal
+    [(578, 472), (652, 472), (662, 520), (568, 520)], [(605, 515), (625, 515), (628, 610), (602, 610)],
+    [(588, 598), (640, 598), (640, 620), (588, 620)],      # desk lamp: shade, stem, foot
+    [(1080 + 46 * np.cos(a), 548 + 48 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40)],
+    [(1080 + 62 * np.cos(a), 548 + 15 * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 40)],
+    [(1065, 592), (1098, 592), (1110, 640), (1052, 640)],  # armillary, its ring, and stand
+    [(920, 555), (972, 555), (972, 627), (920, 627)],      # hourglass
+    [(965, 580), (1060, 580), (1060, 640), (965, 640)],    # books
+    [(665, 535), (718, 535), (718, 630), (665, 630)],      # quill
+    [(1080, 610), (1135, 610), (1135, 668), (1080, 668)],  # dial
+    [(630, 615), (705, 615), (705, 658), (630, 658)],      # teacup
+    [(40, 941), (60, 880), (150, 835), (300, 825), (390, 870), (400, 941)],               # left armchair
+    [(1365, 941), (1390, 880), (1480, 855), (1600, 858), (1672, 880), (1672, 941)],       # right armchair
+]
+probable = polys_mask(FRONT)
+sure = cv2.erode(probable.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
+outer = cv2.dilate(probable.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0
+gc = np.full((H, W), cv2.GC_BGD, np.uint8)
+gc[outer] = cv2.GC_PR_BGD; gc[probable] = cv2.GC_PR_FGD; gc[sure] = cv2.GC_FGD
+cv2.setRNGSeed(7)
+cv2.grabCut(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), gc, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
+fg = ((gc == cv2.GC_FGD) | (gc == cv2.GC_PR_FGD)).astype(np.uint8)
+_, lab = cv2.connectedComponents(fg)
+fg = np.isin(lab, np.unique(lab[sure])) & (lab > 0)
+fg = cv2.morphologyEx(fg.astype(np.uint8) * 255, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) > 127
+
+# Depth, half size, blurred inside and outside the front layer separately (normalised convolution).
+def blur_within(values, inside, sigma):
+    v = cv2.GaussianBlur(np.where(inside, values, 0).astype(np.float32), (0, 0), sigma)
+    w = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), sigma)
+    return v / np.maximum(w, 1e-4)
+hw, hh = W // 2, H // 2
+dh = cv2.resize(d.astype(np.float32), (hw, hh), interpolation=cv2.INTER_AREA)
+fgh = cv2.resize(fg.astype(np.float32), (hw, hh), interpolation=cv2.INTER_AREA)
+fgb = fgh > 0.5
+dd = np.where(fgb, blur_within(dh, fgb, 4.4), blur_within(dh, ~fgb, 4.4))
+depth = Image.fromarray((np.clip(dd, 0, 1) * 255).astype(np.uint8), mode='L')
+
+# The room behind the front layer, painted in from around it.
+holes = cv2.dilate(fg.astype(np.uint8) * 255, np.ones((7, 7), np.uint8))
+small = cv2.resize(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), (hw, hh), interpolation=cv2.INTER_AREA)
+back = cv2.inpaint(small, cv2.resize(holes, (hw, hh), interpolation=cv2.INTER_NEAREST), 9, cv2.INPAINT_TELEA)
+Image.fromarray(cv2.cvtColor(back, cv2.COLOR_BGR2RGB)).save('public/art/nook-back.webp', quality=70, method=6)
+
 art = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32) / 255
 r, g, b = art[..., 0], art[..., 1], art[..., 2]
 v = art.max(-1); s = (v - art.min(-1)) / (v + 1e-5)
@@ -111,7 +171,14 @@ fd.ellipse([1372, 530, 1500, 640], fill=255)
 fire = np.asarray(fire) > 0
 grate = (v < 0.36) & (s < 0.75)
 fire_m = fire & ~(grate & (np.arange(H)[:, None] > 620))
-fire_img = Image.fromarray((fire_m * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5))
+fire_img = np.asarray(Image.fromarray((fire_m * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5)))
+# Pack the front layer into blue outside the hearth box (the two never meet).
+yy, xx = np.mgrid[0:hh, 0:hw] * 2
+in_hearth = (xx >= 1360) & (xx <= 1512) & (yy >= 505) & (yy <= 715)
+# Grown by a pixel so the soft fringe painted around each object travels with it.
+fg_small = np.asarray(Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)).resize((hw, hh), Image.LANCZOS))
+assert not (fg_small[in_hearth] > 0).any(), 'front layer overlaps the hearth box'
+fire_img = Image.fromarray(np.where(in_hearth, fire_img, fg_small).astype(np.uint8), mode='L')
 
 Image.merge('RGB', (depth, glass_img, fire_img)).save('public/art/nook-maps.png', optimize=True)
 print('wrote public/art/nook-maps.png', depth.size)

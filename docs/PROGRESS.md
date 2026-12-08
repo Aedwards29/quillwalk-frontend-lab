@@ -123,3 +123,9 @@
   - Phones and tablets (coarse pointer) now start in the illustrated room; the 3D room stays in Comfort.
   - From the owner's phone references (baptistebouault.com: pre-rendered stills; orangepanda.nl: layered flat plates): tilt to look on phones (one-tap permission on iPhone), a "Lighting the lamps… %" loading line while the painting arrives, and touch wording for the hint.
   - From the owner's Monet reference (100yearsmonet.com, studied by eye only): the nook now opens with a walk in (a dolly where near things approach faster than the far wall) and a brushstroke reveal. The painting drifts very gently, more in the view outside, and smears slightly while the view glides to a place. Reduced motion and software rendering skip it.
+
+### Illustrated nook: desk and armchairs as a front layer
+- The desk, everything on it and the two armchair backs are cut out (GrabCut in `scripts/make-nook-maps.py`) and packed into the maps' blue channel outside the hearth box. The shader parallaxes the room and the front layer separately, so their edges stay crisp instead of smearing.
+- `public/art/nook-back.webp` (half size, about 60 KB) is the room with the front layer painted out. It fills the thin slivers the desk uncovers as you look around.
+- Depth is blurred separately inside and outside the front layer. The bare room's depth behind the desk is computed in the shader from the same box geometry as the script.
+- Script now needs `opencv-python-headless`.

@@ -99,6 +99,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     gl.uniform1i(u('uMaps'), 1);
     gl.uniform1i(u('uWinVid'), 2);
     gl.uniform1i(u('uFireVid'), 3);
+    gl.uniform1i(u('uBack'), 4);
 
     const texture = (unit: number, img: TexImageSource) => {
       const t = gl.createTexture();
@@ -113,7 +114,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     };
     // Placeholders so the video samplers are always complete.
     const blank = document.createElement('canvas'); blank.width = blank.height = 2;
-    texture(2, blank); texture(3, blank);
+    texture(2, blank); texture(3, blank); texture(4, blank);
 
     // Window and fire clips: muted, looping, inline; uploaded to the GPU each frame they play.
     type Clip = { el: HTMLVideoElement; src: string | null; ready: boolean };
@@ -352,9 +353,9 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     const onVis = () => { if (!document.hidden) kick(); };
     document.addEventListener('visibilitychange', onVis);
 
-    Promise.all([loadWithProgress('/art/nook-master.webp', (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png')]).then(([artImg, depthImg]) => {
+    Promise.all([loadWithProgress('/art/nook-master.webp', (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png'), loadImage('/art/nook-back.webp')]).then(([artImg, depthImg, backImg]) => {
       if (disposed) return;
-      texture(0, artImg); texture(1, depthImg);
+      texture(0, artImg); texture(1, depthImg); texture(4, backImg);
       resize();
       el.dataset.ready = 'true';
       setReady(true);
