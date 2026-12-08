@@ -188,7 +188,14 @@ export function ReaderPage() {
       // OpenPageFlip leaves replaced elements in the container; remove the stale ones.
       host.querySelectorAll(':scope > .qw-sheet').forEach((n) => { if (!els.includes(n as HTMLDivElement)) n.remove(); });
       if (target >= 0) {
-        if (reduced) book.current.turnTo(target); else void book.current.flipTo(target);
+        const b = book.current;
+        if (reduced) b.turnTo(target);
+        else void b.flipTo(target).then((ok) => {
+          // As with page turns, a refused flip (seen on narrow single-page layouts) falls back to an instant turn.
+          if (book.current !== b) return;
+          if (!ok || Math.abs(b.page - target) > 1) b.turnTo(target);
+          setAt(b.page);
+        });
       }
     }
     setAt(book.current.page);
