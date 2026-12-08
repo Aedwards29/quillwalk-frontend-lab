@@ -212,6 +212,8 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
       if (!cam.ready) { Object.assign(cam, v, { ready: true }); }
       const ke = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
       cam.cx += (v.cx - cam.cx) * ke; cam.cy += (v.cy - cam.cy) * ke; cam.w += (v.w - cam.w) * ke; cam.h += (v.h - cam.h) * ke;
+      // Exposed for tests and tooling: the view has come to rest (no glide to or from a place).
+      el.dataset.settled = String(!focus && Math.abs(v.cx - cam.cx) < 0.002 && Math.abs(v.cy - cam.cy) < 0.002 && Math.abs(v.w - cam.w) < 0.002);
 
       const curtainTarget = env.curtains === 'closed' ? 1 : 0;
       anim.curtain += (curtainTarget - anim.curtain) * (reduced ? 1 : 1 - Math.exp(-dt * 1.6));
