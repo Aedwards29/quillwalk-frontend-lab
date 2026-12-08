@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
+export type RoomMode = 'layered' | '3d' | 'illustrated';
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm';
 
 interface EnvironmentState {
@@ -12,8 +13,8 @@ interface EnvironmentState {
   lightning: boolean;
   /** Animated weather and fire flicker. */
   animateAtmosphere: boolean;
-  /** Reader's choice to use the illustrated room instead of 3D. */
-  room: '3d' | 'illustrated';
+  /** Which room: the layered room (the nook), or one of the earlier versions kept for comparison. */
+  room: RoomMode;
   /** Lamplight dimmer, 0 (off) to 1 (full). */
   lampLevel: number;
   curtains: 'open' | 'closed';
@@ -31,13 +32,13 @@ interface EnvironmentState {
   setWeather(w: Weather): void;
   setLightning(on: boolean): void;
   setAnimateAtmosphere(on: boolean): void;
-  setRoom(r: '3d' | 'illustrated'): void;
+  setRoom(r: RoomMode): void;
 }
 
 export const useEnvironment = create<EnvironmentState>()(
   persist(
     (set) => ({
-      mode: 'auto', time: timeFromClock(new Date()), weather: 'rain', lightning: false, animateAtmosphere: true, room: phoneFirst() ? 'illustrated' : '3d',
+      mode: 'auto', time: timeFromClock(new Date()), weather: 'rain', lightning: false, animateAtmosphere: true, room: 'layered',
       setMode: (mode) => set(mode === 'auto' ? { mode, time: timeFromClock(new Date()) } : { mode }),
       setTime: (time) => set({ time, mode: 'manual' }),
       setWeather: (weather) => set({ weather }),
@@ -52,21 +53,17 @@ export const useEnvironment = create<EnvironmentState>()(
       setCurtains: (curtains) => set({ curtains }),
     }),
     {
-      name: 'qwlab.environment', version: 2,
-      // v2: phones and tablets start in the illustrated room, which looks better and loads far faster there.
+      name: 'qwlab.environment', version: 3,
+      // v3: everyone moves to the layered room; the 3D room and the flat painting are earlier versions.
       migrate: (state, version) => {
         const s = state as Partial<EnvironmentState>;
-        if (version < 2 && phoneFirst()) s.room = 'illustrated';
+        if (version < 3) s.room = 'layered';
         return s as EnvironmentState;
       },
     },
   ),
 );
 
-/** Touch-first devices (phones, tablets) get the illustrated room by default. */
-function phoneFirst(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
-}
 
 /** Device local time only. No location is requested. Weather in auto mode is simulated. */
 export function timeFromClock(d: Date): TimeOfDay {

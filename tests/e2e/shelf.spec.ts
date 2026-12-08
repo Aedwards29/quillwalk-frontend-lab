@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Touch devices start in the illustrated room; these tests are about the 3D room unless they say otherwise.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: '3d' }, version: 2 }));
+    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: '3d' }, version: 3 }));
   });
 });
 

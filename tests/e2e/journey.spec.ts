@@ -46,7 +46,7 @@ test('guest enters, watches or skips the entrance, and reaches the nook', async 
 test('entrance finishes on its own and returning readers skip it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  await expect(page).toHaveURL(/\/nook$/, { timeout: 6000 });
+  await expect(page).toHaveURL(/\/nook$/, { timeout: 10000 });
   await page.reload();
   await expect(page).toHaveURL(/\/nook$/);
   await page.goto('/');
@@ -60,7 +60,7 @@ test('reduced motion shortens the entrance to a fade', async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto('http://127.0.0.1:4173/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  await expect(page).toHaveURL(/\/nook$/, { timeout: 1500 });
+  await expect(page).toHaveURL(/\/nook$/, { timeout: 3000 });
   await ctx.close();
 });
 

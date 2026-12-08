@@ -216,3 +216,43 @@
   scrollbar-width: thin; scrollbar-color: var(--brass-3) transparent;
 }
 [data-theme='timeless-nook'] .qw-frame__body > .flex:first-child { flex-wrap: wrap; }
+
+/* ── Window menu as a window: the sash is the frame's wood, the view outside fills the opening, and
+      each part of the menu is a pane of old glass set in muntins. The glass is tinted and frosted
+      just enough for the text to read, with a sheen and a darker putty line at each pane's edge. */
+[data-theme='timeless-nook'][data-frame='window'] { --muntin: #3a2213; --muntin-hi: #6b4426; width: min(100%, 27rem); margin-left: auto; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body p, [data-theme='timeless-nook'][data-frame='window'] .qw-frame__body h2 { text-shadow: 0 1px 2px rgb(0 0 0 / 0.7); }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body {
+  padding: 0; display: grid; gap: 0;
+  background: linear-gradient(180deg, rgb(255 214 160 / 0.10), transparent 40%), url('/art/room/window-view.webp') 50% 40% / cover no-repeat, #2b2f36;
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child { display: grid; margin-top: 0; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child > div { display: grid; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:first-child,
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child > div > * {
+  position: relative; margin: 0; padding: 0.85rem 1rem 0.95rem;
+  background:
+    linear-gradient(115deg, rgb(255 255 255 / 0.10) 0 18%, transparent 18% 22%, rgb(255 255 255 / 0.05) 22% 26%, transparent 26%),
+    linear-gradient(180deg, rgb(14 18 26 / 0.46), rgb(10 12 18 / 0.58));
+  backdrop-filter: blur(3px) saturate(1.1);
+  -webkit-backdrop-filter: blur(3px) saturate(1.1);
+  /* The muntin: a wooden bar around each pane (rings of neighbours meet in the middle), with putty inside. */
+  box-shadow: 0 0 0 1px #1a0e06, 0 0 0 2px var(--muntin-hi), 0 0 0 4px var(--muntin), 0 0 0 5px #1a0e06, inset 0 0 0 1px rgb(0 0 0 / 0.55), inset 0 1px 0 2px rgb(255 230 190 / 0.06), inset 0 0 18px rgb(140 170 200 / 0.10);
+}
+/* A soft bloom of daylight from the top of each pane, and wavy old-glass streaks. */
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child > div > *::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(97deg, transparent 0 22px, rgb(255 255 255 / 0.025) 22px 24px, transparent 24px 41px);
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child > div > * > * { position: relative; }
+/* The top pane is the transom: the title and the way back. */
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:first-child { align-items: center; padding-block: 0.7rem; }
+[data-theme='timeless-nook'][data-frame='window'] fieldset legend { float: left; width: 100%; margin-bottom: 0.4rem; color: #d9e2ec; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.72rem; }
+[data-theme='timeless-nook'][data-frame='window'] fieldset > div { clear: both; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body p { color: #dfe6ee; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body button[aria-pressed] {
+  background: rgb(255 255 255 / 0.06); border-color: rgb(220 230 240 / 0.35); color: #eef2f6;
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body button[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--brass-1), var(--brass-2)); color: #2a1a0c; border-color: var(--brass-3);
+}

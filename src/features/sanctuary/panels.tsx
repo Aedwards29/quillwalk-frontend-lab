@@ -1,6 +1,6 @@
 import { useShelf } from '../../state/shelf';
 import { useEffect, useState, type MouseEvent } from 'react';
-import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
+import { useEnvironment, type TimeOfDay, type Weather, type RoomMode } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
 import { PRESETS, matchingPreset, useAudioMix, type SoundPreset } from '../../state/audio';
 import { audio, CHANNELS, type Channel } from '../audio/audioController';
@@ -127,7 +127,7 @@ export function ComfortPanel() {
         options={[['system', 'Follow my device'], ['reduced', 'Reduce motion'], ['full', 'Full motion']] as [MotionPreference, string][]}
         onChange={setMotion} />
       <Choice legend="Room" value={env.room}
-        options={[['3d', '3D room'], ['illustrated', 'Illustrated room']] as ['3d' | 'illustrated', string][]}
+        options={[['layered', 'The nook'], ['3d', 'Earlier 3D room'], ['illustrated', 'Earlier painting']] as [RoomMode, string][]}
         onChange={env.setRoom} />
       <Choice legend="Room detail" value={env.detail}
         options={[['auto', 'Automatic'], ['high', 'High'], ['balanced', 'Balanced'], ['low', 'Low (saves battery)']] as ['auto' | 'high' | 'balanced' | 'low', string][]}

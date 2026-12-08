@@ -8,6 +8,8 @@ async function intoNook(page: Page) {
   await page.waitForURL('**/nook');
 }
 
+test.slow();
+
 test('sound stays off until chosen, has a master volume, scenes and Mute all (M), and is not switched back on by itself', async ({ page }) => {
   await intoNook(page);
   await expect(page.getByRole('button', { name: 'Sound off' })).toBeVisible();

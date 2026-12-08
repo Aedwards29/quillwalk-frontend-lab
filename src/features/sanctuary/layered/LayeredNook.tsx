@@ -17,6 +17,8 @@ import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
 import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
+import type { IntroPose } from '../../entrance/EntranceOverlay';
+import { WALK_BACK } from '../../entrance/shots';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 
@@ -179,7 +181,7 @@ function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> 
 
 /** Off-axis camera: the view is a window (crop) onto the plate, panned by looking around, with a
  *  small real head movement on top for parallax. Never stretched: the crop keeps the screen's shape. */
-function Rig({ look, crop, reduced }: { look: React.MutableRefObject<Look>; crop: React.MutableRefObject<Crop>; reduced: boolean }) {
+function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look>; crop: React.MutableRefObject<Crop>; reduced: boolean; intro?: React.MutableRefObject<IntroPose> }) {
   const { camera, size } = useThree();
   const cur = useRef({ px: 0, py: 0, hx: 0, hy: 0, zoom: 1 });
   useFrame((_, dt) => {
@@ -194,16 +196,25 @@ function Rig({ look, crop, reduced }: { look: React.MutableRefObject<Look>; crop
     c.zoom += (L.zoom * (toward ? 1.08 : 1) - c.zoom) * k;
     c.hx += ((reduced ? 0 : L.x * 0.06) - c.hx) * k; c.hy += ((reduced ? 0 : L.y * 0.03) - c.hy) * k;
 
+    // The entrance walk: standing further back and higher, then sitting. Walking back would show past
+    // the plate's edges, so the view narrows in step (a dolly with a matching zoom), which keeps the
+    // near walls in frame while the far wall still grows as you approach: real parallax.
+    const I = intro?.current.active ? intro.current : null;
+    const walk = I ? I.walk : 0, stand = I ? I.stand : 0;
+    // While the room is still framed by the doorway its edges can't be seen, so the view starts wider
+    // (more of the room through the door) and tightens as the doorway passes the screen's edges.
+    const edge = Math.min(1, 0.4 + Math.max(0, WALK_BACK - walk) * 2.4);
+    const zoom = c.zoom * (1 + (walk * 1.05 + stand * 2.5) * edge);
     const A = size.width / Math.max(1, size.height);
-    let ch = PLATE.h / c.zoom, cw = ch * A;
-    if (A > PLATE.w / PLATE.h) { cw = PLATE.w / c.zoom; ch = cw / A; }
+    let ch = PLATE.h / zoom, cw = ch * A;
+    if (A > PLATE.w / PLATE.h) { cw = PLATE.w / zoom; ch = cw / A; }
     const ccx = Math.min(PLATE.w - cw / 2, Math.max(cw / 2, PLATE.w / 2 + c.px));
     const ccy = Math.min(PLATE.h - ch / 2, Math.max(ch / 2, PLATE.h / 2 + c.py));
     const cr = { x0: ccx - cw / 2, y0: ccy - ch / 2, x1: ccx + cw / 2, y1: ccy + ch / 2 };
     crop.current = cr;
     const n = 0.05;
     const cam = camera as THREE.PerspectiveCamera;
-    cam.position.set(c.hx, c.hy, 0);
+    cam.position.set(c.hx, c.hy + stand, walk);
     cam.rotation.set(0, 0, 0);
     cam.updateMatrixWorld();
     cam.projectionMatrix.makePerspective(((cr.x0 - CX) / F) * n, ((cr.x1 - CX) / F) * n, ((CY - cr.y0) / F) * n, ((CY - cr.y1) / F) * n, n, 60);
@@ -212,7 +223,7 @@ function Rig({ look, crop, reduced }: { look: React.MutableRefObject<Look>; crop
   return null;
 }
 
-export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
+export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { reduced: boolean; intro?: React.MutableRefObject<IntroPose>; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
   const look = useRef<Look>({ x: 0, y: 0, zoom: 1 });
   const crop = useRef<Crop>({ x0: 0, y0: 0, x1: PLATE.w, y1: PLATE.h });
   const hover = useRef<THREE.Vector2 | null>(null);
@@ -222,6 +233,20 @@ export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: b
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
   const gramHover = useRef(false);
+
+  // The armchairs belong to the seated view: they rise into the corners as you sit at the end of the entrance.
+  useEffect(() => {
+    if (!intro) return;
+    let raf = 0;
+    const loop = () => {
+      const I = intro.current;
+      const k = I.active ? Math.max(0, Math.min(1, 1 - I.walk / 0.12)) : 1;
+      if (chairs.current) { chairs.current.style.opacity = String(k); chairs.current.style.translate = `0 ${(1 - k) * 12}vh`; }
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [intro]);
 
   useEffect(() => {
     const toPlate = (e: { clientX: number; clientY: number }) => {
@@ -261,12 +286,12 @@ export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: b
 
   return (
     <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06' }}>
-      <Canvas flat dpr={[1, 2]} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+      <Canvas flat dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
         <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
-        <Rig look={look} crop={crop} reduced={reduced} />
+        <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowView />
         <Room />
         <Fire light={fireLight} />

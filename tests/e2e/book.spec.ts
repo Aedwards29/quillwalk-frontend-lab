@@ -19,7 +19,7 @@ test('choose a book from the shelf, set up a character and preferences, and begi
   await intoNook(page);
   // The illustrated room: book links go straight to the book (the 3D pull-out is covered in shelf.spec).
   await page.getByRole('button', { name: 'Comfort' }).click();
-  await page.getByRole('button', { name: 'Illustrated room' }).click();
+  await page.getByRole('button', { name: 'Earlier painting' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: /Bookshelf/i }).click();
   await page.getByRole('button', { name: 'Science Fiction' }).click();
