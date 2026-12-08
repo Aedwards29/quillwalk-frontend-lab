@@ -57,7 +57,7 @@ export class Flipbook {
     this.lite = lite;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !lite, alpha: true });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.setPixelRatio(lite ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(lite ? 0.5 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !lite;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
