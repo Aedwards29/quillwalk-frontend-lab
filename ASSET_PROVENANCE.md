@@ -6,6 +6,9 @@
 | public/brand/quillwalk-icon-{on-dark,on-light}.{png,webp}, quillwalk-icon-{192,512}.png, quillwalk-mark.jpg | as above | Quillwalk (owner) | Owner's brand | 2026-12-07 | None | Unknown |
 | Room backdrop (CSS only, `src/design-system/room.css`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-07 | — | No |
 | Entrance doors (CSS only, `src/features/entrance/entrance.css`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-07 | — | No |
+| Journal book textures (cover, endpapers, pages; drawn at runtime in `src/features/journal/pages.ts`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-08 | — | No |
+| public/art/nook-back.webp, front-layer channel of public/art/nook-maps.png | Derived from the owner's refined master (handoff) by `scripts/make-nook-maps.py` (GrabCut cut-out, OpenCV inpaint) | Quillwalk (owner) | Owner's art | 2026-12-08 | Desk and armchairs painted out | No |
+| public/art/nook-objects.png | Derived from the photoreal nook master (earlier: the refined master) by `scripts/make-nook-maps.py` (GrabCut outlines of the ladder, book spines, hourglass and quill) | Quillwalk (owner) | Owner's art | 2026-12-08 | Per-object masks so only real object pixels move | No |
 | Fonts (Playfair Display, Inter, Literata) | @fontsource npm packages | Respective type designers | OFL-1.1 | 2026-12-07 | Subset by @fontsource | No |
 
 The owner's five environment concept images have not been received yet. Nothing has been substituted for them.
@@ -48,3 +51,23 @@ All 14 props were generated on 2026-12-08 from original text prompts (no referen
 Post-processing with `@gltf-transform/cli` 4.5.1 `optimize`: weld, simplify (ratio 0.03; 0.006 for the fern and the ship), textures resized to 1024 px and re-encoded as WebP, meshopt compression. The raw Meshy GLBs (17 to 250 MB) are not committed. Licence: Meshy's terms for the owner's account and plan; confirm commercial terms before production. Prompts and texture prompts are in `docs/research/MESHY_PROMPTS.md`.
 
 On 2026-12-08 the nine hero props (armchair, desk lamp, armillary, gramophone, inkwell, fireplace, mantel clock, ship, candlesticks) were refined again from the same previews with 4K PBR textures (base colour, metallic-roughness, normal) and more detailed texture prompts, for the photoreal lighting pass: 90 credits, 510 in total. They are compressed as above but with textures at 2048 px (1536 px for the armillary, inkwell and ship), 0.94 to 1.45 MB each. Geometry and pivots are unchanged.
+
+### Photoreal nook master (2026-12-08)
+
+`public/art/nook-master-photoreal.webp` (3840 x 2160), `-1920.webp` and `-960.webp` are a photorealistic re-render of the owner's refined master (`01-default-nook/02-refined-master.png`, SHA-256 6582ca0e...1025), made with Meshy image-to-image and keeping the same composition. Meshy's image models have no resolution setting and return at most 1536 x 864. So the master was cut into a 3 x 3 grid of overlapping 16:9 tiles, each 40% of the width and height, overlapping by 10%. Each tile was re-rendered with GPT Image 2.5 (precision-edit tier), then registered back to its source crop (affine ECC, under 1 px of drift). Its low frequencies were colour-matched to the source, and the tiles were feather-blended into a 3840 x 2160 canvas with OpenCV. Four full-frame trials chose the model: GPT Image 2.5 kept the layout most faithfully (edge correlation 0.94 against the master). Total: 153 credits. The lossless 3840 PNG is in the project files (`meshy-photoreal/`).
+
+| Asset | Task id | Credits | Notes |
+|---|---|---|---|
+| Full-frame trial (nano-banana-pro; not committed) | 01a2572a-efbd-77b9-9af3-1bd0caca3d03 | 9 | |
+| Full-frame trial (gpt-image-2; not committed) | 01a2572a-fbfd-7428-afcd-4c25f9fa0d9e | 12 | |
+| Full-frame trial (gpt-image-2-6-sunburst; not committed) | 01a2572b-ee95-7642-a38c-0e2d7042fe85 | 12 | |
+| Full-frame trial (gpt-image-2-5-sunburst; not committed) | 01a2572b-f753-7429-9571-c1da7c039528 | 12 | |
+| public/art/nook-master-photoreal*.webp, tile 00 (row 0, column 0) | 01a2572d-6514-7624-9cc1-b3da3f503aa6 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 01 (row 0, column 1) | 01a2572d-6fba-75fa-9353-3b809c59fc6d | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 02 (row 0, column 2) | 01a2572d-7a05-7145-92d3-253117971194 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 10 (row 1, column 0) | 01a2572d-83fc-76df-aa68-40dea493cc84 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 11 (row 1, column 1) | 01a2572d-8feb-7634-9efc-0139960fd74b | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 12 (row 1, column 2) | 01a2572d-9aca-724d-94f2-26685fc58278 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 20 (row 2, column 0) | 01a2572d-a6e7-73f7-9e62-ddd55c33c200 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 21 (row 2, column 1) | 01a2572d-b0db-778f-89bc-a22bb40fd0d2 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal*.webp, tile 22 (row 2, column 2) | 01a2572d-bb94-714e-ba29-bdbdd5afa9be | 12 | gpt-image-2-5-sunburst |

@@ -11,9 +11,11 @@ import { ShelfCard, ShelfMorph, ShelfReturn, focusShelfBook } from './shelf/Shel
 import { audio } from '../audio/audioController';
 import { TIMELESS_NOOK, type HotspotId } from './rooms';
 import { hasWebGL } from './webgl';
-import { BookshelfPanel, ComfortPanel, DeskPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
+import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const NookScene = lazy(() => import('./scene/NookScene'));
+const PaintedNook = lazy(() => import('./painted/PaintedNook'));
+const JournalBook = lazy(() => import('../journal/JournalBook'));
 const room = TIMELESS_NOOK;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
@@ -22,6 +24,7 @@ const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
   mantel: { title: 'Keepsakes of your journeys', body: () => <MantelPanel /> },
   window: { title: 'At the window', body: () => <WindowPanel /> },
   gramophone: { title: 'The gramophone', body: () => <GramophonePanel /> },
+  journal: { title: 'Your journal', body: () => <JournalPanel /> },
   settings: { title: 'Comfort settings', body: () => <ComfortPanel /> },
 };
 
@@ -46,6 +49,25 @@ export function NookPage() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const ready = useRef(false);
   const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
+  const [paintedFailed, setPaintedFailed] = useState(false);
+  // The journal opens as a real book first; "Read as a list" shows the panel underneath.
+  const [bookOpen, setBookOpen] = useState(false);
+  useEffect(() => { setBookOpen(panel === 'journal' && hasWebGL()); }, [panel]);
+  useEffect(() => {
+    const on = () => setBookOpen(true);
+    window.addEventListener('qw:journal-book', on);
+    return () => window.removeEventListener('qw:journal-book', on);
+  }, []);
+  // The how-to-look hint fades once you've looked around for the first time.
+  const [explored, setExplored] = useState(false);
+  useEffect(() => {
+    const on = () => setExplored(true);
+    window.addEventListener('qw:explored', on);
+    return () => window.removeEventListener('qw:explored', on);
+  }, []);
+  // The illustrated room comes alive (look around, fire, window, globe, curtains, lamps) wherever WebGL works.
+  const painted = !use3d && !paintedFailed && hasWebGL();
+  const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const location = useLocation();
   const pulled = useShelf((s) => s.pulled);
   const lastPulled = useRef<string | null>(null);
@@ -111,7 +133,12 @@ export function NookPage() {
             </Suspense>
           </SceneBoundary>
         </>
-      ) : <RoomBackdrop art="nook" dim />}
+      ) : (
+        <>
+          <RoomBackdrop art="nook" dim={!painted} />
+          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} onGiveUp={() => setPaintedFailed(true)} /></Suspense></SceneBoundary>}
+        </>
+      )}
 
       <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
         <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
@@ -129,7 +156,7 @@ export function NookPage() {
         <main id="main" className="flex flex-1 flex-col">
           <h1 className="sr-only">{room.displayName}</h1>
           <p className="sr-only">{room.summary} Use the room menu below to visit each part of the room.</p>
-          {!use3d && (
+          {!use3d && !painted && (
             <div className="pointer-events-auto mx-auto mt-10 max-w-xl px-5 text-center">
               <p className="font-display text-3xl">{room.displayName}</p>
               <p className="mt-3 text-parchment-dim">{room.summary}</p>
@@ -188,13 +215,22 @@ export function NookPage() {
                 );
               })}
             </ul>
-            {use3d && view.kind === 'seated' && !panel && (
-              <p className="mt-2 text-center text-xs text-parchment-dim/80">Drag or use the arrow keys to look around. Choose a place to visit it.</p>
+            {(use3d || painted) && view.kind === 'seated' && !panel && (
+              <p className={`mt-2 text-center text-xs text-parchment-dim/80 transition-opacity duration-1000 ${painted && explored ? 'opacity-0' : 'opacity-100'}`}>
+                {painted
+                  ? (coarse ? 'Swipe or tilt to look around, pinch to lean in. Tap anything to visit it.' : 'Drag or use the arrow keys to look around, scroll to lean in. Choose a place to visit it.')
+                  : coarse ? 'Swipe or tilt to look around. Tap anything to visit it.' : 'Drag or use the arrow keys to look around. Choose a place to visit it.'}
+              </p>
             )}
           </nav>
         </main>
       </div>
       {use3d && <ShelfMorph reduced={reduced} />}
+      {panel === 'journal' && bookOpen && (
+        <Suspense fallback={null}>
+          <JournalBook reduced={reduced} onClose={() => { setBookOpen(false); back(); }} onList={() => { setBookOpen(false); window.setTimeout(() => panelHeading.current?.focus(), 0); }} />
+        </Suspense>
+      )}
       {returning && (
         <ShelfReturn workId={returning} pose={room.hotspots.find((h) => h.id === 'bookshelf')!.pose!} animate={use3d && !reduced}
           onDone={() => { const id = returning; setReturning(null); focusShelfBook(id); }} />

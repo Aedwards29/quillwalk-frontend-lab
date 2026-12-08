@@ -10,6 +10,9 @@ import type { Genre, GenreId, WorkSummary } from '../../adapters/contracts';
 import { BookCover } from '../book/BookCover';
 import { useLibrary } from '../../state/library';
 import '../book/book.css';
+import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
+import { useNook } from '../../state/nook';
+import { FIRE_HUE, type FireColour } from './painted/media';
 
 const pill = 'min-h-11 rounded-full border px-4 text-sm transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
 
@@ -202,13 +205,73 @@ export function DeskPanel() {
       <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full accent-[#D4A84B]"
         aria-valuetext={pct === 0 ? 'Lamps off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
       <p className="mt-1 text-xs text-parchment-dim">You can also click the desk lamp in the room to switch the lamps on or off, and click a curtain to draw it.</p>
+      <button type="button" className="qw-btn qw-btn--quiet mt-4" onClick={() => useNook.getState().focus('journal')}>Open my journal</button>
+    </div>
+  );
+}
+
+/** The journal on the desk: saved games, finished playthroughs and major moments, until trophies arrive. */
+export function JournalPanel() {
+  const stories = useLibrary((s) => s.stories);
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  useEffect(() => {
+    void Promise.all(stories.map((st) => adapters.catalogue.work(st.workId).then((w) => [st.workId, w?.title ?? 'Your story'] as const)))
+      .then((pairs) => setTitles(Object.fromEntries(pairs)));
+  }, [stories]);
+  const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return (
+    <div className="space-y-5">
+      <button type="button" className="qw-btn qw-btn--brass min-h-11" onClick={() => window.dispatchEvent(new Event('qw:journal-book'))}>Open the journal book</button>
+      <section aria-labelledby="journal-saved">
+        <h3 id="journal-saved" className="font-display text-lg text-ember-bright">Saved stories</h3>
+        {stories.length ? (
+          <ul className="mt-2 space-y-2">
+            {stories.map((st) => (
+              <li key={st.id} className="rounded-md border border-ember-dim/40 p-3">
+                <p className="font-display">{titles[st.workId] ?? '\u00a0'}</p>
+                <p className="text-sm text-parchment-dim">as {st.character.name} · last read {when(st.updatedAt)}</p>
+                <Link to={`/read/${st.id}`} className="qw-btn qw-btn--ember mt-2 inline-flex">Continue</Link>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-1 text-sm text-parchment-dim">Stories you begin are saved here automatically, open at your page.</p>}
+      </section>
+      <section aria-labelledby="journal-past">
+        <h3 id="journal-past" className="font-display text-lg text-ember-bright">Finished playthroughs</h3>
+        <p className="mt-1 text-xs text-parchment-dim">Examples until your own endings are recorded.</p>
+        <ul className="mt-2 space-y-2">
+          {SAMPLE_PLAYTHROUGHS.map((p) => (
+            <li key={p.workId} className="rounded-md border border-ember-dim/30 p-3 opacity-80">
+              <p className="font-display">{p.title}</p>
+              <p className="text-sm text-parchment-dim">as {p.as}: <em>{p.ending}</em></p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section aria-labelledby="journal-moments">
+        <h3 id="journal-moments" className="font-display text-lg text-ember-bright">Moments that mattered</h3>
+        <p className="mt-1 text-xs text-parchment-dim">Examples. Your major choices and feats will be written here until trophies arrive on the mantel.</p>
+        <ul className="mt-2 space-y-2">
+          {SAMPLE_MILESTONES.map((m) => (
+            <li key={m.title} className="border-l-2 border-ember/60 pl-3 opacity-80">
+              <p className="font-display">{m.title}</p>
+              <p className="text-sm text-parchment-dim">{m.detail} <span className="whitespace-nowrap">({m.workTitle})</span></p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
 
 export function MantelPanel() {
+  const { fireColour, setFireColour } = useEnvironment();
   return (
     <div>
+      <Choice legend="Fire colour (illustrated room)" value={fireColour}
+        options={(Object.keys(FIRE_HUE) as FireColour[]).map((c) => [c, c === 'natural' ? 'Natural' : c.charAt(0).toUpperCase() + c.slice(1)]) as [FireColour, string][]}
+        onChange={setFireColour} />
+      <div className="mt-5" />
       <p className="font-display text-lg text-ember">Coming soon</p>
       <p className="mt-2 text-parchment-dim">
         One day the mantel will hold what your stories leave behind: a medal from a campaign, a letter from a friend, a crown you earned.

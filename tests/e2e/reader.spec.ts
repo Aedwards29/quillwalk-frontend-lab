@@ -43,6 +43,7 @@ async function toFirstPage(page: Page) {
 }
 
 test('reads chapter one in the book: pages, choices at the foot, own action, retry, resume', async ({ page }) => {
+  test.slow(); // long journey; CI renders WebGL in software and needs more than 30 s
   await startStory(page);
   await expect(page.getByRole('group', { name: /^Page 1 of \d+$/ })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/Ada Vale, physician by trade/)).toBeVisible();

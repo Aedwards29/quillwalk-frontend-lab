@@ -14,4 +14,8 @@ Proprietary. © Quillwalk. All rights reserved unless stated otherwise.
 | @fontsource-variable/literata | OFL-1.1 (font), MIT (package) |
 
 ## Adapted source files
-None yet. Planned adaptations (Casebound, Apache-2.0, and Questopia, MIT) will be listed here with upstream commit, file, modifications, and the retained licence and NOTICE text.
+| Our file | Upstream | Licence | What we changed |
+|---|---|---|---|
+| src/features/journal/flipbook/page.ts, src/features/journal/flipbook/flipbook.ts | [Qbject/the-book-of-qbject](https://github.com/Qbject/the-book-of-qbject) @ 6a753c6: src/page.ts, src/flipbook.ts, src/sliding-number.ts, src/util.ts | MIT, Copyright (c) 2025 Qbject. Full text kept in src/features/journal/flipbook/NOTICE.md | Our canvas textures instead of URLs. gsap, dat.gui, stats.js, the video and intro overlays and OrbitControls removed. Simpler drag and turn logic, a caller-driven render loop, a shadow catcher in place of the desk image, and our own sleeping, waking and opening intro with light spill and motes. **The upstream images and videos are not covered by MIT, so none are used.** |
+
+Earlier entries: Planned adaptations (Casebound, Apache-2.0, and Questopia, MIT) will be listed here with upstream commit, file, modifications, and the retained licence and NOTICE text.

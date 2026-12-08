@@ -1,6 +1,17 @@
 /* Entrance shot sequence. Transforms are set per frame from shots.ts; CSS only lays the pieces out.
    The door leaves are the closed-door concept art split down the seam, each hinged at its outer edge. */
 .qw-entrance { position: fixed; inset: 0; background: var(--color-night); overflow: hidden; }
+/* Side extension for screens wider than the art: the same scene, heavily softened and darkened, so
+   the edges read as the room falling into shadow. Invisible wherever the frame already covers. */
+.qw-entrance::before {
+  content: ''; position: absolute; inset: -8%;
+  background: url('/art/entrance-open-960.webp') center 45% / cover no-repeat;
+  filter: blur(48px) brightness(0.35) saturate(1.1);
+}
+.qw-entrance__frame::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: 0 0 120px 80px rgb(0 0 0 / 0.55);
+}
 
 .qw-entrance__stage { position: absolute; inset: 0; transform-origin: 50% 55%; will-change: transform; }
 /* The art's own frame (1672 × 941), covering the screen like object-fit: cover at 50% 45%, so the
@@ -8,7 +19,11 @@
 .qw-entrance__frame {
   --ar: calc(1672 / 941);
   position: absolute; left: 50%; top: 45%;
-  width: max(100vw, 100dvh * var(--ar)); height: max(100dvh, 100vw / var(--ar));
+  /* Cover, but on ultrawide screens never crop or blow the art up by more than 20 % past fitting the
+     height: the rest of the width gets a soft, dark extension of the art (below) instead of a stretched,
+     blurry crop. */
+  width: max(100dvh * var(--ar), min(100vw, 100dvh * var(--ar) * 1.2));
+  height: calc(max(100dvh * var(--ar), min(100vw, 100dvh * var(--ar) * 1.2)) / var(--ar));
   transform: translate(-50%, -45%); perspective: 1600px;
 }
 .qw-entrance__art { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -40,6 +55,7 @@
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0;
   background: radial-gradient(ellipse calc(4% * var(--seam, 1)) 50% at 50% 55%, rgb(244 232 208 / 0.9), rgb(232 195 106 / 0.35) 50%, transparent 100%);
 }
+.qw-entrance__room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: 0; pointer-events: none; }
 .qw-entrance__cover { position: absolute; inset: 0; background: var(--color-night); opacity: 0; pointer-events: none; }
 
 .qw-entrance__caption {

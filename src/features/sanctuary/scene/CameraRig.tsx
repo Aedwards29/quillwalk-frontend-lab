@@ -85,7 +85,7 @@ export function CameraRig({ room, view, reducedMotion, compact }: Props) {
   useEffect(() => { if (view.kind === 'focus') { look.current = { yaw: 0, pitch: 0 }; shown.current = { yaw: 0, pitch: 0 }; } invalidate(); }, [view, invalidate]);
 
   useFrame((_, delta) => {
-    const pose = view.kind === 'focus' ? room.hotspots.find((h) => h.id === view.hotspot)?.pose ?? room.seated : room.seated;
+    const pose = view.kind === 'focus' ? room.hotspots.find((h) => h.id === (view.hotspot === 'journal' ? 'desk' : view.hotspot))?.pose ?? room.seated : room.seated;
     goalPos.set(...pose.position);
     goalTarget.set(...pose.target);
     if (view.kind === 'seated') {
