@@ -13,6 +13,8 @@ test.slow();
 test('a genre book is pulled from the 3D shelf, inspected, put back and opened into the book view', async ({ page }) => {
   await intoNook(page);
   await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: 'Bookshelf' }).click();
+  // Until the 3D shelf has loaded, book links simply navigate; wait for it so the pull-out is tested.
+  await expect(page.locator('[data-shelf="3d"]')).toBeAttached({ timeout: 20000 });
   await page.locator('[data-work-id="dracula"]').click();
 
   // Cover inspection replaces the panel; focus lands on "Open the book" once the book is in hand.

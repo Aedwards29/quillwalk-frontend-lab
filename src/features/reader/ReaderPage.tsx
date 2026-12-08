@@ -3,6 +3,7 @@ import { createBook, computeLayout, type Book } from '@openpageflip/core';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { ChapterIntro } from './ChapterIntro';
+import { audio } from '../audio/audioController';
 import type { Passage, WorkSummary } from '../../adapters/contracts';
 import { adapters } from '../../adapters';
 import { FAIL_FLAG } from '../../adapters/mock/story';
@@ -181,7 +182,7 @@ export function ReaderPage() {
         ...LAYOUT, pages: els, autoSize: false, flipDuration: reduced ? 1 : 750, shadowOpacity: 0.3, hover: !reduced,
         startPage: target >= 0 ? target : Math.max(0, total - 1),
       });
-      book.current.on('flip', ({ page }) => setAt(page));
+      book.current.on('flip', ({ page }) => { setAt(page); audio.pageTurn(); });
       book.current.on('init', ({ page }) => setAt(page));
     } else {
       book.current.setPages(els);
