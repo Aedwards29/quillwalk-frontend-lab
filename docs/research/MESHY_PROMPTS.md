@@ -18,3 +18,17 @@ Preview prompts end with: ". Single standalone prop, realistic Victorian library
 | model-ship | Model sailing ship, a wooden three-masted tall ship with cream canvas sails and rigging on a small walnut display stand | warm honey and dark walnut wooden hull, cream canvas sails, dark rigging, walnut stand |
 | wingback-armchair | Victorian wingback armchair in deep oxblood leather with brass nailhead trim, rolled arms, turned walnut legs, a burgundy wool throw blanket draped over one arm | deep oxblood leather with subtle wear, brass nailheads, dark walnut legs, burgundy wool throw |
 | writing-desk | Antique Victorian walnut pedestal writing desk with a tooled oxblood leather writing surface inset, two pedestals of drawers with small brass pulls, carved edges, warm polished wood | rich dark walnut wood with visible grain, oxblood leather writing inset with gold tooled border, aged brass drawer pulls |
+
+## 4K re-texture prompts (hero props)
+
+| Prop | Texture prompt |
+|---|---|
+| wingback-armchair | photorealistic aged oxblood full-grain leather with fine creases, subtle sheen and worn edges, deep button tufting, antique brass nailheads, dark oiled walnut legs, burgundy wool throw with visible weave |
+| desk-lamp | photorealistic antique brushed brass with subtle patina and darker crevices, warm cream linen parchment shade with fine fabric weave |
+| armillary-sphere | photorealistic polished antique brass rings with engraved markings and slight tarnish, glowing translucent teal glass orb at the centre |
+| gramophone | photorealistic polished brass horn with subtle tarnish and reflections, dark French-polished walnut cabinet with fine grain, black vinyl record, brass crank |
+| inkwell-quill | photorealistic clear cut glass inkwell with black ink, antique brass hinged lid and base with patina, white goose feather quill with fine barbs |
+| fireplace-surround | photorealistic weathered warm grey limestone with fine pores, chisel marks and soot staining near the firebox, dark sooty brick interior |
+| mantel-clock | photorealistic French-polished dark walnut with fine grain, cream enamel dial with crisp black numerals, antique brass bezel and feet |
+| model-ship | photorealistic varnished honey and dark walnut hull planks, slightly weathered cream canvas sails, dark tarred rigging, polished walnut stand |
+| candlestick | photorealistic antique brass with patina in the crevices and polished highlights, off-white ivory wax candle with drips |

@@ -78,3 +78,4 @@
 - `Prop` (`scene/Prop.tsx`) fits each model to its slot and keeps the old primitives as the Suspense fallback, as the fallback if a model fails, and on the low detail level, which fetches no models. Model materials get a procedural studio reflection (three's RoomEnvironment) so the brass reads as metal; the rest of the room is unchanged.
 - New placements: the fern stands left of the window and the globe sits on the sill. The armchair sits around the seated camera and is out of frame in the seated view, as the old arms were.
 - Screens reviewed at desktop 1440 and phone 390 (browser emulation, CPU WebGL): `docs/screens/props-desk.png`, `docs/screens/props-mantel.png`, `docs/screens/props-gramophone.png`, `docs/screens/props-phone.png`.
+- Hero props re-textured at 4K PBR for the photoreal pass (90 credits) and served with 2K (or 1.5K) textures, 0.94 to 1.45 MB each. Models total 14 MB; the NookScene chunk is unchanged at 173.3 KB gzip.
