@@ -11,6 +11,8 @@ import { BookCover } from './BookCover';
 import './book.css';
 
 const PAGES = ['Title', 'The world', 'Who you are', 'How you read', 'Prologue'] as const;
+/** Gold dust: left %, delay s, duration s (fixed so it looks the same every time). */
+const MOTES = [[12, 0, 3.4], [24, 1.1, 2.8], [33, 0.4, 3.9], [41, 2, 3.1], [52, 0.8, 3.6], [60, 1.6, 2.9], [68, 0.2, 4.2], [77, 1.3, 3.3], [86, 2.4, 3.7], [46, 2.9, 3.2], [18, 2.2, 4], [72, 3.1, 2.7]] as const;
 const PORTRAIT_TINTS = ['#5a2e22', '#2f4f4f', '#3b3561', '#6b4f1d', '#4a5a2a', '#5c2a4a'];
 
 export function BookPage() {
@@ -35,6 +37,20 @@ export function BookPage() {
   const [starting, setStarting] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const openBtn = useRef<HTMLButtonElement>(null);
+  // The book rests until you come near, then stirs: it lifts, warms and sheds a little gold dust.
+  const [awake, setAwake] = useState(false);
+  const coverRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (reduced || phase !== 'cover') return;
+    if (window.matchMedia('(pointer: coarse)').matches) { const t = window.setTimeout(() => setAwake(true), 600); return () => window.clearTimeout(t); }
+    const onMove = (e: PointerEvent) => {
+      const r = coverRef.current?.getBoundingClientRect(); if (!r) return;
+      const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+      setAwake(Math.hypot(dx, dy) < 1.4);
+    };
+    window.addEventListener('pointermove', onMove);
+    return () => window.removeEventListener('pointermove', onMove);
+  }, [reduced, phase]);
 
   useEffect(() => { void adapters.catalogue.work(id).then(setWork); }, [id]);
   const world = useMemo(() => (work ? worldFor(work.id, work.genre) : null), [work]);
@@ -58,8 +74,8 @@ export function BookPage() {
   const openBook = (startAt = 0) => {
     setPage(startAt); setDir('next');
     if (reduced) { setPhase('pages'); return; }
-    setPhase('opening');
-    window.setTimeout(() => setPhase('pages'), 850);
+    setPhase('opening'); setAwake(true);
+    window.setTimeout(() => setPhase('pages'), 1300);
   };
 
   const go = (to: number) => {
@@ -88,8 +104,18 @@ export function BookPage() {
         ) : phase !== 'pages' ? (
           <div className="qw-book__opening">
             <h1 className="sr-only">{work.title}</h1>
-            <div className={`qw-book__cover-wrap ${phase === 'opening' ? 'qw-book__cover-wrap--open' : ''}`}>
-              <BookCover work={work} size="lg" />
+            <div ref={coverRef} className={`qw-book__stage ${awake ? 'qw-book__stage--awake' : ''} ${phase === 'opening' ? 'qw-book__stage--opening' : ''}`}
+              onFocus={() => setAwake(true)} onClick={() => phase === 'cover' && openBook(0)} aria-hidden="true">
+              <div className="qw-book__inner" />
+              <div className="qw-book__spill" />
+              <div className={`qw-book__cover-wrap ${phase === 'opening' ? 'qw-book__cover-wrap--open' : ''}`}>
+                <BookCover work={work} size="lg" />
+              </div>
+              {!reduced && (
+                <div className="qw-book__motes">
+                  {MOTES.map((m, i) => <span key={i} style={{ left: `${m[0]}%`, animationDelay: `${m[1]}s`, animationDuration: `${m[2]}s` }} />)}
+                </div>
+              )}
             </div>
             <div className="max-w-md">
               <p className="font-display text-xl text-parchment">{work.title}</p>
