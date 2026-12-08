@@ -40,4 +40,24 @@ test.describe('in the illustrated room', () => {
     await page.getByRole('button', { name: 'Blue', exact: true }).click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.fireColour)).toBe('blue');
   });
+
+  test('a room that fails to load says so and offers a way out', async ({ page }) => {
+    await page.route('**/art/nook-maps.png', (r) => r.abort());
+    await enterNook(page);
+    const alert = page.getByRole('alert').filter({ hasText: /couldn.t finish loading/ });
+    await expect(alert).toBeVisible();
+    await expect(alert.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await alert.getByRole('button', { name: 'Use the still painting' }).click();
+    await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(0);
+  });
+
+  test('the look-around hint fades once you have looked around', async ({ page }, info) => {
+    test.skip(info.project.name.startsWith('phone') || info.project.name.startsWith('tablet'), 'Keyboard check.');
+    await enterNook(page);
+    await expect(page.locator('canvas[data-painted-nook][data-ready="true"]')).toHaveCount(1, { timeout: 30000 });
+    const hint = page.getByText(/scroll to lean in/);
+    await expect(hint).toHaveCSS('opacity', '1');
+    await page.keyboard.press('ArrowLeft');
+    await expect(hint).toHaveCSS('opacity', '0');
+  });
 });

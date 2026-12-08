@@ -51,7 +51,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * than far ones. Fire, window, globe, curtains and lamps are animated in the painting itself.
  * Falls back to the plain painting underneath if WebGL can't start.
  */
-export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void }) {
+export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
@@ -59,6 +59,9 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
   onJournalRef.current = onJournal;
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
+  // A slow or failed load says so and offers a way out, instead of leaving you staring at it.
+  const [stuck, setStuck] = useState<false | 'slow' | 'failed'>(false);
+  const [attempt, setAttempt] = useState(0);
   // Tilt to look: iPhones ask permission once, from a tap; other phones just start.
   const [tiltAsk, setTiltAsk] = useState(false);
   const tiltOn = useRef<(() => void) | null>(null);
@@ -147,6 +150,10 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
 
     // Look state: target from input, shown eases towards it.
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
+    // Leaning in: scroll or pinch to come a little closer; hovering a place in the menu turns you towards it.
+    const lean = { x: 0, y: 0, z: 0, zoom: 1, tzoom: 1 };
+    let explored = false;
+    const explore = () => { if (!explored) { explored = true; window.dispatchEvent(new Event('qw:explored')); } };
     const cam = { cx: 0.5, cy: 0.5, w: 1, h: 1, ready: false };
     const anim = { curtain: useEnvironment.getState().curtains === 'closed' ? 1 : 0, lamp: useEnvironment.getState().lampLevel, spin: 0, boost: 0, flash: 0, nextFlash: 4, hover: 0 };
     let hoverRect: Rect = [0, 0, 0, 0];
@@ -176,8 +183,15 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       look.x += (look.tx - look.x) * ease; look.y += (look.ty - look.y) * ease;
       const focus = nook.view.kind === 'focus' && nook.view.hotspot !== 'settings' ? HOTSPOT_RECTS[nook.view.hotspot] : null;
       const wide = el.clientWidth >= 640;
-      const zoom = focus ? (wide ? 1.6 : 1.15) : 1;
-      const v = viewFor(el.clientWidth / Math.max(1, el.clientHeight), focus ? { x: 0, y: 0 } : look, zoom, focus, focus && wide ? 0.22 : 0);
+      const toward = !focus && !drag && nook.view.kind === 'seated' && nook.hovered && nook.hovered !== 'settings' ? HOTSPOT_RECTS[nook.hovered] : null;
+      const le = reduced ? 1 : 1 - Math.exp(-dt * 2.5);
+      lean.x += ((toward ? Math.max(-1, Math.min(1, ((toward[0] + toward[2]) / ART.w - 1) * 1.6)) - look.x : 0) * 0.45 - lean.x) * le;
+      lean.y += ((toward ? Math.max(-1, Math.min(1, ((toward[1] + toward[3]) / ART.h - 1) * 1.6)) - look.y : 0) * 0.45 - lean.y) * le;
+      lean.z += ((toward ? 1 : 0) - lean.z) * le;
+      lean.zoom += (lean.tzoom - lean.zoom) * ease;
+      const seen = { x: Math.max(-1, Math.min(1, look.x + lean.x)), y: Math.max(-1, Math.min(1, look.y + lean.y)) };
+      const zoom = focus ? (wide ? 1.6 : 1.15) : lean.zoom * (1 + 0.06 * lean.z);
+      const v = viewFor(el.clientWidth / Math.max(1, el.clientHeight), focus ? { x: 0, y: 0 } : seen, zoom, focus, focus && wide ? 0.22 : 0);
       if (!cam.ready) { Object.assign(cam, v, { ready: true }); }
       const ke = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
       cam.cx += (v.cx - cam.cx) * ke; cam.cy += (v.cy - cam.cy) * ke; cam.w += (v.w - cam.w) * ke; cam.h += (v.h - cam.h) * ke;
@@ -220,7 +234,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       gl.uniform1f(U.smear, reduced ? 0 : Math.max(camSpeed, 1 - eo));
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
-      gl.uniform2f(U.look, focus || reduced ? 0 : look.x, focus || reduced ? 0 : look.y);
+      gl.uniform2f(U.look, focus || reduced ? 0 : seen.x, focus || reduced ? 0 : seen.y);
       gl.uniform1f(U.time, clock);
       gl.uniform1f(U.lamp, anim.lamp);
       gl.uniform1f(U.curtain, anim.curtain);
@@ -248,7 +262,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       gl.uniform1f(U.steam, reduced ? 0 : 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      const settling = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) + Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)
+      const settling = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) + Math.abs(lean.tzoom - lean.zoom) + Math.abs((toward ? 1 : 0) - lean.z) * 0.5 + Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)
         + Math.abs(curtainTarget - anim.curtain) + Math.abs(env.lampLevel - anim.lamp) + anim.boost + anim.flash + Math.abs((hovered ? 1 : 0) - anim.hover)
         + pulls.reduce((n, sp) => n + Math.abs(sp.t - sp.a), 0) + Math.abs(flipTarget - flip) + Math.abs(quill) + Math.abs(quillV) + (arriving ? 1 : 0) > 0.002;
       if (winOn || fireOn) { if (!document.hidden) raf = requestAnimationFrame(frame); return; }
@@ -258,7 +272,24 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
 
     // Input: drag or swipe to look; click a place to visit it.
     let drag: { id: number; x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
-    const onDown = (e: PointerEvent) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; };
+    const pts = new Map<number, { x: number; y: number }>();
+    let pinch = 0;
+    const spread = () => { const [a, b] = [...pts.values()]; return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+    const onDown = (e: PointerEvent) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) { pinch = spread(); if (drag) drag.moved = true; return; }
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false };
+    };
+    const zoomBy = (f: number) => {
+      if (useNook.getState().view.kind !== 'seated') return;
+      lean.tzoom = Math.max(1, Math.min(1.35, lean.tzoom * f));
+      explore(); kick();
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (useNook.getState().view.kind !== 'seated') return;
+      e.preventDefault();
+      zoomBy(Math.exp(-e.deltaY * 0.0015));
+    };
     const pullAt = (x: number, y: number) => {
       const r = spineAt(x, y);
       for (const sp of pulls) if (sp.r !== r) sp.t = 0;
@@ -268,6 +299,8 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     };
     const onMove = (e: PointerEvent) => {
       if (e.target !== el && !drag) { if (pulls.some((sp) => sp.t > 0)) pullAt(-1, -1); return; }
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && pinch > 0) { const d = spread(); zoomBy(d / pinch); pinch = d; return; }
       if (!drag || drag.id !== e.pointerId) {
         if (e.pointerType === 'mouse') { const at = toArt(e); el.style.cursor = touchAt(...at) ? 'pointer' : 'grab'; pullAt(...at); }
         return;
@@ -281,6 +314,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       const span = Math.max(0.15, 1 - cam.w);
       look.tx = Math.max(-1, Math.min(1, look.tx - (dx / el.clientWidth) * cam.w / span * 2));
       look.ty = Math.max(-1, Math.min(1, look.ty - (dy / el.clientHeight) * 1.2));
+      if (drag.moved) explore();
       kick();
     };
     const toArt = (e: { clientX: number; clientY: number }): [number, number] => {
@@ -290,6 +324,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       return [ux * ART.w, uy * ART.h];
     };
     const onUp = (e: PointerEvent) => {
+      pts.delete(e.pointerId); if (pts.size < 2) pinch = 0;
       if (!drag || drag.id !== e.pointerId) return;
       const tap = !drag.moved; drag = null;
       if (e.pointerType !== 'mouse') pullAt(-1, -1);
@@ -311,6 +346,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || useNook.getState().view.kind !== 'seated') return;
       const step = 0.25;
+      explore();
       if (e.key === 'ArrowLeft') look.tx = Math.max(-1, look.tx - step);
       if (e.key === 'ArrowRight') look.tx = Math.min(1, look.tx + step);
       if (e.key === 'ArrowUp') look.ty = Math.max(-1, look.ty - step);
@@ -344,7 +380,9 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     el.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', () => { drag = null; });
+    const onCancel = (e: PointerEvent) => { drag = null; pts.delete(e.pointerId); pinch = 0; };
+    window.addEventListener('pointercancel', onCancel);
+    el.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('keydown', onKey);
     const ro = new ResizeObserver(() => { resize(); kick(); });
     ro.observe(el);
@@ -353,15 +391,18 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     const onVis = () => { if (!document.hidden) kick(); };
     document.addEventListener('visibilitychange', onVis);
 
+    setStuck(false);
+    const slow = window.setTimeout(() => { if (!disposed && el.dataset.ready !== 'true') setStuck('slow'); }, 15000);
     Promise.all([loadWithProgress('/art/nook-master.webp', (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png'), loadImage('/art/nook-back.webp')]).then(([artImg, depthImg, backImg]) => {
       if (disposed) return;
       texture(0, artImg); texture(1, depthImg); texture(4, backImg);
       resize();
       el.dataset.ready = 'true';
+      clearTimeout(slow); setStuck(false);
       setReady(true);
       arriving = arrive < 1; last = performance.now();
       kick();
-    }).catch(() => { /* the plain painting underneath stays */ });
+    }).catch(() => { if (!disposed) { clearTimeout(slow); setStuck('failed'); } /* the plain painting underneath stays */ });
 
     return () => {
       disposed = true;
@@ -370,21 +411,33 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       el.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      el.removeEventListener('wheel', onWheel);
+      clearTimeout(slow);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('deviceorientation', onTilt);
       document.removeEventListener('visibilitychange', onVis);
       for (const c of [winClip, fireClip]) { c.el.pause(); c.el.removeAttribute('src'); c.el.load(); }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [reduced]);
+  }, [reduced, attempt]);
 
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" data-painted-nook className="fixed inset-0 z-0 h-full w-full touch-none cursor-grab opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100" />
-      {!ready && (
+      {!ready && !stuck && (
         <p role="status" className="pointer-events-none fixed inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center font-display text-lg text-parchment-dim italic">
           Lighting the lamps&hellip; <span className="tabular-nums">{Math.round(progress * 100)}%</span>
         </p>
+      )}
+      {!ready && stuck && (
+        <div role="alert" className="fixed inset-x-4 top-1/2 z-20 mx-auto max-w-sm -translate-y-1/2 rounded-2xl bg-night/85 p-5 text-center">
+          <p className="font-display text-lg text-parchment">{stuck === 'slow' ? 'The room is taking longer than it should.' : 'The room couldn\u2019t finish loading.'}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" className="qw-btn qw-btn--ember min-h-11 rounded-full px-4" onClick={() => setAttempt((n) => n + 1)}>Try again</button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={onGiveUp}>Use the still painting</button>
+          </div>
+        </div>
       )}
       {ready && tiltAsk && (
         <button type="button" className="qw-btn qw-btn--quiet fixed left-1/2 top-16 z-20 -translate-x-1/2 rounded-full bg-night/70 px-4 text-sm"

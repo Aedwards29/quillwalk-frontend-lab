@@ -129,3 +129,8 @@
 - `public/art/nook-back.webp` (half size, about 60 KB) is the room with the front layer painted out. It fills the thin slivers the desk uncovers as you look around.
 - Depth is blurred separately inside and outside the front layer. The bare room's depth behind the desk is computed in the shader from the same box geometry as the script.
 - Script now needs `opencv-python-headless`.
+
+### Illustrated nook: menus and movement (believin.ai takeaways, studied without copying)
+- Hovering or focusing a place in the room menu turns the view towards it and leans in slightly, while the place glows.
+- Scroll (desktop) or pinch (touch) leans in up to 1.35×. The look-around hint names this and fades after your first look.
+- If the room hasn't loaded after 15 s, or fails, a card offers "Try again" or "Use the still painting".

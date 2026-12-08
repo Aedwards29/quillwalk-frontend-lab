@@ -49,6 +49,13 @@ export function NookPage() {
   const ready = useRef(false);
   const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
   const [paintedFailed, setPaintedFailed] = useState(false);
+  // The how-to-look hint fades once you've looked around for the first time.
+  const [explored, setExplored] = useState(false);
+  useEffect(() => {
+    const on = () => setExplored(true);
+    window.addEventListener('qw:explored', on);
+    return () => window.removeEventListener('qw:explored', on);
+  }, []);
   // The illustrated room comes alive (look around, fire, window, globe, curtains, lamps) wherever WebGL works.
   const painted = !use3d && !paintedFailed && hasWebGL();
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
@@ -120,7 +127,7 @@ export function NookPage() {
       ) : (
         <>
           <RoomBackdrop art="nook" dim={!painted} />
-          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} /></Suspense></SceneBoundary>}
+          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} onGiveUp={() => setPaintedFailed(true)} /></Suspense></SceneBoundary>}
         </>
       )}
 
@@ -200,8 +207,10 @@ export function NookPage() {
               })}
             </ul>
             {(use3d || painted) && view.kind === 'seated' && !panel && (
-              <p className="mt-2 text-center text-xs text-parchment-dim/80">
-                {coarse ? 'Swipe or tilt to look around. Tap anything to visit it.' : 'Drag or use the arrow keys to look around. Choose a place to visit it.'}
+              <p className={`mt-2 text-center text-xs text-parchment-dim/80 transition-opacity duration-1000 ${painted && explored ? 'opacity-0' : 'opacity-100'}`}>
+                {painted
+                  ? (coarse ? 'Swipe or tilt to look around, pinch to lean in. Tap anything to visit it.' : 'Drag or use the arrow keys to look around, scroll to lean in. Choose a place to visit it.')
+                  : coarse ? 'Swipe or tilt to look around. Tap anything to visit it.' : 'Drag or use the arrow keys to look around. Choose a place to visit it.'}
               </p>
             )}
           </nav>
