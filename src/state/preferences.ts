@@ -26,7 +26,8 @@ export const usePreferences = create<PreferencesState>()(
       markEntered: () => set({ hasEntered: true }),
       reset: () => set(defaults),
     }),
-    { name: 'qwlab.preferences', version: 1 },
+    // Sound is never switched back on by itself on a later visit (REA_ATMOSPHERE_AUDIO §3.2): it needs a gesture.
+    { name: 'qwlab.preferences', version: 1, partialize: ({ motion, hasEntered }) => ({ motion, hasEntered }) },
   ),
 );
 

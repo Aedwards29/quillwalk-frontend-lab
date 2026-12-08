@@ -71,3 +71,18 @@
 - Time-of-day and weather changes blend over 2.5 s (300 ms with reduced motion) instead of snapping.
 - Chapter introduction: a new story opens with a title card ("Chapter One", the work's title and one line about your character) over the room. The title is read as a word, while the per-letter animation is hidden from screen readers. It can be skipped with the button, Esc or S. It ends by itself after a few seconds, and it doesn't show again on resume or reload. The reader behind it is inert until it ends.
 - Tests: 15 unit tests (tiers added), and 95 browser tests pass on 5 viewports.
+
+## Entrance shot sequence and the sound mixer (2026-12-08)
+- Entrance (REA_CINEMATIC_STORYTELLING §2): the sequence is data (`src/features/entrance/shots.ts`), with three shots read by one clock.
+  - Doors: light glows at the seam.
+  - Opening: the two door leaves, cut from the closed-door art and hinged at the jambs, swing open and hand over to the painted open doors.
+  - Push-in: the camera moves towards the armchair with "film" easing.
+  - The clock pauses while the tab is hidden and is clamped so it never jumps. `frameAt(t)` is pure (unit-tested), and `/enter?t=2.3` freezes a frame for screenshots.
+  - Skip with the button, Esc or S. Reduced motion shows the open room and fades. Screens: `docs/screens/entrance-shots.png`.
+- Sound (REA_ATMOSPHERE_AUDIO §3): sound is still off until chosen, and it is no longer switched back on by itself on a later visit.
+  - Mixer: a master volume, sliders that show their percentage (with `aria-valuetext`), scenes ("Quiet study", "Rain on the glass", "By the fire") and "Mute all" (M anywhere).
+  - Weather beds follow the weather: rain, plus wind for storms and snow. Thunder follows a lightning flash after 0.8 to 3 s.
+  - Each page turn in the reader makes a short paper swish that varies a little each time.
+  - Weather, fire and room ambience step back 6 dB while a book is open, and a hidden tab goes quiet.
+  - All sounds are still synthesised in the browser, so there is no third-party audio.
+- Tests: 19 unit tests, plus `sound.spec.ts`. The shelf test now waits for the 3D shelf before pulling a book.
