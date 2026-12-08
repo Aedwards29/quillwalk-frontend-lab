@@ -154,3 +154,5 @@
 - Moving objects (book spines, hourglass, quill) animate only their own outlined pixels (`nook-objects.png`), with the painted-in wall or shelf behind them. The ladder and ivy no longer move when a nearby spine slides out.
 - The photoreal master (3840 × 2160, same framing) replaces the painting in the illustrated room, the entrance dissolve and the still backdrop. Screens that need it get the 3840 version; others get 1920 (phones 960 in the still backdrop).
 - `scripts/make-nook-maps.py` was rerun on the photoreal master, so the depth, window, fire, front-layer, plate and object maps match the new art.
+- Fire: the heat shimmer and flicker now move only the flame pixels (fire mask minus the grate), so the stone arch, grate and hearth stay still.
+- Curtains: the drawn velvet fades in under the valance and out at the sill, the leading hem gathers in soft folds, the two halves meet with no seam, and the desk and globe stay in front using the front-layer outline instead of a depth threshold.

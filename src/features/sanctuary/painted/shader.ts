@@ -176,10 +176,13 @@ void main() {
   }
 
   // Heat shimmer over the flames, rising.
-  float fireBox = box(p, vec4(1395.0, 555.0, 1505.0, 700.0), 28.0);
+  // Only the flames themselves move: the fire mask (blue inside the hearth box) minus the grate,
+  // so the stone arch, the grate and the hearth floor stay perfectly still.
+  float heat = maps.b * hearthBox(p);
   float rise = clamp((700.0 - p.y) / 140.0, 0.0, 1.0);
   vec2 wob = vec2(noise(vec2(p.x * 0.05, p.y * 0.04 + uTime * 3.2)) - 0.5, noise(vec2(p.x * 0.04 + 7.0, p.y * 0.05 + uTime * 4.1)) - 0.5);
-  p += fireBox * rise * wob * vec2(7.0, 12.0);
+  vec2 hp = p + heat * rise * wob * vec2(5.0, 9.0);
+  p = hearthBox(hp) * texture2D(uMaps, hp / IMG).b > 0.5 ? hp : p;
   // The river glints.
   float river = box(p, vec4(1000.0, 385.0, 1150.0, 470.0), 18.0) * maps.g;
   p.x += river * sin(p.y * 0.9 + uTime * 1.6) * 0.7;
@@ -190,7 +193,7 @@ void main() {
   col *= 1.0 - edge * 0.35;
   col *= 1.0 - gap * 0.72;
   float flick = 0.86 + 0.28 * noise(vec2(uTime * 5.0, 1.3)) + 0.08 * noise(vec2(uTime * 17.0, 4.0));
-  col *= 1.0 + fireBox * smoothstep(0.35, 0.8, lum(col)) * (flick - 0.9) * 1.4;
+  col *= 1.0 + heat * smoothstep(0.35, 0.8, lum(col)) * (flick - 0.9) * 1.4;
   float flames = maps.b * hearthBox(p);
   if (uFireVidOn > 0.5) {
     vec3 fv = texture2D(uFireVid, coverUv(p, vec4(1372.0, 520.0, 1500.0, 700.0), uFireVidAspect)).rgb;
@@ -232,11 +235,16 @@ void main() {
 
   // Curtains drawn across from both sides, cut from the painted velvet.
   float reach = uCurtain * 99.0;
-  if (reach > 0.5 && p.y > 112.0 && p.y < 602.0) {
+  if (reach > 0.5 && p.y > 100.0 && p.y < 612.0) {
+    // The leading hem gathers in soft folds rather than a ruled edge, and the drape fades in under
+    // the valance and out at the sill instead of stopping at a straight line.
+    float hem = 0.035 * sin(p.y * 0.07 + 1.3) + 0.02 * sin(p.y * 0.19);
     float lx = (p.x - 977.0) / reach;
     float rx = (1175.0 - p.x) / reach;
     float side = lx < rx ? lx : rx;
-    if (side > -0.02 && side < 1.0 && p.x > 962.0 && p.x < 1190.0) {
+    float hemSide = side + hem * (1.0 - smoothstep(0.85, 1.0, uCurtain));
+    float drop = smoothstep(100.0, 132.0, p.y) * (1.0 - smoothstep(590.0, 612.0, p.y));
+    if (side > -0.04 && side < 1.05 && p.x > 962.0 && p.x < 1190.0) {
       float u = fract(clamp(side, 0.0, 1.0) * (1.0 + uCurtain * 1.4));
       // Straight velvet from below the valance, stretched to full drop; folds run vertically so it holds.
       vec3 v = art(vec2(930.0 + u * 52.0, 215.0 + (p.y - 112.0) / 490.0 * 105.0));
@@ -244,8 +252,8 @@ void main() {
       v *= 0.82 + 0.3 * smoothstep(1.0, 0.75, side) * (1.0 - smoothstep(0.96, 1.0, side) * 0.5);
       v *= 1.0 - 0.45 * smoothstep(0.9, 1.0, side);
       // Behind whatever stands in front of the window (desk, globe, books).
-      float behind = 1.0 - smoothstep(0.06, 0.12, texture2D(uMaps, suv).r);
-      col = mix(col, v, behind * smoothstep(-0.02, 0.02, side) * (1.0 - smoothstep(0.985, 1.0, side)));
+      float behind = 1.0 - smoothstep(0.25, 0.75, front(p, maps.b));
+      col = mix(col, v, drop * behind * smoothstep(-0.03, 0.03, side) * (1.0 - smoothstep(1.0, 1.03, hemSide)));
     }
   }
 
