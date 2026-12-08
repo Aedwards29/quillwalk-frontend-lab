@@ -60,11 +60,6 @@ export function slotRect(slot: number, pose: CameraPose, viewport: { width: numb
   return projectBox(new THREE.Box3(c.clone().sub(half), c.clone().add(half)), poseCamera(pose, viewport.width / viewport.height), viewport);
 }
 
-/** The reader's rectangle: where the morph lands before the book view takes over. */
-export function readerRect(viewport: { width: number; height: number }): ScreenRect {
-  const width = Math.min(viewport.width * 0.92, 1100);
-  const height = viewport.height * 0.82;
-  return { left: (viewport.width - width) / 2, top: viewport.height * 0.1, width, height };
-}
+export { readerRect } from './rects';
 
 export const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

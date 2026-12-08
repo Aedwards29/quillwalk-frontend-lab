@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useShelf } from '../../../state/shelf';
 import type { CameraPose } from '../rooms';
-import { readerRect, slotRect } from './layout';
+// No three.js here: this file is in the initial bundle. The slot projection is loaded with the scene chunk.
+import { readerRect } from './rects';
 
 const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
 const px = (r: { left: number; top: number; width: number; height: number }) =>
@@ -90,14 +91,18 @@ export function ShelfReturn({ workId, pose, animate, onDone }: { workId: string;
     if (slot < 0 && !timedOut) return;
     const node = el.current;
     if (!node || typeof node.animate !== 'function' || slot < 0) { onDone(); return; }
-    const to = slotRect(slot, pose, viewport());
-    const anim = node.animate([
+    let anim: Animation | null = null; let live = true;
+    void import('./layout').then(({ slotRect }) => {
+      if (!live) return;
+      const to = slotRect(slot, pose, viewport());
+      anim = node.animate([
       { ...px(start), opacity: 1, borderRadius: '10px' },
       { ...px(to), opacity: 0.85, borderRadius: '3px', offset: 0.85 },
       { ...px(to), opacity: 0, borderRadius: '3px' },
-    ], { duration: 800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
-    anim.onfinish = onDone;
-    return () => anim.cancel();
+      ], { duration: 800, easing: 'cubic-bezier(.65,0,.35,1)', fill: 'forwards' });
+      anim.onfinish = onDone;
+    });
+    return () => { live = false; anim?.cancel(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [works, timedOut, animate]);
   if (!animate) return null;
