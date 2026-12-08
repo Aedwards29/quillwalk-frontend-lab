@@ -2,6 +2,7 @@
  * Quillwalk audio controller: one AudioContext, one GainNode per channel, all routed through a master.
  * Nothing is created until the reader turns sound on (browsers also require a user gesture).
  *
+ * Buses and ducking follow REA_ATMOSPHERE_AUDIO §3.
  * Milestone 2 ambience is synthesised (filtered noise for rain, crackle for the fire), so there is
  * no third-party audio to license yet. Music arrives once licensed tracks are approved.
  */
@@ -21,27 +22,85 @@ class AudioController {
   private master: GainNode | null = null;
   private gains = new Map<Channel, GainNode>();
   private sources: AudioScheduledSourceNode[] = [];
+  private ducks = new Map<Channel, GainNode>();
   private rainGain: GainNode | null = null;
+  private windGain: GainNode | null = null;
   private crackleTimer: number | null = null;
+  private masterLevel = 0.8;
+  private muted = false;
+  private hidden = false;
 
   get running() { return this.ctx?.state === 'running'; }
 
   /** Must be called from a user gesture. */
-  async start(volumes: Record<Channel, number>) {
+  async start(volumes: Record<Channel, number>, master = this.masterLevel, muted = this.muted) {
+    this.masterLevel = master; this.muted = muted;
     if (!this.ctx) {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
       this.master.connect(this.ctx.destination);
+      // channel gain → duck gain → master. Ducking never touches the reader's own levels.
       for (const { id } of CHANNELS) {
         const g = this.ctx.createGain();
+        const d = this.ctx.createGain();
         g.gain.value = volumes[id];
-        g.connect(this.master);
-        this.gains.set(id, g);
+        g.connect(d).connect(this.master);
+        this.gains.set(id, g); this.ducks.set(id, d);
       }
       this.buildAmbience();
+      // A hidden tab goes quiet, and comes back to the reader's own mute setting.
+      document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; this.applyMaster(); });
     }
+    this.applyMaster(0);
     await this.ctx.resume();
+  }
+
+  private applyMaster(tc = 0.08) {
+    if (!this.master || !this.ctx) return;
+    const v = this.muted || this.hidden ? 0 : this.masterLevel;
+    this.master.gain.setTargetAtTime(v, this.ctx.currentTime, tc);
+  }
+
+  setMaster(v: number) { this.masterLevel = v; this.applyMaster(); }
+  setMuted(m: boolean) { this.muted = m; this.applyMaster(); }
+
+  /** While a book is open, weather and fire step back by 6 dB (300 ms in, 800 ms out); music stays. */
+  duck(reading: boolean) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    for (const ch of ['weather', 'fire', 'ambience'] as Channel[]) {
+      this.ducks.get(ch)?.gain.setTargetAtTime(reading ? 0.5 : 1, t, reading ? 0.1 : 0.27);
+    }
+  }
+
+  /** Weather beds cross-fade on change: rain on the glass, wind for storms and snow. */
+  setWeather(kind: 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm') {
+    const rain = kind === 'rain' ? 0.5 : kind === 'storm' ? 0.8 : 0;
+    const wind = kind === 'storm' ? 0.35 : kind === 'snow' ? 0.15 : kind === 'cloudy' ? 0.06 : 0;
+    this.setRaining(rain);
+    if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(wind, this.ctx.currentTime, 0.8);
+  }
+
+  /** Distant thunder: a low rumble, played some time after a lightning flash. */
+  thunder() {
+    const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuffer(3);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(220, t); f.frequency.exponentialRampToValueAtTime(70, t + 2.8);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.6, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.9);
+    src.connect(f).connect(g).connect(this.gains.get('weather')!); src.start(t); src.stop(t + 3);
+  }
+
+  /** A page turn: a short paper swish, slightly varied each time (±3% rate) so it never repeats exactly. */
+  pageTurn() {
+    const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+    const t = ctx.currentTime; const rate = 0.97 + Math.random() * 0.06;
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuffer(0.4); src.playbackRate.value = rate;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9;
+    f.frequency.setValueAtTime(900 * rate, t); f.frequency.exponentialRampToValueAtTime(3800 * rate, t + 0.18); f.frequency.exponentialRampToValueAtTime(1400, t + 0.34);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.06); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    src.connect(f).connect(g).connect(this.gains.get('pages')!); src.start(t); src.stop(t + 0.4);
   }
 
   async stop() { await this.ctx?.suspend(); }
@@ -80,6 +139,9 @@ class AudioController {
     // Rain against glass.
     this.rainGain = ctx.createGain(); this.rainGain.gain.value = 0; this.rainGain.connect(this.gains.get('weather')!);
     this.loopNoise('bandpass', 1800, 0.6, this.rainGain);
+    // Wind: slow, low band of noise for storms and snow.
+    this.windGain = ctx.createGain(); this.windGain.gain.value = 0; this.windGain.connect(this.gains.get('weather')!);
+    this.loopNoise('bandpass', 420, 0.4, this.windGain);
     // Fire: soft roar plus random crackles.
     const fire = this.gains.get('fire')!;
     const roar = ctx.createGain(); roar.gain.value = 0.08; roar.connect(fire);
@@ -102,7 +164,7 @@ class AudioController {
     if (this.crackleTimer) window.clearTimeout(this.crackleTimer);
     this.sources.forEach((s) => { try { s.stop(); } catch { /* already stopped */ } });
     void this.ctx?.close();
-    this.ctx = null; this.gains.clear(); this.sources = [];
+    this.ctx = null; this.gains.clear(); this.ducks.clear(); this.sources = [];
   }
 }
 
