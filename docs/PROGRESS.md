@@ -149,3 +149,8 @@
 ### Big screens (Auson: "I clearly see boxes cutouts of the picture")
 - Reproduced at 2560×1440 and at 3840×2160 (1920×1080 at 2×). Found ragged cut-out edges round the desk, a flat brown smear where the desk uncovers the rug, the sky tint landing on the window frame as a box, a box-shaped hover glow, and the painting going soft when enlarged.
 - Fixes: the desk layer's outline is smoothed and blended across a soft seam. The room behind the desk is filled by mirroring the real rug and floor (full size, 40 KB). The window tint now falls on the glass only. The hover glow, heat shimmer and river glints have soft round edges. A light sharpen is applied when the painting is shown larger than its pixels.
+
+## 2026-12-08 — Photoreal master wired in, object layers rerun
+- Moving objects (book spines, hourglass, quill) animate only their own outlined pixels (`nook-objects.png`), with the painted-in wall or shelf behind them. The ladder and ivy no longer move when a nearby spine slides out.
+- The photoreal master (3840 × 2160, same framing) replaces the painting in the illustrated room, the entrance dissolve and the still backdrop. Screens that need it get the 3840 version; others get 1920 (phones 960 in the still backdrop).
+- `scripts/make-nook-maps.py` was rerun on the photoreal master, so the depth, window, fire, front-layer, plate and object maps match the new art.

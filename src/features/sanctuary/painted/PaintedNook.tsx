@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useEnvironment, type TimeOfDay, type Weather } from '../../../state/environment';
 import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
+import { nookArtFor } from './art';
 import { ART, HOTSPOT_RECTS, spineAt, touchAt, viewFor, type Rect } from './regions';
 import { FIRE_CLIP, FIRE_HUE, windowClip } from './media';
 import { FRAG, VERT } from './shader';
@@ -83,6 +84,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
+    let artW: number = ART.w;
     const gl = el.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false });
     if (!gl) return;
     let disposed = false;
@@ -250,7 +252,7 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
       // How much the painting is enlarged on this screen (device pixels per painting pixel).
-      gl.uniform1f(U.sharp, Math.max(0, Math.min(0.45, (el.width / (cam.w * ART.w) - 1.1) * 0.5)));
+      gl.uniform1f(U.sharp, Math.max(0, Math.min(0.45, (el.width / (cam.w * artW) - 1.1) * 0.5)));
       gl.uniform2f(U.look, focus || reduced ? 0 : seen.x, focus || reduced ? 0 : seen.y + walk.eye);
       gl.uniform1f(U.time, clock);
       gl.uniform1f(U.lamp, anim.lamp);
@@ -410,9 +412,9 @@ export default function PaintedNook({ reduced, onOpen, onJournal, onGiveUp }: { 
 
     setStuck(false);
     const slow = window.setTimeout(() => { if (!disposed && el.dataset.ready !== 'true') setStuck('slow'); }, 15000);
-    Promise.all([loadWithProgress('/art/nook-master.webp', (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png'), loadImage('/art/nook-back.webp'), loadImage('/art/nook-objects.png')]).then(([artImg, depthImg, backImg, objImg]) => {
+    Promise.all([loadWithProgress(nookArtFor(window.innerWidth, window.devicePixelRatio, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number), (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png'), loadImage('/art/nook-back.webp'), loadImage('/art/nook-objects.png')]).then(([artImg, depthImg, backImg, objImg]) => {
       if (disposed) return;
-      texture(0, artImg); texture(1, depthImg); texture(4, backImg); texture(5, objImg);
+      artW = artImg.naturalWidth || ART.w; texture(0, artImg); texture(1, depthImg); texture(4, backImg); texture(5, objImg);
       resize();
       el.dataset.ready = 'true';
       clearTimeout(slow); setStuck(false);

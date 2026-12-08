@@ -5,6 +5,7 @@ import { useSession } from '../../state/session';
 import { useEnvironment } from '../../state/environment';
 import { DURATION, HANDOFF, frameAt } from './shots';
 import './entrance.css';
+import { NOOK_ART, NOOK_SRCSET, nookArtFor } from '../sanctuary/painted/art';
 
 const REDUCED_MS = 300;
 /** Hard ceiling: the reader can never be stuck in the entrance. */
@@ -44,7 +45,7 @@ export function EntrancePage() {
     // Warm the room up while the doors open, so the nook carries on the move with no loading pause.
     if (useEnvironment.getState().room === 'illustrated') {
       void import('../sanctuary/painted/PaintedNook').catch(() => {});
-      for (const src of ['/art/nook-master.webp', '/art/nook-maps.png', '/art/nook-back.webp', '/art/nook-objects.png']) void fetch(src).catch(() => {});
+      for (const src of [nookArtFor(window.innerWidth, window.devicePixelRatio), '/art/nook-maps.png', '/art/nook-back.webp', '/art/nook-objects.png']) void fetch(src).catch(() => {});
     }
     skipRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key.toLowerCase() === 's') { e.preventDefault(); finish(); } };
@@ -107,8 +108,8 @@ export function EntrancePage() {
         </div>
       </div>
       {!reduced && (
-        <img ref={room} className="qw-entrance__room" aria-hidden="true" alt="" src="/art/nook-master.webp"
-          srcSet="/art/nook-master-960.webp 960w, /art/nook-master.webp 1672w" sizes="100vw" />
+        <img ref={room} className="qw-entrance__room" aria-hidden="true" alt="" src={`${NOOK_ART}-1920.webp`}
+          srcSet={NOOK_SRCSET} sizes="100vw" />
       )}
       <div className="qw-entrance__cover" ref={cover} aria-hidden="true" />
       <p className="qw-entrance__caption" aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>

@@ -3,6 +3,8 @@
  * `doors` is the closed entrance (welcome screen); `nook` is the refined master render,
  * used as the illustrated room when 3D is off or unavailable. Purely decorative.
  */
+import { NOOK_ART, NOOK_SRCSET } from '../features/sanctuary/painted/art';
+
 type Art = 'doors' | 'nook';
 
 const SRC: Record<Art, string> = { doors: '/art/entrance-closed', nook: '/art/nook-master' };
@@ -13,8 +15,8 @@ export function RoomBackdrop({ art = 'doors', dim = false, focus = false }: { ar
     <div aria-hidden="true" className={`qw-room qw-room--${art} ${dim ? 'qw-room--dim' : ''} ${focus ? 'qw-room--focus' : ''}`}>
       <img
         className="qw-room__art"
-        src={`${base}.webp`}
-        srcSet={`${base}-960.webp 960w, ${base}.webp 1672w`}
+        src={art === 'nook' ? `${NOOK_ART}-1920.webp` : `${base}.webp`}
+        srcSet={art === 'nook' ? NOOK_SRCSET : `${base}-960.webp 960w, ${base}.webp 1672w`}
         sizes="100vw"
         alt=""
         decoding="async"
