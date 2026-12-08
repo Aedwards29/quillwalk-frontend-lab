@@ -184,7 +184,7 @@ export function NookPage() {
             <section
               id={panel === 'bookshelf' ? 'books' : undefined}
               aria-labelledby="nook-panel-title"
-              className="pointer-events-auto mx-3 mb-3 max-h-[52dvh] overflow-y-auto sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[26rem] sm:max-h-[calc(100dvh-11rem)]"
+              className="pointer-events-auto mx-3 mb-3 flex max-h-[60dvh] flex-col sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[30rem] sm:max-h-[calc(100dvh-9rem)] 2xl:w-[34rem]"
             >
               <MenuFrame pack={theme} kind={theme.frames[panel ?? 'settings']}>
               {pulled && panel === 'bookshelf' ? <ShelfCard /> : (

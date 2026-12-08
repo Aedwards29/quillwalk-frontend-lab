@@ -161,3 +161,58 @@
 /* Headings in every frame use the brass of the room. */
 [data-theme='timeless-nook'].qw-frame :is(h2, h3) { color: var(--brass-1); text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
 [data-theme='timeless-nook'][data-frame='journal'] :is(h2, h3) { color: #4a2a12; text-shadow: none; }
+
+/* ── Painted frame art (Meshy, see ASSET_PROVENANCE.md). When the art is present it replaces the CSS
+      ornament above: a nine-slice border-image cut at the insets in frames/frames.json, scaled by
+      --fk so the frame stays in proportion on phones and ultrawides. The CSS crown and foot are hidden,
+      because the art already carries the cornice, the horn and dials, the arch and the corbels. */
+[data-theme='timeless-nook'] { --fk: 0.3; }
+@media (max-width: 640px) { [data-theme='timeless-nook'] { --fk: 0.2; } }
+@media (min-width: 1800px) { [data-theme='timeless-nook'] { --fk: 0.36; } }
+
+[data-theme='timeless-nook'].qw-frame:is([data-frame='bookcase'], [data-frame='gramophone'], [data-frame='window'], [data-frame='mantel'], [data-frame='desk']) {
+  border-style: solid; border-color: transparent; border-radius: 0; outline: 0;
+  box-shadow: none; filter: drop-shadow(0 22px 30px rgb(0 0 0 / 0.6));
+  background-clip: padding-box; background-origin: padding-box;
+  border-image-repeat: stretch;
+}
+[data-theme='timeless-nook'].qw-frame:is([data-frame='bookcase'], [data-frame='gramophone'], [data-frame='window'], [data-frame='mantel'], [data-frame='desk'])
+  :is(.qw-frame__crown, .qw-frame__foot) { display: none; }
+
+[data-theme='timeless-nook'][data-frame='bookcase'] {
+  border-width: calc(202px * var(--fk)) calc(125px * var(--fk)) calc(151px * var(--fk));
+  border-image-source: url('/art/room/frames/bookcase.webp'); border-image-slice: 202 125 151 125;
+  background: linear-gradient(180deg, #1a0e07, #24150b 40%, #140a05);
+}
+[data-theme='timeless-nook'][data-frame='gramophone'] {
+  border-width: calc(247px * var(--fk)) calc(100px * var(--fk)) calc(250px * var(--fk));
+  border-image-source: url('/art/room/frames/gramophone.webp'); border-image-slice: 247 99 250 101;
+  background: radial-gradient(120% 80% at 50% 0%, #2e1a0e, #1a0d06 70%);
+}
+[data-theme='timeless-nook'][data-frame='window'] {
+  border-width: calc(302px * var(--fk)) calc(177px * var(--fk)) calc(153px * var(--fk));
+  border-image-source: url('/art/room/frames/window.webp'); border-image-slice: 302 178 153 176;
+  background: linear-gradient(160deg, rgb(70 95 120 / 0.35), transparent 45%), linear-gradient(180deg, #161c22, #100d0b);
+}
+[data-theme='timeless-nook'][data-frame='mantel'] {
+  border-width: calc(207px * var(--fk)) calc(185px * var(--fk)) calc(116px * var(--fk));
+  border-image-source: url('/art/room/frames/mantel.webp'); border-image-slice: 207 184 116 185;
+  background: radial-gradient(120% 60% at 50% 110%, rgb(255 140 60 / 0.18), transparent 60%), #120a06;
+}
+[data-theme='timeless-nook'][data-frame='desk'] {
+  padding: 0;
+  border-width: calc(135px * var(--fk)) calc(120px * var(--fk));
+  border-image-source: url('/art/room/frames/blotter.webp'); border-image-slice: 135 120;
+  background: radial-gradient(130% 100% at 50% 0%, #2c5038, var(--leather) 60%, #16281c);
+}
+[data-theme='timeless-nook'][data-frame='desk'] .qw-frame__body { box-shadow: none; background: transparent; }
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__body { padding-inline: 1.25rem; }
+
+/* The frame stays whole while its contents scroll: the section caps the height, the frame fills it and
+   only the body scrolls, inside the painted opening. */
+[data-theme='timeless-nook'].qw-frame { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+[data-theme='timeless-nook'] .qw-frame__body {
+  min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--brass-3) transparent;
+}
+[data-theme='timeless-nook'] .qw-frame__body > .flex:first-child { flex-wrap: wrap; }
