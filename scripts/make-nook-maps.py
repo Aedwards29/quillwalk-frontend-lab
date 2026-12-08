@@ -1,10 +1,14 @@
-"""Builds public/art/nook-depth.png, the hand-made depth map for the illustrated nook.
+"""Builds public/art/nook-maps.png, the hand-made maps for the illustrated nook.
+
+Red: depth. Green: window glass (where a video or sky shows through the painted frame).
+Blue: the fireplace opening, minus the iron grate in front (where a fire video shows).
 
 The room in the refined master painting is a box seen from the armchair. For a box, how near a
 wall, floor or ceiling point is grows in step with its distance from the vanishing point, so the
 shell is computed from the painting's back-wall rectangle. Furniture standing on the floor takes
 the nearness of the floor where it stands. Output: 8-bit grey, 0 = back wall, 255 = nearness 4.
 Coordinates are in pixels of the 1672 x 941 master.
+Usage: python3 scripts/make-nook-depth.py <refined-master.png>
 """
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -67,7 +71,47 @@ d[mantel] += 0.12
 
 d = np.where(over > 0, over, d)
 d = np.clip((d - 1.0) / (NEAR_MAX - 1.0), 0, 1)
-out = Image.fromarray((d * 255).astype(np.uint8), mode='L').resize((W // 4, H // 4), Image.LANCZOS)
-out = out.filter(ImageFilter.GaussianBlur(2.2))
-out.save('public/art/nook-depth.png', optimize=True)
-print('wrote public/art/nook-depth.png', out.size)
+depth = Image.fromarray((d * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(4.4))
+
+import sys
+art = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32) / 255
+r, g, b = art[..., 0], art[..., 1], art[..., 2]
+v = art.max(-1); s = (v - art.min(-1)) / (v + 1e-5)
+
+# Glass: inside the window, everything that isn't the painted wooden frame.
+gx0, gy0, gx1, gy1 = 990, 140, 1162, 505
+frame = (v < 0.5) & (r > g * 1.08) & (g >= b * 0.95) & ((r - b) > 0.08)
+win = np.zeros((H, W), bool); win[gy0:gy1, gx0:gx1] = True
+fm = frame & win
+clean = fm.copy()                            # the arch tracery (above y 290) has no foliage to confuse it
+# Below the arch the frame is a plain grid, so rebuild it from whole columns and rows of frame colour;
+# the dark foliage in the view below would otherwise read as frame.
+lo = fm[290:505, 997:1156]
+cols = lo.mean(axis=0) > 0.55
+rows = lo.mean(axis=1) > 0.55
+grid = np.zeros_like(lo)
+grid[:, cols] = True
+grid[rows, :] = True
+grid = np.asarray(Image.fromarray((grid * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 0
+clean[290:505, :] = False
+clean[290:505, 997:1156] = grid
+curtain = win & (g > r) & ((np.arange(W)[None, :] < 1003) | (np.arange(W)[None, :] > 1150))
+arch = Image.new('L', (W, H), 0)
+ad = ImageDraw.Draw(arch)
+ad.rectangle([997, 250, 1155, 503], fill=255)
+ad.ellipse([997, 142, 1155, 358], fill=255)
+glass = win & (np.asarray(arch) > 0) & ~clean & ~curtain
+glass_img = Image.fromarray((glass * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS)
+
+# Fire: the arched opening, minus the dark iron grate standing in front.
+fire = Image.new('L', (W, H), 0)
+fd = ImageDraw.Draw(fire)
+fd.rectangle([1372, 585, 1500, 700], fill=255)
+fd.ellipse([1372, 530, 1500, 640], fill=255)
+fire = np.asarray(fire) > 0
+grate = (v < 0.36) & (s < 0.75)
+fire_m = fire & ~(grate & (np.arange(H)[:, None] > 620))
+fire_img = Image.fromarray((fire_m * 255).astype(np.uint8), mode='L').resize((W // 2, H // 2), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5))
+
+Image.merge('RGB', (depth, glass_img, fire_img)).save('public/art/nook-maps.png', optimize=True)
+print('wrote public/art/nook-maps.png', depth.size)

@@ -11,7 +11,7 @@ import { ShelfCard, ShelfMorph, ShelfReturn, focusShelfBook } from './shelf/Shel
 import { audio } from '../audio/audioController';
 import { TIMELESS_NOOK, type HotspotId } from './rooms';
 import { hasWebGL } from './webgl';
-import { BookshelfPanel, ComfortPanel, DeskPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
+import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const NookScene = lazy(() => import('./scene/NookScene'));
 const PaintedNook = lazy(() => import('./painted/PaintedNook'));
@@ -23,6 +23,7 @@ const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
   mantel: { title: 'Keepsakes of your journeys', body: () => <MantelPanel /> },
   window: { title: 'At the window', body: () => <WindowPanel /> },
   gramophone: { title: 'The gramophone', body: () => <GramophonePanel /> },
+  journal: { title: 'Your journal', body: () => <JournalPanel /> },
   settings: { title: 'Comfort settings', body: () => <ComfortPanel /> },
 };
 
@@ -118,7 +119,7 @@ export function NookPage() {
       ) : (
         <>
           <RoomBackdrop art="nook" dim={!painted} />
-          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} /></Suspense></SceneBoundary>}
+          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} /></Suspense></SceneBoundary>}
         </>
       )}
 

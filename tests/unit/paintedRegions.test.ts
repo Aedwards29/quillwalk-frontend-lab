@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { touchAt, viewFor } from '../../src/features/sanctuary/painted/regions';
+import { SPINE_RECTS, spineAt, touchAt, viewFor } from '../../src/features/sanctuary/painted/regions';
 
 describe('illustrated nook regions', () => {
   it('finds the place, lamp, globe and curtains in the painting', () => {
@@ -12,6 +12,16 @@ describe('illustrated nook regions', () => {
     expect(touchAt(1080, 545)).toEqual({ kind: 'globe' });
     expect(touchAt(950, 300)).toEqual({ kind: 'curtain' });
     expect(touchAt(1660, 100)).toBeNull();
+    expect(touchAt(947, 597)).toEqual({ kind: 'hourglass' });
+    expect(touchAt(1010, 615)).toEqual({ kind: 'journal' });
+    expect(touchAt(690, 580)).toEqual({ kind: 'quill' });
+  });
+
+  it('finds a book spine on the painted shelves', () => {
+    expect(SPINE_RECTS.length).toBeGreaterThan(60);
+    const r = SPINE_RECTS[0]!;
+    expect(spineAt((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)).toBe(r);
+    expect(spineAt(800, 300)).toBeNull();
   });
 
   it('keeps the view inside the painting and lets a phone pan right across to the fireplace', () => {

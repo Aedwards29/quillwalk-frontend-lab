@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useEnvironment, type TimeOfDay, type Weather } from '../../../state/environment';
 import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
-import { ART, HOTSPOT_RECTS, touchAt, viewFor, type Rect } from './regions';
+import { ART, HOTSPOT_RECTS, spineAt, touchAt, viewFor, type Rect } from './regions';
+import { FIRE_CLIP, FIRE_HUE, windowClip } from './media';
 import { FRAG, VERT } from './shader';
 import { isSoftwareRenderer } from '../webgl';
 
@@ -30,10 +31,12 @@ function loadImage(src: string): Promise<HTMLImageElement> {
  * than far ones. Fire, window, globe, curtains and lamps are animated in the painting itself.
  * Falls back to the plain painting underneath if WebGL can't start.
  */
-export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings'>) => void }) {
+export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const onOpenRef = useRef(onOpen);
   onOpenRef.current = onOpen;
+  const onJournalRef = useRef(onJournal);
+  onJournalRef.current = onJournal;
 
   useEffect(() => {
     const el = canvas.current;
@@ -64,11 +67,15 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       center: u('uCenter'), size: u('uSize'), look: u('uLook'), time: u('uTime'), lamp: u('uLamp'), curtain: u('uCurtain'),
       spin: u('uSpin'), cloud: u('uCloud'), rain: u('uRain'), snow: u('uSnow'), flash: u('uFlash'), night: u('uNight'),
       skyTint: u('uSkyTint'), skyLight: u('uSkyLight'), hover: u('uHover'), hoverOn: u('uHoverOn'),
+      winVidOn: u('uWinVidOn'), fireVidOn: u('uFireVidOn'), winVidAspect: u('uWinVidAspect'), fireVidAspect: u('uFireVidAspect'),
+      fireHue: u('uFireHue'), spine: u('uSpine'), pull: u('uPull'), flip: u('uFlip'), quill: u('uQuill'), steam: u('uSteam'),
     };
     gl.uniform1i(u('uArt'), 0);
-    gl.uniform1i(u('uDepth'), 1);
+    gl.uniform1i(u('uMaps'), 1);
+    gl.uniform1i(u('uWinVid'), 2);
+    gl.uniform1i(u('uFireVid'), 3);
 
-    const texture = (unit: number, img: HTMLImageElement) => {
+    const texture = (unit: number, img: TexImageSource) => {
       const t = gl.createTexture();
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, t);
@@ -79,6 +86,36 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
+    // Placeholders so the video samplers are always complete.
+    const blank = document.createElement('canvas'); blank.width = blank.height = 2;
+    texture(2, blank); texture(3, blank);
+
+    // Window and fire clips: muted, looping, inline; uploaded to the GPU each frame they play.
+    type Clip = { el: HTMLVideoElement; src: string | null; ready: boolean };
+    const makeClip = (): Clip => {
+      const el = document.createElement('video');
+      el.muted = true; el.loop = true; el.playsInline = true; el.preload = 'auto'; el.crossOrigin = 'anonymous';
+      el.setAttribute('aria-hidden', 'true');
+      return { el, src: null, ready: false };
+    };
+    const winClip = makeClip(); const fireClip = makeClip();
+    const setClip = (c: Clip, src: string | null) => {
+      if (c.src === src) return;
+      c.src = src; c.ready = false;
+      if (!src) { c.el.removeAttribute('src'); c.el.load(); return; }
+      c.el.src = src;
+      c.el.oncanplay = () => { c.ready = true; void c.el.play().catch(() => {}); kick(); };
+    };
+    const uploadClip = (c: Clip, unit: number) => {
+      if (!c.ready || c.el.readyState < 2) return false;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c.el);
+      return true;
+    };
+
+    // Spines pulled out by a finger or the mouse, each easing in and out on its own.
+    const pulls: { r: Rect; a: number; t: number }[] = [];
+    let flip = 0; let flipTarget = 0; let quill = 0; let quillV = 0;
 
     // Look state: target from input, shown eases towards it.
     const look = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -131,6 +168,19 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       if (hovered) hoverRect = hovered;
       anim.hover += ((hovered ? 1 : 0) - anim.hover) * (reduced ? 1 : 1 - Math.exp(-dt * 8));
 
+      setClip(winClip, moving ? windowClip(env.time, env.weather) : null);
+      setClip(fireClip, moving ? FIRE_CLIP : null);
+      const winOn = uploadClip(winClip, 2);
+      const fireOn = uploadClip(fireClip, 3);
+
+      const pe = reduced ? 1 : 1 - Math.exp(-dt * 9);
+      for (const sp of pulls) sp.a += (sp.t - sp.a) * pe;
+      for (let i = pulls.length - 1; i >= 0; i--) { const sp = pulls[i]!; if (sp.t === 0 && sp.a < 0.01) pulls.splice(i, 1); }
+      flip += (flipTarget - flip) * (reduced ? 1 : 1 - Math.exp(-dt * 5));
+      if (Math.abs(flipTarget - flip) < 0.002) { flip = flipTarget = flipTarget % (Math.PI * 2); }
+      quillV += (-quill * 60 - quillV * 4) * dt; quill += quillV * dt;
+      if (Math.abs(quill) < 0.0005 && Math.abs(quillV) < 0.001) { quill = 0; quillV = 0; }
+
       const sky = SKY[env.time];
       gl.uniform2f(U.center, cam.cx, cam.cy);
       gl.uniform2f(U.size, cam.w, cam.h);
@@ -148,10 +198,24 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       gl.uniform1f(U.skyLight, sky.light * (1 - CLOUD[env.weather] * 0.4));
       gl.uniform4f(U.hover, ...hoverRect);
       gl.uniform1f(U.hoverOn, anim.hover);
+      gl.uniform1f(U.winVidOn, winOn ? 1 : 0);
+      gl.uniform1f(U.fireVidOn, fireOn ? 1 : 0);
+      gl.uniform2f(U.winVidAspect, winClip.el.videoWidth || 16, winClip.el.videoHeight || 9);
+      gl.uniform2f(U.fireVidAspect, fireClip.el.videoWidth || 9, fireClip.el.videoHeight || 16);
+      gl.uniform1f(U.fireHue, FIRE_HUE[env.fireColour]);
+      const sv = new Float32Array(24); const pv = new Float32Array(6);
+      pulls.slice(-6).forEach((sp, i) => { sv.set(sp.r, i * 4); pv[i] = sp.a; });
+      gl.uniform4fv(U.spine, sv);
+      gl.uniform1fv(U.pull, pv);
+      gl.uniform1f(U.flip, flip % (Math.PI * 2));
+      gl.uniform1f(U.quill, quill);
+      gl.uniform1f(U.steam, reduced ? 0 : 1);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
       const settling = Math.abs(look.tx - look.x) + Math.abs(look.ty - look.y) + Math.abs(v.cx - cam.cx) + Math.abs(v.w - cam.w)
-        + Math.abs(curtainTarget - anim.curtain) + Math.abs(env.lampLevel - anim.lamp) + anim.boost + anim.flash + Math.abs((hovered ? 1 : 0) - anim.hover) > 0.002;
+        + Math.abs(curtainTarget - anim.curtain) + Math.abs(env.lampLevel - anim.lamp) + anim.boost + anim.flash + Math.abs((hovered ? 1 : 0) - anim.hover)
+        + pulls.reduce((n, sp) => n + Math.abs(sp.t - sp.a), 0) + Math.abs(flipTarget - flip) + Math.abs(quill) + Math.abs(quillV) > 0.002;
+      if (winOn || fireOn) { if (!document.hidden) raf = requestAnimationFrame(frame); return; }
       if (!document.hidden && (moving || settling)) raf = requestAnimationFrame(frame);
     };
     const kick = () => { if (!raf && !disposed) { last = performance.now(); raf = requestAnimationFrame(frame); } };
@@ -159,11 +223,20 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
     // Input: drag or swipe to look; click a place to visit it.
     let drag: { id: number; x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
     const onDown = (e: PointerEvent) => { drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; };
+    const pullAt = (x: number, y: number) => {
+      const r = spineAt(x, y);
+      for (const sp of pulls) if (sp.r !== r) sp.t = 0;
+      if (r && !pulls.some((sp) => sp.r === r)) pulls.push({ r, a: 0, t: 1 });
+      else if (r) pulls.find((sp) => sp.r === r)!.t = 1;
+      kick();
+    };
     const onMove = (e: PointerEvent) => {
+      if (e.target !== el && !drag) { if (pulls.some((sp) => sp.t > 0)) pullAt(-1, -1); return; }
       if (!drag || drag.id !== e.pointerId) {
-        if (e.pointerType === 'mouse') el.style.cursor = touchAt(...toArt(e)) ? 'pointer' : 'grab';
+        if (e.pointerType === 'mouse') { const at = toArt(e); el.style.cursor = touchAt(...at) ? 'pointer' : 'grab'; pullAt(...at); }
         return;
       }
+      pullAt(...toArt(e));
       const dx = e.clientX - drag.x; const dy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY;
       if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
@@ -183,6 +256,7 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
     const onUp = (e: PointerEvent) => {
       if (!drag || drag.id !== e.pointerId) return;
       const tap = !drag.moved; drag = null;
+      if (e.pointerType !== 'mouse') pullAt(-1, -1);
       if (!tap) return;
       const t = touchAt(...toArt(e));
       if (!t) return;
@@ -190,7 +264,10 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       if (t.kind === 'lamp') env.toggleLamps();
       else if (t.kind === 'curtain') env.setCurtains(env.curtains === 'closed' ? 'open' : 'closed');
       else if (t.kind === 'globe') { if (reduced) anim.spin += Math.PI / 2; else anim.boost = 7; }
-      else onOpenRef.current(t.id);
+      else if (t.kind === 'hourglass') flipTarget = Math.round(flipTarget / Math.PI) * Math.PI + Math.PI;
+      else if (t.kind === 'quill') { if (!reduced) quillV += 0.9; }
+      else if (t.kind === 'journal') onJournalRef.current();
+      else if (t.kind === 'place') onOpenRef.current(t.id);
       kick();
     };
     const onKey = (e: KeyboardEvent) => {
@@ -217,7 +294,7 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
     const onVis = () => { if (!document.hidden) kick(); };
     document.addEventListener('visibilitychange', onVis);
 
-    Promise.all([loadImage('/art/nook-master.webp'), loadImage('/art/nook-depth.png')]).then(([artImg, depthImg]) => {
+    Promise.all([loadImage('/art/nook-master.webp'), loadImage('/art/nook-maps.png')]).then(([artImg, depthImg]) => {
       if (disposed) return;
       texture(0, artImg); texture(1, depthImg);
       resize();
@@ -234,6 +311,7 @@ export default function PaintedNook({ reduced, onOpen }: { reduced: boolean; onO
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('keydown', onKey);
       document.removeEventListener('visibilitychange', onVis);
+      for (const c of [winClip, fireClip]) { c.el.pause(); c.el.removeAttribute('src'); c.el.load(); }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [reduced]);

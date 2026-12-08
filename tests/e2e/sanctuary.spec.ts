@@ -1,5 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 
+// Touch devices start in the illustrated room; these tests are about the 3D room unless they say otherwise.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: '3d' }, version: 2 }));
+  });
+});
+
 async function enterNook(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
@@ -63,7 +70,7 @@ test('the illustrated room comes alive: click the painting to visit a place, swi
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 1 }));
+    localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 2 }));
   });
   await enterNook(page);
   const painting = page.locator('canvas[data-painted-nook][data-ready=true]');

@@ -114,3 +114,10 @@
   - Reduced motion: no drift, flicker or eased moves; changes apply at once. Without WebGL the plain painting stays.
 - The 3D room is unchanged and still chosen in Comfort > Room.
 - Tests: 21 unit, 101 browser checks pass on the software renderer. Not yet seen on a real phone or GPU.
+- Follow-up from the owner (2026-12-08): video window and fire, spines, desk things, journal.
+  - Window and fire take video clips (`painted/media.ts`): a muted loop behind the painted mullions (glass mask), picked by time and weather, and a fire clip added over the hearth. Until clips land the drawn view and fire stay. Clips will be free stock (Pexels/Pixabay licence, the owner's choice), logged in ASSET_PROVENANCE.md.
+  - Fire colour (Natural, Blue, Green, Violet) is chosen at the Mantelpiece and tints the flames and their light.
+  - Book spines slide out under a finger or the mouse. 106 spines were found on the painted shelves by `scripts/find-nook-spines.py`.
+  - Desk: the hourglass turns over, the quill nods, steam rises from the tea, the globe spins and the lamp switches. The book stack opens **Your journal**, which is also reachable from Desk > Open my journal. It holds saved stories (real, from the library store), finished playthroughs and moments that mattered (marked as examples until the backend records them).
+  - Maps: `public/art/nook-maps.png` (depth, glass, hearth) from `scripts/make-nook-maps.py`.
+  - Phones and tablets (coarse pointer) now start in the illustrated room; the 3D room stays in Comfort.

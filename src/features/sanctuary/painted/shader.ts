@@ -14,7 +14,19 @@ export const FRAG = `
 precision highp float;
 varying vec2 vUv;
 uniform sampler2D uArt;
-uniform sampler2D uDepth;
+uniform sampler2D uMaps;
+uniform sampler2D uWinVid;
+uniform sampler2D uFireVid;
+uniform float uWinVidOn;
+uniform float uFireVidOn;
+uniform vec2 uWinVidAspect;
+uniform vec2 uFireVidAspect;
+uniform float uFireHue;
+uniform vec4 uSpine[6];
+uniform float uPull[6];
+uniform float uFlip;
+uniform float uQuill;
+uniform float uSteam;
 uniform vec2 uCenter;
 uniform vec2 uSize;
 uniform vec2 uLook;
@@ -45,6 +57,20 @@ float box(vec2 p, vec4 r, float s) {
   return a.x * a.y;
 }
 float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+vec3 hue(vec3 c, float a) {
+  const mat3 toYIQ = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+  const mat3 toRGB = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+  vec3 yiq = toYIQ * c; float h = atan(yiq.z, yiq.y) + a; float ch = length(yiq.yz);
+  return max(toRGB * vec3(yiq.x, ch * cos(h), ch * sin(h)), 0.0);
+}
+vec2 rot(vec2 v, float a) { float c = cos(a); float s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
+// Painting pixel -> UV inside a rect, covering it with media of the given aspect (w/h), bottom-anchored.
+vec2 coverUv(vec2 p, vec4 r, vec2 aspect) {
+  vec2 size = r.zw - r.xy; float ra = size.x / size.y; float ma = aspect.x / aspect.y;
+  vec2 uv = (p - r.xy) / size;
+  if (ma > ra) { uv.x = 0.5 + (uv.x - 0.5) * ra / ma; } else { uv.y = 1.0 - (1.0 - uv.y) * ma / ra; }
+  return clamp(uv, 0.001, 0.999);
+}
 vec3 art(vec2 px) { return texture2D(uArt, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
 
 void main() {
@@ -53,8 +79,38 @@ void main() {
   // Depth parallax: near things slide further than the back wall as you look around.
   vec2 shift = uLook * vec2(0.02, 0.012);
   vec2 suv = uv;
-  for (int i = 0; i < 3; i++) { float d = texture2D(uDepth, suv).r; suv = uv + shift * (d - 0.3); }
+  for (int i = 0; i < 3; i++) { float d = texture2D(uMaps, suv).r; suv = uv + shift * (d - 0.3); }
   vec2 p = suv * IMG;
+  vec3 maps = texture2D(uMaps, suv).rgb;
+
+  // Book spines slide out of the shelf towards the room; the gap behind goes dark.
+  float lift = 0.0; float gap = 0.0; float edge = 0.0;
+  for (int i = 0; i < 6; i++) {
+    float a = uPull[i];
+    if (a > 0.001) {
+      vec4 r = uSpine[i]; vec2 c = (r.xy + r.zw) * 0.5; vec2 h = (r.zw - r.xy) * 0.5;
+      vec2 o = a * vec2(h.x * 1.4 + 6.0, -2.0); float sc = 1.0 + a * 0.14;
+      vec2 q = (p - c - o) / sc;
+      if (abs(q.x) < h.x && abs(q.y) < h.y) { p = c + q; lift = a; edge = smoothstep(h.x * 0.55, h.x, -q.x) * a; gap = 0.0; }
+      else if (abs(p.x - c.x) < h.x && abs(p.y - c.y) < h.y && lift == 0.0) { gap = max(gap, a); }
+      else if (lift == 0.0 && p.x > c.x + o.x + h.x * sc && p.x < c.x + o.x + h.x * sc + 7.0 * a && abs(p.y - c.y - o.y) < h.y * sc) { gap = max(gap, a * 0.45); }
+    }
+  }
+
+  // The hourglass turns over; while it turns, the space behind is filled from either side.
+  vec2 hc = vec2(947.0, 597.0);
+  float hourFill = 0.0;
+  if (uFlip > 0.001 && abs(p.x - hc.x) < 40.0 && abs(p.y - hc.y) < 40.0) {
+    vec2 q = rot(p - hc, -uFlip) + hc;
+    if (abs(q.x - hc.x) < 14.0 && abs(q.y - hc.y) < 33.0) p = q;
+    else if (abs(p.x - hc.x) < 15.0 && abs(p.y - hc.y) < 34.0) hourFill = 1.0;
+  }
+  // The quill nods in its inkwell.
+  vec2 qb = vec2(694.0, 626.0);
+  if (abs(uQuill) > 0.0005 && p.x > 660.0 && p.x < 730.0 && p.y > 530.0 && p.y < 628.0) {
+    vec2 q = rot(p - qb, -uQuill) + qb;
+    if (q.x > 672.0 && q.x < 712.0 && q.y > 540.0 && q.y < 612.0) p = q;
+  }
 
   // Heat shimmer over the flames, rising.
   float fireBox = box(p, vec4(1395.0, 555.0, 1505.0, 700.0), 10.0);
@@ -66,8 +122,23 @@ void main() {
   p.x += river * sin(p.y * 0.9 + uTime * 1.6) * 0.7;
 
   vec3 col = art(p);
+  if (hourFill > 0.0) {
+    float t = clamp((p.x - (hc.x - 15.0)) / 30.0, 0.0, 1.0);
+    col = mix(art(vec2(hc.x - 19.0, p.y)), art(vec2(hc.x + 19.0, p.y)), t);
+  }
+  col *= 1.0 + lift * 0.12;
+  col *= 1.0 - edge * 0.35;
+  col *= 1.0 - gap * 0.72;
   float flick = 0.86 + 0.28 * noise(vec2(uTime * 5.0, 1.3)) + 0.08 * noise(vec2(uTime * 17.0, 4.0));
   col *= 1.0 + fireBox * smoothstep(0.35, 0.8, lum(col)) * (flick - 0.9) * 1.4;
+  float flames = maps.b;
+  if (uFireVidOn > 0.5) {
+    vec3 fv = texture2D(uFireVid, coverUv(p, vec4(1372.0, 520.0, 1500.0, 700.0), uFireVidAspect)).rgb;
+    col = mix(col, col * 0.3, flames * 0.85);
+    col += hue(fv, uFireHue) * flames;
+  } else if (abs(uFireHue) > 0.01) {
+    col = mix(col, hue(col, uFireHue), flames * smoothstep(0.3, 0.7, lum(col)));
+  }
 
   // Window: the hour, cloud, rain, snow, lightning.
   float glass = box(p, vec4(997.0, 147.0, 1155.0, 500.0), 2.0);
@@ -86,6 +157,14 @@ void main() {
     vec2 g = vec2(p.x + sin(uTime + p.y * 0.05) * 4.0, p.y - uTime * 26.0) / 13.0;
     vec2 f = fract(g) - 0.5 - (vec2(hash(floor(g)), hash(floor(g) + 5.0)) - 0.5) * 0.6;
     w += uSnow * smoothstep(0.13, 0.05, length(f)) * step(0.55, hash(floor(g) + 3.0)) * 0.75;
+    if (uWinVidOn > 0.5) {
+      // The world outside is far away, so it slides the opposite way to the room as you look around.
+      vec2 wp = p - uLook * vec2(30.0, 14.0);
+      vec3 vid = texture2D(uWinVid, coverUv(wp, vec4(985.0, 130.0, 1170.0, 510.0), uWinVidAspect)).rgb;
+      float see = maps.g;
+      w = mix(w, vid, see);
+      w += see * uRain * smoothstep(0.93, 1.0, hash(floor(q))) * fract(q.y) * 0.2;
+    }
     w += uFlash * 0.9;
     col = mix(col, w, glass);
   }
@@ -104,7 +183,7 @@ void main() {
       v *= 0.82 + 0.3 * smoothstep(1.0, 0.75, side) * (1.0 - smoothstep(0.96, 1.0, side) * 0.5);
       v *= 1.0 - 0.45 * smoothstep(0.9, 1.0, side);
       // Behind whatever stands in front of the window (desk, globe, books).
-      float behind = 1.0 - smoothstep(0.06, 0.12, texture2D(uDepth, suv).r);
+      float behind = 1.0 - smoothstep(0.06, 0.12, texture2D(uMaps, suv).r);
       col = mix(col, v, behind * smoothstep(-0.02, 0.02, side) * (1.0 - smoothstep(0.985, 1.0, side)));
     }
   }
@@ -120,6 +199,16 @@ void main() {
     col *= mix(1.0, 0.68, land * smoothstep(1.0, 0.75, rr));
   }
 
+  // Steam rising from the tea.
+  vec2 tp = p - vec2(667.0, 628.0);
+  if (uSteam > 0.0 && tp.y < 0.0 && tp.y > -90.0 && abs(tp.x) < 40.0) {
+    float hgt = -tp.y / 90.0;
+    float sway = sin(hgt * 5.0 - uTime * 1.3) * 7.0 * hgt + (noise(vec2(hgt * 3.0, uTime * 0.4)) - 0.5) * 14.0 * hgt;
+    float wisp = exp(-pow((tp.x - sway) / (5.0 + 10.0 * hgt), 2.0)) * smoothstep(0.0, 0.15, hgt) * (1.0 - hgt);
+    wisp *= 0.55 + 0.45 * noise(vec2(tp.x * 0.15, tp.y * 0.08 + uTime * 1.6));
+    col = mix(col, vec3(0.92, 0.88, 0.82), wisp * 0.22 * uSteam);
+  }
+
   // Light: lamps dimmed leave the fire and the window.
   vec2 fd = (p - vec2(1440.0, 640.0)) * vec2(1.0, 1.35);
   float fireLight = exp(-length(fd) / 360.0) * flick;
@@ -133,7 +222,7 @@ void main() {
   k *= mix(1.0, 0.45, (1.0 - on) * min(core, 1.0));
   col *= k;
   col = mix(col, col * vec3(0.86, 0.9, 1.08), (1.0 - on) * 0.6 * (1.0 - min(fireLight * 1.6, 1.0)));
-  col += vec3(1.0, 0.55, 0.2) * fireLight * (flick - 0.86) * 0.09;
+  col += hue(vec3(1.0, 0.55, 0.2), uFireHue) * fireLight * (flick - 0.86) * 0.09;
   col *= 1.0 + max(uLamp - 0.85, 0.0) * 0.9 * exp(-length(p - vec2(800.0, 420.0)) / 600.0);
   col += uFlash * 0.08;
 

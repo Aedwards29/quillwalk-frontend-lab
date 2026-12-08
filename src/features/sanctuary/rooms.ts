@@ -1,7 +1,8 @@
 /**
  * Data-driven room manifests. A new room is added through assets + config, not new scene code.
  */
-export type HotspotId = 'bookshelf' | 'desk' | 'mantel' | 'window' | 'gramophone' | 'settings';
+/** 'journal' and 'settings' are panels without a place of their own in the room menu. */
+export type HotspotId = 'bookshelf' | 'desk' | 'mantel' | 'window' | 'gramophone' | 'journal' | 'settings';
 export type Vec3 = [number, number, number];
 
 export interface CameraPose {
