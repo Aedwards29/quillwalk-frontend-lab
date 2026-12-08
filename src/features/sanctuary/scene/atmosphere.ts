@@ -40,3 +40,14 @@ export function atmosphereFor(time: TimeOfDay, weather: Weather): Atmosphere {
   }
   return a;
 }
+
+const COLOURS = ['skyTop', 'skyBottom', 'ambientColor', 'sunColor'] as const;
+const NUMBERS = ['ambient', 'sun', 'lamp', 'fire'] as const;
+
+/** Blend two atmospheres; t = 0 gives a, t = 1 gives b. */
+export function blendAtmosphere(a: Atmosphere, b: Atmosphere, t: number): Atmosphere {
+  const out = { ...b };
+  for (const k of COLOURS) out[k] = mix(a[k], b[k], t);
+  for (const k of NUMBERS) out[k] = a[k] + (b[k] - a[k]) * t;
+  return out;
+}

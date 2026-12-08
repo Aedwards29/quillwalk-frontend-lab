@@ -7,6 +7,8 @@ import type { Atmosphere } from './atmosphere';
 import { useEnvironment } from '../../../state/environment';
 import { DECOR_TITLES, useShelf } from '../../../state/shelf';
 import { ShelfBooks } from '../shelf/ShelfBooks';
+import { WindowView } from './WindowView';
+import { TIERS, type TierSettings } from '../tiers';
 import { SHELF, ease } from '../shelf/layout';
 
 /**
@@ -227,7 +229,8 @@ function Curtain({ side, animate }: { side: -1 | 1; animate: boolean }) {
   );
 }
 
-function Window({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boolean }) {
+function Window({ atmosphere, animate, tier }: { atmosphere: Atmosphere; animate: boolean; tier: TierSettings }) {
+  const weather = useEnvironment((s) => s.weather);
   const sky = useMemo(() => new THREE.ShaderMaterial({
     uniforms: { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() }, flash: { value: 0 } },
     vertexShader: PLAIN_VERT,
@@ -239,18 +242,10 @@ function Window({ atmosphere, animate }: { atmosphere: Atmosphere; animate: bool
     sky.uniforms.bottom!.value.set(atmosphere.skyBottom);
   }, [sky, atmosphere]);
   const cy = (WIN.y0 + WIN.y1) / 2; const wh = WIN.y1 - WIN.y0;
-  const hill = new THREE.Color(atmosphere.skyBottom).multiplyScalar(0.32);
-  const far = new THREE.Color(atmosphere.skyBottom).multiplyScalar(0.5);
-  const river = new THREE.Color(atmosphere.skyTop).lerp(new THREE.Color(atmosphere.skyBottom), 0.5).multiplyScalar(0.7);
   return (
     <group>
       <mesh position={[WIN.x, cy + 0.3, -4.2]} name="sky" material={sky}><planeGeometry args={[6, 4.4]} /></mesh>
-      {/* distant hills, a river and a far castle silhouette */}
-      <mesh position={[WIN.x - 0.6, 1.05, -4.0]}><circleGeometry args={[1.4, 32, 0, Math.PI]} /><meshBasicMaterial color={far} toneMapped={false} /></mesh>
-      <mesh position={[WIN.x + 1.1, 0.95, -3.95]}><circleGeometry args={[1.2, 32, 0, Math.PI]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
-      <mesh position={[WIN.x + 0.35, 1.35, -3.98]}><planeGeometry args={[0.08, 0.22]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
-      <mesh position={[WIN.x + 0.35, 1.5, -3.98]}><coneGeometry args={[0.06, 0.1, 4]} /><meshBasicMaterial color={hill} toneMapped={false} /></mesh>
-      <mesh position={[WIN.x, 0.62, -3.6]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[6, 1.2]} /><meshBasicMaterial color={river} toneMapped={false} /></mesh>
+      <WindowView atmosphere={atmosphere} weather={weather} x={WIN.x} drift={animate && tier.clouds} />
       {/* frame, arch and mullions */}
       <Box args={[WIN.w + 0.16, 0.08, 0.14]} position={[WIN.x, WIN.y0, -2.95]} color={C.trim} />
       <Box args={[0.08, wh, 0.14]} position={[WIN.x - WIN.w / 2, cy, -2.95]} color={C.trim} />
@@ -317,7 +312,7 @@ function Lamps({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boole
   );
 }
 
-export function Room({ room, atmosphere, animate, reduced = false }: { room: RoomManifest; atmosphere: Atmosphere; animate: boolean; reduced?: boolean }) {
+export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.A }: { room: RoomManifest; atmosphere: Atmosphere; animate: boolean; reduced?: boolean; tier?: TierSettings }) {
   const hs = Object.fromEntries(room.hotspots.map((h) => [h.id, h]));
   const wl = WIN.x - WIN.w / 2; const wr = WIN.x + WIN.w / 2;
   const top = WIN.y1 + 0.9;
@@ -385,7 +380,7 @@ export function Room({ room, atmosphere, animate, reduced = false }: { room: Roo
 
       {/* Window (back wall) */}
       <Hotspot def={hs.window!}>
-        <Window atmosphere={atmosphere} animate={animate} />
+        <Window atmosphere={atmosphere} animate={animate} tier={tier} />
       </Hotspot>
 
       {/* Fireplace and chimney breast (right wall) with the Quillwalk crest */}
@@ -396,7 +391,7 @@ export function Room({ room, atmosphere, animate, reduced = false }: { room: Roo
         <Box args={[0.12, 2.0, 1.4]} position={[0.05, 2.25, 0]} color={C.panel} />
         <Crest position={[-0.02, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} height={0.46} />
       </group>
-      <Fire atmosphere={atmosphere} animate={animate} />
+      <Fire atmosphere={atmosphere} animate={animate && tier.flames} />
       <Hotspot def={hs.mantel!}>
         <group position={[2.74, 0, -1.0]}>
           <Box args={[0.38, 0.07, 2.0]} position={[0, 1.2, 0]} color={C.oak} />

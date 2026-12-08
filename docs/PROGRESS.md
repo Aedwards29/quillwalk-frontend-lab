@@ -64,3 +64,10 @@
 - Decorative books: every one can be clicked. It tilts out of the row and shows an invented title, with "Put it back". Only genre books start a story.
 - Escape puts a pulled book back. Reduced motion snaps every timeline. "Go straight to my books" is a skip link to the first book. "Back to the armchair" is now "Return to my chair".
 - Screens: `docs/screens/shelf-inspect.png`, `docs/screens/shelf-inspect-phone.png`. Tests: `shelf.spec.ts` on all 5 viewports. `book.spec.ts` now runs the book flow from the illustrated room.
+
+## Atmosphere, detail levels and chapter intros (2026-12-08)
+- Room detail levels (REA_CINEMATIC_STORYTELLING §4): high, balanced and low (`src/features/sanctuary/tiers.ts`). Automatic mode starts from a device probe (CPU rendering, save-data, memory, cores, narrow screen). It steps down a level when the p95 frame time is over 22 ms across 2 s of continuous rendering. Each level caps the pixel ratio (1.75, 1.25, 1), sets antialiasing and sets the rain and snow density. Low keeps the clouds still and the fire steady. Comfort has a "Room detail" choice.
+- The view through the window is now 2.5D layers at different depths (`WindowView.tsx`): drifting clouds whose cover follows the weather, a far ridge, the castle hill, the river and a near tree line. All of it is painted from seeded noise, with no external art. Screen: `docs/screens/window-layers.png`.
+- Time-of-day and weather changes blend over 2.5 s (300 ms with reduced motion) instead of snapping.
+- Chapter introduction: a new story opens with a title card ("Chapter One", the work's title and one line about your character) over the room. The title is read as a word, while the per-letter animation is hidden from screen readers. It can be skipped with the button, Esc or S. It ends by itself after a few seconds, and it doesn't show again on resume or reload. The reader behind it is inert until it ends.
+- Tests: 15 unit tests (tiers added), and 95 browser tests pass on 5 viewports.

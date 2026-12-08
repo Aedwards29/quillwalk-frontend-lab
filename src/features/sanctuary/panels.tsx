@@ -100,6 +100,9 @@ export function ComfortPanel() {
       <Choice legend="Room" value={env.room}
         options={[['3d', '3D room'], ['illustrated', 'Illustrated room']] as ['3d' | 'illustrated', string][]}
         onChange={env.setRoom} />
+      <Choice legend="Room detail" value={env.detail}
+        options={[['auto', 'Automatic'], ['high', 'High'], ['balanced', 'Balanced'], ['low', 'Low (saves battery)']] as ['auto' | 'high' | 'balanced' | 'low', string][]}
+        onChange={env.setDetail} />
       <Toggle label="Animated fire and weather" checked={env.animateAtmosphere} onChange={env.setAnimateAtmosphere} hint="Turn off to keep the room still and save battery." />
       <Toggle label="Distant lightning in thunderstorms" checked={env.lightning} onChange={env.setLightning} />
     </div>
