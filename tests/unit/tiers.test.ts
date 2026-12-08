@@ -14,7 +14,8 @@ describe('room detail tiers', () => {
     expect(p95([])).toBe(0);
   });
   it('low keeps clouds still and the fire steady, with fewer particles', () => {
-    expect(TIERS.C).toMatchObject({ clouds: false, flames: false, dpr: 1 });
+    expect(TIERS.C).toMatchObject({ clouds: false, flames: false, dpr: 1, models: false });
+    expect(TIERS.A.models && TIERS.B.models).toBe(true);
     expect(TIERS.C.weather).toBeLessThan(TIERS.B.weather);
   });
 });

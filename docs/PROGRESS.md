@@ -71,3 +71,11 @@
 - Time-of-day and weather changes blend over 2.5 s (300 ms with reduced motion) instead of snapping.
 - Chapter introduction: a new story opens with a title card ("Chapter One", the work's title and one line about your character) over the room. The title is read as a word, while the per-letter animation is hidden from screen readers. It can be skipped with the button, Esc or S. It ends by itself after a few seconds, and it doesn't show again on resume or reload. The reader behind it is inert until it ends.
 - Tests: 15 unit tests (tiers added), and 95 browser tests pass on 5 viewports.
+
+## Generated props from Meshy (2026-12-08)
+- 14 original props generated with Meshy text-to-3D (preview, then refine with 2K PBR): writing desk, gramophone, teal armillary sphere, brass desk lamp, wingback armchair with throw, stone fireplace surround, mantel clock, model ship, brass globe, fern in a brass pot, hourglass, inkwell and quill, candlestick and library ladder. Task ids and credits are in `ASSET_PROVENANCE.md` (420 credits).
+- Compressed with gltf-transform (meshopt, WebP textures at 1024 px): 0.24 to 1.4 MB each, 9.2 MB in all, in `public/models/`. They load at runtime, so the NookScene chunk stays at about 173 KB gzip.
+- `Prop` (`scene/Prop.tsx`) fits each model to its slot and keeps the old primitives as the Suspense fallback, as the fallback if a model fails, and on the low detail level, which fetches no models. Model materials get a procedural studio reflection (three's RoomEnvironment) so the brass reads as metal; the rest of the room is unchanged.
+- New placements: the fern stands left of the window and the globe sits on the sill. The armchair sits around the seated camera and is out of frame in the seated view, as the old arms were.
+- Screens reviewed at desktop 1440 and phone 390 (browser emulation, CPU WebGL): `docs/screens/props-desk.png`, `docs/screens/props-mantel.png`, `docs/screens/props-gramophone.png`, `docs/screens/props-phone.png`.
+- Hero props re-textured at 4K PBR for the photoreal pass (90 credits) and served with 2K (or 1.5K) textures, 0.94 to 1.45 MB each. Models total 14 MB; the NookScene chunk is unchanged at 173.3 KB gzip.

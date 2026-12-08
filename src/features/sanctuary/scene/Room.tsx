@@ -10,12 +10,14 @@ import { ShelfBooks } from '../shelf/ShelfBooks';
 import { WindowView } from './WindowView';
 import { TIERS, type TierSettings } from '../tiers';
 import { SHELF, ease } from '../shelf/layout';
+import { Prop } from './Prop';
 
 /**
  * The Timeless Reading Nook, built procedurally from primitives and laid out after the owner's
  * refined master concept: bookcase left, writing desk centre (close to the armchair), tall window
- * on the far wall, fireplace and mantel right. No external models are loaded; the only texture is
- * the Quillwalk quill mark from the brand assets. Final art replaces these meshes object by object.
+ * on the far wall, fireplace and mantel right. The furniture and props are generated models
+ * (`Prop`, public/models) fetched at runtime; each keeps its primitive version as the stand-in while it
+ * loads, if it fails, and on the low detail level. The shell, books, window and fire stay procedural.
  */
 const C = {
   floor: '#5a3a22', wall: '#5a3b26', panel: '#4c311f', trim: '#6b4529', ceiling: '#3b271a',
@@ -263,7 +265,7 @@ function Window({ atmosphere, animate, tier }: { atmosphere: Atmosphere; animate
 }
 
 /* ---------- Lamps: dimmable; the desk lamp switches them on or off when clicked ---------- */
-function Lamps({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boolean }) {
+function Lamps({ atmosphere, animate, models }: { atmosphere: Atmosphere; animate: boolean; models: boolean }) {
   const level = useEnvironment((s) => s.lampLevel);
   const cur = useRef(level);
   const desk = useRef<THREE.PointLight>(null);
@@ -286,9 +288,11 @@ function Lamps({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boole
   return (
     <group>
       <group position={[-0.62, 0.8, -0.1]} onClick={toggle} name="desk-lamp">
-        <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.07, 0.08, 0.03, 20]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
-        <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.012, 0.012, 0.36, 8]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
-        <mesh position={[0, 0.4, 0]}><coneGeometry args={[0.11, 0.12, 24, 1, true]} /><meshStandardMaterial ref={shade(0)} color={C.shade} emissive={C.shade} side={THREE.DoubleSide} /></mesh>
+        <Prop name="desk-lamp" enabled={models} fit={{ height: 0.48 }} fallback={<>
+          <mesh position={[0, 0.02, 0]}><cylinderGeometry args={[0.07, 0.08, 0.03, 20]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+          <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.012, 0.012, 0.36, 8]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+          <mesh position={[0, 0.4, 0]}><coneGeometry args={[0.11, 0.12, 24, 1, true]} /><meshStandardMaterial ref={shade(0)} color={C.shade} emissive={C.shade} side={THREE.DoubleSide} /></mesh>
+        </>} />
         <pointLight ref={desk} position={[0, 0.32, 0]} color="#ffd08a" distance={5} decay={1.4} />
       </group>
       <group position={[-1.25, 0, 1.15]}>
@@ -350,8 +354,10 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
           <Books x={-2.72} z0={-2.68} z1={0.48} shelves={SHELVES} reserve={RESERVE} reduced={reduced} />
           <ShelfBooks pose={hs.bookshelf!.pose!} reduced={reduced} />
           <group position={[-2.35, 1.4, -0.2]} rotation={[0, 0, -0.18]}>
-            {[-0.18, 0.18].map((z) => <Box key={z} args={[0.04, 2.9, 0.04]} position={[0, 0, z]} color={C.oak} />)}
-            {Array.from({ length: 9 }, (_, i) => <Box key={i} args={[0.03, 0.03, 0.36]} position={[0, -1.3 + i * 0.32, 0]} color={C.oak} />)}
+            <Prop name="library-ladder" enabled={tier.models} fit={{ size: [0.42, 2.9, 0.08] }} position={[0, -1.45, 0]} rotation={[0, Math.PI / 2, 0]} fallback={<>
+              {[-0.18, 0.18].map((z) => <Box key={z} args={[0.04, 2.9, 0.04]} position={[0, 0, z]} color={C.oak} />)}
+              {Array.from({ length: 9 }, (_, i) => <Box key={i} args={[0.03, 0.03, 0.36]} position={[0, -1.3 + i * 0.32, 0]} color={C.oak} />)}
+            </>} />
           </group>
         </group>
       </Hotspot>
@@ -371,12 +377,21 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
         <group position={[-0.8, 0, -2.72]}>
           <Box args={[0.62, 0.72, 0.4]} position={[0, 0.36, 0]} color={C.oak} rough={0.6} />
           <Box args={[0.66, 0.04, 0.44]} position={[0, 0.74, 0]} color={C.oakDark} />
-          <Box args={[0.32, 0.12, 0.32]} position={[0, 0.82, 0]} color={C.oakDark} />
-          <mesh position={[0, 0.885, 0]}><cylinderGeometry args={[0.12, 0.12, 0.01, 24]} /><meshStandardMaterial color="#111" roughness={0.3} /></mesh>
-          <mesh position={[0.05, 1.18, -0.05]} rotation={[0.45, 0, -0.3]}><coneGeometry args={[0.14, 0.3, 24, 1, true]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} side={THREE.DoubleSide} /></mesh>
-          <mesh position={[-0.22, 0.86, 0.1]}><sphereGeometry args={[0.07, 12, 12]} /><meshStandardMaterial color="#2d5a27" roughness={0.9} /></mesh>
+          <Prop name="gramophone" enabled={tier.models} fit={{ height: 0.72 }} position={[0, 0.76, 0]} rotation={[0, 0.35, 0]} fallback={<>
+            <Box args={[0.32, 0.12, 0.32]} position={[0, 0.82, 0]} color={C.oakDark} />
+            <mesh position={[0, 0.885, 0]}><cylinderGeometry args={[0.12, 0.12, 0.01, 24]} /><meshStandardMaterial color="#111" roughness={0.3} /></mesh>
+            <mesh position={[0.05, 1.18, -0.05]} rotation={[0.45, 0, -0.3]}><coneGeometry args={[0.14, 0.3, 24, 1, true]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} side={THREE.DoubleSide} /></mesh>
+          </>} />
         </group>
       </Hotspot>
+
+      {/* Fern beside the window, and a desk globe on the sill */}
+      <Prop name="fern-pot" enabled={tier.models} fit={{ height: 0.7 }} position={[-0.25, 0, -2.6]} fallback={
+        <mesh position={[-0.25, 0.2, -2.6]}><sphereGeometry args={[0.18, 12, 12]} /><meshStandardMaterial color="#2d5a27" roughness={0.9} /></mesh>
+      } />
+      <Prop name="brass-globe" enabled={tier.models} fit={{ height: 0.42 }} position={[1.4, WIN.y0 + 0.01, -2.84]} rotation={[0, -0.5, 0]} fallback={
+        <mesh position={[1.4, WIN.y0 + 0.17, -2.84]}><sphereGeometry args={[0.12, 20, 16]} /><meshStandardMaterial color="#b8955a" roughness={0.6} /></mesh>
+      } />
 
       {/* Window (back wall) */}
       <Hotspot def={hs.window!}>
@@ -385,8 +400,10 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
 
       {/* Fireplace and chimney breast (right wall) with the Quillwalk crest */}
       <group position={[2.92, 0, -1.0]}>
-        <Box args={[0.3, 1.15, 1.7]} position={[0, 0.575, 0]} color={C.stone} rough={0.95} />
-        <Box args={[0.32, 0.62, 0.8]} position={[-0.02, 0.31, 0]} color="#120c0a" />
+        <Prop name="fireplace-surround" enabled={tier.models} fit={{ size: [1.7, 1.17, 0.34] }} position={[-0.02, 0, 0]} rotation={[0, -Math.PI / 2, 0]} envIntensity={0.2} fallback={<>
+          <Box args={[0.3, 1.15, 1.7]} position={[0, 0.575, 0]} color={C.stone} rough={0.95} />
+          <Box args={[0.32, 0.62, 0.8]} position={[-0.02, 0.31, 0]} color="#120c0a" />
+        </>} />
         <Box args={[0.6, 0.04, 1.9]} position={[-0.2, 0.02, 0]} color={C.stone} rough={0.9} />
         <Box args={[0.12, 2.0, 1.4]} position={[0.05, 2.25, 0]} color={C.panel} />
         <Crest position={[-0.02, 2.25, 0]} rotation={[0, -Math.PI / 2, 0]} height={0.46} />
@@ -395,11 +412,13 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
       <Hotspot def={hs.mantel!}>
         <group position={[2.74, 0, -1.0]}>
           <Box args={[0.38, 0.07, 2.0]} position={[0, 1.2, 0]} color={C.oak} />
-          <group position={[0.02, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]}>
-            <Box args={[0.22, 0.3, 0.1]} position={[0, 0, 0]} color={C.oakDark} />
-            <mesh position={[0, 0.03, 0.055]}><circleGeometry args={[0.075, 32]} /><meshStandardMaterial color="#efe4cb" /></mesh>
-            <mesh position={[0, 0.03, 0.058]}><ringGeometry args={[0.072, 0.082, 32]} /><meshStandardMaterial color={C.brass} metalness={0.8} roughness={0.35} /></mesh>
-          </group>
+          <Prop name="mantel-clock" enabled={tier.models} fit={{ height: 0.3 }} position={[0.02, 1.235, 0]} rotation={[0, -Math.PI / 2, 0]} fallback={
+            <group position={[0.02, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]}>
+              <Box args={[0.22, 0.3, 0.1]} position={[0, 0, 0]} color={C.oakDark} />
+              <mesh position={[0, 0.03, 0.055]}><circleGeometry args={[0.075, 32]} /><meshStandardMaterial color="#efe4cb" /></mesh>
+              <mesh position={[0, 0.03, 0.058]}><ringGeometry args={[0.072, 0.082, 32]} /><meshStandardMaterial color={C.brass} metalness={0.8} roughness={0.35} /></mesh>
+            </group>
+          } />
           {/* campaign medals and a ship model: decorative heirlooms, not achievements */}
           {[-0.85, -0.75].map((z, i) => (
             <group key={z} position={[0.12, 1.42, z]} rotation={[0, -Math.PI / 2, 0]}>
@@ -407,15 +426,19 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
               <mesh position={[0, -0.02, 0.004]}><circleGeometry args={[0.028, 24]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
             </group>
           ))}
-          <group position={[0, 1.3, 0.62]}>
-            <Box args={[0.08, 0.06, 0.3]} position={[0, 0, 0]} color={C.oakDark} />
-            <Box args={[0.01, 0.2, 0.12]} position={[0, 0.13, 0.03]} color="#efe4cb" />
-          </group>
+          <Prop name="model-ship" enabled={tier.models} fit={{ height: 0.32 }} position={[0, 1.235, 0.55]} rotation={[0, Math.PI / 2 + 0.25, 0]} fallback={
+            <group position={[0, 1.3, 0.62]}>
+              <Box args={[0.08, 0.06, 0.3]} position={[0, 0, 0]} color={C.oakDark} />
+              <Box args={[0.01, 0.2, 0.12]} position={[0, 0.13, 0.03]} color="#efe4cb" />
+            </group>
+          } />
           {[-0.95, 0.95].map((z) => (
             <group key={z} position={[0, 1.24, z]}>
-              <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.03, 0.035, 0.12, 12]} /><meshStandardMaterial color={C.brass} metalness={0.7} roughness={0.4} /></mesh>
-              <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.018, 0.018, 0.16, 12]} /><meshStandardMaterial color="#efe4cb" /></mesh>
-              <mesh position={[0, 0.3, 0]}><sphereGeometry args={[0.014, 8, 8]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
+              <Prop name="candlestick" enabled={tier.models} fit={{ height: 0.3 }} fallback={<>
+                <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.03, 0.035, 0.12, 12]} /><meshStandardMaterial color={C.brass} metalness={0.7} roughness={0.4} /></mesh>
+                <mesh position={[0, 0.2, 0]}><cylinderGeometry args={[0.018, 0.018, 0.16, 12]} /><meshStandardMaterial color="#efe4cb" /></mesh>
+              </>} />
+              <mesh position={[0, 0.31, 0]}><sphereGeometry args={[0.014, 8, 8]} /><meshBasicMaterial color="#ffd27a" toneMapped={false} /></mesh>
             </group>
           ))}
         </group>
@@ -430,43 +453,55 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
       {/* Writing desk, close to the armchair, with the current book */}
       <Hotspot def={hs.desk!}>
         <group position={[0, 0, 0.05]}>
-          <Box args={[1.6, 0.06, 0.8]} position={[0, 0.77, 0]} color={C.oak} rough={0.5} />
-          <Box args={[0.42, 0.7, 0.72]} position={[-0.58, 0.37, 0]} color={C.oakDark} />
-          <Box args={[0.42, 0.7, 0.72]} position={[0.58, 0.37, 0]} color={C.oakDark} />
-          {[0.15, 0.37, 0.59].flatMap((y) => [-0.58, 0.58].map((x) => (
-            <mesh key={`${x}${y}`} position={[x, y, 0.37]}><boxGeometry args={[0.08, 0.015, 0.015]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
-          )))}
+          <Prop name="writing-desk" enabled={tier.models} fit={{ size: [1.6, 0.8, 0.8] }} fallback={<>
+            <Box args={[1.6, 0.06, 0.8]} position={[0, 0.77, 0]} color={C.oak} rough={0.5} />
+            <Box args={[0.42, 0.7, 0.72]} position={[-0.58, 0.37, 0]} color={C.oakDark} />
+            <Box args={[0.42, 0.7, 0.72]} position={[0.58, 0.37, 0]} color={C.oakDark} />
+            {[0.15, 0.37, 0.59].flatMap((y) => [-0.58, 0.58].map((x) => (
+              <mesh key={`${x}${y}`} position={[x, y, 0.37]}><boxGeometry args={[0.08, 0.015, 0.015]} /><meshStandardMaterial color={C.brass} metalness={0.85} roughness={0.3} /></mesh>
+            )))}
+          </>} />
           <group position={[0.05, 0.81, 0.02]} rotation={[0, 0.18, 0]}>
             <Box args={[0.26, 0.045, 0.34]} position={[0, 0, 0]} color="#5a2e22" />
             <Box args={[0.25, 0.035, 0.33]} position={[0.004, 0, 0]} color="#efe4cb" />
             <Crest position={[0, 0.024, 0]} rotation={[-Math.PI / 2, 0, 0]} height={0.16} disc={false} />
           </group>
-          <mesh position={[0.38, 0.84, -0.12]}><cylinderGeometry args={[0.035, 0.04, 0.07, 14]} /><meshStandardMaterial color="#1c1418" roughness={0.2} /></mesh>
-          <mesh position={[0.4, 0.98, -0.12]} rotation={[0, 0, -0.35]}><coneGeometry args={[0.012, 0.26, 6]} /><meshStandardMaterial color="#efe6d6" roughness={0.8} /></mesh>
-          <group position={[0.62, 0.8, 0.1]}>
-            <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.04, 0.008, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
-            <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.008, 0.04, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
-          </group>
+          <Prop name="inkwell-quill" enabled={tier.models} fit={{ height: 0.26 }} position={[0.4, 0.8, -0.12]} rotation={[0, -0.4, 0]} fallback={<>
+            <mesh position={[0.38, 0.84, -0.12]}><cylinderGeometry args={[0.035, 0.04, 0.07, 14]} /><meshStandardMaterial color="#1c1418" roughness={0.2} /></mesh>
+            <mesh position={[0.4, 0.98, -0.12]} rotation={[0, 0, -0.35]}><coneGeometry args={[0.012, 0.26, 6]} /><meshStandardMaterial color="#efe6d6" roughness={0.8} /></mesh>
+          </>} />
+          <Prop name="hourglass" enabled={tier.models} fit={{ height: 0.22 }} position={[0.62, 0.8, 0.1]} fallback={
+            <group position={[0.62, 0.8, 0.1]}>
+              <mesh position={[0, 0.06, 0]}><cylinderGeometry args={[0.04, 0.008, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
+              <mesh position={[0, 0.14, 0]}><cylinderGeometry args={[0.008, 0.04, 0.08, 14]} /><meshStandardMaterial color="#d9cfa8" transparent opacity={0.7} roughness={0.1} /></mesh>
+            </group>
+          } />
           <mesh position={[-0.3, 0.83, 0.15]}><cylinderGeometry args={[0.04, 0.032, 0.06, 16]} /><meshStandardMaterial color="#e9e2d2" roughness={0.4} /></mesh>
           {/* restrained futuristic device: a brass armillary with a teal core */}
-          <group position={[0.35, 1.0, -0.22]}>
-            <mesh><sphereGeometry args={[0.05, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={1.1} /></mesh>
-            <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.1, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-            <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.125, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-            <mesh position={[0, -0.17, 0]}><cylinderGeometry args={[0.012, 0.05, 0.1, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-          </group>
+          <Prop name="armillary-sphere" enabled={tier.models} fit={{ height: 0.36 }} position={[0.25, 0.8, -0.24]} fallback={
+            <group position={[0.35, 1.0, -0.22]}>
+              <mesh><sphereGeometry args={[0.05, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={1.1} /></mesh>
+              <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.1, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+              <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.125, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+              <mesh position={[0, -0.17, 0]}><cylinderGeometry args={[0.012, 0.05, 0.1, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+            </group>
+          } />
+          {/* the teal core's glow, kept with either version */}
+          <pointLight position={[0.25, 1.0, -0.24]} color="#3D8B8B" intensity={0.25} distance={0.8} decay={2} />
         </group>
       </Hotspot>
 
-      <Lamps atmosphere={atmosphere} animate={animate} />
+      <Lamps atmosphere={atmosphere} animate={animate} models={tier.models} />
 
       {/* Armchair arms and a burgundy throw in the foreground: the reader is seated */}
-      <Box args={[0.22, 0.2, 0.9]} position={[-0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
-      <Box args={[0.22, 0.2, 0.9]} position={[0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
-      {[-0.62, 0.62].map((x) => (
-        <mesh key={x} position={[x, 0.83, 1.3]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.11, 0.11, 0.22, 16]} /><meshStandardMaterial color={C.leather} roughness={0.55} /></mesh>
-      ))}
-      <Box args={[0.05, 0.3, 0.5]} position={[-0.74, 0.7, 1.5]} color="#6a1e26" rough={1} rotation={[0, 0, 0.12]} />
+      <Prop name="wingback-armchair" enabled={tier.models} fit={{ size: [1.5, 1.3, 1.05] }} position={[0, 0, 1.78]} rotation={[0, Math.PI, 0]} fallback={<>
+        <Box args={[0.22, 0.2, 0.9]} position={[-0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
+        <Box args={[0.22, 0.2, 0.9]} position={[0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
+        {[-0.62, 0.62].map((x) => (
+          <mesh key={x} position={[x, 0.83, 1.3]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.11, 0.11, 0.22, 16]} /><meshStandardMaterial color={C.leather} roughness={0.55} /></mesh>
+        ))}
+        <Box args={[0.05, 0.3, 0.5]} position={[-0.74, 0.7, 1.5]} color="#6a1e26" rough={1} rotation={[0, 0, 0.12]} />
+      </>} />
 
       {/* Reserved trophy anchors (empty in the prototype) */}
       {room.trophyAnchors.map((p, i) => <group key={i} position={p} name={`trophy-anchor-${i}`} />)}

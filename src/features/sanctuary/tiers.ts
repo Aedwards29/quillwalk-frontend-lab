@@ -17,12 +17,14 @@ export interface TierSettings {
   clouds: boolean;
   /** Moving fire flames (low keeps a steady glow). */
   flames: boolean;
+  /** Fetch the generated prop models (low keeps the procedural stand-ins and downloads nothing). */
+  models: boolean;
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  A: { dpr: 1.75, antialias: true, weather: 1, clouds: true, flames: true },
-  B: { dpr: 1.25, antialias: true, weather: 0.6, clouds: true, flames: true },
-  C: { dpr: 1, antialias: false, weather: 0.35, clouds: false, flames: false },
+  A: { dpr: 1.75, antialias: true, weather: 1, clouds: true, flames: true, models: true },
+  B: { dpr: 1.25, antialias: true, weather: 0.6, clouds: true, flames: true, models: true },
+  C: { dpr: 1, antialias: false, weather: 0.35, clouds: false, flames: false, models: false },
 };
 
 export const DETAIL_TIER: Record<Exclude<Detail, 'auto'>, Tier> = { high: 'A', balanced: 'B', low: 'C' };

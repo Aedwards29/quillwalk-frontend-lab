@@ -1,0 +1,62 @@
+{
+  "bookcase": {
+    "size": [
+      1018,
+      1007
+    ],
+    "slice": {
+      "top": 202,
+      "right": 125,
+      "bottom": 151,
+      "left": 125
+    }
+  },
+  "gramophone": {
+    "size": [
+      999,
+      1014
+    ],
+    "slice": {
+      "top": 247,
+      "right": 99,
+      "bottom": 250,
+      "left": 101
+    }
+  },
+  "window": {
+    "size": [
+      808,
+      1005
+    ],
+    "slice": {
+      "top": 302,
+      "right": 178,
+      "bottom": 153,
+      "left": 176
+    }
+  },
+  "mantel": {
+    "size": [
+      968,
+      966
+    ],
+    "slice": {
+      "top": 207,
+      "right": 184,
+      "bottom": 116,
+      "left": 185
+    }
+  },
+  "blotter": {
+    "size": [
+      976,
+      808
+    ],
+    "slice": {
+      "top": 135,
+      "right": 120,
+      "bottom": 135,
+      "left": 120
+    }
+  }
+}
