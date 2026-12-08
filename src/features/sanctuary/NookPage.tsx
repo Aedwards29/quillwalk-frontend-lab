@@ -51,6 +51,7 @@ export function NookPage() {
   const [paintedFailed, setPaintedFailed] = useState(false);
   // The illustrated room comes alive (look around, fire, window, globe, curtains, lamps) wherever WebGL works.
   const painted = !use3d && !paintedFailed && hasWebGL();
+  const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const location = useLocation();
   const pulled = useShelf((s) => s.pulled);
   const lastPulled = useRef<string | null>(null);
@@ -199,7 +200,9 @@ export function NookPage() {
               })}
             </ul>
             {(use3d || painted) && view.kind === 'seated' && !panel && (
-              <p className="mt-2 text-center text-xs text-parchment-dim/80">Drag or use the arrow keys to look around. Choose a place to visit it.</p>
+              <p className="mt-2 text-center text-xs text-parchment-dim/80">
+                {coarse ? 'Swipe or tilt to look around. Tap anything to visit it.' : 'Drag or use the arrow keys to look around. Choose a place to visit it.'}
+              </p>
             )}
           </nav>
         </main>

@@ -121,3 +121,4 @@
   - Desk: the hourglass turns over, the quill nods, steam rises from the tea, the globe spins and the lamp switches. The book stack opens **Your journal**, which is also reachable from Desk > Open my journal. It holds saved stories (real, from the library store), finished playthroughs and moments that mattered (marked as examples until the backend records them).
   - Maps: `public/art/nook-maps.png` (depth, glass, hearth) from `scripts/make-nook-maps.py`.
   - Phones and tablets (coarse pointer) now start in the illustrated room; the 3D room stays in Comfort.
+  - From the owner's phone references (baptistebouault.com: pre-rendered stills; orangepanda.nl: layered flat plates): tilt to look on phones (one-tap permission on iPhone), a "Lighting the lamps… %" loading line while the painting arrives, and touch wording for the hint.

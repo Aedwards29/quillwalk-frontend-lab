@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEnvironment, type TimeOfDay, type Weather } from '../../../state/environment';
 import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
@@ -14,6 +14,26 @@ const SKY: Record<TimeOfDay, { tint: [number, number, number]; night: number; li
   night: { tint: [0.22, 0.27, 0.46], night: 1, light: 0.15 },
 };
 const CLOUD: Record<Weather, number> = { clear: 0, cloudy: 0.7, rain: 0.85, snow: 0.6, storm: 1 };
+
+/** Fetches an image while reporting how much has arrived (0..1), then decodes it. */
+async function loadWithProgress(src: string, onProgress: (f: number) => void): Promise<HTMLImageElement> {
+  try {
+    const res = await fetch(src);
+    const total = Number(res.headers.get('content-length')) || 0;
+    if (!res.body || !total) { onProgress(1); return loadImage(src); }
+    const reader = res.body.getReader();
+    const parts: Uint8Array[] = []; let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length; onProgress(Math.min(1, got / total));
+    }
+    const url = URL.createObjectURL(new Blob(parts as BlobPart[], { type: res.headers.get('content-type') ?? 'image/webp' }));
+    try { return await loadImage(url); } finally { URL.revokeObjectURL(url); }
+  } catch {
+    return loadImage(src);
+  }
+}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -37,6 +57,11 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
   onOpenRef.current = onOpen;
   const onJournalRef = useRef(onJournal);
   onJournalRef.current = onJournal;
+  const [progress, setProgress] = useState(0);
+  const [ready, setReady] = useState(false);
+  // Tilt to look: iPhones ask permission once, from a tap; other phones just start.
+  const [tiltAsk, setTiltAsk] = useState(false);
+  const tiltOn = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const el = canvas.current;
@@ -282,6 +307,29 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       kick();
     };
 
+    // Device tilt adds to wherever the reader has dragged to.
+    let base: { b: number; g: number } | null = null;
+    const tilt = { x: 0, y: 0 };
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.beta == null || e.gamma == null || reduced) return;
+      if (!base) base = { b: e.beta, g: e.gamma };
+      const nx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22));
+      const ny = Math.max(-1, Math.min(1, (e.beta - base.b) / 28));
+      look.tx = Math.max(-1, Math.min(1, look.tx + nx - tilt.x));
+      look.ty = Math.max(-1, Math.min(1, look.ty + ny - tilt.y));
+      tilt.x = nx; tilt.y = ny;
+      kick();
+    };
+    const startTilt = () => window.addEventListener('deviceorientation', onTilt);
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    if (touch && !reduced) {
+      if (DOE?.requestPermission) {
+        setTiltAsk(true);
+        tiltOn.current = () => { void DOE.requestPermission!().then((r) => { if (r === 'granted') startTilt(); }).catch(() => {}); setTiltAsk(false); };
+      } else startTilt();
+    }
+
     el.addEventListener('pointerdown', onDown);
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
@@ -294,11 +342,12 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
     const onVis = () => { if (!document.hidden) kick(); };
     document.addEventListener('visibilitychange', onVis);
 
-    Promise.all([loadImage('/art/nook-master.webp'), loadImage('/art/nook-maps.png')]).then(([artImg, depthImg]) => {
+    Promise.all([loadWithProgress('/art/nook-master.webp', (f) => { if (!disposed) setProgress(f); }), loadImage('/art/nook-maps.png')]).then(([artImg, depthImg]) => {
       if (disposed) return;
       texture(0, artImg); texture(1, depthImg);
       resize();
       el.dataset.ready = 'true';
+      setReady(true);
       kick();
     }).catch(() => { /* the plain painting underneath stays */ });
 
@@ -310,11 +359,27 @@ export default function PaintedNook({ reduced, onOpen, onJournal }: { reduced: b
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('deviceorientation', onTilt);
       document.removeEventListener('visibilitychange', onVis);
       for (const c of [winClip, fireClip]) { c.el.pause(); c.el.removeAttribute('src'); c.el.load(); }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [reduced]);
 
-  return <canvas ref={canvas} aria-hidden="true" data-painted-nook className="fixed inset-0 z-0 h-full w-full touch-none cursor-grab opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100" />;
+  return (
+    <>
+      <canvas ref={canvas} aria-hidden="true" data-painted-nook className="fixed inset-0 z-0 h-full w-full touch-none cursor-grab opacity-0 transition-opacity duration-700 data-[ready=true]:opacity-100" />
+      {!ready && (
+        <p role="status" className="pointer-events-none fixed inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center font-display text-lg text-parchment-dim italic">
+          Lighting the lamps&hellip; <span className="tabular-nums">{Math.round(progress * 100)}%</span>
+        </p>
+      )}
+      {ready && tiltAsk && (
+        <button type="button" className="qw-btn qw-btn--quiet fixed left-1/2 top-16 z-20 -translate-x-1/2 rounded-full bg-night/70 px-4 text-sm"
+          onClick={() => tiltOn.current?.()}>
+          Tilt your phone to look around
+        </button>
+      )}
+    </>
+  );
 }
