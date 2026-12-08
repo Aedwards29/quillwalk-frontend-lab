@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import type { StoryPrefs, WorkSummary } from '../../adapters/contracts';
 import { adapters } from '../../adapters';
 import { worldFor, type Option } from '../../fixtures/worlds';
@@ -23,7 +23,10 @@ export function BookPage() {
   const createStory = useLibrary((s) => s.createStory);
 
   const [work, setWork] = useState<WorkSummary | null | undefined>(undefined);
-  const [phase, setPhase] = useState<'cover' | 'opening' | 'pages'>('cover');
+  const location = useLocation();
+  // Opened on the 3D shelf already: the cover has been inspected there, so go straight to the pages.
+  const fromShelf = (location.state as { fromShelf?: string } | null)?.fromShelf === id;
+  const [phase, setPhase] = useState<'cover' | 'opening' | 'pages'>(fromShelf ? 'pages' : 'cover');
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<'next' | 'prev'>('next');
   const [character, setCharacter] = useState<CharacterDraft | null>(saved?.character ?? null);
@@ -76,7 +79,7 @@ export function BookPage() {
     <>
       <RoomBackdrop art="nook" dim focus />
       <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-night/90 to-transparent px-4 py-3">
-        <Link to="/nook" className="qw-btn qw-btn--quiet">← Back to the shelf</Link>
+        <Link to="/nook" state={{ returnBook: id }} className="qw-btn qw-btn--quiet">← Back to the shelf</Link>
         {phase === 'pages' && <p className="hidden text-sm text-parchment-dim sm:block" aria-live="polite">Page {page + 1} of {PAGES.length}: {PAGES[page]}</p>}
       </header>
       <main id="main" className="qw-book">

@@ -1,10 +1,13 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame, useLoader, useThree, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { RoomManifest } from '../rooms';
 import { Hotspot } from './Hotspot';
 import type { Atmosphere } from './atmosphere';
 import { useEnvironment } from '../../../state/environment';
+import { DECOR_TITLES, useShelf } from '../../../state/shelf';
+import { ShelfBooks } from '../shelf/ShelfBooks';
+import { SHELF, ease } from '../shelf/layout';
 
 /**
  * The Timeless Reading Nook, built procedurally from primitives and laid out after the owner's
@@ -19,6 +22,9 @@ const C = {
 };
 const H = 3.4; // ceiling height
 const WIN = { x: 0.7, w: 1.8, y0: 0.55, y1: 2.95 }; // window opening in the back wall (z = -3)
+
+const SHELVES = [0.14, 0.64, 1.14, 1.64, 2.14, 2.64];
+const RESERVE = { y: SHELF.y, z: SHELF.reserve };
 
 const SPINES = ['#3a1f24', '#2f3f5c', '#2d5a27', '#6b4a2b', '#1c1418', '#722F37', '#243a2e', '#4a3524', '#26323a', '#5a3a28', '#2b2238', '#8a6a3a', '#efe6d6'];
 
@@ -54,8 +60,19 @@ function Crest({ position, rotation, height = 0.32, disc = true }: { position: [
   );
 }
 
-function Books({ x, z0, z1, shelves }: { x: number; z0: number; z1: number; shelves: number[] }) {
+/**
+ * The decorative volumes, instanced. Every one can be clicked: it tilts out of the shelf and the room
+ * shows its (invented) title. Only the genre books on the eye-level shelf start a story.
+ */
+function Books({ x, z0, z1, shelves, reserve, reduced }: {
+  x: number; z0: number; z1: number; shelves: number[]; reserve?: { y: number; z: [number, number] }; reduced: boolean;
+}) {
   const ref = useRef<THREE.InstancedMesh>(null);
+  const tilt = useRef(0);
+  const shown = useRef<number | null>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  const picked = useShelf((s) => (s.pulled?.kind === 'decor' ? s.pulled.index : null));
+  const phase = useShelf((s) => s.phase);
   const items = useMemo(() => {
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -66,28 +83,61 @@ function Books({ x, z0, z1, shelves }: { x: number; z0: number; z1: number; shel
         const w = 0.03 + rnd() * 0.035;
         const h = 0.26 + rnd() * 0.12;
         const d = 0.17 + rnd() * 0.05;
-        if (rnd() < 0.06) { z += 0.08; continue; } // gaps for future books
+        if (reserve && Math.abs(y - reserve.y) < 0.01 && z + w > reserve.z[0] && z < reserve.z[1]) { z = reserve.z[1] + 0.004; continue; }
+        if (rnd() < 0.06) { z += 0.08; continue; } // gaps between volumes
         const tilt = rnd() < 0.05 ? 0.25 : 0;
         out.push({ pos: new THREE.Vector3(x, y + h / 2, z + w / 2), scale: new THREE.Vector3(d, h, w), tilt, color: SPINES[Math.floor(rnd() * SPINES.length)]! });
         z += w + 0.004;
       }
     }
     return out;
-  }, [x, z0, z1, shelves]);
+  }, [x, z0, z1, shelves, reserve]);
+
+  const o = useMemo(() => new THREE.Object3D(), []);
+  const place = (i: number, amount: number) => {
+    const b = items[i]; const m = ref.current; if (!b || !m) return;
+    // Tilt about the bottom edge facing the room, and ease a little way out of the row.
+    const a = -0.42 * amount;
+    const px = b.pos.x + b.scale.x / 2; const py = b.pos.y - b.scale.y / 2;
+    const dx = b.pos.x - px; const dy = b.pos.y - py;
+    o.position.set(px + dx * Math.cos(a) - dy * Math.sin(a) + 0.07 * amount, py + dx * Math.sin(a) + dy * Math.cos(a), b.pos.z);
+    o.scale.copy(b.scale); o.rotation.set(b.tilt * (1 - amount), 0, a); o.updateMatrix();
+    m.setMatrixAt(i, o.matrix); m.instanceMatrix.needsUpdate = true;
+  };
 
   useLayoutEffect(() => {
     const m = ref.current; if (!m) return;
-    const o = new THREE.Object3D(); const col = new THREE.Color();
-    items.forEach((b, i) => {
-      o.position.copy(b.pos); o.scale.copy(b.scale); o.rotation.set(b.tilt, 0, 0); o.updateMatrix();
-      m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.set(b.color));
-    });
-    m.instanceMatrix.needsUpdate = true;
+    const col = new THREE.Color();
+    items.forEach((b, i) => { place(i, 0); m.setColorAt(i, col.set(b.color)); });
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    m.computeBoundingSphere();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
 
+  useEffect(() => { invalidate(); }, [picked, phase, invalidate]);
+
+  useFrame((_, dt) => {
+    const want = picked !== null && phase !== 'in' ? 1 : 0;
+    if (picked !== null) shown.current = picked;
+    const i = shown.current;
+    if (i === null) return;
+    const pending = picked !== null && ((phase === 'out' && tilt.current === 1) || (phase === 'in' && tilt.current === 0));
+    if (tilt.current === want && !pending) return;
+    tilt.current = reduced ? want : want > tilt.current ? Math.min(1, tilt.current + dt / 0.6) : Math.max(0, tilt.current - dt / 0.6);
+    place(i, ease(tilt.current));
+    const shelf = useShelf.getState();
+    if (picked !== null && shelf.phase === 'out' && tilt.current === 1) shelf.settle('inspect');
+    else if (picked !== null && shelf.phase === 'in' && tilt.current === 0) { shelf.settle('idle'); shown.current = null; }
+    invalidate();
+  });
+
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    if (e.instanceId === undefined || useShelf.getState().phase !== 'idle') return;
+    useShelf.getState().pull({ kind: 'decor', index: e.instanceId, title: DECOR_TITLES[e.instanceId % DECOR_TITLES.length]! });
+  };
+
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, items.length]}>
+    <instancedMesh ref={ref} args={[undefined, undefined, items.length]} onClick={click}>
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial roughness={0.7} />
     </instancedMesh>
@@ -267,7 +317,7 @@ function Lamps({ atmosphere, animate }: { atmosphere: Atmosphere; animate: boole
   );
 }
 
-export function Room({ room, atmosphere, animate }: { room: RoomManifest; atmosphere: Atmosphere; animate: boolean }) {
+export function Room({ room, atmosphere, animate, reduced = false }: { room: RoomManifest; atmosphere: Atmosphere; animate: boolean; reduced?: boolean }) {
   const hs = Object.fromEntries(room.hotspots.map((h) => [h.id, h]));
   const wl = WIN.x - WIN.w / 2; const wr = WIN.x + WIN.w / 2;
   const top = WIN.y1 + 0.9;
@@ -302,7 +352,8 @@ export function Room({ room, atmosphere, animate }: { room: RoomManifest; atmosp
           <Box args={[0.4, 3.0, 3.3]} position={[-2.88, 1.5, -1.1]} color={C.oakDark} />
           {[0.12, 0.62, 1.12, 1.62, 2.12, 2.62, 2.98].map((y) => <Box key={y} args={[0.42, 0.04, 3.2]} position={[-2.7, y, -1.1]} color={C.oak} />)}
           {[-2.7, -1.63, -0.56, 0.5].map((z) => <Box key={z} args={[0.42, 3.0, 0.05]} position={[-2.7, 1.5, z]} color={C.oak} />)}
-          <Books x={-2.72} z0={-2.68} z1={0.48} shelves={[0.14, 0.64, 1.14, 1.64, 2.14, 2.64]} />
+          <Books x={-2.72} z0={-2.68} z1={0.48} shelves={SHELVES} reserve={RESERVE} reduced={reduced} />
+          <ShelfBooks pose={hs.bookshelf!.pose!} reduced={reduced} />
           <group position={[-2.35, 1.4, -0.2]} rotation={[0, 0, -0.18]}>
             {[-0.18, 0.18].map((z) => <Box key={z} args={[0.04, 2.9, 0.04]} position={[0, 0, z]} color={C.oak} />)}
             {Array.from({ length: 9 }, (_, i) => <Box key={i} args={[0.03, 0.03, 0.36]} position={[0, -1.3 + i * 0.32, 0]} color={C.oak} />)}

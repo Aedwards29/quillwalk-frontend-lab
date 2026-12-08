@@ -55,6 +55,8 @@ export function ReaderPage() {
   const busy = streaming !== null;
 
   const storyCharacter = story?.character;
+  const workIdRef = useRef(story?.workId);
+  workIdRef.current = story?.workId;
   const character = useMemo(() => {
     if (!storyCharacter || !work) return null;
     const world = worldFor(work.id, work.genre);
@@ -244,7 +246,7 @@ export function ReaderPage() {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') flip(1);
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') flip(-1);
-      if (e.key === 'Escape') navigate('/nook');
+      if (e.key === 'Escape') navigate('/nook', { state: { returnBook: workIdRef.current } });
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -262,7 +264,7 @@ export function ReaderPage() {
       <RoomBackdrop art="nook" dim focus />
       <div className="qw-reader" style={{ ['--reader-scale' as string]: scale }}>
         <header className="qw-reader__bar">
-          <Link to="/nook" className="qw-btn qw-btn--quiet">← Return to the nook</Link>
+          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet">← Return to the nook</Link>
           <h1 className="qw-reader__title">{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
           <div className="flex items-center gap-1">
             <button type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
