@@ -15,6 +15,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D uArt;
 uniform sampler2D uBack;
+uniform sampler2D uObj;
 uniform float uSharp;
 uniform sampler2D uMaps;
 uniform sampler2D uWinVid;
@@ -97,6 +98,8 @@ vec3 artSharp(vec2 px) {
   vec3 n = art(px + vec2(1.0, 0.0)) + art(px - vec2(1.0, 0.0)) + art(px + vec2(0.0, 1.0)) + art(px - vec2(0.0, 1.0));
   return max(c + uSharp * (c - n * 0.25), 0.0);
 }
+// Object masks, full size: r = ladder, g = books (x < 640) or hourglass, b = quill feather.
+vec3 obj(vec2 px) { return texture2D(uObj, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
 vec3 plate(vec2 px) { return texture2D(uBack, clamp(px / IMG, 0.0005, 0.9995)).rgb; }
 
 void main() {
@@ -138,33 +141,38 @@ void main() {
   }
   vec3 maps = texture2D(uMaps, suv).rgb;
 
-  // Book spines slide out of the shelf towards the room; the gap behind goes dark.
-  float lift = 0.0; float gap = 0.0; float edge = 0.0;
+  // Book spines slide out of the shelf towards the room. Only the book itself moves (its own outline,
+  // never the slot's rectangle); the ladder and ivy stay in front, and the slot behind goes dark.
+  float lift = 0.0; float gap = 0.0; float edge = 0.0; float usePlate = 0.0;
+  vec3 here = obj(p);
+  float ladderHere = here.r;
   for (int i = 0; i < 6; i++) {
     float a = uPull[i];
     if (a > 0.001) {
       vec4 r = uSpine[i]; vec2 c = (r.xy + r.zw) * 0.5; vec2 h = (r.zw - r.xy) * 0.5;
       vec2 o = a * vec2(h.x * 1.4 + 6.0, -2.0); float sc = 1.0 + a * 0.14;
       vec2 q = (p - c - o) / sc;
-      if (abs(q.x) < h.x && abs(q.y) < h.y) { p = c + q; lift = a; edge = smoothstep(h.x * 0.55, h.x, -q.x) * a; gap = 0.0; }
-      else if (abs(p.x - c.x) < h.x && abs(p.y - c.y) < h.y && lift == 0.0) { gap = max(gap, a); }
-      else if (lift == 0.0 && p.x > c.x + o.x + h.x * sc && p.x < c.x + o.x + h.x * sc + 7.0 * a && abs(p.y - c.y - o.y) < h.y * sc) { gap = max(gap, a * 0.45); }
+      float isBook = (abs(q.x) < h.x && abs(q.y) < h.y) ? obj(c + q).g : 0.0;
+      if (isBook > 0.5 && ladderHere < 0.5) { p = c + q; lift = a; edge = smoothstep(h.x * 0.55, h.x, -q.x) * a; gap = 0.0; }
+      else if (lift == 0.0 && abs(p.x - c.x) < h.x && abs(p.y - c.y) < h.y && here.g > 0.5 && ladderHere < 0.5) { gap = max(gap, a); }
     }
   }
 
-  // The hourglass turns over; while it turns, the space behind is filled from either side.
+  // The hourglass turns over: the glass itself, cut to its outline, with the desk and wall behind it.
   vec2 hc = vec2(947.0, 597.0);
-  float hourFill = 0.0;
-  if (uFlip > 0.001 && abs(p.x - hc.x) < 40.0 && abs(p.y - hc.y) < 40.0) {
+  if (uFlip > 0.001 && abs(p.x - hc.x) < 45.0 && abs(p.y - hc.y) < 45.0) {
     vec2 q = rot(p - hc, -uFlip) + hc;
-    if (abs(q.x - hc.x) < 14.0 && abs(q.y - hc.y) < 33.0) p = q;
-    else if (abs(p.x - hc.x) < 15.0 && abs(p.y - hc.y) < 34.0) hourFill = 1.0;
+    float mine = obj(q).g; float was = here.g;
+    if (mine > 0.5) p = q;
+    else usePlate = max(usePlate, smoothstep(0.2, 0.6, was));
   }
-  // The quill nods in its inkwell.
+  // The quill nods in its inkwell: the feather alone, the wall behind painted in.
   vec2 qb = vec2(694.0, 626.0);
-  if (abs(uQuill) > 0.0005 && p.x > 660.0 && p.x < 730.0 && p.y > 530.0 && p.y < 628.0) {
+  if (abs(uQuill) > 0.0005 && abs(p.x - 692.0) < 45.0 && p.y > 525.0 && p.y < 632.0) {
     vec2 q = rot(p - qb, -uQuill) + qb;
-    if (q.x > 672.0 && q.x < 712.0 && q.y > 540.0 && q.y < 612.0) p = q;
+    float mine = obj(q).b; float was = here.b;
+    if (mine > 0.5) p = q;
+    else usePlate = max(usePlate, smoothstep(0.2, 0.6, was));
   }
 
   // Heat shimmer over the flames, rising.
@@ -176,12 +184,8 @@ void main() {
   float river = box(p, vec4(1000.0, 385.0, 1150.0, 470.0), 18.0) * maps.g;
   p.x += river * sin(p.y * 0.9 + uTime * 1.6) * 0.7;
 
-  vec3 col = mix(artSharp(p), plate(p), behindFront);
+  vec3 col = mix(artSharp(p), plate(p), max(behindFront, usePlate));
   col = inFront > 0.5 ? mix(otherLayer, col, aF) : mix(col, otherLayer, aF);
-  if (hourFill > 0.0) {
-    float t = clamp((p.x - (hc.x - 15.0)) / 30.0, 0.0, 1.0);
-    col = mix(art(vec2(hc.x - 19.0, p.y)), art(vec2(hc.x + 19.0, p.y)), t);
-  }
   col *= 1.0 + lift * 0.12;
   col *= 1.0 - edge * 0.35;
   col *= 1.0 - gap * 0.72;

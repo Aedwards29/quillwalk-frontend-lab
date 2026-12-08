@@ -44,7 +44,7 @@ export function EntrancePage() {
     // Warm the room up while the doors open, so the nook carries on the move with no loading pause.
     if (useEnvironment.getState().room === 'illustrated') {
       void import('../sanctuary/painted/PaintedNook').catch(() => {});
-      for (const src of ['/art/nook-master.webp', '/art/nook-maps.png', '/art/nook-back.webp']) void fetch(src).catch(() => {});
+      for (const src of ['/art/nook-master.webp', '/art/nook-maps.png', '/art/nook-back.webp', '/art/nook-objects.png']) void fetch(src).catch(() => {});
     }
     skipRef.current?.focus();
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key.toLowerCase() === 's') { e.preventDefault(); finish(); } };

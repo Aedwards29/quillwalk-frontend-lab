@@ -8,6 +8,7 @@
 | Entrance doors (CSS only, `src/features/entrance/entrance.css`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-07 | — | No |
 | Journal book textures (cover, endpapers, pages; drawn at runtime in `src/features/journal/pages.ts`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-08 | — | No |
 | public/art/nook-back.webp, front-layer channel of public/art/nook-maps.png | Derived from the owner's refined master (handoff) by `scripts/make-nook-maps.py` (GrabCut cut-out, OpenCV inpaint) | Quillwalk (owner) | Owner's art | 2026-12-08 | Desk and armchairs painted out | No |
+| public/art/nook-objects.png | Derived from the owner's refined master (handoff) by `scripts/make-nook-maps.py` (GrabCut outlines of the ladder, book spines, hourglass and quill) | Quillwalk (owner) | Owner's art | 2026-12-08 | Per-object masks so only real object pixels move | No |
 | Fonts (Playfair Display, Inter, Literata) | @fontsource npm packages | Respective type designers | OFL-1.1 | 2026-12-07 | Subset by @fontsource | No |
 
 The owner's five environment concept images have not been received yet. Nothing has been substituted for them.

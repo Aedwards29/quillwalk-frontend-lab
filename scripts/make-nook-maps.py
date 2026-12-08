@@ -80,6 +80,7 @@ d = np.clip((d - 1.0) / (NEAR_MAX - 1.0), 0, 1)
 
 import sys
 import cv2
+import json
 src = np.asarray(Image.open(sys.argv[1]).convert('RGB'))
 
 # --- Front layer: the desk and what stands on it, and the two armchair backs. ---
@@ -159,6 +160,59 @@ back = np.where(holes[..., None], cv2.GaussianBlur(back, (0, 0), sigmaX=0.6, sig
 # Only the filled runs are ever shown, so everything else is reduced to a blur that costs nothing to store.
 band = cv2.dilate(holes.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
 back = np.where(band[..., None], back, cv2.GaussianBlur(src, (0, 0), 12))
+
+# --- Moving objects, each cut to its real outline (never a rectangle). ---
+# objects.png: red = the library ladder (always stays in front of the books), green = the hourglass,
+# blue = the quill's feather. The room behind each is painted in on the back plate, so what moves has a
+# real background. Seeds are rough shapes; GrabCut finds the true edge. Rerun on new art by moving seeds.
+def cut(probable_polys, sure_polys, iters=5):
+    pm = polys_mask(probable_polys); sm = polys_mask(sure_polys)
+    gc2 = np.full((H, W), cv2.GC_BGD, np.uint8)
+    gc2[cv2.dilate(pm.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0] = cv2.GC_PR_BGD
+    gc2[pm] = cv2.GC_PR_FGD; gc2[sm] = cv2.GC_FGD
+    cv2.grabCut(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), gc2, None, np.zeros((1, 65)), np.zeros((1, 65)), iters, cv2.GC_INIT_WITH_MASK)
+    m = ((gc2 == cv2.GC_FGD) | (gc2 == cv2.GC_PR_FGD)).astype(np.uint8)
+    _, lab = cv2.connectedComponents(m)
+    m = np.isin(lab, np.unique(lab[sm])) & (lab > 0)
+    return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8)
+def line_poly(a, b, w):
+    a = np.array(a, float); b = np.array(b, float); n = np.array([-(b - a)[1], (b - a)[0]]); n = n / np.linalg.norm(n) * w / 2
+    return [tuple(a + n), tuple(b + n), tuple(b - n), tuple(a - n)]
+ladder = cut([[(386, 186), (458, 200), (545, 622), (468, 655)]],
+             [line_poly((398, 210), (476, 630), 4), line_poly((452, 222), (532, 606), 4)])
+hourglass = cut([[(926, 560), (968, 560), (968, 632), (926, 632)]], [[(938, 572), (956, 572), (956, 622), (938, 622)]])
+quill = cut([[(670, 538), (712, 538), (712, 612), (670, 612)]], [line_poly((684, 556), (697, 604), 5)])
+# Each book spine's own shape inside its slot: from the top of the book (not the dark gap above a short
+# one) to the shelf. Books the ladder stands across are left in place (the ladder stays in front).
+spine_rects = json.load(open('src/features/sanctuary/painted/spines.json'))
+lum = src.astype(np.float32).mean(-1) / 255
+books = np.zeros((H, W), np.float32)
+for x0, y0, x1, y1 in spine_rects:
+    if (ladder[y0:y1, x0:x1] > 0.5).mean() > 0.1:
+        continue
+    rows = lum[y0:y1, x0 + 1:x1 - 1].mean(1)
+    med = float(np.median(rows))
+    top = next((i for i, v in enumerate(rows) if v > 0.6 * med), 0)
+    books[y0 + top:y1, x0 + 1:x1 - 1] = 1
+# Leaves of the trailing ivy hang in front of some books: they stay put.
+ivy = (src[..., 1].astype(np.int16) > src[..., 0].astype(np.int16) + 6) & (src[..., 1] > 40)
+ivy = cv2.dilate(ivy.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+books[ivy] = 0
+books = cv2.GaussianBlur(books, (0, 0), 0.7)
+# Green holds the books on the left (x < 640) and the hourglass on the right; they never meet.
+xs_ = np.arange(W)[None, :]
+green = np.where(xs_ < 640, books, hourglass)
+objects = np.stack([ladder, green, quill], -1)
+Image.fromarray((np.clip(objects, 0, 1) * 255).astype(np.uint8)).save('public/art/nook-objects.png', optimize=True)
+
+# The plate behind them: books behind the ladder, the desk and wall behind the hourglass and quill.
+spine_rects = json.load(open('src/features/sanctuary/painted/spines.json'))
+shelf = np.zeros((H, W), bool)
+for x0, y0, x1, y1 in spine_rects: shelf[y0:y1, x0:x1] = True
+fill = ((ladder > 0.2) & cv2.dilate(shelf.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)) | (cv2.dilate((hourglass > 0.2).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) | (cv2.dilate((quill > 0.2).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0)
+painted_in = cv2.cvtColor(cv2.inpaint(cv2.cvtColor(src, cv2.COLOR_RGB2BGR), fill.astype(np.uint8) * 255, 5, cv2.INPAINT_TELEA), cv2.COLOR_BGR2RGB)
+keep = shelf | (cv2.dilate(fill.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0)
+back = np.where(keep[..., None] & ~band[..., None], painted_in, back)
 Image.fromarray(back).save('public/art/nook-back.webp', quality=72, method=6)
 
 art = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32) / 255
