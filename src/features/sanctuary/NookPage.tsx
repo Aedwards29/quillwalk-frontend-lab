@@ -14,6 +14,7 @@ import { hasWebGL } from './webgl';
 import { BookshelfPanel, ComfortPanel, DeskPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const NookScene = lazy(() => import('./scene/NookScene'));
+const PaintedNook = lazy(() => import('./painted/PaintedNook'));
 const room = TIMELESS_NOOK;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
@@ -46,6 +47,9 @@ export function NookPage() {
   const returnFocus = useRef<HTMLElement | null>(null);
   const ready = useRef(false);
   const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
+  const [paintedFailed, setPaintedFailed] = useState(false);
+  // The illustrated room comes alive (look around, fire, window, globe, curtains, lamps) wherever WebGL works.
+  const painted = !use3d && !paintedFailed && hasWebGL();
   const location = useLocation();
   const pulled = useShelf((s) => s.pulled);
   const lastPulled = useRef<string | null>(null);
@@ -111,7 +115,12 @@ export function NookPage() {
             </Suspense>
           </SceneBoundary>
         </>
-      ) : <RoomBackdrop art="nook" dim />}
+      ) : (
+        <>
+          <RoomBackdrop art="nook" dim={!painted} />
+          {painted && <SceneBoundary onError={() => setPaintedFailed(true)}><Suspense fallback={null}><PaintedNook reduced={reduced} onOpen={(id) => focus(id)} /></Suspense></SceneBoundary>}
+        </>
+      )}
 
       <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
         <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
@@ -129,7 +138,7 @@ export function NookPage() {
         <main id="main" className="flex flex-1 flex-col">
           <h1 className="sr-only">{room.displayName}</h1>
           <p className="sr-only">{room.summary} Use the room menu below to visit each part of the room.</p>
-          {!use3d && (
+          {!use3d && !painted && (
             <div className="pointer-events-auto mx-auto mt-10 max-w-xl px-5 text-center">
               <p className="font-display text-3xl">{room.displayName}</p>
               <p className="mt-3 text-parchment-dim">{room.summary}</p>
@@ -188,7 +197,7 @@ export function NookPage() {
                 );
               })}
             </ul>
-            {use3d && view.kind === 'seated' && !panel && (
+            {(use3d || painted) && view.kind === 'seated' && !panel && (
               <p className="mt-2 text-center text-xs text-parchment-dim/80">Drag or use the arrow keys to look around. Choose a place to visit it.</p>
             )}
           </nav>

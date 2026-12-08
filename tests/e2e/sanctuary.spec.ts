@@ -53,8 +53,45 @@ test('illustrated room works without 3D and keeps the full Room menu', async ({ 
   await enterNook(page);
   await page.getByRole('button', { name: 'Comfort' }).click();
   await page.getByRole('button', { name: 'Illustrated room' }).click();
-  await expect(page.locator('canvas')).toHaveCount(0);
+  await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
+  await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(1);
   await expect(roomMenu(page).getByRole('button')).toHaveCount(5);
+});
+
+test('the illustrated room comes alive: click the painting to visit a place, switch the lamp and look around', async ({ page }, info) => {
+  test.skip(!info.project.name.startsWith('desktop'), 'Painting coordinates are worked out for the desktop view.');
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 1 }));
+  });
+  await enterNook(page);
+  const painting = page.locator('canvas[data-painted-nook][data-ready=true]');
+  await expect(painting).toHaveCount(1, { timeout: 20000 });
+  // The fireplace, in the seated view at 1440 x 900.
+  const box = (await painting.boundingBox())!;
+  const at = (u: number, v: number) => {
+    const aspect = box.width / box.height; const art = 1672 / 941;
+    const w = Math.min(1, aspect / art) / 1.1; const h = Math.min(1, art / aspect) / 1.1;
+    return { x: box.x + ((u - 0.5) / w + 0.5) * box.width, y: box.y + ((v - 0.5) / h + 0.5) * box.height };
+  };
+  const fire = at(1440 / 1672, 650 / 941);
+  await page.mouse.click(fire.x, fire.y);
+  await expect(page.getByRole('region', { name: 'Keepsakes of your journeys' })).toBeVisible();
+  await page.getByRole('button', { name: 'Return to my chair' }).click();
+  await expect(page.getByRole('region')).toHaveCount(0);
+  await page.waitForTimeout(2500); // the view eases back to the chair
+  // The desk lamp switches the lamps off and on again.
+  const lamp = at(613 / 1672, 540 / 941);
+  await page.mouse.click(lamp.x, lamp.y);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.lampLevel)).toBe(0);
+  await page.mouse.click(lamp.x, lamp.y);
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.lampLevel)).toBeGreaterThan(0.5);
+  // Arrow keys and a drag look around without opening anything.
+  await page.keyboard.press('ArrowRight');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 3);
+  await page.mouse.down(); await page.mouse.move(box.x + box.width / 4, box.y + box.height / 3, { steps: 5 }); await page.mouse.up();
+  await expect(page.getByRole('region')).toHaveCount(0);
 });
 
 test('falls back to the illustrated room when WebGL is unavailable', async ({ page }) => {
