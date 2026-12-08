@@ -156,3 +156,11 @@
 - `scripts/make-nook-maps.py` was rerun on the photoreal master, so the depth, window, fire, front-layer, plate and object maps match the new art.
 - Fire: the heat shimmer and flicker now move only the flame pixels (fire mask minus the grate), so the stone arch, grate and hearth stay still.
 - Curtains: the drawn velvet fades in under the valance and out at the sill, the leading hem gathers in soft folds, the two halves meet with no seam, and the desk and globe stay in front using the front-layer outline instead of a depth threshold.
+
+## 2026-12-08 — Layered room on the generated empty-room plate (preview: /nook?room=layered)
+- The 21:9 empty-room plate becomes a real-depth relief: `scripts/make-room-scene.py` finds the left wall's vanishing point, calibrates the depth map against the bookcase front (X = -1) and measures the shelves and desk top.
+- 3D books fill every shelf compartment, using the generated spine textures; the one under the pointer slides out.
+- The desk objects are Meshy models standing on the desk: the hourglass turns over when touched, the armillary's rings turn, and the lamp switches the room's lamps.
+- The window view is far behind the glass, so it slides against the frame as you look; the fire is its own layer in the firebox, with only the flames moving.
+- An off-axis camera crops the plate to the screen's shape (never stretched) and leans towards the hovered place. The armchairs are pinned to the screen's lower corners.
+- Menus are framed as their objects through a theme pack (src/themes), the first step towards selling genre sets.

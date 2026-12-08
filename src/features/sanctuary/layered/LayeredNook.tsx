@@ -1,194 +1,281 @@
 /**
- * The layered room: painted plates at their true depths in one 3D scene, with real 3D objects
- * among them. Looking around moves a real camera, so near layers slide over far ones (parallax),
- * and books are actual meshes that slide out of their shelf, in front of the plate and behind the
- * ladder, by depth rather than by masks.
+ * The layered room: the generated empty-room plate as a real-depth mesh, with real 3D objects in it.
  *
- * Plates are placeholders cut from the photoreal master (scripts/make-room-layers.py) until the
- * generated empty-room plate and cut-outs arrive; see /mnt/project-files/room-rebuild/ASSET_SPEC.md.
+ * The plate is treated as a photograph from a camera at the origin (intrinsics and depth calibration
+ * in scene.ts, made by scripts/make-room-scene.py). Its depth map lifts it into a relief, so moving
+ * the camera gives true parallax, and the 3D books stand on the bookcase's real shelves (the
+ * bookcase front is the plane X = -1). The window view sits far behind the glass, and the fire is
+ * its own layer inside the firebox. Nothing moves by warping pixels.
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
-import { ART, HOTSPOT_RECTS, touchAt } from '../painted/regions';
-import { BOOK_RUNS } from './shelves';
+import { HOTSPOT_RECTS, touchAt } from '../painted/regions';
+import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
+import { DeskObjects } from './DeskObjects';
 
-const PLATE_W = 16;
-const PLATE_H = PLATE_W * (ART.h / ART.w);
-const FOV = 32;
-const DIST = (PLATE_H / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+const { cx: CX, cy: CY, f: F } = CAMERA;
 
-/** Art pixels to world units on the plate plane (z = 0). */
-export const toWorld = (x: number, y: number) => new THREE.Vector2(x / ART.w * PLATE_W - PLATE_W / 2, PLATE_H / 2 - y / ART.h * PLATE_H);
-const toArt = (p: THREE.Vector3): readonly [number, number] => [(p.x + PLATE_W / 2) / PLATE_W * ART.w, (PLATE_H / 2 - p.y) / PLATE_H * ART.h] as const;
+/** Plate pixel → direction from the camera (z = -1). */
+const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) / F, -1);
+/** Master (1672 × 941 regions) ↔ plate (2560 × 1080) pixels. */
+const K = 3840 / 1672;
+const masterToPlate = (x: number, y: number) => [(1.015873 * x * K + 609.5) / 2, (y * K) / 2] as const;
+const plateToMaster = (u: number, v: number) => [((u * 2 - 609.5) / 1.015873) / K, (v * 2) / K] as const;
 
-function useTex(url: string) {
-  const [tex, setTex] = useState<THREE.Texture | null>(null);
-  useEffect(() => {
-    let live = true;
-    new THREE.TextureLoader().load(url, (t) => {
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true;
-      if (live) setTex(t); else t.dispose();
-    });
-    return () => { live = false; };
-  }, [url]);
-  return tex;
+type Look = { x: number; y: number; zoom: number };
+type Crop = { x0: number; y0: number; x1: number; y1: number };
+
+function loadTex(url: string, srgb = true, nearest = false) {
+  const t = new THREE.TextureLoader().load(url);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (nearest) { t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; }
+  else t.anisotropy = 8;
+  return t;
 }
 
-/** A plate at depth z, scaled so that from the resting camera it lines up with the painting. */
-function Plate({ url, z, transparent = false }: { url: string; z: number; transparent?: boolean }) {
-  const tex = useTex(url);
-  const k = (DIST - z) / DIST;
-  if (!tex) return null;
+const PLATE_VERT = /* glsl */ `
+uniform sampler2D uDepth; uniform vec3 uCam; uniform vec2 uPlate; uniform vec2 uAB;
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec2 px = vec2(uv.x, 1.0 - uv.y) * uPlate;
+  vec3 dd = texture2D(uDepth, uv).rgb;
+  float d = (dd.r * 65280.0 + dd.g * 255.0) / 65535.0;
+  float z = 1.0 / max(uAB.x * d + uAB.y, 0.05);
+  vec3 p = vec3((px.x - uCam.x) / uCam.z, -(px.y - uCam.y) / uCam.z, -1.0) * z;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const PLATE_FRAG = /* glsl */ `
+uniform sampler2D uMap; uniform sampler2D uGlass;
+varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(uMap, vUv).rgb;
+  float glass = texture2D(uGlass, vUv).b;
+  gl_FragColor = vec4(c, 1.0 - smoothstep(0.35, 0.75, glass));
+  #include <colorspace_fragment>
+}`;
+
+/** The room itself: the plate lifted by its depth map into a relief. */
+function Room() {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: PLATE_VERT, fragmentShader: PLATE_FRAG, transparent: true,
+    uniforms: {
+      uMap: { value: loadTex('/art/room/room-shell-2560.webp') },
+      uDepth: { value: loadTex('/art/room/scene-depth.png', false, true) },
+      uGlass: { value: loadTex('/art/room/scene-depth.png', false) },
+      uCam: { value: new THREE.Vector3(CX, CY, F) }, uPlate: { value: new THREE.Vector2(PLATE.w, PLATE.h) },
+      uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
+    },
+  }), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, 512, 216), []);
+  return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
+}
+
+/** A quad through four plate-pixel corners at a given distance. */
+function quadAt(x0: number, y0: number, x1: number, y1: number, z: number) {
+  const g = new THREE.BufferGeometry();
+  const c = [dir(x0, y1), dir(x1, y1), dir(x1, y0), dir(x0, y0)].map((d) => d.multiplyScalar(z));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(c.flatMap((v) => [v.x, v.y, v.z]), 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g;
+}
+
+/** The view through the window, far behind the glass so it slides against the frame as you look. */
+function WindowView() {
+  const geo = useMemo(() => {
+    const [px, py] = WINDOW.pad;
+    return quadAt(WINDOW.x0 - px, WINDOW.y0 - py, WINDOW.x1 + px, WINDOW.y1 + py, 14);
+  }, []);
+  const map = useMemo(() => loadTex('/art/room/window-view.webp'), []);
   return (
-    <mesh position={[0, 0, z]} scale={[PLATE_W * k, PLATE_H * k, 1]}>
-      <planeGeometry />
-      <meshBasicMaterial map={tex} transparent={transparent} alphaTest={transparent ? 0.02 : 0} toneMapped={false} depthWrite={!transparent} />
+    <mesh geometry={geo} renderOrder={0}>
+      <meshBasicMaterial map={map} toneMapped={false} />
     </mesh>
   );
 }
 
-type Look = { x: number; y: number; zoom: number; toward: THREE.Vector2 | null; ndc: THREE.Vector2 | null; click: boolean };
+const FIRE_FRAG = /* glsl */ `
+uniform sampler2D uMap; uniform float uTime;
+varying vec2 vUv;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void main() {
+  vec4 base = texture2D(uMap, vUv);
+  // Flames rise and lick: only the bright, hot pixels move, more towards the tips.
+  float hot = smoothstep(0.55, 0.85, dot(base.rgb, vec3(0.5, 0.4, 0.1)));
+  float rise = smoothstep(0.15, 0.9, vUv.y);
+  vec2 w = vec2(n(vec2(vUv.x * 9.0, vUv.y * 6.0 - uTime * 2.4)) - 0.5, n(vec2(vUv.x * 7.0 + 3.0, vUv.y * 5.0 - uTime * 3.1)) - 0.5);
+  vec4 c = texture2D(uMap, vUv + w * vec2(0.035, 0.05) * hot * rise);
+  float flick = 0.9 + 0.18 * n(vec2(uTime * 4.0, 1.7)) + 0.06 * n(vec2(uTime * 13.0, 5.1));
+  c.rgb *= mix(1.0, flick, smoothstep(0.35, 0.8, dot(c.rgb, vec3(0.5, 0.4, 0.1))));
+  gl_FragColor = c;
+  #include <colorspace_fragment>
+}`;
 
-const PLANE = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-
-/** Pointer picking from window events, so UI layers over the canvas never swallow the room's hover. */
-function Picker({ look, hover, onTouch, wrap }: { look: React.MutableRefObject<Look>; hover: React.MutableRefObject<THREE.Vector2 | null>; onTouch: (x: number, y: number) => void; wrap: React.RefObject<HTMLDivElement | null> }) {
-  const { camera, raycaster } = useThree();
-  const hit = useMemo(() => new THREE.Vector3(), []);
-  useFrame(() => {
-    const L = look.current;
-    if (!L.ndc) { hover.current = null; return; }
-    raycaster.setFromCamera(L.ndc, camera);
-    if (!raycaster.ray.intersectPlane(PLANE, hit)) return;
-    const [x, y] = toArt(hit);
-    hover.current = toWorld(x, y);
-    if (wrap.current) wrap.current.style.cursor = touchAt(x, y) ? 'pointer' : 'default';
-    if (L.click) { L.click = false; onTouch(x, y); }
+/** The fire: its own layer inside the firebox, flames moving on their own pixels only. */
+function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
+  const geo = useMemo(() => quadAt(FIREBOX.x0, FIREBOX.y0, FIREBOX.x1, FIREBOX.y1, FIREBOX.z - 0.12), []);
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false,
+    uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 } },
+  }), []);
+  useFrame((s) => {
+    const t = s.clock.elapsedTime;
+    mat.uniforms.uTime!.value = t;
+    if (light.current) light.current.intensity = 2.2 + 0.6 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
   });
-  return null;
+  return <mesh geometry={geo} material={mat} renderOrder={2} />;
 }
 
-/** The camera: believin-style drift towards the pointer and towards the place being hovered. */
-function Rig({ look, reduced }: { look: React.MutableRefObject<Look>; reduced: boolean }) {
-  const { camera, size } = useThree();
-  const cur = useRef(new THREE.Vector3(0, 0, DIST));
-  useFrame((_, dt) => {
-    const cam = camera as THREE.PerspectiveCamera;
-    const aspect = size.width / size.height;
-    // Cover the plate on any screen shape without stretching: fit the narrower dimension.
-    const fitH = aspect >= ART.w / ART.h ? (PLATE_W / aspect) : PLATE_H;
-    const d = (fitH / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * 0.94;
-    const L = look.current;
-    const t = L.toward;
-    const tx = (reduced ? 0 : L.x * 0.55) + (t ? t.x * 0.08 : 0);
-    const ty = (reduced ? 0 : L.y * 0.32) + (t ? t.y * 0.06 : 0);
-    const tz = d / L.zoom - (t ? 0.35 : 0);
-    const k = 1 - Math.exp(-dt * (reduced ? 20 : 3.2));
-    cur.current.x += (tx - cur.current.x) * k;
-    cur.current.y += (ty - cur.current.y) * k;
-    cur.current.z += (tz - cur.current.z) * k;
-    cam.position.copy(cur.current);
-    cam.lookAt(cur.current.x * 0.35 + (t ? t.x * 0.04 : 0), cur.current.y * 0.35, 0);
-    cam.updateProjectionMatrix();
-  });
-  return null;
-}
-
-function Books({ hoverX, reduced }: { hoverX: React.MutableRefObject<THREE.Vector2 | null>; reduced: boolean }) {
-  const books = useMemo<BookSpec[]>(() => makeBooks(BOOK_RUNS, toWorld), []);
+/** Real books on the real shelves. The one under the pointer slides out towards the room. */
+function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> }) {
+  const books = useMemo<BookSpec[]>(() => makeBooks(COMPARTMENTS), []);
   const group = useRef<THREE.Group>(null);
   const pull = useRef(new Float32Array(books.length));
+  // Each book's spine on the plate, for picking from the pointer.
+  const rects = useMemo(() => books.map((b) => {
+    const proj = (z: number, y: number) => [CX - F / -z, CY - (F * y) / -z] as const;
+    const a = proj(b.z + b.t / 2, b.y - b.h / 2), c = proj(b.z - b.t / 2, b.y + b.h / 2);
+    return { u0: Math.min(a[0], c[0]), u1: Math.max(a[0], c[0]), v0: Math.min(a[1], c[1]), v1: Math.max(a[1], c[1]) };
+  }), [books]);
   useFrame((_, dt) => {
     const g = group.current; if (!g) return;
-    const h = hoverX.current;
+    const h = hover.current;
+    const under = h ? rects.findIndex((r) => h.x >= r.u0 && h.x <= r.u1 && h.y >= r.v0 && h.y <= r.v1) : -1;
     books.forEach((b, i) => {
-      // A finger running along the shelf: the book under it comes out most, its neighbours a little.
       let want = 0;
-      if (h && Math.abs(h.y - b.y) < b.h / 2 && Math.abs(h.x - b.x) < b.w * 3) {
-        const dx = Math.abs(h.x - b.x) / b.w;
-        want = dx < 0.5 ? 1 : Math.max(0, 0.35 - (dx - 0.5) * 0.18);
+      if (under >= 0 && books[under]!.shelf === b.shelf) {
+        const d = Math.abs(i - under);
+        want = d === 0 ? 1 : d === 1 ? 0.15 : 0;
       }
       const prev = pull.current[i] ?? 0;
-      const k = 1 - Math.exp(-dt * (reduced ? 30 : want > prev ? 9 : 5));
-      const a = prev + (want - prev) * k;
+      const a = prev + (want - prev) * (1 - Math.exp(-dt * (want > prev ? 10 : 6)));
       pull.current[i] = a;
-      const m = g.children[i];
-      if (!m) return;
-      m.position.set(b.x, b.y + a * b.h * 0.05, b.z + a * b.d * 0.95);
-      m.rotation.set(-a * 0.06, a * 0.22 * b.tilt, b.lean);
-      m.scale.setScalar(1 + a * 0.04);
+      const m = g.children[i]; if (!m) return;
+      // Out towards the room (+X), tipped a touch at the top as a finger hooks it.
+      m.position.set(b.x + a * b.d * 0.6, b.y + a * 0.004, b.z);
+      m.rotation.set(0, 0, b.lean - a * 0.06);
     });
+    document.body.style.cursor = under >= 0 || document.body.dataset.deskHover ? 'pointer' : '';
   });
   return (
     <group ref={group}>
       {books.map((b, i) => (
-        <mesh key={i} castShadow receiveShadow material={b.materials}>
-          <boxGeometry args={[b.w, b.h, b.d]} />
+        <mesh key={i} material={b.materials} renderOrder={3}>
+          <boxGeometry args={[b.d, b.h, b.t]} />
         </mesh>
       ))}
     </group>
   );
 }
 
+/** Off-axis camera: the view is a window (crop) onto the plate, panned by looking around, with a
+ *  small real head movement on top for parallax. Never stretched: the crop keeps the screen's shape. */
+function Rig({ look, crop, reduced }: { look: React.MutableRefObject<Look>; crop: React.MutableRefObject<Crop>; reduced: boolean }) {
+  const { camera, size } = useThree();
+  const cur = useRef({ px: 0, py: 0, hx: 0, hy: 0, zoom: 1 });
+  useFrame((_, dt) => {
+    const L = look.current, c = cur.current;
+    const hovered = useNook.getState().hovered;
+    const r = hovered && hovered !== 'settings' ? HOTSPOT_RECTS[hovered] : null;
+    const toward = r ? masterToPlate((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) : null;
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 2.6);
+    const tpx = (reduced ? 0 : L.x * 110) + (toward ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
+    const tpy = (reduced ? 0 : -L.y * 50) + (toward ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
+    c.px += (tpx - c.px) * k; c.py += (tpy - c.py) * k;
+    c.zoom += (L.zoom * (toward ? 1.08 : 1) - c.zoom) * k;
+    c.hx += ((reduced ? 0 : L.x * 0.06) - c.hx) * k; c.hy += ((reduced ? 0 : L.y * 0.03) - c.hy) * k;
+
+    const A = size.width / Math.max(1, size.height);
+    let ch = PLATE.h / c.zoom, cw = ch * A;
+    if (A > PLATE.w / PLATE.h) { cw = PLATE.w / c.zoom; ch = cw / A; }
+    const ccx = Math.min(PLATE.w - cw / 2, Math.max(cw / 2, PLATE.w / 2 + c.px));
+    const ccy = Math.min(PLATE.h - ch / 2, Math.max(ch / 2, PLATE.h / 2 + c.py));
+    const cr = { x0: ccx - cw / 2, y0: ccy - ch / 2, x1: ccx + cw / 2, y1: ccy + ch / 2 };
+    crop.current = cr;
+    const n = 0.05;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.position.set(c.hx, c.hy, 0);
+    cam.rotation.set(0, 0, 0);
+    cam.updateMatrixWorld();
+    cam.projectionMatrix.makePerspective(((cr.x0 - CX) / F) * n, ((cr.x1 - CX) / F) * n, ((CY - cr.y0) / F) * n, ((CY - cr.y1) / F) * n, n, 60);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  });
+  return null;
+}
+
 export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: boolean; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
-  const look = useRef<Look>({ x: 0, y: 0, zoom: 1, toward: null, ndc: null, click: false });
+  const look = useRef<Look>({ x: 0, y: 0, zoom: 1 });
+  const crop = useRef<Crop>({ x0: 0, y0: 0, x1: PLATE.w, y1: PLATE.h });
   const hover = useRef<THREE.Vector2 | null>(null);
+  const fireLight = useRef<THREE.PointLight>(null);
   const [ready, setReady] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
+  const chairs = useRef<HTMLDivElement>(null);
+  const ndc = useRef<THREE.Vector2 | null>(null);
+  const clicked = useRef(false);
 
   useEffect(() => {
+    const toPlate = (e: { clientX: number; clientY: number }) => {
+      const c = crop.current;
+      return new THREE.Vector2(c.x0 + (e.clientX / window.innerWidth) * (c.x1 - c.x0), c.y0 + (e.clientY / window.innerHeight) * (c.y1 - c.y0));
+    };
     const onMove = (e: PointerEvent) => {
       look.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       look.current.y = -(e.clientY / window.innerHeight - 0.5) * 2;
-      look.current.ndc = new THREE.Vector2(look.current.x, look.current.y);
+      hover.current = toPlate(e);
+      ndc.current = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      if (chairs.current && !reduced) chairs.current.style.transform = `translate3d(${-look.current.x * 22}px, ${look.current.y * 8}px, 0)`;
     };
-    const onLeave = () => { look.current.ndc = null; };
-    const onClick = (e: MouseEvent) => {
-      // Only clicks that land on the room itself, not on panels or buttons over it.
-      if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], [role="region"]')) return;
-      onMove(e as PointerEvent); look.current.click = true;
-    };
-    document.addEventListener('pointerleave', onLeave);
-    window.addEventListener('click', onClick);
+    const onLeave = () => { hover.current = null; ndc.current = null; };
     const onWheel = (e: WheelEvent) => { look.current.zoom = Math.min(1.35, Math.max(1, look.current.zoom - e.deltaY * 0.0008)); };
-    const onPlace = (e: Event) => {
-      const id = (e as CustomEvent<string | null>).detail as keyof typeof HOTSPOT_RECTS | null;
-      const r = id ? HOTSPOT_RECTS[id] : null;
-      look.current.toward = r ? toWorld((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) : null;
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], section, nav')) return;
+      if (document.body.dataset.deskHover) { clicked.current = true; return; }
+      const p = toPlate(e);
+      if (p.x < 870 && p.y > 120 && p.y < 760) { onOpen('bookshelf'); return; }
+      const t = touchAt(...plateToMaster(p.x, p.y));
+      if (!t) return;
+      if (t.kind === 'place') onOpen(t.id);
+      else if (t.kind === 'journal') onJournal();
     };
     window.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerleave', onLeave);
     window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('qw:hover-place', onPlace);
-    return () => { document.removeEventListener('pointerleave', onLeave); window.removeEventListener('click', onClick); window.removeEventListener('pointermove', onMove); window.removeEventListener('wheel', onWheel); window.removeEventListener('qw:hover-place', onPlace); };
-  }, []);
-
-  const onTouch = (x: number, y: number) => {
-    const t = touchAt(x, y);
-    if (!t) return;
-    if (t.kind === 'place') onOpen(t.id);
-    else if (t.kind === 'journal') onJournal();
-  };
+    window.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('pointermove', onMove); document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('wheel', onWheel); window.removeEventListener('click', onClick);
+      document.body.style.cursor = '';
+    };
+  }, [onOpen, onJournal, reduced]);
 
   return (
-    <div ref={wrap} className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0 }}
-     >
-      <Canvas dpr={[1, 2]} shadows camera={{ fov: FOV, position: [0, 0, DIST], near: 0.1, far: 100 }}
-        gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)}
-        aria-hidden="true">
-        <color attach="background" args={['#120a06']} />
-        <ambientLight intensity={1.2} color="#ffd9b0" />
-        <pointLight position={toWorld(613, 500).toArray().concat(3) as [number, number, number]} intensity={18} distance={22} color="#ffc070" castShadow />
-        <pointLight position={[-9, 4, 6]} intensity={10} distance={24} color="#ffb060" />
-        <Plate url="/art/room/shell.webp" z={0} />
-        <Books hoverX={hover} reduced={reduced} />
-        <Plate url="/art/room/ladder.webp" z={0.55} transparent />
-        <Plate url="/art/room/front.webp" z={2.2} transparent />
-        <Rig look={look} reduced={reduced} />
-        <Picker look={look} hover={hover} onTouch={onTouch} wrap={wrap} />
+    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06' }}>
+      <Canvas flat dpr={[1, 2]} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+        gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
+        <ambientLight intensity={0.75} color="#ffd2a6" />
+        <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
+        <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
+        <Rig look={look} crop={crop} reduced={reduced} />
+        <WindowView />
+        <Room />
+        <Fire light={fireLight} />
+        <Books hover={hover} />
+        <Suspense fallback={null}><DeskObjects ndc={ndc} click={clicked} /></Suspense>
       </Canvas>
+      {/* The armchairs belong to the viewer, not the room: they stay at the screen's lower corners
+          on any screen shape and drift a little more than the room (the nearest layer). */}
+      <div ref={chairs} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
+        <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: '-1vw', bottom: '-1vh', height: '17vh', width: 'auto' }} />
+        <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: '-1vw', bottom: '-1vh', height: '13.5vh', width: 'auto' }} />
+      </div>
     </div>
   );
 }

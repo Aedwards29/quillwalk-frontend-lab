@@ -1,82 +1,71 @@
 /**
- * Real 3D books for the shelf runs: leather boxes with painted spines (raised bands, gilt rules,
- * a title label), page-coloured tops and darker boards. Spines are drawn on canvases until the
- * generated spine textures arrive.
+ * Real 3D books for the bookcase. Each compartment (scene.ts) is filled along the wall with books of
+ * varied thickness and height, spines facing the room (+X), using the generated leather spine
+ * textures; the boards are the spine's leather, darker, and the tops are page-coloured.
  */
 import * as THREE from 'three';
-import { ART } from '../painted/regions';
-import type { Run } from './shelves';
 
-export interface BookSpec { x: number; y: number; z: number; w: number; h: number; d: number; lean: number; tilt: number; materials: THREE.Material[] }
+export interface BookSpec {
+  /** Centre: x across the room (spine side +X), y up, z along the wall. */
+  x: number; y: number; z: number;
+  /** Thickness along the wall, height, depth into the shelf. */
+  t: number; h: number; d: number;
+  lean: number; shelf: number; materials: THREE.Material[];
+}
 
-const LEATHER = ['#5a1a14', '#6b2318', '#2a3a26', '#1f3328', '#1d2638', '#3b2a1a', '#4a2f1c', '#24150f', '#5c4024', '#702a1c'];
+const SPINES = Array.from({ length: 8 }, (_, i) => `/art/room/spines/spine-${String(i + 1).padStart(2, '0')}.webp`);
+const BOARD = ['#4a1a14', '#20352a', '#1c2436', '#3d2a18', '#551f17', '#2a3324', '#3a2414', '#5a3a1e'];
 
 function rand(seed: number) {
   let s = seed >>> 0;
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
-function spineTexture(colour: string, r: () => number) {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 256;
-  const g = c.getContext('2d')!;
-  // Leather with a soft rounded-spine shade.
-  const grad = g.createLinearGradient(0, 0, 64, 0);
-  const base = new THREE.Color(colour);
-  const dark = base.clone().multiplyScalar(0.55).getStyle();
-  const light = base.clone().lerp(new THREE.Color('#ffd7a0'), 0.18).getStyle();
-  grad.addColorStop(0, dark); grad.addColorStop(0.35, light); grad.addColorStop(0.65, base.getStyle()); grad.addColorStop(1, dark);
-  g.fillStyle = grad; g.fillRect(0, 0, 64, 256);
-  // Grain.
-  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.08})`; g.fillRect(r() * 64, r() * 256, 1, 1 + r() * 2); }
-  // Raised bands and gilt rules.
-  const gold = '#c9a24a';
-  const bands = 3 + Math.floor(r() * 3);
-  for (let i = 0; i < bands; i++) {
-    const y = 26 + i * (200 / bands) + r() * 4;
-    g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, y + 3, 64, 3);
-    g.fillStyle = 'rgba(255,220,160,0.25)'; g.fillRect(0, y, 64, 3);
-    g.fillStyle = gold; g.fillRect(4, y - 3, 56, 1); g.fillRect(4, y + 7, 56, 1);
-  }
-  // Title label.
-  if (r() > 0.35) {
-    const y = 50 + r() * 30;
-    g.fillStyle = r() > 0.5 ? '#1a0f0a' : '#3d1410'; g.fillRect(8, y, 48, 30);
-    g.strokeStyle = gold; g.lineWidth = 1; g.strokeRect(10, y + 2, 44, 26);
-    g.fillStyle = gold; for (let k = 0; k < 3; k++) g.fillRect(16, y + 8 + k * 6, 20 + r() * 12, 2);
-  }
-  // A small gilt ornament low on the spine.
-  g.fillStyle = gold; g.beginPath(); g.arc(32, 214, 4 + r() * 2, 0, Math.PI * 2); g.fill();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
+let palette: { spine: THREE.Material; board: THREE.Material }[] | null = null;
+function materials() {
+  if (palette) return palette;
+  const loader = new THREE.TextureLoader();
+  palette = SPINES.map((url, i) => {
+    const map = loader.load(url);
+    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    return {
+      spine: new THREE.MeshStandardMaterial({ map, roughness: 0.6, metalness: 0.05 }),
+      board: new THREE.MeshStandardMaterial({ color: BOARD[i % BOARD.length], roughness: 0.75 }),
+    };
+  });
+  return palette;
 }
 
-export function makeBooks(runs: readonly Run[], toWorld: (x: number, y: number) => THREE.Vector2): BookSpec[] {
-  const r = rand(7);
-  const palette = LEATHER.map((c) => {
-    const spine = new THREE.MeshStandardMaterial({ map: spineTexture(c, r), roughness: 0.55, metalness: 0.05 });
-    const board = new THREE.MeshStandardMaterial({ color: new THREE.Color(c).multiplyScalar(0.7), roughness: 0.7 });
-    return { spine, board };
-  });
-  const pages = new THREE.MeshStandardMaterial({ color: '#d9c7a0', roughness: 0.9 });
-  const px = 16 / ART.w; // world units per art pixel
+const tints = new Map<string, THREE.Material>();
+/** A few shades of each spine, so a shelf of the same binding still reads as separate books. */
+function tinted(base: THREE.MeshStandardMaterial, step: number) {
+  const key = `${base.uuid}:${step}`;
+  let m = tints.get(key);
+  if (!m) { const c = base.clone(); c.color.setScalar([0.72, 0.82, 0.9, 1][step]!); m = c; tints.set(key, m); }
+  return m;
+}
+
+export function makeBooks(compartments: readonly { z0: number; z1: number; y0: number; y1: number }[]): BookSpec[] {
+  const r = rand(11);
+  const pal = materials();
+  const pages = new THREE.MeshStandardMaterial({ color: '#d8c59c', roughness: 0.9 });
   const out: BookSpec[] = [];
-  for (const [x0, y0, x1, y1] of runs) {
-    let x = x0 + 0.5;
-    while (x < x1 - 3) {
-      const w = Math.min(x1 - x, 6 + r() * 9);
-      const hpx = (y1 - y0) * (0.8 + r() * 0.2);
-      const c = toWorld(x + w / 2, y1 - hpx / 2);
-      const m = palette[Math.floor(r() * palette.length)]!;
-      const d = 0.2 + r() * 0.06;
-      // Box faces: +x, -x, +y (top: pages), -y, +z (spine), -z.
-      out.push({
-        x: c.x, y: c.y, z: -d / 2 + 0.012, w: w * px * 0.96, h: hpx * px, d,
-        lean: 0, tilt: r() > 0.5 ? 1 : -1, materials: [m.board, m.board, pages, pages, m.spine, m.board],
-      });
-      x += w;
+  compartments.forEach((c, shelf) => {
+    const room = c.y1 - c.y0;
+    const near = Math.max(c.z0, c.z1), far = Math.min(c.z0, c.z1);
+    let z = near - 0.03;
+    // Most shelves are full; a few end in a gap.
+    const end = far + 0.02 + (r() < 0.3 ? 0.04 + r() * 0.08 : 0);
+    while (z - 0.02 > end) {
+      const t = Math.min(z - end, 0.022 + r() * 0.028);
+      const h = room * (0.74 + r() * 0.23);
+      const d = 0.15 + r() * 0.03;
+      const m = pal[Math.floor(r() * pal.length)]!;
+      const spine = tinted(m.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
+      // Box faces: +X (spine), -X, +Y (pages), -Y, +Z, -Z.
+      out.push({ x: -1 - d / 2 + 0.006, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, shelf, materials: [spine, m.board, pages, pages, m.board, m.board] });
+      z -= t + 0.0015;
     }
-  }
+  });
   return out;
 }
