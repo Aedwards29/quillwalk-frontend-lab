@@ -1,14 +1,25 @@
 /**
- * Placeholder atmosphere painted in CSS: lamplight from the left, cool window light from the right.
- * Purely decorative. Replaced by the 3D Nook (or its static fallback render) in Milestone 2.
+ * Concept art backdrops supplied by the owner in the handoff (see ASSET_PROVENANCE.md).
+ * `doors` is the closed entrance (welcome screen); `nook` is the refined master render,
+ * used as the illustrated room when 3D is off or unavailable. Purely decorative.
  */
-export function RoomBackdrop({ dim = false }: { dim?: boolean }) {
+type Art = 'doors' | 'nook';
+
+const SRC: Record<Art, string> = { doors: '/art/entrance-closed', nook: '/art/nook-master' };
+
+export function RoomBackdrop({ art = 'doors', dim = false, focus = false }: { art?: Art; dim?: boolean; focus?: boolean }) {
+  const base = SRC[art];
   return (
-    <div aria-hidden="true" className={`qw-room ${dim ? 'qw-room--dim' : ''}`}>
-      <div className="qw-room__window" />
-      <div className="qw-room__shelves" />
-      <div className="qw-room__lamp" />
-      <div className="qw-room__fire" />
+    <div aria-hidden="true" className={`qw-room qw-room--${art} ${dim ? 'qw-room--dim' : ''} ${focus ? 'qw-room--focus' : ''}`}>
+      <img
+        className="qw-room__art"
+        src={`${base}.webp`}
+        srcSet={`${base}-960.webp 960w, ${base}.webp 1672w`}
+        sizes="100vw"
+        alt=""
+        decoding="async"
+        fetchPriority="high"
+      />
       <div className="qw-room__vignette" />
     </div>
   );

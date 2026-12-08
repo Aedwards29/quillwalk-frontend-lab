@@ -73,7 +73,7 @@ export function NookPage() {
     <>
       {use3d ? (
         <>
-          <RoomBackdrop dim />
+          <RoomBackdrop art="nook" dim />
           <SceneBoundary onError={() => setSceneFailed(true)}>
             <Suspense fallback={<p className="fixed inset-x-0 top-1/2 z-10 text-center font-display text-parchment-dim italic">Lighting the lamps&hellip;</p>}>
               <div className="fixed inset-0 z-0" onPointerDown={() => setSlow(false)}>
@@ -82,7 +82,7 @@ export function NookPage() {
             </Suspense>
           </SceneBoundary>
         </>
-      ) : <RoomBackdrop dim />}
+      ) : <RoomBackdrop art="nook" dim />}
 
       <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
         <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 to-transparent px-3 py-2 sm:px-6 sm:py-3">

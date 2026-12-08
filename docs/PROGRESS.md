@@ -24,3 +24,12 @@
   - Bundle: 90 KB of initial JS and a 241 KB lazy 3D chunk, gzipped, against budgets of 180 KB and 350 KB.
   - Frame rate was only measured under SwiftShader, which is CPU rendering: about 10 FPS at 1440×900 and about 36 FPS at 390×844. **This is not a GPU benchmark.** Gate 2a still needs a real-GPU check on the preview or on the owner's devices.
 - **Not done:** final art (waiting on concept images, plus optional Meshy props with an approved budget), licensed music, and physical-device tests.
+
+## Milestone 3: choosing and opening a book (2026-12-07)
+- The owner's handoff concept art is now used for the welcome screen (closed doors), the entrance (closed to open crossfade with a push-in) and the illustrated room (refined master). Provenance is recorded in ASSET_PROVENANCE.md.
+- Bookshelf panel: shelf filters, and token-painted cloth covers with live text titles.
+- `/book/:id`: cover inspection, a cover-opening hinge, then five paper pages (title, world, who you are, how you read, prologue). Express setup goes straight to the prologue. The draft is saved per book.
+- Book focus: the room behind the book is blurred and dimmed.
+- `/read/:storyId` is a holding page until the Milestone 4 reader.
+- ADR 0002: custom CSS page turns.
+- Tests: book.spec.ts, with 3 journeys × 5 viewports, including axe checks.
