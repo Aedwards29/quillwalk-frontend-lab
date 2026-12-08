@@ -48,7 +48,8 @@ test('choose a book from the shelf, set up a character and preferences, and begi
   await expect(page.getByText(/Ada Vale, journalist, whitby/i)).toBeVisible();
   await page.getByRole('button', { name: 'Begin Chapter One' }).click();
   await expect(page).toHaveURL(/\/read\/s-/);
-  await expect(page.getByText(/Dracula · Ada Vale/)).toBeVisible();
+  await page.getByRole('button', { name: /^You(r character)?$/ }).click();
+  await expect(page.getByRole('region', { name: 'Your character' })).toContainText('Ada Vale');
 
   // Setup is remembered for this book
   await page.goto('/book/dracula');

@@ -1,50 +1,87 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
-import type { Choice, Passage } from '../../adapters/contracts';
+import '@openpageflip/core/styles.css';
+import { createBook, computeLayout, type Book } from '@openpageflip/core';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import type { Passage, WorkSummary } from '../../adapters/contracts';
 import { adapters } from '../../adapters';
 import { FAIL_FLAG } from '../../adapters/mock/story';
+import { worldFor } from '../../fixtures/worlds';
 import { useLibrary } from '../../state/library';
 import { useSession } from '../../state/session';
+import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { RoomBackdrop } from '../../design-system/RoomBackdrop';
-import '../book/book.css';
+import { blockHtml, blocksFrom, choicesHtml, paginate, type PageModel } from './paginate';
 import './reader.css';
 
 type Request = { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string };
 const FONT_KEY = 'qwlab.reader.fontScale';
 const SCALES = [0.9, 1, 1.12, 1.25, 1.4];
+// Page ratio: a book page on wide screens, a taller leaf on phones. The book stretches to fit.
+const BASE = typeof window !== 'undefined' && window.innerWidth < 700 ? { width: 520, height: 880 } : { width: 520, height: 720 };
+const LAYOUT = { size: 'stretch', width: BASE.width, height: BASE.height, minWidth: 280, maxWidth: 2000, layout: 'auto', binding: 'left' } as const;
 
+/**
+ * The reading view (REA_READING_ENGINE): our pagination over an append-only story log, turned by
+ * OpenPageFlip (MIT). Story text on the page, the character in a spine strip on the outer edge,
+ * choices at the foot of the last page. Pages are plain HTML, so text, forms and screen readers work.
+ */
 export function ReaderPage() {
   const { storyId = '' } = useParams();
+  const navigate = useNavigate();
   const reader = useSession((s) => s.reader);
   const story = useLibrary((s) => s.stories.find((x) => x.id === storyId));
   const touch = useLibrary((s) => s.touch);
+  const reduced = prefersReducedMotion(usePreferences((s) => s.motion));
 
-  const [title, setTitle] = useState('');
+  const [work, setWork] = useState<WorkSummary | null>(null);
   const [passages, setPassages] = useState<Passage[] | null>(null);
-  const [page, setPage] = useState(0);
-  const [dir, setDir] = useState<'next' | 'prev'>('next');
-  const [streaming, setStreaming] = useState<string[] | null>(null);
+  const [streaming, setStreaming] = useState<{ id: string; paragraphs: string[] } | null>(null);
   const [error, setError] = useState<{ message: string; retry?: Request } | null>(null);
-  const [custom, setCustom] = useState('');
   const [scale, setScale] = useState(() => Number(localStorage.getItem(FONT_KEY) ?? 1) || 1);
-  const [failNext, setFailNext] = useState(false);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [pages, setPages] = useState<PageModel[]>([]);
+  const [at, setAt] = useState(0);
+  const [single, setSingle] = useState(false);
+  const [announce, setAnnounce] = useState('');
+  const [drawer, setDrawer] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const bookEl = useRef<HTMLDivElement>(null);
+  const measureRef = useRef<HTMLDivElement>(null);
+  const book = useRef<Book | null>(null);
+  const custom = useRef('');
+  const failNext = useRef(false);
+  const pendingAnchor = useRef<string | null>(story?.anchor ?? null);
   const busy = streaming !== null;
 
+  const storyCharacter = story?.character;
+  const character = useMemo(() => {
+    if (!storyCharacter || !work) return null;
+    const world = worldFor(work.id, work.genre);
+    const c = storyCharacter;
+    return {
+      name: c.name || 'You',
+      background: world.backgrounds.find((b) => b.id === c.background)?.label ?? '',
+      location: world.locations.find((l) => l.id === c.location)?.label ?? '',
+      relationship: world.relationships.find((r) => r.id === c.relationship)?.label ?? '',
+    };
+  }, [storyCharacter, work]);
+
+  /* ---------- story engine ---------- */
   const send = useCallback(async (req: Request) => {
     setError(null);
-    setStreaming([]);
-    setDir('next');
-    setPage((p) => p); // stay; the streaming page renders after the last passage
+    const sid = `s${Date.now()}`;
+    setStreaming({ id: sid, paragraphs: [] });
     try {
       for await (const chunk of adapters.story.decide(storyId, req)) {
-        if (chunk.type === 'paragraph') setStreaming((s) => [...(s ?? []), chunk.text]);
-        else if (chunk.type === 'error') { setError({ message: chunk.message, ...(chunk.retryable ? { retry: req } : {}) }); setStreaming(null); return; }
+        if (chunk.type === 'paragraph') setStreaming((s) => (s ? { ...s, paragraphs: [...s.paragraphs, chunk.text] } : s));
+        else if (chunk.type === 'error') { setError({ message: chunk.message, ...(chunk.retryable ? { retry: req } : {}) }); return; }
       }
       const h = await adapters.story.history(storyId);
+      const last = h.at(-1);
+      pendingAnchor.current = last ? (last.decision ? `${last.id}-d` : `${last.id}-0`) : null;
       setPassages(h);
-      setPage(h.length - 1);
-      setCustom('');
+      custom.current = '';
     } catch {
       setError({ message: 'The page could not be written.', retry: req });
     } finally {
@@ -52,135 +89,232 @@ export function ReaderPage() {
     }
   }, [storyId]);
 
-  // Load history; a brand-new story writes its first page.
   useEffect(() => {
     if (!story) return;
     let live = true;
-    void adapters.catalogue.work(story.workId).then((w) => live && setTitle(w?.title ?? ''));
+    void adapters.catalogue.work(story.workId).then((w) => live && setWork(w));
     void adapters.story.history(storyId).then((h) => {
       if (!live) return;
       setPassages(h);
       if (h.length === 0) void send({ beatId: 'start', idempotencyKey: `${storyId}:start` });
-      else setPage(Math.min(story.page ?? h.length - 1, h.length - 1));
     }).catch(() => live && setError({ message: 'This story could not be found on this device.' }));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId]);
 
-  useEffect(() => { if (title) document.title = `Quillwalk · ${title}`; }, [title]);
-  useEffect(() => { if (passages?.length) touch(storyId, page); }, [page, passages, storyId, touch]);
-  useEffect(() => { if (!busy) headingRef.current?.focus(); }, [page, busy]);
+  useEffect(() => { if (work) document.title = `Quillwalk · ${work.title}`; }, [work]);
   useEffect(() => { localStorage.setItem(FONT_KEY, String(scale)); }, [scale]);
 
-  const turn = useCallback((to: number) => {
-    if (!passages) return;
-    const next = Math.max(0, Math.min(passages.length - 1, to));
-    if (next === page) return;
-    setDir(next > page ? 'next' : 'prev'); setPage(next);
-  }, [passages, page]);
+  /* ---------- layout: measure the stage, derive the page size ---------- */
+  useLayoutEffect(() => {
+    const el = bookEl.current; if (!el) return;
+    let t = 0;
+    const measure = () => setSize((prev) => {
+      const w = Math.floor(el.clientWidth), h = Math.floor(el.clientHeight);
+      return prev && prev.w === w && prev.h === h ? prev : { w, h };
+    });
+    measure();
+    const ro = new ResizeObserver(() => { window.clearTimeout(t); t = window.setTimeout(measure, 150); });
+    ro.observe(el);
+    return () => { ro.disconnect(); window.clearTimeout(t); };
+  }, [!!story]);
+
+  const layout = useMemo(() => (size ? computeLayout(size.w, size.h, LAYOUT) : null), [size]);
+
+  /* ---------- paginate whenever content, size or type changes ---------- */
+  useLayoutEffect(() => {
+    if (!layout || !passages || !work || !measureRef.current) return;
+    const leaf = measureRef.current;
+    leaf.style.width = `${layout.rect.pageWidth}px`;
+    leaf.style.height = `${layout.rect.height}px`;
+    leaf.classList.toggle('qw-leaf--single', layout.orientation === 'portrait');
+    const content = leaf.querySelector<HTMLElement>('.qw-leaf__content')!;
+    const last = passages.at(-1);
+    const choices = !streaming && last?.choices?.length ? last.choices : undefined;
+    const blocks = blocksFrom(passages, work.title, streaming ?? undefined);
+    setSingle(layout.orientation === 'portrait');
+    setPages(paginate(blocks, choices, content, choices ? choicesHtml(choices, '', false) : ''));
+  }, [layout, passages, streaming, work, scale]);
+
+  /* ---------- build page elements and hand them to OpenPageFlip ---------- */
+  useLayoutEffect(() => {
+    const host = bookEl.current; if (!host || !pages.length || !character) return;
+    const total = pages.length;
+    const spine = `${character.name} · ${character.background} · ${character.location}`;
+    const els = pages.map((pg, i) => {
+      const el = document.createElement('div');
+      el.className = 'qw-sheet';
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-roledescription', 'page');
+      el.setAttribute('aria-label', `Page ${i + 1} of ${total}`);
+      el.dataset.page = String(i);
+      el.innerHTML = `<div class="qw-leaf">
+        <div class="qw-leaf__spine" aria-hidden="true"><span>${spine.replace(/[<&]/g, '')}</span></div>
+        <div class="qw-leaf__body">
+          <p class="qw-leaf__running" aria-hidden="true">${work?.title ?? ''}</p>
+          <div class="qw-leaf__content">${pg.blocks.map(blockHtml).join('')}${pg.choices ? choicesHtml(pg.choices, custom.current, failNext.current) : ''}</div>
+          <p class="qw-leaf__folio" aria-hidden="true">${i + 1}</p>
+        </div></div>`;
+      return el;
+    });
+    const pageOf = (anchor: string | null) => {
+      if (!anchor) return -1;
+      const base = anchor.split('~')[0];
+      return pages.findIndex((pg) => pg.blocks.some((b) => b.id === anchor || b.id.split('~')[0] === base));
+    };
+    const target = pageOf(pendingAnchor.current);
+    pendingAnchor.current = null;
+
+    if (!book.current) {
+      book.current = createBook(host, {
+        ...LAYOUT, pages: els, autoSize: false, flipDuration: reduced ? 1 : 750, shadowOpacity: 0.3, hover: !reduced,
+        startPage: target >= 0 ? target : Math.max(0, total - 1),
+      });
+      book.current.on('flip', ({ page }) => setAt(page));
+      book.current.on('init', ({ page }) => setAt(page));
+    } else {
+      book.current.setPages(els);
+      // OpenPageFlip leaves replaced elements in the container; remove the stale ones.
+      host.querySelectorAll(':scope > .qw-sheet').forEach((n) => { if (!els.includes(n as HTMLDivElement)) n.remove(); });
+      if (target >= 0) {
+        if (reduced) book.current.turnTo(target); else void book.current.flipTo(target);
+      }
+    }
+    setAt(book.current.page);
+  }, [pages, character, work, reduced]);
+
+  useEffect(() => () => { book.current?.destroy(); book.current = null; }, []);
+
+  /* ---------- page change: announce, remember position, focus the choices on arrival ---------- */
+  useEffect(() => {
+    if (!pages.length) return;
+    const shown = single ? [at] : [at, at + 1].filter((p) => p < pages.length);
+    setAnnounce(shown.length > 1 ? `Pages ${shown[0]! + 1} and ${shown[1]! + 1} of ${pages.length}` : `Page ${shown[0]! + 1} of ${pages.length}`);
+    const first = pages[at]?.blocks[0]?.id;
+    if (first && !busy) touch(storyId, first);
+  }, [at, pages, single, busy, storyId, touch]);
+
+  /* ---------- delegated interactions inside the pages ---------- */
+  const decide = useCallback((choiceId?: string, text?: string) => {
+    const last = passages?.at(-1);
+    if (!last || busy) return;
+    if (failNext.current) { localStorage.setItem(FAIL_FLAG, '1'); failNext.current = false; }
+    const req: Request = choiceId
+      ? { beatId: last.id, choiceId, idempotencyKey: `${storyId}:${last.id}:${choiceId}` }
+      : { beatId: last.id, customText: text!, idempotencyKey: `${storyId}:${last.id}:custom:${text!.toLowerCase()}` };
+    void send(req);
+  }, [passages, busy, storyId, send]);
+
+  useEffect(() => {
+    const host = bookEl.current; if (!host) return;
+    const onClick = (e: MouseEvent) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-choice-id]');
+      if (btn) decide(btn.dataset.choiceId);
+    };
+    const onSubmit = (e: SubmitEvent) => {
+      const form = (e.target as HTMLElement).closest('[data-custom-form]'); if (!form) return;
+      e.preventDefault();
+      const v = (form.querySelector('input') as HTMLInputElement).value.trim();
+      if (v) decide(undefined, v.slice(0, 200));
+    };
+    const onInput = (e: Event) => {
+      const t = e.target as HTMLInputElement;
+      if (t.id === 'custom-action') custom.current = t.value;
+      if (t.matches('[data-fail-next]')) failNext.current = t.checked;
+    };
+    host.addEventListener('click', onClick);
+    host.addEventListener('submit', onSubmit);
+    host.addEventListener('input', onInput);
+    host.addEventListener('change', onInput);
+    return () => { host.removeEventListener('click', onClick); host.removeEventListener('submit', onSubmit); host.removeEventListener('input', onInput); host.removeEventListener('change', onInput); };
+  }, [decide]);
+
+  const flip = useCallback((dir: 1 | -1) => {
+    const b = book.current; if (!b) return;
+    if (reduced) { if (dir > 0) b.turnNext(); else b.turnPrev(); setAt(b.page); }
+    else void (dir > 0 ? b.flipNext() : b.flipPrev()).then((ok) => {
+      // A flip can be refused (e.g. mid-layout on a narrow screen); fall back to an instant turn.
+      if (!ok && book.current === b) { if (dir > 0) b.turnNext(); else b.turnPrev(); }
+      if (book.current === b) setAt(b.page);
+    });
+  }, [reduced]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (busy || t.closest('input, textarea, select')) return;
-      if (e.key === 'ArrowRight') turn(page + 1);
-      if (e.key === 'ArrowLeft') turn(page - 1);
+      if ((e.target as HTMLElement).closest('input, textarea, select')) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') flip(1);
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') flip(-1);
+      if (e.key === 'Escape') navigate('/nook');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, page, turn]);
+  }, [flip, navigate]);
 
   if (!reader) return <Navigate to="/" replace />;
   if (!story) return <Navigate to="/nook" replace />;
 
-  const current = passages?.[page];
-  const isLatest = !!passages && page === passages.length - 1;
-  const total = (passages?.length ?? 0) + (busy ? 1 : 0);
-
-  const decide = (choice?: Choice) => {
-    if (!current || busy) return;
-    if (failNext) { localStorage.setItem(FAIL_FLAG, '1'); setFailNext(false); }
-    const req: Request = choice
-      ? { beatId: current.id, choiceId: choice.id, idempotencyKey: `${storyId}:${current.id}:${choice.id}` }
-      : { beatId: current.id, customText: custom.trim(), idempotencyKey: `${storyId}:${current.id}:custom:${custom.trim().toLowerCase()}` };
-    void send(req);
-  };
-  const onCustom = (e: FormEvent) => { e.preventDefault(); if (custom.trim()) decide(); };
+  const step = single ? 1 : 2;
+  const atEnd = at + step >= pages.length;
+  const tailGrew = busy && !atEnd;
 
   return (
     <>
       <RoomBackdrop art="nook" dim focus />
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-night/90 to-transparent px-4 py-3">
-        <Link to="/nook" className="qw-btn qw-btn--quiet">← Back to the nook</Link>
-        <div className="flex items-center gap-2" role="group" aria-label="Text size">
-          <button type="button" className="qw-btn qw-btn--quiet !px-3" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><span aria-hidden="true">−</span></button>
-          <button type="button" className="qw-btn qw-btn--quiet !px-3 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><span aria-hidden="true">+</span></button>
+      <div className="qw-reader" style={{ ['--reader-scale' as string]: scale }}>
+        <header className="qw-reader__bar">
+          <Link to="/nook" className="qw-btn qw-btn--quiet">← Return to the nook</Link>
+          <h1 className="qw-reader__title">{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
+          <div className="flex items-center gap-1">
+            <button type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
+              {single ? 'You' : 'Your character'}
+            </button>
+            <span role="group" aria-label="Text size" className="flex">
+              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><span aria-hidden="true">−</span></button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><span aria-hidden="true">+</span></button>
+            </span>
+          </div>
+        </header>
+
+        {drawer && character && (
+          <section id="character-drawer" className="qw-reader__drawer" aria-label="Your character">
+            <dl>
+              <div><dt>Name</dt><dd>{character.name}</dd></div>
+              <div><dt>Background</dt><dd>{character.background}</dd></div>
+              <div><dt>Began in</dt><dd>{character.location}</dd></div>
+              <div><dt>Place in the story</dt><dd>{character.relationship}</dd></div>
+            </dl>
+          </section>
+        )}
+
+        <main id="main" className="qw-reader__stage" ref={stageRef}>
+          <div ref={bookEl} className={`qw-reader__book ${single ? 'qw-reader__book--single' : ''}`} />
+          {!pages.length && !error && <p role="status" className="qw-reader__loading">Finding your page…</p>}
+        </main>
+
+        <div className="qw-reader__controls">
+          <button type="button" className="qw-btn qw-btn--quiet" onClick={() => flip(-1)} disabled={at === 0}>← Previous page</button>
+          <p className="qw-reader__status" role="status" aria-live="polite">
+            {busy ? 'The ink is still drying…' : announce}
+          </p>
+          <button type="button" className={`qw-btn ${tailGrew ? 'qw-btn--ember' : 'qw-btn--quiet'}`} onClick={() => flip(1)} disabled={atEnd}>
+            {tailGrew ? 'More on the next page →' : 'Next page →'}
+          </button>
         </div>
-      </header>
 
-      <main id="main" className="qw-book">
-        <article key={busy ? 'streaming' : page} className={`qw-page qw-reader qw-page--enter-${dir}`} style={{ ['--reader-scale' as string]: scale }} aria-labelledby="reader-heading">
-          <p className="qw-reader__running">{title}{story.character.name ? ` · ${story.character.name}` : ''}</p>
-          <h1 id="reader-heading" ref={headingRef} tabIndex={-1} className="qw-reader__chapter outline-none">
-            Chapter One<span className="sr-only">, page {busy ? total : page + 1} of {total}</span>
-          </h1>
-
-          {busy ? (
-            <div aria-live="polite" aria-busy="true">
-              {streaming.map((t, i) => <p key={i} className="qw-reader__para qw-reader__para--new">{t}</p>)}
-              <p className="qw-reader__ink" role="status">The ink is still drying…</p>
-            </div>
-          ) : current ? (
-            <>
-              {current.decision && <p className="qw-reader__decision">{current.decision.chosen}</p>}
-              {current.paragraphs.filter((t) => !t.startsWith('You decide:')).map((t, i) => <p key={i} className="qw-reader__para">{t}</p>)}
-
-              {isLatest && current.choices && current.choices.length > 0 && (
-                <section className="qw-reader__choices" aria-labelledby="choices-heading">
-                  <h2 id="choices-heading" className="qw-reader__choices-title">What do you do?</h2>
-                  <ul>
-                    {current.choices.map((c) => (
-                      <li key={c.id}><button type="button" className="qw-reader__choice" onClick={() => decide(c)}>{c.text}</button></li>
-                    ))}
-                  </ul>
-                  <form onSubmit={onCustom} className="mt-3">
-                    <label htmlFor="custom-action" className="block font-display text-[#4a2a1a]">Or write your own action</label>
-                    <div className="mt-1 flex flex-col gap-2 sm:flex-row">
-                      <input id="custom-action" className="qw-input" maxLength={200} autoComplete="off" value={custom} onChange={(e) => setCustom(e.target.value)} placeholder="I ask the clerk what he saw…" />
-                      <button type="submit" className="qw-ink-btn qw-ink-btn--primary shrink-0" disabled={!custom.trim()}>Write it</button>
-                    </div>
-                  </form>
-                  <label className="mt-3 flex items-center gap-2 text-sm text-[#5c4a38]">
-                    <input type="checkbox" checked={failNext} onChange={(e) => setFailNext(e.target.checked)} />
-                    Prototype: simulate a lost connection on the next page
-                  </label>
-                </section>
-              )}
-              {current.end && (
-                <section className="qw-reader__end" aria-label="End of chapter">
-                  <p className="font-display text-lg">~ End of Chapter One ~</p>
-                  <Link to="/nook" className="qw-ink-btn qw-ink-btn--primary mt-3">Close the book</Link>
-                </section>
-              )}
-            </>
-          ) : !error ? (
-            <p role="status">Finding your page…</p>
-          ) : null}
-
-          {error && (
-            <div role="alert" className="qw-reader__error">
-              <p>{error.message}</p>
-              {error.retry && <button type="button" className="qw-ink-btn mt-2" onClick={() => void send(error.retry!)}>Try again</button>}
-            </div>
-          )}
-
-          <nav className="qw-page__folio" aria-label="Pages">
-            <button type="button" className="qw-ink-btn" onClick={() => turn(page - 1)} disabled={busy || page === 0}>← Previous page</button>
-            <span className="qw-page__count" aria-hidden="true">{busy ? total : page + 1} / {Math.max(total, 1)}</span>
-            <button type="button" className="qw-ink-btn" onClick={() => turn(page + 1)} disabled={busy || isLatest}>Next page →</button>
-          </nav>
-        </article>
-      </main>
+        {error && (
+          <div role="alert" className="qw-reader__error">
+            <p>{error.message}</p>
+            {error.retry && <button type="button" className="qw-btn qw-btn--ember mt-2" onClick={() => void send(error.retry!)}>Try again</button>}
+          </div>
+        )}
+      </div>
+      {/* hidden page used to measure text for pagination */}
+      <div className="qw-reader__measure" aria-hidden="true" style={{ ['--reader-scale' as string]: scale }}>
+        <div ref={measureRef} className="qw-leaf">
+          <div className="qw-leaf__spine" />
+          <div className="qw-leaf__body"><p className="qw-leaf__running">&nbsp;</p><div className="qw-leaf__content" /><p className="qw-leaf__folio">0</p></div>
+        </div>
+      </div>
     </>
   );
 }
