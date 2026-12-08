@@ -164,3 +164,8 @@
 - The window view is far behind the glass, so it slides against the frame as you look; the fire is its own layer in the firebox, with only the flames moving.
 - An off-axis camera crops the plate to the screen's shape (never stretched) and leans towards the hovered place. The armchairs are pinned to the screen's lower corners.
 - Menus are framed as their objects through a theme pack (src/themes), the first step towards selling genre sets.
+
+## 2026-12-08: layered room, props and menu frames (PR 13)
+- Menu frames now use the generated frame art (nine-slice border images; bookcase, gramophone, window, mantel, desk blotter). Contents scroll inside the frame. Reviewed at 3954×1281 and 390×844 (browser emulation only).
+- Layered room (`?room=layered`, now also overrides the 3D room setting): rolling ladder on a brass rail that slides along the bookcase to the section under the pointer; gramophone in the corner (click opens its menu); cast-iron grate with ember glow; velvet cloth curtains with folds, tie-back gather and a slow sway that draw across from the Window menu.
+- typecheck, 22 unit tests, build, budget (121.3 KB initial JS) and 120 e2e tests pass.

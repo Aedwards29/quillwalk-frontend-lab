@@ -17,7 +17,7 @@ const FILES: Record<Kind, string> = {
 };
 
 /** Scales a model to stand `h` tall with its base on the origin, turned towards the viewer. */
-function useStanding(url: string, h: number) {
+export function useStanding(url: string, h: number) {
   const { scene } = useGLTF(url, false, true);
   return useMemo(() => {
     const root = scene.clone(true);

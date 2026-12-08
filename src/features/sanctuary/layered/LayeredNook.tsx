@@ -16,6 +16,7 @@ import { HOTSPOT_RECTS, touchAt } from '../painted/regions';
 import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
 import { DeskObjects } from './DeskObjects';
+import { RoomProps } from './RoomProps';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 
@@ -220,6 +221,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: b
   const chairs = useRef<HTMLDivElement>(null);
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
+  const gramHover = useRef(false);
 
   useEffect(() => {
     const toPlate = (e: { clientX: number; clientY: number }) => {
@@ -238,6 +240,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: b
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], section, nav')) return;
       if (document.body.dataset.deskHover) { clicked.current = true; return; }
+      if (gramHover.current) { onOpen('gramophone'); return; }
       const p = toPlate(e);
       if (p.x < 870 && p.y > 120 && p.y < 760) { onOpen('bookshelf'); return; }
       const t = touchAt(...plateToMaster(p.x, p.y));
@@ -269,6 +272,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal }: { reduced: b
         <Fire light={fireLight} />
         <Books hover={hover} />
         <Suspense fallback={null}><DeskObjects ndc={ndc} click={clicked} /></Suspense>
+        <Suspense fallback={null}><RoomProps hover={hover} ndc={ndc} onGramophoneHover={gramHover} reduced={reduced} /></Suspense>
       </Canvas>
       {/* The armchairs belong to the viewer, not the room: they stay at the screen's lower corners
           on any screen shape and drift a little more than the room (the nearest layer). */}

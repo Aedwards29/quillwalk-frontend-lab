@@ -54,7 +54,7 @@ export function NookPage() {
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const ready = useRef(false);
-  const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
+  const use3d = roomMode === '3d' && !layeredPreview() && !sceneFailed && hasWebGL();
   const [paintedFailed, setPaintedFailed] = useState(false);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
   const [bookOpen, setBookOpen] = useState(false);
