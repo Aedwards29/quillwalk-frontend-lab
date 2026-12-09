@@ -119,6 +119,15 @@ For the layered rebuild (spec: project files `room-rebuild/ASSET_SPEC.md`). Ever
 | frames/mantel-*.png | 01a25751-cc88-70cb-a146-41fd22f3734b | 9 |
 | frames/blotter-*.png | 01a25751-d138-73e2-9a53-f31784cdbf81 | 9 |
 
+#### The rolling ladder, remade (2026-12-09)
+Owner's approval in chat on 2026-12-09 to recreate the room's 3D assets with Meshy. The first ladder (text-to-3D, above) did not match the painting, so it was remade from the master itself: the ladder was cropped from `public/art/nook-master-photoreal.webp`, re-drawn on a plain background with Meshy image-to-image (GPT Image 2.5, precision-edit tier), then stood upright for a clean front view, and that image was turned into a textured 3D model with Meshy image-to-3D (standard, 4K PBR). It was compressed locally with `@gltf-transform/cli` 4.5.1 `optimize` (simplify 0.06, textures to 2048 px WebP, meshopt), from 36.9 MB to 622 KB, about 19k triangles. It replaces `public/models/room/rolling-ladder.glb`. The raw GLB is not committed. Total: 54 credits.
+
+| Step | Task id | Credits |
+|---|---|---|
+| Ladder cut from the master onto a plain background (image-to-image) | 01a25ba5-ec68-75ea-845e-14c9e713c124 | 12 |
+| Same ladder, upright front view (image-to-image) | 01a25ba6-ca7c-708d-bb97-1b726b5a2ca9 | 12 |
+| public/models/room/rolling-ladder.glb (image-to-3D, 4K PBR) | 01a25ba7-a6df-77cd-b012-a72ee8f82f71 | 30 |
+
 #### Additions for the layered room (2026-12-08)
 - `public/models/room/gramophone.glb`: the PR 10 gramophone (4K re-texture), simplified to 13.9k triangles. No new credits.
 - `public/models/room/fire-grate.glb`: a new cast-iron grate with oak logs, 14.3k triangles.

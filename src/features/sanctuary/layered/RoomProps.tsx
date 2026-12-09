@@ -26,50 +26,85 @@ const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) 
 const ease = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 // ── Ladder ───────────────────────────────────────────────────────────────────────────────────────
-// The foot stands on the floor just in front of the lower cupboards (their fronts are at X ≈ -0.77),
-// and the top hooks over the rail at the bookcase face, so the lean comes from those two points.
-const LADDER = { h: 1.18, zNear: 2.35, zFar: 4.6, foot: -0.72, floor: -0.635, rail: -0.97 };
-const LEAN = Math.asin((LADDER.foot - LADDER.rail) / LADDER.h);
+// A rolling library ladder: its wheels run on the floor in front of the lower cupboards and its hooks
+// ride a brass rail along the bookcase face, as in the painting. The plate's floor is not quite level
+// (it reads about 6 cm higher at the back than at the front), so the wheels follow the floor the plate
+// shows, and the lean is worked out at every position so the hooks always sit on the rail.
+const LADDER = {
+  len: 1.17,        // wheels to the top of the hooks
+  // The hook's slot, measured on the model: its centre sits at 97.4% of the height and 1.23% of the
+  // height in front of the stiles' centreline, on the side the hooks curl toward.
+  slotUp: 0.974, slotOut: 0.0123,
+  // The bookcase meets the back wall at about 4.0 deep, so the ladder rolls no further than that.
+  zNear: 2.35, zFar: 3.72,
+  rail: { x: -0.968, y: 0.505, r: 0.0062, z0: -1.9, z1: -3.98 },
+};
+/** The floor's height under the ladder's wheels at distance z, read from the plate's depth. */
+const floorAt = (z: number) => -0.627 + 0.0267 * (z - 2.35) + 0.002;
+/** Lean the ladder from its wheels until the rail sits in its hooks' slots. */
+function ladderPose(z: number) {
+  const a = LADDER.slotUp * LADDER.len, b = LADDER.slotOut * LADDER.len;
+  const R = Math.hypot(a, b), d = Math.atan2(b, a);
+  const rise = LADDER.rail.y - floorAt(z);
+  const lean = Math.acos(Math.min(1, rise / R)) - d;
+  return { lean, footX: LADDER.rail.x + a * Math.sin(lean) + b * Math.cos(lean), footY: floorAt(z) };
+}
 
 function Ladder({ hover, reduced }: { hover: React.MutableRefObject<THREE.Vector2 | null>; reduced: boolean }) {
-  const obj = useStanding('/models/room/rolling-ladder.glb', LADDER.h);
+  const obj = useStanding('/models/room/rolling-ladder.glb', LADDER.len);
   const ref = useRef<THREE.Group>(null);
+  const tilt = useRef<THREE.Group>(null);
   const z = useRef(3.1);
   const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [0.26, 0.13];
   useFrame((_, dt) => {
-    const g = ref.current; if (!g) return;
+    const g = ref.current; if (!g || !tilt.current) return;
     const p = hover.current;
     // The bookcase front is X = -1, so a plate column u on it lies at depth F / (CX - u).
     if (p && p.x < 870 && p.x > 40) {
       const want = Math.min(LADDER.zFar, Math.max(LADDER.zNear, F / (CX - p.x)));
       z.current = reduced ? want : ease(z.current, want, 1.6, dt);
     }
-    g.position.z = -z.current;
-    // Wheels roll: a faint rock while it moves.
-    g.rotation.x = reduced ? 0 : Math.sin(performance.now() / 180) * Math.min(0.01, Math.abs(g.position.z + z.current) * 0.2);
+    const pose = ladderPose(z.current);
+    g.position.set(pose.footX, pose.footY, -z.current);
+    tilt.current.rotation.x = pose.lean;
   });
   return (
-    <group ref={ref} position={[LADDER.foot, LADDER.floor, -3.1]}>
-      {/* Leans in towards the shelves from its foot on the floor. */}
-      <group rotation={[0, Math.PI / 2, 0]}>
-        <ContactShadow w={fw} d={fd * 0.8} opacity={0.75} />
-        <group rotation={[-LEAN, 0, 0]}><primitive object={obj} /></group>
+    <group ref={ref} position={[-0.72, floorAt(3.1), -3.1]}>
+      {/* Turned so its hooks face the shelves, then leaned in from its wheels to the rail. */}
+      <group rotation={[0, -Math.PI / 2, 0]}>
+        <ContactShadow w={fw * 0.9} d={fd * 0.7} opacity={0.55} />
+        <group ref={tilt}><primitive object={obj} /></group>
       </group>
     </group>
   );
 }
 
-/** The brass rail the ladder hangs from, along the bookcase just under the cornice. */
+/** The brass rail the ladder hangs from, along the bookcase face, held off it on three brackets. */
 function LadderRail() {
+  const { rail } = LADDER;
   const geo = useMemo(() => {
-    const y = LADDER.floor + LADDER.h * Math.cos(LEAN) + 0.01;
-    const path = new THREE.LineCurve3(new THREE.Vector3(LADDER.rail, y, -1.9), new THREE.Vector3(LADDER.rail, y, -6.2));
-    return new THREE.TubeGeometry(path, 1, 0.006, 8, false);
-  }, []);
+    const path = new THREE.LineCurve3(new THREE.Vector3(rail.x, rail.y, rail.z0), new THREE.Vector3(rail.x, rail.y, rail.z1));
+    return new THREE.TubeGeometry(path, 1, rail.r, 12, false);
+  }, [rail]);
+  const brass = <meshStandardMaterial color="#b98a3e" metalness={0.85} roughness={0.35} />;
+  const reach = 0.075; // from the rail back to the bookcase face
   return (
-    <mesh geometry={geo}>
-      <meshStandardMaterial color="#c99a45" metalness={0.9} roughness={0.3} />
-    </mesh>
+    <group>
+      <mesh geometry={geo}>{brass}</mesh>
+      {[rail.z0 + 0.12, (rail.z0 + rail.z1) / 2, rail.z1 + 0.04].map((z) => (
+        <group key={z} position={[rail.x - reach / 2, rail.y, z]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.0042, 0.0042, reach, 8]} />{brass}
+          </mesh>
+          <mesh position={[-reach / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.012, 0.012, 0.006, 14]} />{brass}
+          </mesh>
+        </group>
+      ))}
+      {[rail.z0, rail.z1].map((z) => (
+        <mesh key={z} position={[rail.x, rail.y, z]}><sphereGeometry args={[rail.r * 1.5, 12, 8]} />{brass}</mesh>
+      ))}
+    </group>
   );
 }
 
