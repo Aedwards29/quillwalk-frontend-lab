@@ -3,42 +3,29 @@ import { useNavigate } from 'react-router';
 import { Dialog } from '../../design-system/Dialog';
 import { useSession } from '../../state/session';
 import { usePreferences } from '../../state/preferences';
-import { adapters } from '../../adapters';
-import type { WorkSummary } from '../../adapters/contracts';
-import { BookCover } from '../book/BookCover';
-import { GENRE_COLOUR, SERIES_ORDER, SPINE_TITLE, seriesNumber } from '../book/series';
-import { QuillMark, Wordmark } from '../../design-system/Wordmark';
+import { Wordmark } from '../../design-system/Wordmark';
+import { RoomBackdrop } from '../../design-system/RoomBackdrop';
 import './welcome.css';
 
 type DemoMode = null | 'sign-in' | 'create';
 
 /**
- * The opening page is one jacket of the Quillwalk Library: series ink above, a white title band with the
- * promise and the way in, and the front list (the real eight volumes) standing along the foot.
+ * The opening page is the library's closed doors (the owner's preference): the wordmark, the promise and
+ * the way in stand over them, and "Enter" walks you through those same doors into the nook.
  */
 export function WelcomePage() {
   const navigate = useNavigate();
   const { reader, status, error, enterAsGuest, enterDemoAccount, signOut } = useSession();
   const hasEntered = usePreferences((s) => s.hasEntered);
   const [demo, setDemo] = useState<DemoMode>(null);
-  const [works, setWorks] = useState<WorkSummary[]>([]);
   const busy = status === 'loading';
 
   useEffect(() => { document.title = 'Quillwalk · Living novels'; }, []);
-  useEffect(() => {
-    const rank = (id: string) => (SERIES_ORDER as readonly string[]).indexOf(id);
-    void adapters.catalogue.works().then((w) => setWorks([...w].sort((a, b) => rank(a.id) - rank(b.id))));
-  }, []);
 
   const goIn = () => navigate(hasEntered ? '/nook' : '/enter');
   const onGuest = async () => {
     await enterAsGuest();
     if (useSession.getState().reader) goIn();
-  };
-  // Choosing a volume from the front list: step in (as a guest if need be) and open that book.
-  const openVolume = async (id: string) => {
-    if (!useSession.getState().reader) await enterAsGuest();
-    if (useSession.getState().reader) navigate(`/book/${id}`);
   };
   const onDemoSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -49,62 +36,38 @@ export function WelcomePage() {
 
   return (
     <>
-      <main id="main" className="qw-jacket">
-        <header className="qw-jacket__head">
-          <Wordmark className="qw-jacket__mark" />
-          <a className="qw-jacket__how" href="#how">How it works</a>
-        </header>
-
-        <section className="qw-jacket__band qw-on-paper" aria-labelledby="welcome-title">
-          <div className="qw-jacket__band-inner">
-            <h1 id="welcome-title" className="qw-jacket__title">
-              Audiobooks you hear. Comics you see. <em>Living novels you live.</em>
-            </h1>
-            <div className="qw-jacket__side">
-              <p className="qw-jacket__lede">Step into great books as someone of your own making, and choose where the story goes.</p>
-              {reader ? (
-                <div className="qw-jacket__actions" role="group" aria-label="Welcome back">
-                  <p className="qw-jacket__back">Welcome back, {reader.displayName}. Your nook is as you left it.</p>
-                  <button type="button" className="qw-btn qw-btn--ember qw-jacket__primary" onClick={goIn}>Enter the Nook</button>
-                  <button type="button" className="qw-btn qw-btn--quiet" onClick={() => void signOut()}>Not you? Start fresh</button>
-                </div>
-              ) : (
-                <div className="qw-jacket__actions">
-                  <button type="button" className="qw-btn qw-btn--ember qw-jacket__primary" onClick={() => void onGuest()} disabled={busy} aria-busy={busy}>
-                    {busy ? 'Opening the door…' : 'Enter as a guest'}
-                  </button>
-                  <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('sign-in')}>Sign in</button>
-                  <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('create')}>Create account</button>
-                </div>
-              )}
-              {status === 'error' && (
-                <p role="alert" className="qw-jacket__error">
-                  The door stuck: {error}. <button type="button" className="underline" onClick={() => void onGuest()}>Try again</button>
-                </p>
-              )}
+      {/* The closed doors of the library: the owner's preferred way in. */}
+      <RoomBackdrop art="doors" />
+      <main id="main" className="qw-doorway">
+        <div aria-hidden="true" className="qw-doorway__pool" />
+        <Wordmark className="qw-doorway__mark" />
+        <h1 id="welcome-title" className="qw-doorway__title">
+          Audiobooks you hear. Comics you see. <em>Living novels you live.</em>
+        </h1>
+        <p className="qw-doorway__lede">Step into great books as someone of your own making, and choose where the story goes.</p>
+        {reader ? (
+          <div className="qw-doorway__actions" role="group" aria-label="Welcome back">
+            <p className="qw-doorway__back">Welcome back, {reader.displayName}. Your nook is as you left it.</p>
+            <button type="button" className="qw-btn qw-btn--ember qw-doorway__primary" onClick={goIn}>Enter the Nook</button>
+            <button type="button" className="qw-btn qw-btn--quiet" onClick={() => void signOut()}>Not you? Start fresh</button>
+          </div>
+        ) : (
+          <div className="qw-doorway__actions">
+            <button type="button" className="qw-btn qw-btn--ember qw-doorway__primary" onClick={() => void onGuest()} disabled={busy} aria-busy={busy}>
+              {busy ? 'Opening the door…' : 'Enter as a guest'}
+            </button>
+            <div className="qw-doorway__pair">
+              <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('sign-in')}>Sign in</button>
+              <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('create')}>Create account</button>
             </div>
           </div>
-        </section>
-
-        <section className="qw-frontlist" aria-labelledby="frontlist-title">
-          <h2 id="frontlist-title" className="sr-only">The library: eight volumes to step into</h2>
-          <ol className="qw-frontlist__row">
-            {works.map((w) => (
-              <li key={w.id}>
-                <button type="button" className="qw-frontlist__vol" onClick={() => void openVolume(w.id)} disabled={busy}>
-                  <BookCover work={w} size="md" />
-                  {/* On phones the eight stand spine-out, so the whole series is on the shelf at once. */}
-                  <span className="qw-spine" aria-hidden="true" style={{ ['--band' as string]: GENRE_COLOUR[w.genre] }}>
-                    <QuillMark className="qw-spine__mark" />
-                    <span className="qw-spine__title">{SPINE_TITLE[w.id] ?? w.title}</span>
-                    <span className="qw-spine__no">{seriesNumber(w.id)}</span>
-                  </span>
-                  <span className="sr-only">Open {w.title} by {w.author}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </section>
+        )}
+        {status === 'error' && (
+          <p role="alert" className="qw-doorway__error">
+            The door stuck: {error}. <button type="button" className="underline" onClick={() => void onGuest()}>Try again</button>
+          </p>
+        )}
+        <a className="qw-doorway__how" href="#how">How it works</a>
       </main>
 
       <section id="how" className="qw-how" aria-labelledby="how-title">

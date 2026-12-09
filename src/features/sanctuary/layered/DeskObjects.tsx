@@ -141,7 +141,8 @@ function Item({ kind, act }: { kind: Kind; act: React.MutableRefObject<Partial<R
       if (kind === 'hourglass') {
         // Lift, turn over about its middle, set down.
         g.rotation.z = f.from + (f.to - f.from) * e;
-        g.position.y = at.y + Math.sin(Math.PI * f.t) * at.h * 0.35 + (Math.abs(Math.sin(g.rotation.z)) * at.h * 0.0);
+        // (The group's origin is the glass's middle, half its height above the desk.)
+        g.position.y = at.y + at.h / 2 + Math.sin(Math.PI * f.t) * at.h * 0.35;
       } else {
         // A small nudge: lift and settle.
         g.rotation.z = Math.sin(Math.PI * f.t) * 0.08;

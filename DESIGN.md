@@ -130,7 +130,7 @@ The photographed Timeless Reading Nook is the one place that is not printed. Its
 
 **Key Characteristics:**
 - Flat, offset-printed colour; one colour per kind of story.
-- The three-band jacket as the recurring layout grammar, from the cover to the opening page.
+- The three-band jacket as the recurring layout grammar on covers, the book page and the reader.
 - Young Serif display, Schibsted Grotesk furniture, Literata for reading.
 - Square-cut forms (2px) throughout.
 - Marigold reserved for the live state.
@@ -196,13 +196,13 @@ Each kind of story owns one flat colour; white type passes 4.5:1 on all six. A c
 
 ## Layout
 
-The opening page is one jacket: a head of series ink with the wordmark, the white title band (a two-column grid of display title and lede-with-actions, 1.45fr to 1fr, aligned to the baseline), and a field of ink below on which the front list stands on a 14px ledge. Content is held to 88rem on the band, 72rem for the "how it works" steps, and 44rem for a book-page sheet.
+The opening page is the library's closed doors (owner's preference, 2026-12-09): the entrance art fills the screen, and the wordmark, the title (its promise line in marigold, the doorway's light), the lede and the way in stand centred over a soft pool of shadow so they never sit on the carving or the doors' seam. "Enter" walks you through those same doors into the nook. The "how it works" steps follow below on series ink. Content is held to 26rem for the actions, 72rem for the steps, and 44rem for a book-page sheet.
 
-Gutters are `clamp(1rem, 3vw, 2.75rem)`; vertical padding is viewport-aware (`clamp(2rem, 5.5vh, 4.5rem)`) so the front list stays inside the first viewport. Controls are 46px tall (44px minimum for touch). Grouped flat slips (room menu, step panels) sit 2px apart so the ink shows through as a printed gutter.
+Gutters are `clamp(1rem, 3vw, 2.75rem)`; vertical padding is viewport-aware (`clamp(2rem, 5.5vh, 4.5rem)`) so a page's opening stays inside the first viewport. Controls are 46px tall (44px minimum for touch). Grouped flat slips (room menu, step panels) sit 2px apart so the ink shows through as a printed gutter.
 
-Responsive behaviour: below 860px the band stacks to one column and the steps to one. Below 640px the front list turns spine-out: all eight volumes stand across one phone as vertical spines (about 3rem wide, 14.2 to 15.4rem tall), and the reader drops its centred title. Below 480px top-bar labels collapse to icons with screen-reader text. Breakpoints in use: 480px, 640px, 860px, 1536px (wider room panels).
+Responsive behaviour: below 860px the band stacks to one column and the steps to one. Below 640px the reader drops its centred title. Below 480px top-bar labels collapse to icons with screen-reader text. Breakpoints in use: 480px, 640px, 860px, 1536px (wider room panels).
 
-**The Front List Rule.** Desktop shows the front list as front covers; phones show it as spines. The series is always shown whole, never cropped to a carousel.
+**The Whole Series Rule.** Wherever the series is listed (the bookshelf), it is shown whole, never cropped to a carousel.
 
 **The Uneven Shelf Rule.** Volumes share a width, not a pressing: every 3n+1 volume is 0.97x and every 4n+2 is 1.03x, so the row reads as real books.
 
@@ -274,7 +274,8 @@ The quill colophon (a quill whose nib writes a path, leaned 32 degrees) with "Qu
 - **Do** reserve marigold (ember) for chosen, pressed, focused and pointed-at states.
 - **Do** keep corners at 2px and borders at 1.5px; group controls as slips 2px apart.
 - **Do** set titles in Young Serif, furniture and controls in Schibsted Grotesk sentence case, and story text in Literata.
-- **Do** show desktop front lists as front covers and phone front lists as spines, always all eight volumes.
+- **Do** show the series whole wherever it is listed, all eight volumes.
+- **Do** open on the library's closed doors; it is the owner's chosen first impression.
 - **Do** leave the photographed room's carved frames, wood, brass and fire as they are, and put series content inside them.
 - **Do** keep the entrance doors' warm glow; it is the room's light, kept at the owner's request.
 

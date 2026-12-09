@@ -64,6 +64,11 @@ function loadTex(url: string, srgb = true, nearest = false) {
 const PLATE_VERT = /* glsl */ `
 uniform sampler2D uDepth; uniform vec3 uCam; uniform vec2 uPlate; uniform vec2 uAB;
 varying vec2 vUv;
+// Where real objects stand on painted surfaces (the desk top, the floor the ladder rolls on). The
+// depth map is an estimate, and where it reads the surface a few centimetres high it hides the objects'
+// feet. There the relief is set back a little along each ray from the camera: the picture is exactly
+// the same, but the painted surface can no longer cover what stands on it. Plate pixels: u0, v0, u1, v1.
+const vec4 SINK = vec4(560.0, 640.0, 1800.0, 1080.0);
 void main() {
   vUv = uv;
   vec2 px = vec2(uv.x, 1.0 - uv.y) * uPlate;
@@ -75,6 +80,8 @@ void main() {
     d = max(d, (dd.r * 65280.0 + dd.g * 255.0) / 65535.0);
   }
   float z = 1.0 / max(uAB.x * d + uAB.y, 0.05);
+  float sink = smoothstep(SINK.x, SINK.x + 40.0, px.x) * smoothstep(SINK.z, SINK.z - 40.0, px.x) * smoothstep(SINK.y, SINK.y + 30.0, px.y);
+  z *= 1.0 + 0.045 * sink;
   vec3 p = vec3((px.x - uCam.x) / uCam.z, -(px.y - uCam.y) / uCam.z, -1.0) * z;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;

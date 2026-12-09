@@ -266,3 +266,11 @@ Owner's note: the illustration had little doorways into other worlds on the book
 - The reduced-motion journey test opened a hard-coded port; it now uses the configured address.
 - Checks: tsc, 17 unit tests, build, e2e in Edge across five sizes (132 passed, the 5 failures were that hard-coded port, now fixed and passing). Captured at 1440×900 (2x) under SwiftShader.
 
+### 2026-12-09: the doors again, and nothing sinks
+Owner's notes: prefer the door landing page; the ladder sinks into the floor; the hourglass sinks into the table when turned over; the ink bottle sinks into the desk; the window's animation and weather are poor (could they be videos?); the fire no longer moves and looks poor.
+- **The opening page is the closed doors again**, as the owner preferred: the entrance art full screen, the wordmark, promise and way in centred over a soft pool of shadow, "How it works" below. The front list of covers is gone from it (the series stays on the bookshelf).
+- **Nothing sinks.** The room's relief comes from an estimated depth map, and on the desk top and the floor it read a few centimetres high in places, so the painted surface hid the feet of what stands on it (the inkwell's foot, the ladder's wheels as it rolls, the hourglass). There the relief is now set back a little along each ray from the camera: the picture is exactly the same, but it can no longer cover the objects. The shelves and the fireplace keep their depth, so books and the grate are still hidden where they should be.
+- **The hourglass** turned about its middle but was set down by its foot, so it finished half into the desk. It now lifts, turns and lands on the desk.
+- **The fire**: found why it stopped moving. The painted firebox in the relief now sits in front of the fire layer and hides most of it, and the layer itself is a 202 × 236 picture, too small to look good. To be replaced with video (owner's suggestion), with the window's scenes and weather; awaiting the owner's choice of source.
+- Checks: tsc, 17 unit tests, build, e2e in Edge across five sizes (137 passed, 3 skipped). Captured under SwiftShader.
+
