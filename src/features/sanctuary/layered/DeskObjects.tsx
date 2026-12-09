@@ -1,7 +1,7 @@
 /**
  * The desk's objects as real 3D models (Meshy, see ASSET_PROVENANCE.md), standing on the desk top
  * of the plate. Each is its own thing: the armillary's rings turn, the hourglass turns over when
- * touched and its sand runs again, the lamp switches the room's lamps, the quill nods in its well.
+ * touched and its sand runs back, the lamp switches the room's lamps, the quill nods in its well.
  */
 import { useGLTF } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -9,6 +9,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { LAMP_COLOURS, useEnvironment } from '../../../state/environment';
 import { DESK } from './scene';
+import { dressHourglass } from './hourglass';
 
 type Kind = 'lamp' | 'inkwell' | 'teacup' | 'hourglass' | 'books' | 'armillary';
 const FILES: Record<Kind, string> = {
@@ -121,6 +122,7 @@ function Item({ kind, act }: { kind: Kind; act: React.MutableRefObject<Partial<R
   const at = DESK[kind]!;
   const obj = useStanding(FILES[kind], at.h);
   useMemo(() => { if (kind === 'lamp') glowingShade(obj); }, [kind, obj]);
+  const sand = useMemo(() => (kind === 'hourglass' ? dressHourglass(obj) : null), [kind, obj]);
   const ref = useRef<THREE.Group>(null);
   const flip = useRef({ from: 0, to: 0, t: 1 });
   useFrame((_, dt) => {
@@ -146,6 +148,7 @@ function Item({ kind, act }: { kind: Kind; act: React.MutableRefObject<Partial<R
         g.position.y = at.y + Math.sin(Math.PI * f.t) * at.h * 0.06;
       }
     }
+    sand?.(dt, g.rotation.z, false);
     if (kind === 'armillary') {
       const rings = g.getObjectByName('rings');
       if (rings) rings.rotation.y += dt * 0.35;

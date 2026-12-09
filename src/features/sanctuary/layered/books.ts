@@ -2,6 +2,11 @@
  * Real 3D books for the bookcase. Each compartment (scene.ts) is filled along the wall with books of
  * varied thickness and height, spines facing the room (+X), using the generated leather spine
  * textures; the boards are the spine's leather, darker, and the tops are page-coloured.
+ *
+ * Shelves are set out as a library's are: runs of a set in one binding and one height, a volume
+ * leaning into the gap at the end of a run, now and then a few laid flat in a pile. The spines are
+ * shaded where the shelf above shadows them, and the page edges sit in the shelf's dusk rather than
+ * showing as pale strips.
  */
 import * as THREE from 'three';
 
@@ -11,6 +16,10 @@ export interface BookSpec {
   /** Thickness along the wall, height, depth into the shelf. */
   t: number; h: number; d: number;
   lean: number; shelf: number; materials: THREE.Material[];
+  /** Turn along the wall (about X): a book leaning on its neighbour, or one lying flat (±π/2). */
+  tilt: number;
+  /** Its extent along the wall and up, as it stands (for picking): a book lying flat swaps them. */
+  span: number; rise: number;
 }
 
 const SPINES = Array.from({ length: 8 }, (_, i) => `/art/room/spines/spine-${String(i + 1).padStart(2, '0')}.webp`);
@@ -73,35 +82,75 @@ function materials() {
 }
 
 const tints = new Map<string, THREE.Material>();
-/** A few shades of each spine, so a shelf of the same binding still reads as separate books. */
+/** A few shades of each spine, so a shelf of the same binding still reads as separate books. Each is
+ *  shaded as it stands on a shelf: darker towards its head, in the shadow of the shelf above. */
 function tinted(base: THREE.MeshStandardMaterial, step: number) {
   const key = `${base.uuid}:${step}`;
   let m = tints.get(key);
-  if (!m) { const c = base.clone(); c.color.setScalar([0.72, 0.82, 0.9, 1][step]!); m = c; tints.set(key, m); }
+  if (!m) {
+    const c = base.clone(); c.color.setScalar([0.72, 0.82, 0.9, 1][step]!);
+    c.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(0.7, 1.0, vMapUv.y)) * mix(0.8, 1.0, smoothstep(0.0, 0.05, vMapUv.y));`);
+    };
+    m = c; tints.set(key, m);
+  }
   return m;
 }
 
 export function makeBooks(compartments: readonly { z0: number; z1: number; y0: number; y1: number }[]): BookSpec[] {
   const r = rand(11);
   const pal = materials();
-  const pages = new THREE.MeshStandardMaterial({ map: pagesTexture(), roughness: 0.9 });
+  // Page edges seen on a shelf are in shadow: the heads dim, the feet (barely seen) darker still.
+  const heads = new THREE.MeshStandardMaterial({ map: pagesTexture(), roughness: 0.9, color: '#8a7a62' });
+  const feet = new THREE.MeshStandardMaterial({ color: '#2a1d14', roughness: 0.9 });
   const out: BookSpec[] = [];
   compartments.forEach((c, shelf) => {
     const room = c.y1 - c.y0;
     const near = Math.max(c.z0, c.z1), far = Math.min(c.z0, c.z1);
     let z = near - 0.03;
-    // Most shelves are full; a few end in a gap.
-    const end = far + 0.02 + (r() < 0.3 ? 0.04 + r() * 0.08 : 0);
-    while (z - 0.02 > end) {
-      const t = Math.min(z - end, 0.022 + r() * 0.028);
-      const h = room * (0.74 + r() * 0.23);
-      // Real book depths (about 15–19 cm), not shelf-deep blocks.
-      const d = 0.082 + r() * 0.02;
+    const end = far + 0.02;
+    while (z - 0.03 > end) {
       const m = pal[Math.floor(r() * pal.length)]!;
-      const spine = tinted(m.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
-      // Box faces: +X (spine), -X, +Y (pages), -Y, +Z, -Z.
-      out.push({ x: -1 - d / 2 - 0.004, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, shelf, materials: [spine, pages, pages, pages, m.board, m.board] });
-      z -= t + 0.0015;
+      const left = z - end;
+      // Now and then a few volumes lie flat in a pile.
+      if (r() < 0.12 && left > 0.16) {
+        const len = room * (0.62 + r() * 0.12), n = 2 + Math.floor(r() * 2);
+        let y = c.y0;
+        for (let k = 0; k < n; k++) {
+          const mm = pal[Math.floor(r() * pal.length)]!;
+          const th = 0.018 + r() * 0.012, d = 0.08 + r() * 0.015, L = len * (1 - k * 0.06);
+          const spine = tinted(mm.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
+          out.push({ x: -1 - d / 2 - 0.004, y: y + th / 2, z: z - len / 2 - (len - L) * (r() - 0.5), t: th, h: L, d, lean: 0, tilt: Math.PI / 2, span: L, rise: th, shelf,
+            materials: [spine, feet, heads, heads, mm.board, mm.board] });
+          y += th;
+        }
+        z -= len + 0.01;
+        continue;
+      }
+      // A run of one set: one binding, one height, thicknesses close to each other.
+      const n = 3 + Math.floor(r() * 7);
+      const h0 = room * (0.8 + r() * 0.12), t0 = 0.024 + r() * 0.018, d = 0.082 + r() * 0.016;
+      let k = 0;
+      for (; k < n && z - 0.02 > end; k++) {
+        const t = Math.min(z - end, t0 * (0.9 + r() * 0.2));
+        const h = Math.min(room * 0.95, h0 * (0.99 + r() * 0.02));
+        const spine = tinted(m.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
+        out.push({ x: -1 - d / 2 - 0.004, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, tilt: 0, span: t, rise: h, shelf,
+          materials: [spine, feet, heads, feet, m.board, m.board] });
+        z -= t + 0.0012;
+      }
+      // Sometimes the run ends in a gap, and its last volume leans into it.
+      if (r() < 0.22 && z - end > 0.07 && k > 0) {
+        const b = out[out.length - 1]!;
+        const a = 0.14 + r() * 0.1;
+        b.tilt = -a;
+        b.y = c.y0 + (b.h / 2) * Math.cos(a) + (b.t / 2) * Math.sin(a);
+        b.z -= (b.h / 2) * Math.sin(a) - 0.002;
+        z -= b.h * Math.sin(a) + 0.03 + r() * 0.04;
+      } else {
+        z -= 0.002;
+      }
     }
   });
   return out;

@@ -73,9 +73,11 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const PLATE_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform sampler2D uGlass;
+uniform sampler2D uMap; uniform sampler2D uGlass; uniform vec4 uCut;
 varying vec2 vUv;
 void main() {
+  // The window is drawn by WindowFrame, from the full-resolution painting.
+  if (all(greaterThan(vUv, uCut.xy)) && all(lessThan(vUv, uCut.zw))) discard;
   vec3 c = texture2D(uMap, vUv).rgb;
   float glass = texture2D(uGlass, vUv).b;
   gl_FragColor = vec4(c, 1.0 - smoothstep(0.35, 0.75, glass));
@@ -92,9 +94,48 @@ function Room() {
       uGlass: { value: loadTex('/art/room/scene-depth.png', false) },
       uCam: { value: new THREE.Vector3(CX, CY, F) }, uPlate: { value: new THREE.Vector2(PLATE.w, PLATE.h) },
       uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
+      uCut: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
     },
   }), []);
-  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, 1024, 432), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, GRID.x, GRID.y), []);
+  return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
+}
+
+/** The plate mesh's grid, and the window's rectangle on it in grid cells (each 2.5 plate px). The frame
+ *  is cut from the full painting by scripts/make-window-frame.py (keep the rectangle in step). */
+const GRID = { x: 1024, y: 432 } as const;
+const FRAME_CELLS = { i0: 567, i1: 663, j0: 183, j1: 362 } as const;
+const FRAME_UV = { u0: FRAME_CELLS.i0 / GRID.x, u1: FRAME_CELLS.i1 / GRID.x, v0: FRAME_CELLS.j0 / GRID.y, v1: FRAME_CELLS.j1 / GRID.y };
+const FRAME_FRAG = /* glsl */ `
+uniform sampler2D uMap; uniform vec4 uRect;
+varying vec2 vUv;
+void main() {
+  gl_FragColor = texture2D(uMap, (vUv - uRect.xy) / (uRect.zw - uRect.xy));
+  #include <colorspace_fragment>
+}`;
+
+/** The window frame at twice the plate's resolution, its glass cut clean (no rim of painted white
+ *  where the bars meet the view). It rides the plate's own relief, on the same grid, so it meets the
+ *  plate around it exactly. */
+function WindowFrame() {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: PLATE_VERT, fragmentShader: FRAME_FRAG, transparent: true,
+    uniforms: {
+      uMap: { value: loadTex('/art/room/window-frame.webp') },
+      uDepth: { value: loadTex('/art/room/scene-depth.png', false, true) },
+      uCam: { value: new THREE.Vector3(CX, CY, F) }, uPlate: { value: new THREE.Vector2(PLATE.w, PLATE.h) },
+      uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
+      uRect: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
+    },
+  }), []);
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1, 1, FRAME_CELLS.i1 - FRAME_CELLS.i0, FRAME_CELLS.j1 - FRAME_CELLS.j0);
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+    for (let k = 0; k < uv.count; k++) {
+      uv.setXY(k, FRAME_UV.u0 + uv.getX(k) * (FRAME_UV.u1 - FRAME_UV.u0), FRAME_UV.v0 + uv.getY(k) * (FRAME_UV.v1 - FRAME_UV.v0));
+    }
+    return g;
+  }, []);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 
@@ -187,7 +228,7 @@ function Books({ hover, underRef }: { hover: React.MutableRefObject<THREE.Vector
   // Each book's spine on the plate, for picking from the pointer.
   const rects = useMemo(() => books.map((b) => {
     const proj = (z: number, y: number) => [CX - F / -z, CY - (F * y) / -z] as const;
-    const a = proj(b.z + b.t / 2, b.y - b.h / 2), c = proj(b.z - b.t / 2, b.y + b.h / 2);
+    const a = proj(b.z + b.span / 2, b.y - b.rise / 2), c = proj(b.z - b.span / 2, b.y + b.rise / 2);
     return { u0: Math.min(a[0], c[0]), u1: Math.max(a[0], c[0]), v0: Math.min(a[1], c[1]), v1: Math.max(a[1], c[1]) };
   }), [books]);
   useFrame((_, dt) => {
@@ -207,7 +248,7 @@ function Books({ hover, underRef }: { hover: React.MutableRefObject<THREE.Vector
       const m = g.children[i]; if (!m) return;
       // Out towards the room (+X), tipped a touch at the top as a finger hooks it.
       m.position.set(b.x + a * b.d * 0.6, b.y + a * 0.004, b.z);
-      m.rotation.set(0, 0, b.lean - a * 0.06);
+      m.rotation.set(b.tilt, 0, b.lean - a * 0.06);
     });
   });
   return (
@@ -449,6 +490,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
         <Room />
+        <WindowFrame />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />
         <PointerTarget hover={hover} bookUnder={bookUnder} gramHover={gramHover} curtainPoint={curtainPoint} label={tip} target={target} />

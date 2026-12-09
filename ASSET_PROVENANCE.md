@@ -177,3 +177,15 @@ Owner's approval in chat on 2026-12-09 ("Connected meshy") to use Meshy for anim
 | snowpeak-morning | public/art/window/snowpeak-morning.webp | 01a25bba-a314-76e4-8251-f5df00338539 | 12 |
 | snowpeak-sunset | public/art/window/snowpeak-sunset.webp | 01a25bbb-7f15-724c-a055-1520f2b82794 | 12 |
 | snowpeak-night | public/art/window/snowpeak-night.webp | 01a25bbc-58e0-7457-a504-ccf7d3383a28 | 12 |
+
+#### Finishing pass: clean edges, a new gramophone (2026-12-09)
+Owner's approval in chat on 2026-12-09 to rebuild any asset that needs it, and to fine-tune for clean edges (the white rims round the window frame and viewports).
+
+| Asset | Source | Task ids | Credits |
+|---|---|---|---|
+| public/models/room/gramophone.glb | Meshy text-to-image (GPT Image 2.5, precision-edit tier) for a clean reference of an Edwardian horn gramophone on plain grey, then Meshy image-to-3D (standard, 4K PBR, texture prompt for walnut, aged brass, felt and shellac). Compressed locally with `@gltf-transform/cli` 4.5.1 `optimize` (simplify 0.025, textures to 1024 px WebP, meshopt): 89.8 MB to 684 KB, about 16k triangles. Replaces the PR 10 gramophone. The raw GLB and the reference are in `meshy-jobs/gramophone/` (not committed). | reference 01a25c94-bc95-718c-b982-23878fa94fa2; model 01a25c95-772a-74c8-99e4-233e7ae18ca2 | 9 + 30 |
+| public/art/room/window-frame.webp | Cut from the room painting at full resolution (`public/art/room/room-shell.png`) by `scripts/make-window-frame.py`: the glass keyed out by colour, the edge pixels given the colour of the nearest solid wood. Drawn over the plate in place of its half-resolution window. | none (owner's art, derived) | 0 |
+| public/art/room/frames/{window,bookcase,gramophone,mantel,blotter}.webp | The menu frames, despilled in place by `scripts/defringe-frames.py`: the magenta key left in their edges and in the window's tracery is gone. | none (derived from the earlier frame art) | 0 |
+| public/art/window/{ship,gasgiant}.webp | Re-cut from the same Meshy sprites by `scripts/make-window-scenes.py`: the ship's patch of painted sea is feathered away, and the ringed planet's night side is solid (a circle fitted to its lit limb), so stars no longer show through it. | as above | 0 |
+
+Total for this pass: 39 credits.

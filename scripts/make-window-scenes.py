@@ -120,9 +120,35 @@ def cutout(name, ground):
         bg = np.minimum(bg, 1 - disc)
     a = 1 - cv2.GaussianBlur(bg, (0, 0), 1.2)
     if name == 'gasgiant':
-        # Its rings defeat a fitted disc and its night side is a dark grey, not the black ground: let it fade
-        # out with its brightness, so the dark limb melts into space as it would.
+        # Its rings defeat an enclosing circle and its night side is a dark grey, not the black ground. The
+        # rings fade out with their brightness; the body is a circle fitted to its lit limb (left and top),
+        # solid right across, so the night side hides the stars behind it as a planet does.
         a = cv2.GaussianBlur(np.clip((f.max(-1) - 24) / 50, 0, 1), (0, 0), 1.0)
+        # The lit limb: where each row first turns bright from the left. The rings cross some rows, so the
+        # circle is found by consensus (RANSAC) rather than a plain fit.
+        pts = []
+        for y in range(h):
+            xs_ = np.where(a[y] > 0.5)[0]
+            if len(xs_): pts.append((xs_[0], y))
+        pts = np.array(pts, np.float64); rng = np.random.default_rng(7); best = (0, None)
+        for _ in range(4000):
+            p3 = pts[rng.choice(len(pts), 3, replace=False)]
+            A = np.c_[2 * p3, np.ones(3)]
+            if abs(np.linalg.det(A)) < 1e-6: continue
+            cx_, cy_, k_ = np.linalg.solve(A, (p3 ** 2).sum(1)); r_ = np.sqrt(k_ + cx_ ** 2 + cy_ ** 2)
+            if not (0.15 * w < r_ < 0.6 * w): continue
+            n_in = int((np.abs(np.hypot(pts[:, 0] - cx_, pts[:, 1] - cy_) - r_) < 2.0).sum())
+            if n_in > best[0]: best = (n_in, (cx_, cy_, r_))
+        cx, cy, r = best[1]
+        disc = np.zeros_like(a); cv2.circle(disc, (int(round(cx * 4)), int(round(cy * 4))), int(round((r - 1.5) * 4)), 1.0, -1, cv2.LINE_AA, shift=2)
+        a = np.maximum(a, disc)
+    if name == 'ship':
+        # The patch of sea it was painted in: feather it out so the hull sits in the view's own water
+        # rather than on a pale cut-out of foam.
+        warm = np.clip(((f[..., 0] - f[..., 2]) - 6) / 18, 0, 1)
+        rows = np.clip((np.arange(h, dtype=np.float32)[:, None] / h - 0.80) / 0.12, 0, 1)
+        a = a * (1 - rows * (1 - warm) * 0.85)
+        a = a * (1 - np.clip((np.arange(h, dtype=np.float32)[:, None] / h - 0.90) / 0.06, 0, 1) * (1 - warm))
     if ground == 'black':
         # Glows (an atmosphere, an engine flame) fade out with their brightness rather than stop at an edge.
         a = np.maximum(a, np.clip(f.max(-1) / 255 * 2.2, 0, 1) * bg)

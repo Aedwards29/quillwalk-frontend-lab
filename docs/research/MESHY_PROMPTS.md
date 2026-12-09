@@ -78,3 +78,7 @@ Each prompt ends with the scene's own note (below) and: "Keep the composition ex
 - harbour: "At night the lighthouse lamp is lit, ship lanterns and the town's windows glow warm, reflections on the water."
 - valley: "The waterfall stays where it is, its mist catching the light."
 - snowpeak: "At night the chalet's windows glow warm and the snow glows pale blue under the moon."
+
+## Gramophone, remade (2026-12-09)
+- **Reference (text-to-image, GPT Image 2.5 precision-edit, 1:1):** "Product photograph of a single antique Edwardian horn gramophone, whole object centred, three-quarter view from the front right, slightly above. A square dark polished walnut cabinet with fine straight grain, carved corner pilasters and a moulded base, a brass winding crank on the right side, a black felt turntable with a shellac record on top. A large fluted tulip-shaped horn in warm aged brass with soft patina, eight gently curved petals, rising from a slender brass tone arm at the back and opening forwards and up. Crisp clean edges, every part sharp and complete, nothing cut off. Plain flat light-grey studio background, soft even light, no shadow, no text."
+- **Image-to-3D texture prompt:** "Dark polished walnut cabinet with fine straight grain and a soft satin sheen, crisp carved pilasters and mouldings; warm aged brass horn, tone arm and crank with a soft patina and gentle highlights, not mirror-bright; black felt turntable and a black shellac record with a gold label; dark turned wooden crank handle."

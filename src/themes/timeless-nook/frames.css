@@ -237,7 +237,7 @@
   top: calc(-284px * var(--fk)); left: calc(-115px * var(--fk)); right: calc(-115px * var(--fk)); height: calc(290px * var(--fk));
   border-radius: 50% 50% 0 0 / calc(250px * var(--fk)) calc(250px * var(--fk)) 0 0;
   background:
-    linear-gradient(118deg, rgb(255 255 255 / 0.12) 0 18%, transparent 18% 24%, rgb(255 255 255 / 0.05) 24% 28%, transparent 28%),
+    linear-gradient(118deg, rgb(255 255 255 / 0.05) 0 18%, transparent 18% 24%, rgb(255 255 255 / 0.025) 24% 28%, transparent 28%),
     linear-gradient(180deg, rgb(20 12 6 / 0.35), rgb(20 12 6 / 0.1) 60%, transparent),
     var(--qw-scene, url('/art/window/countryside-afternoon.webp')) 50% 32% / 100% auto no-repeat, #6d6a63;
   filter: var(--sky-filter, none);
@@ -274,7 +274,7 @@
 [data-theme='timeless-nook'] .qw-winview__weather { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
 [data-theme='timeless-nook'] .qw-winview[data-weather='rain'] .qw-winview__weather,
 [data-theme='timeless-nook'] .qw-winview[data-weather='storm'] .qw-winview__weather {
-  opacity: 1; background: repeating-linear-gradient(103deg, transparent 0 9px, rgb(220 230 245 / 0.28) 9px 10px, transparent 10px 23px);
+  opacity: 1; background: repeating-linear-gradient(103deg, transparent 0 9px, rgb(220 230 245 / 0.16) 9px 10px, transparent 10px 23px);
   background-size: 120px 120px; animation: qw-rain 0.55s linear infinite;
 }
 [data-theme='timeless-nook'] .qw-winview[data-weather='snow'] .qw-winview__weather {
@@ -291,9 +291,11 @@ html[data-motion='reduced'] [data-theme='timeless-nook'] .qw-winview__weather { 
 [data-theme='timeless-nook'] .qw-winview__glass {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(118deg, rgb(255 255 255 / 0.13) 0 14%, transparent 14% 19%, rgb(255 255 255 / 0.06) 19% 22%, transparent 22%),
-    repeating-linear-gradient(97deg, transparent 0 26px, rgb(255 255 255 / 0.03) 26px 28px, transparent 28px 47px);
+    linear-gradient(118deg, rgb(255 255 255 / 0.05) 0 14%, transparent 14% 19%, rgb(255 255 255 / 0.025) 19% 22%, transparent 22%),
+    repeating-linear-gradient(97deg, transparent 0 26px, rgb(255 255 255 / 0.02) 26px 28px, transparent 28px 47px);
 }
+/* Out in space there is no sun on old glass to catch: no sheen over the stars. */
+[data-theme='timeless-nook'] .qw-winview[data-space] .qw-winview__glass { opacity: 0; }
 [data-theme='timeless-nook'] .qw-winview__bars {
   position: absolute; inset: 0; pointer-events: none;
   background:

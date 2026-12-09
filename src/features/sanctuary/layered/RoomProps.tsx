@@ -177,7 +177,7 @@ function MantelThings() {
 
 // ── Gramophone ───────────────────────────────────────────────────────────────────────────────────
 // On the sideboard's top, at its left end where the painting had a wireless set, set back from the edge.
-export const GRAMOPHONE = { x: -0.06, z: -(SIDEBOARD.z + 0.08), h: 0.3, floor: TOP_Y };
+export const GRAMOPHONE = { x: -0.06, z: -(SIDEBOARD.z + 0.08), h: 0.3, floor: TOP_Y, turn: 0.12 };
 
 function Gramophone() {
   const obj = useStanding('/models/room/gramophone.glb', GRAMOPHONE.h);
@@ -185,18 +185,24 @@ function Gramophone() {
   useFrame((s) => {
     const g = ref.current; if (!g) return;
     const on = usePreferences.getState().soundEnabled;
-    g.rotation.y = -0.55 + (on ? Math.sin(s.clock.elapsedTime * 0.6) * 0.015 : 0);
+    g.rotation.y = GRAMOPHONE.turn + (on ? Math.sin(s.clock.elapsedTime * 0.6) * 0.015 : 0);
   });
   const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [0.3, 0.25];
   // Brass that reads as brass: the generated horn is a near-mirror, which under point lights gives
   // black patches and hot streaks; a little roughness spreads the room's reflections over it.
   useMemo(() => obj.traverse((o) => {
     const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-    if (m && 'roughness' in m && !m.userData.tuned) { m.roughness = Math.max(m.roughness, 0.52); m.metalness = Math.min(m.metalness, 0.7); if ('color' in m) (m as THREE.MeshStandardMaterial).color.multiplyScalar(0.78); m.userData.tuned = true; }
+    if (m && 'roughness' in m && !m.userData.tuned) {
+      m.metalness = Math.min(m.metalness, 0.75); m.color.multiplyScalar(0.88); m.userData.tuned = true;
+      // The texture's own roughness is near zero on the cabinet's varnish, which mirrors the window as
+      // white streaks: hold every surface to at least a satin finish.
+      m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = max(roughnessFactor, 0.42);`); };
+    }
   }), [obj]);
   return (
     <group position={[GRAMOPHONE.x, GRAMOPHONE.floor, GRAMOPHONE.z]}>
-      <group rotation={[0, -0.55, 0]}><ContactShadow w={fw} d={fd} opacity={0.7} /></group>
+      <group rotation={[0, GRAMOPHONE.turn, 0]}><ContactShadow w={fw} d={fd} opacity={0.7} /></group>
       <group ref={ref} userData={{ place: 'gramophone' }}><primitive object={obj} /></group>
     </group>
   );
