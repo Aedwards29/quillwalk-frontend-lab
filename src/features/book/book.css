@@ -1,101 +1,109 @@
-/* ---------- Covers ---------- */
+/* ---------- Covers: the Quillwalk Library jacket ---------- */
 .qw-cover {
-  --w: 9rem; position: relative; width: var(--w); aspect-ratio: 2 / 3; border-radius: 3px 6px 6px 3px; flex: none;
-  background:
-    linear-gradient(90deg, rgb(0 0 0 / 0.45) 0 4%, rgb(255 255 255 / 0.08) 5%, transparent 9%),
-    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / 0.08), transparent 60%),
-    var(--cloth);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 10px 24px rgb(0 0 0 / 0.5);
-  color: var(--ink); font-family: var(--font-display); container-type: inline-size;
+  --w: 9rem; --band: #8C1D2B; position: relative; width: var(--w); aspect-ratio: 2 / 3; flex: none;
+  display: grid; grid-template-rows: 32% 1fr 30%;
+  background: #F6F5F0; color: #151312; border-radius: 1px 2px 2px 1px; overflow: hidden;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 14px 26px -8px rgb(0 0 0 / 0.55);
+  container-type: inline-size; font-family: var(--font-sans); text-align: left;
 }
-.qw-cover--sm { --w: 6.5rem; }
-.qw-cover--lg { --w: min(68vw, 17rem); }
-.qw-cover__frame {
-  position: absolute; inset: 7% 8% 7% 13%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6cqi;
-  border: 1px solid color-mix(in srgb, var(--foil) 70%, transparent); outline: 1px solid color-mix(in srgb, var(--foil) 35%, transparent); outline-offset: 2.5cqi;
-  padding: 6cqi; text-align: center;
+.qw-cover--xs { --w: 4.5rem; }
+.qw-cover--sm { --w: 6.75rem; }
+.qw-cover--lg { --w: min(64vw, 17rem); }
+/* A hairline of the spine fold, as on a real paperback. */
+.qw-cover::after { content: ''; position: absolute; inset: 0 auto 0 3.2%; width: 1px; background: rgb(0 0 0 / 0.16); }
+.qw-cover__top, .qw-cover__foot { background: var(--band); color: #fff; position: relative; }
+.qw-cover__top { display: grid; grid-template-columns: 1fr auto; align-content: space-between; padding: 6cqi 7cqi 5cqi 9cqi; }
+.qw-cover__no { font-size: max(10px, 7.5cqi); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums lining-nums; }
+.qw-cover__colophon { width: 14cqi; height: 14cqi; justify-self: end; }
+.qw-cover__genre { grid-column: 1 / -1; font-size: max(9.5px, 6.4cqi); font-weight: 600; letter-spacing: 0.02em; }
+.qw-cover__band {
+  display: flex; flex-direction: column; justify-content: center; gap: 4cqi; padding: 4cqi 8cqi 4cqi 10cqi;
+  border-block: 1.6cqi solid #F6F5F0; box-shadow: inset 0 0.6cqi 0 var(--band), inset 0 -0.6cqi 0 var(--band);
 }
-.qw-cover__title { font-size: 11cqi; line-height: 1.1; color: var(--foil); text-wrap: balance; letter-spacing: 0.02em; }
-.qw-cover__author { font-size: 6.5cqi; font-style: italic; opacity: 0.85; }
-.qw-cover__rule { width: 40%; height: 1px; background: var(--foil); opacity: 0.6; }
-.qw-cover__ornament { width: 18cqi; aspect-ratio: 1; border: 1px solid var(--foil); opacity: 0.7; }
-.qw-cover--arches .qw-cover__ornament { border-radius: 999px 999px 0 0; }
-.qw-cover--knotwork .qw-cover__ornament { transform: rotate(45deg); width: 13cqi; }
-.qw-cover--geometric .qw-cover__ornament { border-radius: 50%; box-shadow: inset 0 0 0 3cqi var(--cloth), inset 0 0 0 4cqi var(--foil); }
-.qw-cover--floral .qw-cover__ornament { border-radius: 50% 0; }
-.qw-cover--cartouche .qw-cover__ornament { border-radius: 40%; width: 26cqi; aspect-ratio: 2 / 1; }
-.qw-cover--stamp .qw-cover__ornament { border-style: double; border-width: 3px; }
+.qw-cover__title { font-family: var(--font-display); font-size: 11.5cqi; line-height: 1.04; text-wrap: balance; letter-spacing: -0.01em; }
+.qw-cover .qw-cover__author { font-size: max(9.5px, 6.4cqi); font-weight: 600; color: #3A3632; }
+.qw-cover .qw-cover__title { color: #151312; }
+.qw-cover__foot { display: flex; align-items: center; justify-content: space-between; padding: 0 7cqi 0 9cqi; }
+.qw-cover__emblem { width: 26cqi; height: 26cqi; }
+.qw-cover__imprint { font-family: var(--font-display); font-size: 7cqi; align-self: end; margin-bottom: 6cqi; opacity: 0.95; }
+/* Small jackets keep only what reads at that size. */
+.qw-cover--xs .qw-cover__genre, .qw-cover--xs .qw-cover__author, .qw-cover--xs .qw-cover__imprint,
+.qw-cover--sm .qw-cover__imprint, .qw-cover--sm .qw-cover__genre { display: none; }
+.qw-cover--xs .qw-cover__title { font-size: 13cqi; }
+.qw-cover--long .qw-cover__title { font-size: 9.6cqi; }
+.qw-cover--xs.qw-cover--long .qw-cover__title { font-size: 11cqi; }
 
 /* ---------- Bookshelf panel ---------- */
-.qw-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1rem 0.75rem; }
-.qw-shelf__book { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; border-radius: 6px; padding: 0.25rem; }
+.qw-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr)); gap: 1.1rem 0.85rem; list-style: none; padding: 0; margin: 0; }
+.qw-shelf__book { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; text-align: left; padding: 0.2rem; text-decoration: none; color: inherit; }
+.qw-shelf__meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.qw-shelf__title { font-family: var(--font-display); font-size: 0.95rem; line-height: 1.15; color: var(--color-parchment); }
+.qw-shelf__author { font-size: 0.8125rem; color: var(--color-parchment-dim); }
 .qw-shelf__book:hover .qw-cover, .qw-shelf__book:focus-visible .qw-cover { transform: translateY(-4px); }
 .qw-shelf__book .qw-cover { transition: transform 0.2s var(--ease-settle); }
 
 /* ---------- Book page ---------- */
-.qw-book { position: relative; z-index: 10; min-height: 100dvh; display: grid; place-items: center; padding: 4.5rem 1rem 2rem; perspective: 1800px; }
+.qw-bookbar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.75rem; background: var(--color-night); }
+.qw-bookbar__meta { margin: 0; padding-right: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--color-parchment); font-variant-numeric: tabular-nums lining-nums; }
+/* The book page is the volume's own colour, flat, edge to edge: the jacket opened out. */
+.qw-book { position: relative; z-index: 10; min-height: 100dvh; display: grid; place-items: center; padding: 5rem 1rem 2.5rem; perspective: 1800px; background: var(--band, #8C1D2B); color: #fff; }
+.qw-book__blurb { margin: 0; font-size: 1.15rem; line-height: 1.5; color: #fff; text-wrap: pretty; }
+.qw-book__note { margin: 0.5rem 0 0; font-size: 0.9rem; color: #fff; }
 .qw-book__opening { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
 .qw-book__cover-wrap { position: relative; transform-style: preserve-3d; transform-origin: left center; transition: transform 1.25s cubic-bezier(0.55, 0, 0.2, 1), opacity 0.5s 0.8s; }
 .qw-book__cover-wrap--open { transform: rotateY(-165deg); opacity: 0; }
 
-/* The book on the stage: resting, stirring as you come near, then opening with light from its pages.
-   Our own take on the "sleeping book" idea (visual reference only, no code). */
-.qw-book__stage { position: relative; perspective: 1400px; cursor: pointer; transition: transform 0.8s var(--ease-settle), filter 0.8s; filter: brightness(0.82) saturate(0.9); animation: qw-book-breathe 4.5s ease-in-out infinite; }
-.qw-book__stage--awake { transform: translateY(-6px) scale(1.03); filter: brightness(1) saturate(1); }
-.qw-book__stage--awake .qw-cover { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35), 0 18px 40px rgb(0 0 0 / 0.55), 0 0 32px rgb(232 195 106 / 0.35); }
-.qw-book__inner { position: absolute; inset: 1.5% 2% 1.5% 4%; border-radius: 2px 6px 6px 2px; background: radial-gradient(ellipse at 40% 45%, #fff6dc, #efdfb8 70%, #d9c391); box-shadow: inset 6px 0 12px rgb(90 60 25 / 0.35); }
-.qw-book__spill { position: absolute; left: 50%; top: 50%; width: 240%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(0.4); border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: radial-gradient(circle, rgb(255 236 190 / 0.95), rgb(255 200 120 / 0.4) 30%, transparent 62%); transition: opacity 0.6s, transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.qw-book__stage--awake .qw-book__spill { opacity: 0.18; transform: translate(-50%, -50%) scale(0.55); }
-.qw-book__stage--opening .qw-book__spill { opacity: 0.95; transform: translate(-50%, -50%) scale(1); transition-delay: 0.25s; }
-.qw-book__motes { position: absolute; inset: -10% 0 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
-.qw-book__stage--awake .qw-book__motes, .qw-book__stage--opening .qw-book__motes { opacity: 1; }
-.qw-book__motes span { position: absolute; bottom: 20%; width: 4px; height: 4px; border-radius: 50%; background: #ffe2a3; box-shadow: 0 0 8px 2px rgb(255 210 130 / 0.7); animation: qw-mote linear infinite; opacity: 0; }
-@keyframes qw-mote { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(14px, -220px); opacity: 0; } }
-@keyframes qw-book-breathe { 50% { transform: translateY(-2px); } }
-.qw-book__stage--awake, .qw-book__stage--opening { animation: none; }
-
+/* The book on the stage: it lifts as you come near, then the cover swings open on a printed endpaper. */
+.qw-book__stage { position: relative; perspective: 1400px; cursor: pointer; transition: transform 0.6s var(--ease-settle); }
+.qw-book__stage--awake { transform: translateY(-8px); }
+.qw-book__stage--awake .qw-cover { box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 26px 40px -10px rgb(0 0 0 / 0.5); }
+/* The cover's own bands match the field, so it carries a hairline of white to stand off it. */
+.qw-book .qw-cover { outline: 2px solid #F6F5F0; }
+.qw-book__inner { position: absolute; inset: 1.5% 2% 1.5% 4%; border-radius: 1px 2px 2px 1px; background: #F6F5F0; box-shadow: inset 6px 0 12px rgb(40 30 20 / 0.2); }
 .qw-page {
   position: relative; width: min(100%, 44rem); min-height: min(78dvh, 40rem);
-  background:
-    linear-gradient(90deg, rgb(120 90 50 / 0.18), transparent 6% 94%, rgb(120 90 50 / 0.12)),
-    radial-gradient(ellipse at 50% 0%, #fbf3e2, #efe2c4 70%, #e2d0aa);
-  color: #2b2118; border-radius: 4px 10px 10px 4px; box-shadow: 0 30px 80px rgb(0 0 0 / 0.6), inset 0 0 40px rgb(120 90 50 / 0.18);
+  background: #F6F5F0;
+  color: #1F1C1A; box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
   padding: clamp(1.5rem, 5vw, 3.25rem); font-family: var(--font-reading); display: flex; flex-direction: column; color-scheme: light;
   transform-origin: left center;
 }
-.qw-page h2 { font-family: var(--font-display); color: #4a2a1a; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+.qw-page h2 { font-family: var(--font-display); font-weight: 400; color: #151312; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
 .qw-page p { line-height: 1.7; font-size: 1.075rem; }
 .qw-page__folio { margin-top: auto; padding-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.qw-page__count { font-size: 0.85rem; color: #6b5640; }
+.qw-page__count { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: #5E5A53; }
 .qw-page--enter-next { animation: qw-turn-in-next 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
 .qw-page--enter-prev { animation: qw-turn-in-prev 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
 @keyframes qw-turn-in-next { from { transform: rotateY(28deg) translateX(3%); opacity: 0.2; } }
 @keyframes qw-turn-in-prev { from { transform: rotateY(-28deg) translateX(-3%); opacity: 0.2; } }
 
 /* Ink buttons on paper */
-.qw-ink-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0.55rem 1.1rem; border-radius: 6px; font-family: var(--font-display); font-size: 1rem; border: 1px solid #6b4a2a; color: #3a2416; background: transparent; }
-.qw-ink-btn:hover { background: rgb(107 74 42 / 0.1); }
-.qw-ink-btn--primary { background: #5a2e22; color: #f7ecd6; border-color: #5a2e22; }
-.qw-ink-btn--primary:hover { background: #6d3829; }
-.qw-ink-btn:focus-visible, .qw-choice:has(input:focus-visible) { outline: 3px solid #1f6f6f; outline-offset: 2px; }
+.qw-ink-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 46px; padding: 0.55rem 1.15rem; border-radius: 2px; font-family: var(--font-sans); font-weight: 650; font-size: 1rem; border: 1.5px solid #151312; color: #151312; background: transparent; cursor: pointer; }
+.qw-ink-btn:hover { background: rgb(21 19 18 / 0.06); }
+.qw-ink-btn:disabled { opacity: 0.4; cursor: default; }
+.qw-ink-btn--primary { background: #151312; color: #F6F5F0; border-color: #151312; }
+.qw-ink-btn--primary:not(:disabled):hover { background: var(--band, #8C1D2B); border-color: var(--band, #8C1D2B); }
+.qw-ink-btn:focus-visible, .qw-choice:has(input:focus-visible) { outline: none; box-shadow: 0 0 0 2px #F6F5F0, 0 0 0 4px #151312; }
 
 /* Option cards */
 .qw-fieldset { border: 0; padding: 0; margin: 1.1rem 0 0; }
-.qw-fieldset legend { font-family: var(--font-display); font-size: 1.1rem; color: #4a2a1a; margin-bottom: 0.5rem; }
+.qw-fieldset legend { font-family: var(--font-display); font-size: 1.15rem; color: #151312; margin-bottom: 0.5rem; }
 .qw-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; }
-.qw-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1px solid rgb(107 74 42 / 0.35); border-radius: 8px; cursor: pointer; background: rgb(255 250 240 / 0.45); }
-.qw-choice:has(input:checked) { border-color: #5a2e22; background: rgb(90 46 34 / 0.08); box-shadow: inset 0 0 0 1px #5a2e22; }
-.qw-choice input { margin-top: 0.3rem; accent-color: #5a2e22; }
-.qw-choice small { display: block; color: #5c4a38; font-size: 0.9rem; line-height: 1.4; }
-.qw-input { width: 100%; min-height: 44px; padding: 0.5rem 0.75rem; border-radius: 6px; border: 1px solid #6b4a2a; background: #fffaf0; color: #2b2118; font-size: 1.05rem; }
+.qw-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1.5px solid rgb(21 19 18 / 0.22); border-radius: 2px; cursor: pointer; background: #fff; }
+.qw-choice:has(input:checked) { border-color: #151312; background: color-mix(in srgb, var(--band, #8C1D2B) 7%, #fff); box-shadow: inset 0 0 0 1px #151312; }
+.qw-choice input { margin-top: 0.3rem; accent-color: #151312; }
+.qw-choice small { display: block; color: #5E5A53; font-size: 0.9rem; line-height: 1.4; }
+.qw-input { width: 100%; min-height: 46px; padding: 0.5rem 0.75rem; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.5); background: #fff; color: #1F1C1A; font-size: 1.05rem; }
 .qw-portraits { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.qw-portrait { width: 3.25rem; height: 3.25rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; color: #f7ecd6; }
+.qw-portrait { width: 3.25rem; height: 3.25rem; border-radius: 2px; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; color: #fff; }
 
 [data-motion="reduced"] .qw-page--enter-next, [data-motion="reduced"] .qw-page--enter-prev { animation: none; }
 [data-motion="reduced"] .qw-book__cover-wrap { transition: none; }
-[data-motion="reduced"] .qw-book__stage { animation: none; filter: none; }
+[data-motion="reduced"] .qw-book__stage { transition: none; }
 /* The inside of the board, seen as the cover swings open (instead of the cover printed backwards). */
 .qw-book__cover-wrap .qw-cover { backface-visibility: hidden; }
-.qw-book__cover-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 6px 3px 3px 6px; transform: rotateY(180deg); backface-visibility: hidden;
-  background: radial-gradient(ellipse at 30% 30%, rgb(201 162 74 / 0.25), transparent 55%), radial-gradient(ellipse at 70% 75%, rgb(120 40 30 / 0.35), transparent 50%), #2d3b33; }
+.qw-book__cover-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 2px 1px 1px 2px; transform: rotateY(180deg); backface-visibility: hidden;
+  background: var(--band, #8C1D2B); }
+
+/* Title page furniture */
+.qw-page__byline { margin: 0.4rem 0 0; font-family: var(--font-sans); font-weight: 600; font-size: 1rem; color: #3A3632; }
+.qw-page__colophon { margin-top: 1.25rem; font-family: var(--font-sans); font-size: 0.85rem !important; line-height: 1.5 !important; color: #5E5A53; }

@@ -1,82 +1,126 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Wordmark } from '../../design-system/Wordmark';
 import { Dialog } from '../../design-system/Dialog';
-import { RoomBackdrop } from '../../design-system/RoomBackdrop';
 import { useSession } from '../../state/session';
 import { usePreferences } from '../../state/preferences';
+import { adapters } from '../../adapters';
+import type { WorkSummary } from '../../adapters/contracts';
+import { BookCover } from '../book/BookCover';
+import { GENRE_COLOUR, SERIES_ORDER, SPINE_TITLE, seriesNumber } from '../book/series';
+import { QuillMark, Wordmark } from '../../design-system/Wordmark';
+import './welcome.css';
 
 type DemoMode = null | 'sign-in' | 'create';
 
+/**
+ * The opening page is one jacket of the Quillwalk Library: series ink above, a white title band with the
+ * promise and the way in, and the front list (the real eight volumes) standing along the foot.
+ */
 export function WelcomePage() {
   const navigate = useNavigate();
   const { reader, status, error, enterAsGuest, enterDemoAccount, signOut } = useSession();
   const hasEntered = usePreferences((s) => s.hasEntered);
   const [demo, setDemo] = useState<DemoMode>(null);
+  const [works, setWorks] = useState<WorkSummary[]>([]);
   const busy = status === 'loading';
-  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { document.title = 'Quillwalk · Welcome'; }, []);
+  useEffect(() => { document.title = 'Quillwalk · Living novels'; }, []);
+  useEffect(() => {
+    const rank = (id: string) => (SERIES_ORDER as readonly string[]).indexOf(id);
+    void adapters.catalogue.works().then((w) => setWorks([...w].sort((a, b) => rank(a.id) - rank(b.id))));
+  }, []);
 
   const goIn = () => navigate(hasEntered ? '/nook' : '/enter');
-
   const onGuest = async () => {
     await enterAsGuest();
-    if (useSession.getState().reader) navigate('/enter');
+    if (useSession.getState().reader) goIn();
   };
-
+  // Choosing a volume from the front list: step in (as a guest if need be) and open that book.
+  const openVolume = async (id: string) => {
+    if (!useSession.getState().reader) await enterAsGuest();
+    if (useSession.getState().reader) navigate(`/book/${id}`);
+  };
   const onDemoSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const name = String(new FormData(e.currentTarget).get('displayName') ?? '');
     await enterDemoAccount(name);
-    if (useSession.getState().reader) { setDemo(null); navigate('/enter'); }
+    if (useSession.getState().reader) { setDemo(null); goIn(); }
   };
 
   return (
     <>
-      <RoomBackdrop />
-      <main id="main" className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
-        {/* A soft pool of shadow behind the words, so they don't sit on the door's carving and seam. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_58%_at_50%_52%,rgb(15_10_20/0.78),rgb(15_10_20/0.5)_45%,transparent_78%)] max-sm:bg-[radial-gradient(ellipse_95%_60%_at_50%_52%,rgb(15_10_20/0.75),rgb(15_10_20/0.45)_55%,transparent_85%)]" />
-        <Wordmark className="h-auto w-[min(78vw,22rem)] drop-shadow-[0_6px_24px_rgb(0_0_0/0.6)]" />
-        <h1 ref={headingRef} className="mt-6 max-w-2xl text-balance text-3xl leading-tight text-parchment sm:text-4xl md:text-5xl">
-          Audiobooks you hear. Comics you see. <span className="text-ember">Living novels you live.</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-parchment/90">
-          Step into the worlds of great books, become someone of your own making, and choose where the story goes.
-        </p>
+      <main id="main" className="qw-jacket">
+        <header className="qw-jacket__head">
+          <Wordmark className="qw-jacket__mark" />
+          <a className="qw-jacket__how" href="#how">How it works</a>
+        </header>
 
-        {reader ? (
-          <section aria-label="Welcome back" className="qw-lantern mt-10 w-full max-w-md p-6">
-            <p className="font-display text-xl">Welcome back, {reader.displayName}.</p>
-            <p className="mt-1 text-sm text-parchment-dim">Your reading nook is just as you left it.</p>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <button type="button" className="qw-btn qw-btn--ember" onClick={goIn}>Enter the Nook</button>
-              <button type="button" className="qw-btn qw-btn--quiet" onClick={() => void signOut()}>Not you? Start fresh</button>
-            </div>
-          </section>
-        ) : (
-          <div className="mt-10 flex w-full max-w-md flex-col gap-3">
-            <button type="button" className="qw-btn qw-btn--ember w-full" onClick={() => void onGuest()} disabled={busy} aria-busy={busy}>
-              {busy ? 'Opening the door…' : 'Enter as a guest'}
-            </button>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <button type="button" className="qw-btn qw-btn--brass flex-1" onClick={() => setDemo('sign-in')}>Sign in</button>
-              <button type="button" className="qw-btn qw-btn--brass flex-1" onClick={() => setDemo('create')}>Create account</button>
+        <section className="qw-jacket__band qw-on-paper" aria-labelledby="welcome-title">
+          <div className="qw-jacket__band-inner">
+            <h1 id="welcome-title" className="qw-jacket__title">
+              Audiobooks you hear. Comics you see. <em>Living novels you live.</em>
+            </h1>
+            <div className="qw-jacket__side">
+              <p className="qw-jacket__lede">Step into great books as someone of your own making, and choose where the story goes.</p>
+              {reader ? (
+                <div className="qw-jacket__actions" role="group" aria-label="Welcome back">
+                  <p className="qw-jacket__back">Welcome back, {reader.displayName}. Your nook is as you left it.</p>
+                  <button type="button" className="qw-btn qw-btn--ember qw-jacket__primary" onClick={goIn}>Enter the Nook</button>
+                  <button type="button" className="qw-btn qw-btn--quiet" onClick={() => void signOut()}>Not you? Start fresh</button>
+                </div>
+              ) : (
+                <div className="qw-jacket__actions">
+                  <button type="button" className="qw-btn qw-btn--ember qw-jacket__primary" onClick={() => void onGuest()} disabled={busy} aria-busy={busy}>
+                    {busy ? 'Opening the door…' : 'Enter as a guest'}
+                  </button>
+                  <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('sign-in')}>Sign in</button>
+                  <button type="button" className="qw-btn qw-btn--brass" onClick={() => setDemo('create')}>Create account</button>
+                </div>
+              )}
+              {status === 'error' && (
+                <p role="alert" className="qw-jacket__error">
+                  The door stuck: {error}. <button type="button" className="underline" onClick={() => void onGuest()}>Try again</button>
+                </p>
+              )}
             </div>
           </div>
-        )}
+        </section>
 
-        {status === 'error' && (
-          <p role="alert" className="mt-4 text-sm text-ember-bright">
-            The door stuck: {error}. <button type="button" className="underline" onClick={() => void onGuest()}>Try again</button>
-          </p>
-        )}
-
-        <p className="mt-10 max-w-md text-xs leading-relaxed text-parchment-dim">
-          Frontend Lab prototype. Accounts and stories are simulated, and nothing you type is sent anywhere.
-        </p>
+        <section className="qw-frontlist" aria-labelledby="frontlist-title">
+          <h2 id="frontlist-title" className="sr-only">The library: eight volumes to step into</h2>
+          <ol className="qw-frontlist__row">
+            {works.map((w) => (
+              <li key={w.id}>
+                <button type="button" className="qw-frontlist__vol" onClick={() => void openVolume(w.id)} disabled={busy}>
+                  <BookCover work={w} size="md" />
+                  {/* On phones the eight stand spine-out, so the whole series is on the shelf at once. */}
+                  <span className="qw-spine" aria-hidden="true" style={{ ['--band' as string]: GENRE_COLOUR[w.genre] }}>
+                    <QuillMark className="qw-spine__mark" />
+                    <span className="qw-spine__title">{SPINE_TITLE[w.id] ?? w.title}</span>
+                    <span className="qw-spine__no">{seriesNumber(w.id)}</span>
+                  </span>
+                  <span className="sr-only">Open {w.title} by {w.author}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
       </main>
+
+      <section id="how" className="qw-how" aria-labelledby="how-title">
+        <div className="qw-how__inner">
+          <h2 id="how-title" className="qw-how__title">How a living novel works</h2>
+          <ol className="qw-how__steps">
+            <li><span className="qw-how__n" aria-hidden="true">1</span><h3>Choose a book</h3><p>Take a volume from the shelf in your reading nook: a gothic tale, a voyage, a mystery.</p></li>
+            <li><span className="qw-how__n" aria-hidden="true">2</span><h3>Become someone</h3><p>Name a character of your own. The famous characters stay themselves; you walk in beside them.</p></li>
+            <li><span className="qw-how__n" aria-hidden="true">3</span><h3>Choose where it goes</h3><p>At each turn, pick what you do or write it yourself, and the next page is written for you.</p></li>
+          </ol>
+          <p className="qw-how__note">Frontend Lab prototype. Accounts and stories are simulated, and nothing you type is sent anywhere.</p>
+          <button type="button" className="qw-btn qw-btn--ember" onClick={() => (reader ? goIn() : void onGuest())} disabled={busy}>
+            {reader ? 'Go to my nook' : 'Try it now as a guest'}
+          </button>
+        </div>
+      </section>
 
       <Dialog open={demo !== null} title={demo === 'create' ? 'Create an account' : 'Sign in'} onClose={() => setDemo(null)}>
         <p className="text-parchment-dim">
@@ -88,7 +132,7 @@ export function WelcomePage() {
             <span>What should the story call you? <span className="text-parchment-dim">(optional)</span></span>
             <input
               name="displayName" maxLength={40} autoComplete="off" spellCheck={false}
-              className="min-h-11 rounded-md border border-ember-dim/60 bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/60"
+              className="min-h-11 rounded-[2px] border border-[#4A4540] bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/70"
               placeholder="e.g. Mina"
             />
           </label>

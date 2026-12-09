@@ -9,9 +9,15 @@ Proprietary. © Quillwalk. All rights reserved unless stated otherwise.
 | react, react-dom | MIT |
 | react-router | MIT |
 | zustand | MIT |
-| @fontsource-variable/playfair-display | OFL-1.1 (font), MIT (package) |
-| @fontsource-variable/inter | OFL-1.1 (font), MIT (package) |
 | @fontsource-variable/literata | OFL-1.1 (font), MIT (package) |
+
+## Self-hosted fonts
+| File | Font | Licence |
+|---|---|---|
+| src/design-system/fonts/young-serif-400-latin(-ext).woff2 | Young Serif, by Bastien Sozeau | SIL Open Font License 1.1 |
+| src/design-system/fonts/schibsted-grotesk-latin(-ext).woff2 | Schibsted Grotesk (variable 400–900), by Bakken & Bæck for Schibsted | SIL Open Font License 1.1 |
+
+The Quillwalk wordmark is Young Serif outlined to vector paths; the OFL allows this in a logo.
 
 ## Adapted source files
 | Our file | Upstream | Licence | What we changed |

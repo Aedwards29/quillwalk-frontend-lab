@@ -1,15 +1,15 @@
-.qw-room { position: fixed; inset: 0; overflow: hidden; background: #2a1a12; z-index: 0; }
+.qw-room { position: fixed; inset: 0; overflow: hidden; background: var(--color-night); z-index: 0; }
 .qw-room__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.qw-room--nook .qw-room__art { object-position: 50% 60%; }
+.qw-room--nook .qw-room__art { object-position: 50% 55%; }
 
 /* Scrim keeps text legible over busy artwork without crushing the warm mid-tones */
 .qw-room__vignette {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(15 10 20 / 0.55), rgb(15 10 20 / 0.25) 70%, transparent 100%),
-    linear-gradient(180deg, rgb(15 10 20 / 0.35), transparent 30% 70%, rgb(15 10 20 / 0.5));
+    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(21 19 18 / 0.55), rgb(21 19 18 / 0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgb(21 19 18 / 0.35), transparent 30% 70%, rgb(21 19 18 / 0.5));
 }
-.qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(15 10 20 / 0.45), transparent 25% 75%, rgb(15 10 20 / 0.55)); }
+.qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(21 19 18 / 0.45), transparent 25% 75%, rgb(21 19 18 / 0.55)); }
 .qw-room--dim .qw-room__art { filter: brightness(0.85); }
 /* Book focus: the room recedes so the book and its pages hold all attention */
 .qw-room--focus .qw-room__art { filter: blur(6px) brightness(0.45) saturate(0.8); transform: scale(1.04); }

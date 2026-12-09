@@ -17,10 +17,6 @@ async function axe(page: Page) {
 test('choose a book from the shelf, set up a character and preferences, and begin', async ({ page }) => {
   test.slow(); // long journey; CI renders WebGL in software and needs more than 30 s
   await intoNook(page);
-  // The illustrated room: book links go straight to the book (the 3D pull-out is covered in shelf.spec).
-  await page.getByRole('button', { name: 'Comfort' }).click();
-  await page.getByRole('button', { name: 'Earlier painting' }).click();
-  await page.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: /Bookshelf/i }).click();
   await page.getByRole('button', { name: 'Science Fiction' }).click();
   await expect(page.getByRole('link', { name: /The Time Machine/ })).toBeVisible();
@@ -68,7 +64,7 @@ test('choose a book from the shelf, set up a character and preferences, and begi
 test('express setup jumps to the prologue with suggested choices', async ({ page }) => {
   await intoNook(page);
   await page.goto('/book/frankenstein');
-  await page.getByRole('button', { name: /Express setup/ }).click();
+  await page.getByRole('button', { name: /ready-made character/ }).click();
   await expect(page.getByRole('heading', { name: 'Prologue' })).toBeVisible();
   await page.getByRole('button', { name: /Previous page/ }).click();
   await expect(page.getByRole('heading', { name: 'How you read' })).toBeFocused();

@@ -1,42 +1,67 @@
 /*
- * Quillwalk design tokens.
- * Brand values verified against Aedwards29/quillwalk Asset-Manager/BRAND.md @ 5cbe472.
- * Do not change brand colours without owner approval.
+ * Quillwalk design tokens: the Quillwalk Library series (2026-12 redesign, owner-approved change of colours,
+ * type and logo). Flat offset-printed colour, one colour per kind of story, a three-band jacket grammar.
+ * The token names are the old ones (night, parchment, ember...) so existing utilities keep working; their
+ * values are the series': night = series ink, parchment = jacket white, ember = the live-state marigold.
  */
 @import "tailwindcss";
-@import "@fontsource-variable/playfair-display";
-@import "@fontsource-variable/inter";
 @import "@fontsource-variable/literata";
 
+@font-face { font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/young-serif-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Young Serif"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("./fonts/young-serif-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("./fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Schibsted Grotesk"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("./fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
 @theme {
-  /* Brand */
-  --color-night: #0F0A14;
-  --color-ink: #1B1426;
-  --color-parchment: #F4E8D0;
-  --color-ember: #D4A84B;
-  --color-teal: #3D8B8B;
+  /* Series ink and jacket white */
+  --color-night: #151312;
+  --color-ink: #1F1C1A;
+  --color-ink-panel: #1A1816;
+  --color-parchment: #F6F5F0;
+  --color-parchment-dim: #BDB8AE;
+  --color-rule: #3A3632;
 
-  /* Supporting (from existing app, retained) */
-  --color-ink-panel: #16101F;
-  --color-parchment-dim: #C9B896;
-  --color-ember-bright: #E8C36A;
-  --color-ember-dim: #A8843A;
-  --color-teal-bright: #4FA8A8;
-  --color-burgundy: #722F37;
+  /* The live state: selected, pressed, the needle down. Used for nothing else. */
+  --color-ember: #E9A21A;
+  --color-ember-bright: #F6B93B;
+  --color-ember-dim: #6E6A63;
 
-  --font-display: "Playfair Display Variable", Georgia, serif;
-  --font-sans: "Inter Variable", system-ui, -apple-system, sans-serif;
+  /* One colour per kind of story (flat, as printed) */
+  --color-gothic: #8C1D2B;
+  --color-science-fiction: #0E6E6B;
+  --color-fantasy: #3E6B26;
+  --color-mystery: #1E3A6E;
+  --color-romance: #B83E62;
+  --color-adventure: #B0431A;
+
+  --color-teal: #0E6E6B;
+  --color-teal-bright: #1C8A86;
+  --color-burgundy: #8C1D2B;
+
+  --font-display: "Young Serif", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-reading: "Literata Variable", Georgia, serif;
 
-  --radius-paper: 4px;
-  --radius-panel: 10px;
+  --radius-paper: 2px;
+  --radius-panel: 3px;
 
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
   color-scheme: dark;
-  --focus-ring: 0 0 0 3px var(--color-night), 0 0 0 5px var(--color-ember);
+  --focus-ring: 0 0 0 2px var(--color-night), 0 0 0 4px var(--color-ember);
+  accent-color: var(--color-ember);
+  caret-color: var(--color-ember);
+  scrollbar-color: #4A4540 transparent;
 }
 
 html { background: var(--color-night); }
@@ -46,12 +71,21 @@ body {
   background: var(--color-night);
   color: var(--color-parchment);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01";
   -webkit-font-smoothing: antialiased;
 }
+::selection { background: var(--color-ember); color: var(--color-night); }
+a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #4A4540; border-radius: 0; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
 
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.005em; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.005em; }
+.tabular, [data-tabular] { font-variant-numeric: tabular-nums lining-nums; }
 
-:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 2px; }
+/* Headings that receive focus by script (page changes) don't wear the ring: it would read as a fault. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { box-shadow: none; outline: none; }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
@@ -61,47 +95,81 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing:
 .skip-link {
   position: absolute; left: 1rem; top: -4rem; z-index: 100;
   background: var(--color-ember); color: var(--color-night);
-  padding: 0.6rem 1rem; border-radius: 6px; font-weight: 600;
+  padding: 0.6rem 1rem; border-radius: 2px; font-weight: 600;
 }
 .skip-link:focus { top: 1rem; }
 
-/* Buttons */
+/* Buttons: flat printed slabs, square-cut, set in the series grotesk. */
 .qw-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding: 0.7rem 1.4rem; border-radius: 8px;
-  font-family: var(--font-display); font-size: 1.05rem; font-weight: 600;
-  cursor: pointer; transition: background-color 180ms var(--ease-settle), color 180ms, border-color 180ms, transform 180ms var(--ease-settle);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 46px; padding: 0.65rem 1.35rem; border-radius: 2px;
+  font-family: var(--font-sans); font-size: 1rem; font-weight: 650; letter-spacing: 0.005em;
+  cursor: pointer; text-decoration: none;
+  transition: background-color 160ms var(--ease-settle), color 160ms, border-color 160ms;
 }
-.qw-btn--ember { background: var(--color-ember); color: var(--color-night); border: 1px solid var(--color-ember); }
-.qw-btn--ember:hover { background: var(--color-ember-bright); }
-.qw-btn--brass { background: transparent; color: var(--color-parchment); border: 1px solid var(--color-ember-dim); }
-.qw-btn--brass:hover { border-color: var(--color-ember); color: var(--color-ember-bright); }
-.qw-btn--quiet { background: transparent; color: var(--color-parchment-dim); border: 1px solid transparent; font-family: var(--font-sans); font-size: 0.95rem; font-weight: 500; }
-.qw-btn--quiet:hover { color: var(--color-parchment); }
+.qw-btn:disabled, .qw-btn[aria-disabled='true'] { opacity: 0.38; cursor: default; }
+/* Primary: jacket white on ink; on the white title band it inverts (.qw-on-paper). */
+.qw-btn--ember { background: var(--color-parchment); color: var(--color-night); border: 1.5px solid var(--color-parchment); }
+.qw-btn--ember:not(:disabled):hover { background: var(--color-ember); border-color: var(--color-ember); }
+.qw-btn--brass { background: transparent; color: var(--color-parchment); border: 1.5px solid color-mix(in srgb, var(--color-parchment) 55%, transparent); }
+.qw-btn--brass:not(:disabled):hover { border-color: var(--color-parchment); background: rgb(246 245 240 / 0.08); }
+.qw-btn--quiet { background: transparent; color: var(--color-parchment-dim); border: 1.5px solid transparent; font-weight: 550; font-size: 0.95rem; }
+.qw-btn--quiet:not(:disabled):hover { color: var(--color-parchment); }
+/* Ink on paper: for buttons that sit on a page (the journal, the book). */
+.qw-btn--ink { background: var(--color-night); color: var(--color-parchment); border: 1.5px solid var(--color-night); }
+.qw-btn--ink:not(:disabled):hover { background: #000; }
+.qw-on-paper .qw-btn--ember { background: var(--color-night); color: var(--color-parchment); border-color: var(--color-night); }
+.qw-on-paper .qw-btn--ember:not(:disabled):hover { background: var(--color-gothic); border-color: var(--color-gothic); }
+.qw-on-paper .qw-btn--brass { color: var(--color-night); border-color: var(--color-night); }
+.qw-on-paper .qw-btn--brass:not(:disabled):hover { background: rgb(21 19 18 / 0.06); }
+.qw-on-paper .qw-btn--quiet { color: #4A4540; }
+.qw-on-paper .qw-btn--quiet:hover { color: var(--color-night); }
+.qw-on-paper :focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-night); }
 
-/* Top bar over the room: a single brass-edged bar, so the controls stay legible over any part of the art. */
-.qw-topbar {
-  display: flex; align-items: center; gap: 2px; padding: 3px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-night) 68%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-ember) 32%, transparent);
-  box-shadow: 0 6px 22px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 235 200 / 0.06);
-  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
-}
+/* A hairline rule, as printed between sections. */
+.qw-rule { height: 1px; background: var(--color-rule); }
+
+/* The bar over the room: flat series ink, square-cut, no glass. */
+.qw-nookbar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.75rem; }
+@media (min-width: 640px) { .qw-nookbar { padding: 0.9rem 1.5rem; } }
+.qw-nookbar__mark { height: 2.1rem; width: auto; color: var(--color-parchment); padding: 0.45rem 0.7rem; background: var(--color-night); box-sizing: content-box; }
+@media (max-width: 479px) { .qw-nookbar__mark { height: 1.6rem; padding: 0.55rem 0.6rem; } }
+.qw-topbar { display: flex; align-items: stretch; background: var(--color-night); }
 .qw-topbar__btn {
   display: inline-flex; align-items: center; gap: 0.45rem;
-  min-height: 44px; padding: 0 0.85rem; border-radius: 999px; white-space: nowrap;
-  font-size: 0.875rem; font-weight: 500; color: var(--color-parchment);
+  min-height: 46px; padding: 0 0.9rem; white-space: nowrap;
+  font-size: 0.875rem; font-weight: 600; color: var(--color-parchment);
   transition: background-color 160ms var(--ease-settle), color 160ms;
 }
-.qw-topbar__btn:hover { background: rgb(244 232 208 / 0.08); color: var(--color-ember-bright); }
-.qw-topbar__btn[aria-pressed='true'] { background: rgb(212 168 75 / 0.16); color: var(--color-ember-bright); }
-.qw-topbar__dot {
-  width: 7px; height: 7px; border-radius: 999px; flex: none;
-  background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-parchment-dim);
+.qw-topbar__btn + .qw-topbar__btn { box-shadow: inset 1px 0 0 var(--color-rule); }
+.qw-topbar__btn:hover { background: #26221F; }
+.qw-topbar__btn[aria-pressed='true'] { background: var(--color-ember); color: var(--color-night); }
+.qw-topbar__btn svg { flex: none; }
+@media (max-width: 479px) { .qw-topbar__btn { padding: 0 0.7rem; } .qw-topbar__btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+
+/* The room menu: a row of flat ink slips along the foot of the room; the chosen place takes the live colour. */
+.qw-roommenu { padding: 0 0.75rem 0.9rem; }
+.qw-roommenu__list { margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 56rem; list-style: none; padding: 0; }
+.qw-roommenu__btn {
+  min-height: 46px; padding: 0 1.1rem; white-space: nowrap; cursor: pointer;
+  background: var(--color-night); color: var(--color-parchment);
+  font-family: var(--font-sans); font-weight: 650; font-size: 0.98rem;
+  transition: background-color 160ms var(--ease-settle), color 160ms;
 }
-.qw-topbar__btn[aria-pressed='true'] .qw-topbar__dot { background: var(--color-ember); box-shadow: 0 0 8px var(--color-ember); }
-@media (max-width: 380px) { .qw-topbar__btn { padding: 0 0.6rem; font-size: 0.8125rem; } }
+.qw-roommenu__btn:hover, .qw-roommenu__btn[data-hover] { background: #2A2623; }
+.qw-roommenu__btn[aria-pressed='true'] { background: var(--color-ember); color: var(--color-night); }
+.qw-roommenu__hint { margin: 0.6rem auto 0; width: fit-content; max-width: 92vw; text-align: center; font-size: 0.8125rem; color: var(--color-parchment);
+  background: var(--color-night); padding: 0.35rem 0.7rem; transition: opacity 1s ease; }
+.qw-roommenu__note { margin: 0 auto 0.6rem; max-width: 34rem; text-align: center; font-size: 0.875rem; line-height: 1.45; background: var(--color-night); padding: 0.6rem 0.9rem; }
+@media (max-width: 479px) { .qw-roommenu__btn { padding: 0 0.8rem; font-size: 0.92rem; } }
+
+/* Where a place's panel opens: beside the room, never over the thing you chose. */
+.qw-nookpanel { margin: 0 0.75rem 0.75rem; display: flex; max-height: 60dvh; flex-direction: column; }
+@media (min-width: 640px) {
+  .qw-nookpanel { position: absolute; top: 5.25rem; right: 1.5rem; margin: 0; width: 30rem; max-height: calc(100dvh - 10rem); }
+  .qw-nookpanel[data-panel='mantel'], .qw-nookpanel[data-panel='gramophone'] { right: auto; left: 1.5rem; }
+}
+@media (min-width: 1536px) { .qw-nookpanel { width: 34rem; } }
 
 /* Panel header: the title and one consistent way back, a small pill that always reads as a button. */
 .qw-panel-head {
@@ -111,22 +179,14 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing:
 }
 .qw-panel-close {
   display: inline-flex; align-items: center; gap: 0.4rem; flex: none;
-  min-height: 44px; padding: 0 0.9rem; border-radius: 999px; white-space: nowrap;
-  font-size: 0.875rem; font-weight: 500; color: var(--color-parchment);
-  background: rgb(15 10 20 / 0.35);
-  border: 1px solid color-mix(in srgb, var(--color-ember) 45%, transparent);
-  transition: border-color 160ms, color 160ms, background-color 160ms;
+  min-height: 44px; padding: 0 0.85rem; white-space: nowrap;
+  font-family: var(--font-sans); font-size: 0.875rem; font-weight: 650; color: var(--color-parchment);
+  background: var(--color-night); border: 0;
+  transition: background-color 160ms, color 160ms;
 }
-.qw-panel-close:hover { border-color: var(--color-ember); color: var(--color-ember-bright); background: rgb(15 10 20 / 0.55); }
-/* The title scales with its frame, so long names ("The gramophone") stay on one line beside the pill. */
-.qw-panel-head > h2 { font-size: clamp(1.05rem, 6cqi, 1.5rem); line-height: 1.15; }
-.qw-panel-close__arrow { font-size: 1rem; line-height: 1; opacity: 0.85; }
-.qw-panel-close__short { display: none; }
-@container (max-width: 22rem) {
-  .qw-panel-close__long { display: none; }
-  .qw-panel-close__short { display: inline; }
-  .qw-panel-close { padding: 0 0.7rem; gap: 0.3rem; }
-}
+.qw-panel-close:hover { background: var(--color-ember); color: var(--color-night); }
+/* The title scales with its frame, so long names stay on one line beside the button. */
+.qw-panel-head > h2 { font-size: clamp(1.15rem, 6cqi, 1.6rem); line-height: 1.15; margin: 0; }
 
 /* Shelf filters: wrap on wide screens; one swipeable row on phones so the books stay in view. */
 .qw-shelf-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -142,13 +202,17 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing:
   .qw-shelf-tabs > * { flex: none; scroll-snap-align: start; }
 }
 
-/* Lantern panel: one overlay layer only, never stacked */
-.qw-lantern {
-  background: color-mix(in srgb, var(--color-ink) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-ember) 35%, transparent);
-  border-radius: var(--radius-panel);
-  box-shadow: 0 18px 50px rgb(0 0 0 / 0.45);
-}
+/* A flat ink card for messages over the room or a page. */
+.qw-lantern { background: var(--color-night); border: 1px solid var(--color-rule); border-radius: var(--radius-panel); box-shadow: 0 18px 40px rgb(0 0 0 / 0.35); }
+
+/* Disclosure: "Fine-tune each sound" and the like. */
+.qw-finetune > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 0.5rem; font-weight: 600; list-style: none; }
+.qw-finetune > summary::-webkit-details-marker { display: none; }
+.qw-finetune > summary::before { content: ''; width: 0.5rem; height: 0.5rem; border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(-45deg); transition: transform 160ms; }
+.qw-finetune[open] > summary::before { transform: rotate(45deg); }
+
+/* Range inputs: a flat rail with a square knob, and a full-height hit area for fingers. */
+input[type='range'] { accent-color: var(--color-ember); min-height: 44px; cursor: pointer; }
 
 /* Reduced motion: honour the OS and the in-app setting */
 @media (prefers-reduced-motion: reduce) {

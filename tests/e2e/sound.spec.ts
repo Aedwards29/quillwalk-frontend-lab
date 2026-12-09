@@ -21,6 +21,8 @@ test('sound stays off until chosen, has a master volume, scenes and Mute all (M)
 
   const volume = panel.getByRole('slider', { name: 'Volume' });
   await expect(volume).toHaveAttribute('aria-valuetext', 'Volume 80%');
+  // The per-channel mixers sit behind one disclosure, so the panel opens on the few controls most people use.
+  await panel.getByText('Fine-tune each sound').click();
   await expect(panel.getByRole('slider', { name: 'Weather' })).toHaveAttribute('aria-valuetext', /Weather \d+%/);
 
   await panel.getByRole('button', { name: 'By the fire' }).click();

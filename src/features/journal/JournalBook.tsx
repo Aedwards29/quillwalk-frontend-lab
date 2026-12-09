@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IconBack, IconNext } from '../../design-system/icons';
 import { useLibrary } from '../../state/library';
 import { useSession } from '../../state/session';
 import { adapters } from '../../adapters';
@@ -123,9 +124,9 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
           <button ref={openBtn} type="button" className="qw-btn qw-btn--ember min-h-11 rounded-full px-5" onClick={open}>Open the journal</button>
         ) : (
           <>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label="Previous page">← <span aria-hidden="true">Back</span></button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label="Previous page"><IconBack /> <span aria-hidden="true">Back</span></button>
             <span className="min-w-[9rem] text-center font-display text-sm text-parchment-dim" aria-hidden="true">{SPREADS[spread]}</span>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label="Next page"><span aria-hidden="true">Next</span> →</button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label="Next page"><span aria-hidden="true">Next</span> <IconNext /></button>
           </>
         )}
         <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={onList}>Read as a list</button>

@@ -3,7 +3,8 @@ import type { Choice, Passage } from '../../adapters/contracts';
 /**
  * Quillwalk's own pagination (REA_READING_ENGINE §4): story entries become blocks, and blocks are
  * poured into pages measured in a hidden page with the reader's exact CSS. Paragraphs split at word
- * boundaries; headings and choices never split; choices always sit at the foot of the last page.
+ * boundaries; headings and choices never split. Choices sit at the foot of the last page, and when
+ * they don't fit there the last paragraph or two travel with them, so a decision never faces a blank page.
  */
 export type Block =
   | { id: string; kind: 'chapter'; text: string; sub?: string }
@@ -13,16 +14,16 @@ export type Block =
 
 export interface PageModel { blocks: Block[]; choices?: Choice[] }
 
-export function blocksFrom(passages: Passage[], workTitle: string, streaming?: { id: string; paragraphs: string[] }): Block[] {
+export function blocksFrom(passages: Passage[], streaming?: { id: string; paragraphs: string[] }): Block[] {
   const out: Block[] = [];
   passages.forEach((p, pi) => {
-    if (pi === 0) out.push({ id: `${p.id}-h`, kind: 'chapter', text: 'Chapter One', sub: workTitle });
+    if (pi === 0) out.push({ id: `${p.id}-h`, kind: 'chapter', text: 'Chapter One' });
     if (p.decision) out.push({ id: `${p.id}-d`, kind: 'decision', text: p.decision.chosen });
     p.paragraphs.filter((t) => !t.startsWith('You decide:')).forEach((t, i) => out.push({ id: `${p.id}-${i}`, kind: 'p', text: t, first: pi === 0 && i === 0 }));
     if (p.end) out.push({ id: `${p.id}-end`, kind: 'end', text: 'End of Chapter One' });
   });
   if (streaming) {
-    if (passages.length === 0) out.push({ id: 'stream-h', kind: 'chapter', text: 'Chapter One', sub: workTitle });
+    if (passages.length === 0) out.push({ id: 'stream-h', kind: 'chapter', text: 'Chapter One' });
     streaming.paragraphs.forEach((t, i) => {
       if (t.startsWith('You decide:')) out.push({ id: `${streaming.id}-d`, kind: 'decision', text: t.replace(/^You decide:\s*/, '') });
       else out.push({ id: `${streaming.id}-${i}`, kind: 'p', text: t, first: passages.length === 0 && i === 0 });
@@ -35,14 +36,15 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export function blockHtml(b: Block): string {
   switch (b.kind) {
-    case 'chapter': return `<header class="qw-leaf__chapter" data-block="${b.id}"><span class="qw-leaf__ornament" aria-hidden="true">❦</span><h2>${esc(b.text)}</h2>${b.sub ? `<p>${esc(b.sub)}</p>` : ''}</header>`;
+    case 'chapter': return `<header class="qw-leaf__chapter" data-block="${b.id}"><span class="qw-leaf__ornament" aria-hidden="true"><svg viewBox="0 0 60 12" width="60" height="12"><path d="M2 6h20M38 6h20" stroke="currentColor" stroke-width="1"/><path d="M30 1.5 34.5 6 30 10.5 25.5 6z" fill="currentColor"/></svg></span><h2>${esc(b.text)}</h2>${b.sub ? `<p>${esc(b.sub)}</p>` : ''}</header>`;
     case 'decision': return `<p class="qw-leaf__decision" data-block="${b.id}"><span class="sr-only">You chose: </span>${esc(b.text)}</p>`;
     case 'end': return `<p class="qw-leaf__end" data-block="${b.id}">~ ${esc(b.text)} ~</p>`;
     default: return `<p class="qw-leaf__p${b.first ? ' qw-leaf__p--first' : ''}${b.cont ? ' qw-leaf__p--cont' : ''}" data-block="${b.id}">${esc(b.text)}</p>`;
   }
 }
 
-export function choicesHtml(choices: Choice[], custom: string, failNext: boolean): string {
+/** `failNext` is a prototype tool, shown only with ?debug in the address: it never sits in the story for readers. */
+export function choicesHtml(choices: Choice[], custom: string, failNext: boolean | null): string {
   return `<section class="qw-leaf__choices" aria-labelledby="choices-heading" data-opf-no-flip>
     <h3 id="choices-heading">What do you do?</h3>
     <ul>${choices.map((c) => `<li><button type="button" class="qw-leaf__choice" data-choice-id="${esc(c.id)}">${esc(c.text)}</button></li>`).join('')}</ul>
@@ -50,7 +52,7 @@ export function choicesHtml(choices: Choice[], custom: string, failNext: boolean
       <label for="custom-action">Or write your own action</label>
       <span class="qw-leaf__custom-row"><input id="custom-action" name="custom" maxlength="200" autocomplete="off" placeholder="I ask the clerk what he saw…" value="${esc(custom)}" /><button type="submit" class="qw-leaf__write">Write it</button></span>
     </form>
-    <label class="qw-leaf__proto"><input type="checkbox" data-fail-next ${failNext ? 'checked' : ''} /> Prototype: simulate a lost connection on the next page</label>
+    ${failNext === null ? '' : `<label class="qw-leaf__proto"><input type="checkbox" data-fail-next ${failNext ? 'checked' : ''} /> Debug: simulate a lost connection on the next page</label>`}
   </section>`;
 }
 
@@ -60,7 +62,17 @@ export function paginate(blocks: Block[], choices: Choice[] | undefined, content
   let cur: Block[] = [];
   const fits = (list: Block[], extra = '') => {
     content.innerHTML = list.map(blockHtml).join('') + extra;
-    return content.scrollHeight <= content.clientHeight + 1;
+    if (content.scrollHeight > content.clientHeight) return false;
+    // The page body stretches to fill the leaf, so its scrollHeight never reads less than its height. Add up the
+    // blocks' own heights instead (a flex column: margins don't collapse), ignoring the auto margin that docks the
+    // choices to the foot, and keep a couple of pixels in hand so sub-pixel differences never clip a line.
+    let used = 0;
+    for (const el of Array.from(content.children) as HTMLElement[]) {
+      const cs = getComputedStyle(el);
+      const top = el.classList.contains('qw-leaf__choices') ? 0 : parseFloat(cs.marginTop) || 0;
+      used += el.getBoundingClientRect().height + top + (parseFloat(cs.marginBottom) || 0);
+    }
+    return used <= content.clientHeight - 2;
   };
   const flush = () => { pages.push({ blocks: cur }); cur = []; };
 
@@ -94,7 +106,33 @@ export function paginate(blocks: Block[], choices: Choice[] | undefined, content
   }
   if (choices?.length) {
     if (fits(cur, choicesMarkup)) pages.push({ blocks: cur, choices });
-    else { if (cur.length) flush(); pages.push({ blocks: [], choices }); }
+    else {
+      // The choices keep some of the prose they answer, without leaving the page before them half empty:
+      // carry only the tail of the closing paragraph (as many words as fit above the choices), and only
+      // the whole paragraph when it is short.
+      let carry: Block[] = [];
+      const last = cur[cur.length - 1];
+      if (last && last.kind === 'p' && cur.length >= 1) {
+        const words = last.text.split(/\s+/);
+        let lo = 0, hi = words.length;
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2);
+          if (fits([{ ...last, id: `${last.id}~t`, cont: true, first: false, text: words.slice(words.length - mid).join(' ') } as Block], choicesMarkup)) lo = mid; else hi = mid - 1;
+        }
+        // Carry about two lines and keep the rest; a paragraph under ~12 words travels whole.
+        const take = words.length <= 12 && lo >= words.length ? words.length : Math.min(lo, 14, Math.max(0, words.length - 8));
+        if (take >= 6) {
+          if (take >= words.length) { carry = [last]; cur = cur.slice(0, -1); }
+          else {
+            const cut = words.length - take;
+            cur = [...cur.slice(0, -1), { ...last, text: words.slice(0, cut).join(' ') }];
+            carry = [{ ...last, id: `${last.id}~${cut}`, cont: true, first: false, text: words.slice(cut).join(' ') } as Block];
+          }
+        }
+      }
+      if (cur.length) flush();
+      pages.push({ blocks: carry, choices });
+    }
   } else if (cur.length || pages.length === 0) flush();
   content.innerHTML = '';
   return pages;

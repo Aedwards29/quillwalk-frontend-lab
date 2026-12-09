@@ -31,7 +31,7 @@ export function createMockStory({ latencyMs = 250, streamMs = 380, storage = glo
     const work = WORKS.find((w) => w.id === s.workId);
     const world = worldFor(s.workId, work?.genre ?? 'gothic');
     return {
-      name: s.character.name || 'You',
+      name: s.character.name || 'The Traveller',
       background: world.backgrounds.find((b) => b.id === s.character.background)?.label ?? 'Traveller',
       place: world.locations.find((l) => l.id === s.character.location)?.label ?? 'A quiet inn',
       title: work?.title ?? 'this story',

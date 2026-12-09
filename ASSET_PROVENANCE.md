@@ -9,7 +9,11 @@
 | Journal book textures (cover, endpapers, pages; drawn at runtime in `src/features/journal/pages.ts`) | Written for this project | Quillwalk Frontend Lab | Proprietary | 2026-12-08 | — | No |
 | public/art/nook-back.webp, front-layer channel of public/art/nook-maps.png | Derived from the owner's refined master (handoff) by `scripts/make-nook-maps.py` (GrabCut cut-out, OpenCV inpaint) | Quillwalk (owner) | Owner's art | 2026-12-08 | Desk and armchairs painted out | No |
 | public/art/nook-objects.png | Derived from the photoreal nook master (earlier: the refined master) by `scripts/make-nook-maps.py` (GrabCut outlines of the ladder, book spines, hourglass and quill) | Quillwalk (owner) | Owner's art | 2026-12-08 | Per-object masks so only real object pixels move | No |
-| Fonts (Playfair Display, Inter, Literata) | @fontsource npm packages | Respective type designers | OFL-1.1 | 2026-12-07 | Subset by @fontsource | No |
+| Fonts: Literata | @fontsource npm package | Respective type designers | OFL-1.1 | 2026-12-07 | Subset by @fontsource | No |
+| Fonts: Young Serif, Schibsted Grotesk (src/design-system/fonts/) | Google Fonts, downloaded 2026-12-09 with `impeccable font-fetch` (WOFF2 subsets as Google Fonts serves them: latin, latin-ext) | Bastien Sozeau; Bakken & Bæck for Schibsted | OFL-1.1 | 2026-12-09 | None (served pre-subset) | No |
+| Quillwalk colophon and lockup (src/design-system/brand.ts, Wordmark.tsx; public/brand/quillwalk-mark.svg, quillwalk-mark-{180,192,512}.png) | Drawn for this project (redraw of the owner's quill mark), wordmark outlined from Young Serif | Quillwalk (owner) | Owner's brand | 2026-12-09 | — | No |
+| Series cover emblems (src/features/book/series.ts) | Drawn for this project, one per volume | Quillwalk Frontend Lab | Proprietary | 2026-12-09 | — | No |
+| Fonts removed 2026-12-09: Playfair Display, Inter | — | — | — | — | Replaced by Young Serif and Schibsted Grotesk | — |
 
 The owner's five environment concept images have not been received yet. Nothing has been substituted for them.
 
@@ -20,8 +24,8 @@ Supplied by the owner in `Quillwalk-Claude-Handoff.zip` (`assets/`). AI-generate
 | Served file | Handoff source | Source SHA-256 |
 |---|---|---|
 | public/art/entrance-closed(-960).webp | 02-entrance/01-closed.png | 9f424c1ac954c6a82827d0626b62eb1393696ced7612d8759b85b49fdc207314 |
-| public/art/entrance-open(-960).webp | 02-entrance/02-open.png | b467a2b554e3be196b6921ef50b2f24b1c5b2c7157521c05e3776e6a53ae4723 |
-| public/art/nook-master(-960).webp | 01-default-nook/02-refined-master.png | 6582ca0ebdd29cf33c08ce2cc60217e4c00569f66dce85373f2d8883e2981025 |
+| public/art/entrance-open(-960).webp (removed 2026-12-09, unused) | 02-entrance/02-open.png | b467a2b554e3be196b6921ef50b2f24b1c5b2c7157521c05e3776e6a53ae4723 |
+| public/art/nook-master(-960).webp (removed 2026-12-09: the earlier painting; the layered room replaces it) | 01-default-nook/02-refined-master.png | 6582ca0ebdd29cf33c08ce2cc60217e4c00569f66dce85373f2d8883e2981025 |
 
 The entrance is a concept-art crossfade for the prototype. The art direction asks for separately animated 3D door leaves in production.
 
@@ -31,20 +35,20 @@ Owner approval on 2026-12-07 to use Meshy as needed. Each generation is logged b
 
 | Asset | Task id | Credits | Notes |
 |---|---|---|---|
-| public/models/writing-desk.glb | preview 01a25588-8ca3-7772-bcfa-72dac73b3731; refine 01a2559f-82f5-705c-a002-28c305d504be | 20 + 10 | 661 KB |
-| public/models/gramophone.glb | preview 01a25588-98a8-7365-a661-82e86fe8eec7; refine 01a2559f-8f9d-76f2-b8dc-08cd3d446a9b; 4K re-texture 01a255d8-b204-73a1-b569-33455e738ca8 | 20 + 10 + 10 | 1231 KB, 4K re-texture |
-| public/models/armillary-sphere.glb | preview 01a25588-a3f6-729a-b5f9-120d2ee2aac4; refine 01a2559f-a08e-70c0-9562-f8313cea595d; 4K re-texture 01a255d8-a576-73b8-9e3a-46de478bb075 | 20 + 10 + 10 | 1087 KB, 4K re-texture |
-| public/models/desk-lamp.glb | preview 01a25588-afd5-7311-9d61-bea64a722a5b; refine 01a2559f-acc6-7537-be77-0439c177652e; 4K re-texture 01a255d8-99e0-74e9-aa3d-15549bb1995d | 20 + 10 + 10 | 1006 KB, 4K re-texture |
-| public/models/wingback-armchair.glb | preview 01a25588-be25-706e-9702-26cf39036f53; refine 01a2559f-b7f2-70a6-b35a-5ae0883e2648; 4K re-texture 01a255d8-8e9f-76f6-8d79-76d226513b70 | 20 + 10 + 10 | 1158 KB, 4K re-texture |
-| public/models/fireplace-surround.glb | preview 01a25588-ca03-7090-b27b-99ad99937eed; refine 01a2559f-c47c-7423-bd5b-995a6f18462a; 4K re-texture 01a255d8-ceea-77dc-8473-d6b58a84c176 | 20 + 10 + 10 | 1083 KB, 4K re-texture |
-| public/models/mantel-clock.glb | preview 01a25588-d3b9-7729-892e-212eb1e7cab4; refine 01a2559f-d029-77d6-a719-e3d1673a90ea; 4K re-texture 01a255d8-db3b-70b7-848b-e6782352f674 | 20 + 10 + 10 | 941 KB, 4K re-texture |
-| public/models/model-ship.glb | preview 01a25588-e017-754a-b2a9-747c26c53101; refine 01a2559f-ddf9-7682-842a-2e212ef99a54; 4K re-texture 01a255d8-e779-754f-b1b2-b69cb5ed527f | 20 + 10 + 10 | 1445 KB, 4K re-texture |
-| public/models/brass-globe.glb | preview 01a25588-ef3d-72c8-bb9b-c4810b6c1f9b; refine 01a2559f-eeff-72a2-9ced-bf59dd07db8a | 20 + 10 | 678 KB |
-| public/models/fern-pot.glb | preview 01a25588-fa8c-771b-bf38-0b2eba8c0fd1; refine 01a2559f-fd62-704b-ad38-7970f0f643f9 | 20 + 10 | 1374 KB |
-| public/models/hourglass.glb | preview 01a25589-f63d-71d3-859a-bcf91e550c57; refine 01a255a2-b467-721e-8d3a-ed62eb98ee3d | 20 + 10 | 574 KB |
-| public/models/inkwell-quill.glb | preview 01a25589-132c-7365-b0a8-84e47a2c0979; refine 01a255a2-c258-7699-825e-0f29a14d18e3; 4K re-texture 01a255d8-beda-763a-80d0-03d2080e5e7d | 20 + 10 + 10 | 988 KB, 4K re-texture |
-| public/models/candlestick.glb | preview 01a25589-1edc-71f4-be9e-bbf45849456a; refine 01a255a2-d069-7687-abf3-7349dc908b23; 4K re-texture 01a255d8-f754-7171-aad8-334e765ff829 | 20 + 10 + 10 | 1196 KB, 4K re-texture |
-| public/models/library-ladder.glb | preview 01a25589-2b9a-71fb-bffc-f863fa8eb17b; refine 01a255a2-dc78-726d-8cd1-8bf188ebc858 | 20 + 10 | 232 KB |
+| public/models/writing-desk.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-8ca3-7772-bcfa-72dac73b3731; refine 01a2559f-82f5-705c-a002-28c305d504be | 20 + 10 | 661 KB |
+| public/models/gramophone.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-98a8-7365-a661-82e86fe8eec7; refine 01a2559f-8f9d-76f2-b8dc-08cd3d446a9b; 4K re-texture 01a255d8-b204-73a1-b569-33455e738ca8 | 20 + 10 + 10 | 1231 KB, 4K re-texture |
+| public/models/armillary-sphere.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-a3f6-729a-b5f9-120d2ee2aac4; refine 01a2559f-a08e-70c0-9562-f8313cea595d; 4K re-texture 01a255d8-a576-73b8-9e3a-46de478bb075 | 20 + 10 + 10 | 1087 KB, 4K re-texture |
+| public/models/desk-lamp.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-afd5-7311-9d61-bea64a722a5b; refine 01a2559f-acc6-7537-be77-0439c177652e; 4K re-texture 01a255d8-99e0-74e9-aa3d-15549bb1995d | 20 + 10 + 10 | 1006 KB, 4K re-texture |
+| public/models/wingback-armchair.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-be25-706e-9702-26cf39036f53; refine 01a2559f-b7f2-70a6-b35a-5ae0883e2648; 4K re-texture 01a255d8-8e9f-76f6-8d79-76d226513b70 | 20 + 10 + 10 | 1158 KB, 4K re-texture |
+| public/models/fireplace-surround.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-ca03-7090-b27b-99ad99937eed; refine 01a2559f-c47c-7423-bd5b-995a6f18462a; 4K re-texture 01a255d8-ceea-77dc-8473-d6b58a84c176 | 20 + 10 + 10 | 1083 KB, 4K re-texture |
+| public/models/mantel-clock.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-d3b9-7729-892e-212eb1e7cab4; refine 01a2559f-d029-77d6-a719-e3d1673a90ea; 4K re-texture 01a255d8-db3b-70b7-848b-e6782352f674 | 20 + 10 + 10 | 941 KB, 4K re-texture |
+| public/models/model-ship.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-e017-754a-b2a9-747c26c53101; refine 01a2559f-ddf9-7682-842a-2e212ef99a54; 4K re-texture 01a255d8-e779-754f-b1b2-b69cb5ed527f | 20 + 10 + 10 | 1445 KB, 4K re-texture |
+| public/models/brass-globe.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-ef3d-72c8-bb9b-c4810b6c1f9b; refine 01a2559f-eeff-72a2-9ced-bf59dd07db8a | 20 + 10 | 678 KB |
+| public/models/fern-pot.glb (removed 2026-12-09 with the 3D room) | preview 01a25588-fa8c-771b-bf38-0b2eba8c0fd1; refine 01a2559f-fd62-704b-ad38-7970f0f643f9 | 20 + 10 | 1374 KB |
+| public/models/hourglass.glb (removed 2026-12-09 with the 3D room) | preview 01a25589-f63d-71d3-859a-bcf91e550c57; refine 01a255a2-b467-721e-8d3a-ed62eb98ee3d | 20 + 10 | 574 KB |
+| public/models/inkwell-quill.glb (removed 2026-12-09 with the 3D room) | preview 01a25589-132c-7365-b0a8-84e47a2c0979; refine 01a255a2-c258-7699-825e-0f29a14d18e3; 4K re-texture 01a255d8-beda-763a-80d0-03d2080e5e7d | 20 + 10 + 10 | 988 KB, 4K re-texture |
+| public/models/candlestick.glb (removed 2026-12-09 with the 3D room) | preview 01a25589-1edc-71f4-be9e-bbf45849456a; refine 01a255a2-d069-7687-abf3-7349dc908b23; 4K re-texture 01a255d8-f754-7171-aad8-334e765ff829 | 20 + 10 + 10 | 1196 KB, 4K re-texture |
+| public/models/library-ladder.glb (removed 2026-12-09 with the 3D room) | preview 01a25589-2b9a-71fb-bffc-f863fa8eb17b; refine 01a255a2-dc78-726d-8cd1-8bf188ebc858 | 20 + 10 | 232 KB |
 
 All 14 props were generated on 2026-12-08 from original text prompts (no reference images, and nothing from Kage, Complete Shelf, myroom, Sketchbook, Bruno Simon or Stripe) with Meshy text-to-3D: a preview (20 credits) then a refine with 2K PBR textures (10 credits). The failed first hourglass submission (queue full) cost nothing. Total: 420 credits.
 
@@ -62,15 +66,15 @@ On 2026-12-08 the nine hero props (armchair, desk lamp, armillary, gramophone, i
 | Full-frame trial (gpt-image-2; not committed) | 01a2572a-fbfd-7428-afcd-4c25f9fa0d9e | 12 | |
 | Full-frame trial (gpt-image-2-6-sunburst; not committed) | 01a2572b-ee95-7642-a38c-0e2d7042fe85 | 12 | |
 | Full-frame trial (gpt-image-2-5-sunburst; not committed) | 01a2572b-f753-7429-9571-c1da7c039528 | 12 | |
-| public/art/nook-master-photoreal*.webp, tile 00 (row 0, column 0) | 01a2572d-6514-7624-9cc1-b3da3f503aa6 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 01 (row 0, column 1) | 01a2572d-6fba-75fa-9353-3b809c59fc6d | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 02 (row 0, column 2) | 01a2572d-7a05-7145-92d3-253117971194 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 10 (row 1, column 0) | 01a2572d-83fc-76df-aa68-40dea493cc84 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 11 (row 1, column 1) | 01a2572d-8feb-7634-9efc-0139960fd74b | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 12 (row 1, column 2) | 01a2572d-9aca-724d-94f2-26685fc58278 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 20 (row 2, column 0) | 01a2572d-a6e7-73f7-9e62-ddd55c33c200 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 21 (row 2, column 1) | 01a2572d-b0db-778f-89bc-a22bb40fd0d2 | 12 | gpt-image-2-5-sunburst |
-| public/art/nook-master-photoreal*.webp, tile 22 (row 2, column 2) | 01a2572d-bb94-714e-ba29-bdbdd5afa9be | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 00 (row 0, column 0) | 01a2572d-6514-7624-9cc1-b3da3f503aa6 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 01 (row 0, column 1) | 01a2572d-6fba-75fa-9353-3b809c59fc6d | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 02 (row 0, column 2) | 01a2572d-7a05-7145-92d3-253117971194 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 10 (row 1, column 0) | 01a2572d-83fc-76df-aa68-40dea493cc84 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 11 (row 1, column 1) | 01a2572d-8feb-7634-9efc-0139960fd74b | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 12 (row 1, column 2) | 01a2572d-9aca-724d-94f2-26685fc58278 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 20 (row 2, column 0) | 01a2572d-a6e7-73f7-9e62-ddd55c33c200 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 21 (row 2, column 1) | 01a2572d-b0db-778f-89bc-a22bb40fd0d2 | 12 | gpt-image-2-5-sunburst |
+| public/art/nook-master-photoreal.webp (the 960 and 1920 sizes removed 2026-12-09; the full size stays as the source for scripts/make-room-*.py), tile 22 (row 2, column 2) | 01a2572d-bb94-714e-ba29-bdbdd5afa9be | 12 | gpt-image-2-5-sunburst |
 | public/art/room/{shell,front,ladder}.webp | Placeholder plates for the layered room, cut from the photoreal nook master by `scripts/make-room-layers.py` | Quillwalk (owner) | Owner's art | 2026-12-08 | To be replaced by the generated empty-room plate and cut-outs | No |
 
 ### Layered room assets (2026-12-08)

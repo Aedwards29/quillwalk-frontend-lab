@@ -11,7 +11,8 @@ import { worldFor } from '../../fixtures/worlds';
 import { useLibrary } from '../../state/library';
 import { useSession } from '../../state/session';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
-import { RoomBackdrop } from '../../design-system/RoomBackdrop';
+import { GENRE_COLOUR } from '../book/series';
+import { IconBack, IconClose, IconMinus, IconNext, IconPlus } from '../../design-system/icons';
 import { blockHtml, blocksFrom, choicesHtml, paginate, type PageModel } from './paginate';
 import './reader.css';
 
@@ -21,6 +22,10 @@ const SCALES = [0.9, 1, 1.12, 1.25, 1.4];
 // Page ratio: a book page on wide screens, a taller leaf on phones. The book stretches to fit.
 const BASE = typeof window !== 'undefined' && window.innerWidth < 700 ? { width: 520, height: 880 } : { width: 520, height: 720 };
 const LAYOUT = { size: 'stretch', width: BASE.width, height: BASE.height, minWidth: 280, maxWidth: 2000, layout: 'auto', binding: 'left' } as const;
+/** Prototype tools (the simulated lost connection) show only with ?debug, never in the story for readers. */
+const debugTools = () => new URLSearchParams(window.location.search).has('debug') || localStorage.getItem('qwlab.debug') === '1';
+const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+const RULE = '<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M4 7h44M72 7h44" stroke="currentColor" stroke-width="1"/><path d="M60 1.5 65.5 7 60 12.5 54.5 7z" fill="currentColor"/></svg>';
 
 /**
  * The reading view (REA_READING_ENGINE): our pagination over an append-only story log, turned by
@@ -54,25 +59,31 @@ export function ReaderPage() {
   const [single, setSingle] = useState(false);
   const [announce, setAnnounce] = useState('');
   const [drawer, setDrawer] = useState(false);
+  // The real page's text box, once the book is on screen; pagination measures against it so no line is ever clipped.
+  const contentBox = useRef<{ key: string; w: number; h: number } | null>(null);
+  const [repour, setRepour] = useState(0);
+  const repours = useRef(0);
+  useEffect(() => { void document.fonts?.ready.then(() => setRepour((r) => r + 1)); }, []);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const bookEl = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const book = useRef<Book | null>(null);
   const custom = useRef('');
+  const drawerRef = useRef(false);
+  drawerRef.current = drawer;
+  const drawerBtn = useRef<HTMLButtonElement>(null);
   const failNext = useRef(false);
   const pendingAnchor = useRef<string | null>(story?.anchor ?? null);
   const busy = streaming !== null;
 
   const storyCharacter = story?.character;
-  const workIdRef = useRef(story?.workId);
-  workIdRef.current = story?.workId;
   const character = useMemo(() => {
     if (!storyCharacter || !work) return null;
     const world = worldFor(work.id, work.genre);
     const c = storyCharacter;
     return {
-      name: c.name || 'You',
+      name: c.name || 'The Traveller',
       background: world.backgrounds.find((b) => b.id === c.background)?.label ?? '',
       location: world.locations.find((l) => l.id === c.location)?.label ?? '',
       relationship: world.relationships.find((r) => r.id === c.relationship)?.label ?? '',
@@ -141,38 +152,62 @@ export function ReaderPage() {
     leaf.style.height = `${layout.rect.height}px`;
     leaf.classList.toggle('qw-leaf--single', layout.orientation === 'portrait');
     const content = leaf.querySelector<HTMLElement>('.qw-leaf__content')!;
+    const key = `${layout.rect.pageWidth}x${layout.rect.height}x${layout.orientation}`;
+    const box = contentBox.current?.key === key ? contentBox.current : null;
+    content.style.flex = box ? 'none' : '';
+    content.style.width = box ? `${box.w}px` : '';
+    content.style.height = box ? `${box.h}px` : '';
     const last = passages.at(-1);
     const choices = !streaming && last?.choices?.length ? last.choices : undefined;
-    const blocks = blocksFrom(passages, work.title, streaming ?? undefined);
+    const blocks = blocksFrom(passages, streaming ?? undefined);
     setSingle(layout.orientation === 'portrait');
-    setPages(paginate(blocks, choices, content, choices ? choicesHtml(choices, '', false) : ''));
-  }, [layout, passages, streaming, work, scale]);
+    setPages(paginate(blocks, choices, content, choices ? choicesHtml(choices, '', debugTools() ? false : null) : ''));
+  }, [layout, passages, streaming, work, scale, repour]);
 
   /* ---------- build page elements and hand them to OpenPageFlip ---------- */
+  // On a two-page spread the book opens on a bookplate facing the first page, and an odd last page
+  // gets a quiet facing leaf, so a spread is never half a book. A single page (phones) has neither.
+  const lead = single ? 0 : 1;
+  const tail = single ? 0 : (lead + pages.length) % 2;
   useLayoutEffect(() => {
-    const host = bookEl.current; if (!host || !pages.length || !character) return;
+    const host = bookEl.current; if (!host || !pages.length || !character || !work) return;
     const total = pages.length;
+    const debug = debugTools();
     const spine = `${character.name} · ${character.background} · ${character.location}`;
-    const els = pages.map((pg, i) => {
+    const sheet = (label: string, html: string, page: number) => {
       const el = document.createElement('div');
       el.className = 'qw-sheet';
       el.setAttribute('role', 'group');
       el.setAttribute('aria-roledescription', 'page');
-      el.setAttribute('aria-label', `Page ${i + 1} of ${total}`);
-      el.dataset.page = String(i);
-      el.innerHTML = `<div class="qw-leaf">
-        <div class="qw-leaf__spine" aria-hidden="true"><span>${spine.replace(/[<&]/g, '')}</span></div>
-        <div class="qw-leaf__body">
-          <p class="qw-leaf__running" aria-hidden="true">${work?.title ?? ''}</p>
-          <div class="qw-leaf__content">${pg.blocks.map(blockHtml).join('')}${pg.choices ? choicesHtml(pg.choices, custom.current, failNext.current) : ''}</div>
-          <p class="qw-leaf__folio" aria-hidden="true">${i + 1}</p>
-        </div></div>`;
+      el.setAttribute('aria-label', label);
+      el.dataset.page = String(page);
+      el.innerHTML = html;
       return el;
-    });
+    };
+    const els = pages.map((pg, i) => sheet(`Page ${i + 1} of ${total}`, `<div class="qw-leaf">
+        <div class="qw-leaf__spine" aria-hidden="true"><span>${escHtml(spine)}</span></div>
+        <div class="qw-leaf__body">
+          <p class="qw-leaf__running" aria-hidden="true">${pg.blocks[0]?.kind === 'chapter' ? '&nbsp;' : escHtml(work.title)}</p>
+          <div class="qw-leaf__content">${pg.blocks.map(blockHtml).join('')}${pg.choices ? choicesHtml(pg.choices, custom.current, debug ? failNext.current : null) : ''}</div>
+          <p class="qw-leaf__folio" aria-hidden="true">${i + 1}</p>
+        </div></div>`, lead + i));
+    if (lead) {
+      els.unshift(sheet('Bookplate', `<div class="qw-leaf qw-leaf--plate"><div class="qw-plate">
+        <div class="qw-plate__frame">
+          <p class="qw-plate__ex">Ex libris</p>
+          <p class="qw-plate__name">${escHtml(character.name)}</p>
+          <p class="qw-plate__role">${escHtml([character.background, character.location].filter(Boolean).join(' · '))}</p>
+          <span class="qw-plate__rule">${RULE}</span>
+          <p class="qw-plate__work">${escHtml(work.title)}</p>
+          <p class="qw-plate__author">${escHtml(work.author)}</p>
+        </div></div></div>`, 0));
+    }
+    if (tail) els.push(sheet('Facing page', `<div class="qw-leaf qw-leaf--blank"><span class="qw-blank__rule">${RULE}</span></div>`, lead + total));
     const pageOf = (anchor: string | null) => {
       if (!anchor) return -1;
       const base = anchor.split('~')[0];
-      return pages.findIndex((pg) => pg.blocks.some((b) => b.id === anchor || b.id.split('~')[0] === base));
+      const i = pages.findIndex((pg) => pg.blocks.some((b) => b.id === anchor || b.id.split('~')[0] === base));
+      return i < 0 ? -1 : lead + i;
     };
     const target = pageOf(pendingAnchor.current);
     pendingAnchor.current = null;
@@ -180,7 +215,7 @@ export function ReaderPage() {
     if (!book.current) {
       book.current = createBook(host, {
         ...LAYOUT, pages: els, autoSize: false, flipDuration: reduced ? 1 : 750, shadowOpacity: 0.3, hover: !reduced,
-        startPage: target >= 0 ? target : Math.max(0, total - 1),
+        startPage: target >= 0 ? target : Math.max(0, lead + total - 1),
       });
       book.current.on('flip', ({ page }) => { setAt(page); audio.pageTurn(); });
       book.current.on('init', ({ page }) => setAt(page));
@@ -200,18 +235,39 @@ export function ReaderPage() {
       }
     }
     setAt(book.current.page);
-  }, [pages, character, work, reduced]);
+    // Check the real pages against the measurement: if the live text box differs (sub-pixel layout,
+    // late fonts, a larger type size), measure against the real box and pour the pages again.
+    const raf = requestAnimationFrame(() => {
+      if (!layout) return;
+      const shownText = [...host.querySelectorAll<HTMLElement>('.qw-sheet .qw-leaf__content')].filter((c) => c.clientHeight > 0);
+      const live = shownText[0]; if (!live) return;
+      const key = `${layout.rect.pageWidth}x${layout.rect.height}x${layout.orientation}`;
+      const prev = contentBox.current?.key === key ? contentBox.current : null;
+      if (!prev) repours.current = 0;
+      const over = Math.max(0, ...shownText.map((c) => c.scrollHeight - c.clientHeight));
+      const w = live.clientWidth;
+      const h = Math.min(live.clientHeight, prev?.h ?? Infinity) - (over > 1 ? over + 2 : 0);
+      if (prev && Math.abs(prev.w - w) <= 1 && Math.abs(prev.h - h) <= 1) return;
+      if (repours.current++ >= 4) return;
+      contentBox.current = { key, w, h };
+      setRepour((r) => r + 1);
+    });
+    return () => cancelAnimationFrame(raf);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages, character, work, reduced, lead, tail]);
 
   useEffect(() => () => { book.current?.destroy(); book.current = null; }, []);
 
   /* ---------- page change: announce, remember position, focus the choices on arrival ---------- */
   useEffect(() => {
     if (!pages.length) return;
-    const shown = single ? [at] : [at, at + 1].filter((p) => p < pages.length);
+    // Story page numbers: the bookplate and the facing leaf aren't counted.
+    const shown = (single ? [at] : [at, at + 1]).map((p) => p - lead).filter((p) => p >= 0 && p < pages.length);
+    if (!shown.length) return;
     setAnnounce(shown.length > 1 ? `Pages ${shown[0]! + 1} and ${shown[1]! + 1} of ${pages.length}` : `Page ${shown[0]! + 1} of ${pages.length}`);
-    const first = pages[at]?.blocks[0]?.id;
+    const first = pages[shown[0]!]?.blocks[0]?.id;
     if (first && !busy) touch(storyId, first);
-  }, [at, pages, single, busy, storyId, touch]);
+  }, [at, pages, single, lead, busy, storyId, touch]);
 
   /* ---------- delegated interactions inside the pages ---------- */
   const decide = useCallback((choiceId?: string, text?: string) => {
@@ -263,43 +319,44 @@ export function ReaderPage() {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') flip(1);
       if (e.key === 'ArrowLeft' || e.key === 'PageUp') flip(-1);
-      if (e.key === 'Escape') navigate('/nook', { state: { returnBook: workIdRef.current } });
+      // Escape closes the character card; it never throws you out of the book. Leave by the link.
+      if (e.key === 'Escape' && drawerRef.current) { setDrawer(false); drawerBtn.current?.focus(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flip, navigate]);
+  }, [flip]);
 
   if (!reader) return <Navigate to="/" replace />;
   if (!story) return <Navigate to="/nook" replace />;
 
   const step = single ? 1 : 2;
-  const atEnd = at + step >= pages.length;
+  const atEnd = at + step >= lead + pages.length + tail;
   const tailGrew = busy && !atEnd;
 
   return (
     <>
-      <RoomBackdrop art="nook" dim focus />
       {intro && work && character && (
         <ChapterIntro kicker="Chapter One" title={work.title} reduced={reduced}
           line={`${character.name}, ${character.background.toLowerCase()}, steps into the story.`} onDone={endIntro} />
       )}
-      <div className="qw-reader" inert={intro && !!work && !!character} style={{ ['--reader-scale' as string]: scale }}>
+      <div className="qw-reader" inert={intro && !!work && !!character} data-large={scale > 1.05 || undefined} style={{ ['--reader-scale' as string]: scale, ['--band' as string]: work ? GENRE_COLOUR[work.genre] : undefined }}>
         <header className="qw-reader__bar">
-          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet">← Return to the nook</Link>
+          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet"><IconBack size={16} /><span className="max-sm:sr-only">Return to the nook</span><span className="sm:hidden" aria-hidden="true">Nook</span></Link>
           <h1 className="qw-reader__title" tabIndex={-1}>{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
           <div className="flex items-center gap-1">
-            <button type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
+            <button ref={drawerBtn} type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
               {single ? 'You' : 'Your character'}
             </button>
             <span role="group" aria-label="Text size" className="flex">
-              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><span aria-hidden="true">−</span></button>
-              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><span aria-hidden="true">+</span></button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><IconMinus /></button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><IconPlus /></button>
             </span>
           </div>
         </header>
 
         {drawer && character && (
           <section id="character-drawer" className="qw-reader__drawer" aria-label="Your character">
+            <button type="button" className="qw-reader__drawer-close" aria-label="Close the character card" onClick={() => { setDrawer(false); drawerBtn.current?.focus(); }}><IconClose size={16} /></button>
             <dl>
               <div><dt>Name</dt><dd>{character.name}</dd></div>
               <div><dt>Background</dt><dd>{character.background}</dd></div>
@@ -315,12 +372,12 @@ export function ReaderPage() {
         </main>
 
         <div className="qw-reader__controls">
-          <button type="button" className="qw-btn qw-btn--quiet" onClick={() => flip(-1)} disabled={at === 0}>← Previous page</button>
+          <button type="button" className="qw-btn qw-btn--quiet" onClick={() => flip(-1)} disabled={at === 0}><IconBack size={16} /><span>Previous page</span></button>
           <p className="qw-reader__status" role="status" aria-live="polite">
             {busy ? 'The ink is still drying…' : announce}
           </p>
           <button type="button" className={`qw-btn ${tailGrew ? 'qw-btn--ember' : 'qw-btn--quiet'}`} onClick={() => flip(1)} disabled={atEnd}>
-            {tailGrew ? 'More on the next page →' : 'Next page →'}
+            <span>{tailGrew ? 'More on the next page' : 'Next page'}</span><IconNext size={16} />
           </button>
         </div>
 
@@ -332,7 +389,7 @@ export function ReaderPage() {
         )}
       </div>
       {/* hidden page used to measure text for pagination */}
-      <div className="qw-reader__measure" aria-hidden="true" style={{ ['--reader-scale' as string]: scale }}>
+      <div className="qw-reader__measure" aria-hidden="true" data-large={scale > 1.05 || undefined} style={{ ['--reader-scale' as string]: scale, ['--band' as string]: work ? GENRE_COLOUR[work.genre] : undefined }}>
         <div ref={measureRef} className="qw-leaf">
           <div className="qw-leaf__spine" />
           <div className="qw-leaf__body"><p className="qw-leaf__running">&nbsp;</p><div className="qw-leaf__content" /><p className="qw-leaf__folio">0</p></div>

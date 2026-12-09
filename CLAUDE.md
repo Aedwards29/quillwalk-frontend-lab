@@ -27,15 +27,21 @@ A frontend prototype for Quillwalk, an AI-assisted interactive **reading** platf
 - Room content is data-driven (`src/features/sanctuary/rooms.ts`). Don't hardcode hotspots into one large scene component.
 
 ## Brand (do not change without approval)
-| Token | Colour |
-|---|---|
-| Night | #0F0A14 |
-| Ink | #1B1426 |
-| Parchment | #F4E8D0 |
-| Ember Gold | #D4A84B |
-| Teal | #3D8B8B |
+Changed with the owner's approval on 2026-12-09 ("Colors and fonts can also change… design an even more appropriate and appealing logo"): the Quillwalk Library series. The tokens keep their old names so utilities still work.
 
-Fonts: Playfair Display for display, Inter for UI, Literata for reading. All are OFL and self-hosted through @fontsource.
+| Token | Colour | Use |
+|---|---|---|
+| Night (series ink) | #151312 | Grounds, ink type on paper |
+| Parchment (jacket white) | #F6F5F0 | Type on ink, the white title band |
+| Ember (live state) | #E9A21A | Selected, pressed, sound on. Nothing else |
+| Gothic / Science fiction / Fantasy | #8C1D2B / #0E6E6B / #3E6B26 | One flat colour per kind of story |
+| Mystery / Romance / Adventure | #1E3A6E / #B83E62 / #B0431A | White type passes 4.5:1 on each |
+
+Fonts: Young Serif for display, Schibsted Grotesk for UI and series furniture, Literata for reading. All OFL; Young Serif and Schibsted Grotesk are self-hosted woff2 in `src/design-system/fonts/`, Literata through @fontsource.
+
+Logo: the quill colophon (a quill whose nib writes a path) with the Young Serif wordmark outlined to paths: `src/design-system/Wordmark.tsx`, `brand.ts`, `public/brand/quillwalk-mark*.{svg,png}`. The owner's earlier wordmark files stay in `public/brand/` for reference and are no longer shown.
+
+Covers: every work is a numbered volume of the series (`src/features/book/series.ts`): genre band, white title band, genre band, with its own drawn emblem.
 
 ## Licences and assets
 - Every third-party asset gets a row in `ASSET_PROVENANCE.md`, and every adapted source file gets an entry in `LICENSES.md`.

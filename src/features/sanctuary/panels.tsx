@@ -1,6 +1,7 @@
-import { useShelf } from '../../state/shelf';
-import { useEffect, useState, type MouseEvent } from 'react';
-import { useEnvironment, type TimeOfDay, type Weather, type RoomMode } from '../../state/environment';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { useSession } from '../../state/session';
+import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
 import { PRESETS, matchingPreset, useAudioMix, type SoundPreset } from '../../state/audio';
 import { audio, CHANNELS, type Channel } from '../audio/audioController';
@@ -14,7 +15,7 @@ import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
 import { useNook } from '../../state/nook';
 import { FIRE_HUE, type FireColour } from './painted/media';
 
-const pill = 'min-h-11 rounded-full border px-4 text-sm transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
+const pill = 'min-h-11 rounded-[2px] border-[1.5px] px-4 text-sm font-semibold transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
 
 function Choice<T extends string>({ legend, value, options, onChange }: { legend: string; value: T; options: [T, string][]; onChange(v: T): void }) {
   return (
@@ -96,7 +97,7 @@ export function GramophonePanel() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <label className="grid min-w-[13rem] flex-1 grid-cols-[4.5rem_1fr_3rem] items-center gap-3 text-sm">
           <span>Volume</span>
-          <input type="range" min={0} max={1} step={0.05} value={master} aria-valuetext={`Volume ${pct(master)}`} className="accent-[var(--color-ember)]"
+          <input type="range" min={0} max={1} step={0.05} value={master} aria-valuetext={`Volume ${pct(master)}`}
             onChange={(e) => setMaster(Number(e.target.value))} />
           <span className="text-right tabular-nums text-parchment-dim" aria-hidden="true">{pct(master)}</span>
         </label>
@@ -112,16 +113,19 @@ export function GramophonePanel() {
           ))}
         </div>
       </fieldset>
-      <div className="mt-4 flex flex-col gap-3">
-        {CHANNELS.map(({ id, label }) => (
-          <label key={id} className="grid grid-cols-[8.5rem_1fr_3rem] items-center gap-3 text-sm">
-            <span>{label}</span>
-            <input type="range" min={0} max={1} step={0.05} value={volumes[id]} aria-valuetext={`${label} ${pct(volumes[id])}`} className="accent-[var(--color-ember)]"
-              onChange={(e) => { const v = Number(e.target.value); setVolume(id, v); audio.setVolume(id, v); }} />
-            <span className="text-right tabular-nums text-parchment-dim" aria-hidden="true">{pct(volumes[id])}</span>
-          </label>
-        ))}
-      </div>
+      <details className="qw-finetune mt-4">
+        <summary>Fine-tune each sound</summary>
+        <div className="mt-3 flex flex-col gap-3">
+          {CHANNELS.map(({ id, label }) => (
+            <label key={id} className="grid grid-cols-[minmax(6rem,8.5rem)_1fr_3rem] items-center gap-3 text-sm">
+              <span>{label}</span>
+              <input type="range" min={0} max={1} step={0.05} value={volumes[id]} aria-valuetext={`${label} ${pct(volumes[id])}`}
+                onChange={(e) => { const v = Number(e.target.value); setVolume(id, v); audio.setVolume(id, v); }} />
+              <span className="text-right tabular-nums text-parchment-dim" aria-hidden="true">{pct(volumes[id])}</span>
+            </label>
+          ))}
+        </div>
+      </details>
       <p className="mt-3 text-xs text-parchment-dim">Press M anywhere to mute or unmute. Weather and fire step back while a book is open.</p>
     </div>
   );
@@ -130,37 +134,39 @@ export function GramophonePanel() {
 export function ComfortPanel() {
   const { motion, setMotion } = usePreferences();
   const env = useEnvironment();
+  const navigate = useNavigate();
+  const signOut = useSession((s) => s.signOut);
+  const reader = useSession((s) => s.reader);
+  const [confirming, setConfirming] = useState(false);
   return (
     <div>
       <Choice legend="Motion" value={motion}
         options={[['system', 'Follow my device'], ['reduced', 'Reduce motion'], ['full', 'Full motion']] as [MotionPreference, string][]}
         onChange={setMotion} />
-      <Choice legend="Room" value={env.room}
-        options={[['layered', 'The nook'], ['3d', 'Earlier 3D room'], ['illustrated', 'Earlier painting']] as [RoomMode, string][]}
-        onChange={env.setRoom} />
-      <Choice legend="Room detail" value={env.detail}
-        options={[['auto', 'Automatic'], ['high', 'High'], ['balanced', 'Balanced'], ['low', 'Low (saves battery)']] as ['auto' | 'high' | 'balanced' | 'low', string][]}
-        onChange={env.setDetail} />
       <Toggle label="Animated fire and weather" checked={env.animateAtmosphere} onChange={env.setAnimateAtmosphere} hint="Turn off to keep the room still and save battery." />
-      <Toggle label="Distant lightning in thunderstorms" checked={env.lightning} onChange={env.setLightning} />
+      <Toggle label="Distant lightning in thunderstorms" checked={env.lightning} onChange={env.setLightning} hint="Off by default. A slow, soft glow, never rapid flashing." />
+      <div className="qw-rule mt-6" role="presentation" />
+      {confirming ? (
+        <div className="mt-4" role="group" aria-labelledby="signout-q">
+          <p id="signout-q" className="text-parchment">
+            {reader?.kind === 'guest' ? 'Sign out and forget this guest? Saved stories on this device will be cleared.' : 'Sign out of this device?'}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="qw-btn qw-btn--ember" onClick={() => { void audio.stop(); void signOut(); navigate('/'); }}>Sign out</button>
+            <button type="button" className="qw-btn qw-btn--quiet" onClick={() => setConfirming(false)}>Keep me here</button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="qw-btn qw-btn--quiet mt-4" onClick={() => setConfirming(true)}>Sign out&hellip;</button>
+      )}
     </div>
   );
-}
-
-/** With the 3D shelf on show, a book link takes the book off the shelf instead of leaving the room. */
-function pullFromShelf(e: MouseEvent, work: WorkSummary) {
-  const shelf = useShelf.getState();
-  const slot = shelf.works.findIndex((w) => w.id === work.id);
-  if (!shelf.live || slot < 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  shelf.pull({ kind: 'work', work, slot });
 }
 
 export function BookshelfPanel() {
   const [genres, setGenres] = useState<Genre[] | null>(null);
   const [works, setWorks] = useState<WorkSummary[] | null>(null);
   const [genre, setGenre] = useState<GenreId | 'all'>('all');
-  const live = useShelf((s) => s.live && s.works.length > 0);
   useEffect(() => { void adapters.catalogue.genres().then(setGenres); }, []);
   useEffect(() => {
     setWorks(null);
@@ -175,13 +181,12 @@ export function BookshelfPanel() {
             onClick={() => setGenre(g.id)}>{g.label}</button>
         ))}
       </div>
-      <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books" data-shelf={live ? '3d' : 'list'}>
+      <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
         {(works ?? []).map((w) => (
           <li key={w.id}>
-            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id} onClick={(e) => pullFromShelf(e, w)}>
+            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id}>
               <BookCover work={w} size="sm" />
-              <span className="text-sm leading-tight text-parchment">{w.title}</span>
-              <span className="text-xs text-parchment-dim">{w.author}</span>
+              <span className="qw-shelf__meta"><span className="qw-shelf__title">{w.title}</span><span className="qw-shelf__author">{w.author}</span></span>
             </Link>
           </li>
         ))}
@@ -211,9 +216,9 @@ export function DeskPanel() {
         <p className="text-parchment-dim">No story is open yet. When you begin one, it will wait for you here, open at your page.</p>
       )}
       <label htmlFor="lamp-level" className="mt-5 block text-sm text-parchment-dim">Lamplight: {pct === 0 ? 'off' : `${pct}%`}</label>
-      <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full accent-[#D4A84B]"
+      <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full"
         aria-valuetext={pct === 0 ? 'Lamps off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
-      <p className="mt-1 text-xs text-parchment-dim">You can also click the desk lamp in the room to switch the lamps on or off, and click a curtain to draw it.</p>
+      <p className="mt-1 text-xs text-parchment-dim">You can also switch the desk lamp in the room itself, and draw a curtain by choosing it.</p>
       <button type="button" className="qw-btn qw-btn--brass mt-5 w-full sm:w-auto" onClick={() => useNook.getState().focus('journal')}>Open my journal</button>
     </div>
   );
@@ -230,7 +235,7 @@ export function JournalPanel() {
   const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   return (
     <div className="space-y-5">
-      <button type="button" className="qw-btn qw-btn--brass min-h-11" onClick={() => window.dispatchEvent(new Event('qw:journal-book'))}>Open the journal book</button>
+      <button type="button" className="qw-btn qw-btn--ink" onClick={() => window.dispatchEvent(new Event('qw:journal-book'))}>Open the journal book</button>
       <section aria-labelledby="journal-saved">
         <h3 id="journal-saved" className="font-display text-lg text-ember-bright">Saved stories</h3>
         {stories.length ? (

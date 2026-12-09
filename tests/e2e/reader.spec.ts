@@ -1,13 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-async function startStory(page: Page) {
+async function startStory(page: Page, { debug = false } = {}) {
+  // The simulated lost connection is a prototype tool, only shown with debug tools on.
+  if (debug) await page.addInitScript(() => localStorage.setItem('qwlab.debug', '1'));
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
   await page.getByRole('button', { name: /Skip/ }).click();
   await page.waitForURL('**/nook');
   await page.goto('/book/dracula');
-  await page.getByRole('button', { name: /Express setup/ }).click();
+  await page.getByRole('button', { name: /ready-made character/ }).click();
   await page.getByRole('button', { name: /Previous page/ }).click();
   await page.getByRole('button', { name: /Previous page/ }).click();
   await page.getByLabel('Your character’s name').fill('Ada Vale');
@@ -44,7 +46,7 @@ async function toFirstPage(page: Page) {
 
 test('reads chapter one in the book: pages, choices at the foot, own action, retry, resume', async ({ page }) => {
   test.slow(); // long journey; CI renders WebGL in software and needs more than 30 s
-  await startStory(page);
+  await startStory(page, { debug: true });
   await expect(page.getByRole('group', { name: /^Page 1 of \d+$/ })).toBeVisible({ timeout: 10000 });
   await expect(page.getByText(/Ada Vale, physician by trade/)).toBeVisible();
   await toLastPage(page);
@@ -85,13 +87,24 @@ test('reads chapter one in the book: pages, choices at the foot, own action, ret
   await expect(page.getByRole('heading', { name: 'What do you do?' })).toBeVisible();
 });
 
-test('text size is remembered and Escape returns to the nook', async ({ page }) => {
+test('text size is remembered and never clips the text; Escape closes the character card, not the book', async ({ page }) => {
   await startStory(page);
+  await page.getByRole('button', { name: /larger text/ }).click();
   await page.getByRole('button', { name: /larger text/ }).click();
   await page.reload();
   expect(Number(await page.evaluate(() => localStorage.getItem('qwlab.reader.fontScale')))).toBeGreaterThan(1);
+  // The book reopens where the reader left off (the latest spread), at the larger size.
+  await expect(page.getByRole('group', { name: /^Page \d+ of \d+$/ }).first()).toBeVisible({ timeout: 10000 });
+  // No page on show hides text below its foot, once the pages have been re-poured at the larger size.
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.qw-reader__book .qw-leaf__content')]
+    .filter((c) => c.clientHeight > 0).map((c) => c.scrollHeight - c.clientHeight).filter((d) => d > 1)), { timeout: 5000 }).toEqual([]);
+  await page.getByRole('button', { name: /character|^You$/ }).click();
+  const card = page.getByRole('region', { name: 'Your character' });
+  await expect(card).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/\/nook$/);
+  await expect(card).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/read\//);
 });
 
 test('a new story opens with a chapter introduction that can be skipped and is shown only once', async ({ page }) => {
@@ -100,7 +113,7 @@ test('a new story opens with a chapter introduction that can be skipped and is s
   await page.getByRole('button', { name: /Skip/ }).click();
   await page.waitForURL('**/nook');
   await page.goto('/book/dracula');
-  await page.getByRole('button', { name: /Express setup/ }).click();
+  await page.getByRole('button', { name: /ready-made character/ }).click();
   await page.getByRole('button', { name: 'Begin Chapter One' }).click();
   const intro = page.getByRole('region', { name: 'Chapter introduction' });
   await expect(intro).toBeVisible();
@@ -113,4 +126,23 @@ test('a new story opens with a chapter introduction that can be skipped and is s
   await page.reload();
   await expect(page.locator('.qw-reader__status')).toBeVisible();
   await expect(intro).toHaveCount(0);
+});
+
+test('on a phone, the page before the choices is not left half empty', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await startStory(page);
+  await expect(page.locator('[data-choice-id]').first()).toBeAttached({ timeout: 10000 });
+  await page.waitForTimeout(400);
+  await toFirstPage(page);
+  const status = await page.locator('.qw-reader__status').textContent();
+  test.skip(/of 1$/.test(status ?? ''), 'the chapter fits on one page');
+  // The first page's prose fills at least 60% of the page body.
+  const fill = await page.evaluate(() => {
+    const body = [...document.querySelectorAll<HTMLElement>('.qw-reader__book .qw-leaf__content')].find((e) => e.clientHeight > 0);
+    if (!body) return 0;
+    const top = body.getBoundingClientRect().top;
+    const last = body.lastElementChild?.getBoundingClientRect();
+    return last ? (last.bottom - top) / body.clientHeight : 0;
+  });
+  expect(fill).toBeGreaterThanOrEqual(0.6);
 });

@@ -40,6 +40,7 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
   onDone: () => void;
 }) {
   const [caption, setCaption] = useState('The nook is waking…');
+  const [seatedNow, setSeatedNow] = useState(false);
   const magic = useRef<HTMLDivElement>(null);
   const trace = useRef<SVGGElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -123,7 +124,7 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
       }
       const cap = gather >= 0 ? 'The nook is waking…' : f.caption;
       if (cap !== lastCaption) { lastCaption = cap; setCaption(cap); }
-      if (f.seated > 0 && !seatedSent) { seatedSent = true; onSeated(); }
+      if (f.seated > 0 && !seatedSent) { seatedSent = true; setSeatedNow(true); onSeated(); }
     };
     const tick = (now: number) => {
       // One clock, advanced only while visible. Slow frames still advance it (up to a quarter second
@@ -186,9 +187,10 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
           </div>
         </div>
       </div>
-      <p className="qw-entrance__caption" aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>
-      <button ref={skipRef} type="button" className="qw-btn qw-btn--quiet qw-entrance__skip" aria-keyshortcuts="Escape S">
-        Skip <span className="sr-only">entrance animation</span><span aria-hidden="true">→</span>
+      {/* Once you're seated the entrance's own words and Skip step aside, so they never sit over the room's controls. */}
+      <p className={`qw-entrance__caption ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>
+      <button ref={skipRef} type="button" className={`qw-btn qw-btn--quiet qw-entrance__skip ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-keyshortcuts="Escape S" tabIndex={seatedNow ? -1 : undefined}>
+        Skip <span className="sr-only">entrance animation</span>
       </button>
     </div>
   );

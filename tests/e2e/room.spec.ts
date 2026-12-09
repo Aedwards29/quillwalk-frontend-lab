@@ -8,18 +8,18 @@ async function enterNook(page: Page) {
 }
 const roomMenu = (page: Page) => page.getByRole('navigation', { name: 'Room' });
 
-test('everyone starts in the layered room', async ({ page }) => {
+test('everyone sits in the one room, and an old saved room choice is forgotten', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated', detail: 'low' }, version: 3 }));
+  });
   await enterNook(page);
   await expect(page.locator('[data-layered-nook]')).toHaveCount(1);
-  await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(0);
+  const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}'));
+  expect(env.version).toBe(4);
+  expect(env.state.room).toBeUndefined();
 });
 
-test.describe('in the illustrated room', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => {
-      if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 3 }));
-    });
-  });
+test.describe('the journal', () => {
 
   test('the journal on the desk keeps saved stories, finished playthroughs and moments that mattered', async ({ page }) => {
     await enterNook(page);
@@ -49,20 +49,10 @@ test.describe('in the illustrated room', () => {
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.fireColour)).toBe('blue');
   });
 
-  test('a room that fails to load says so and offers a way out', async ({ page }) => {
-    await page.route('**/art/nook-maps.png', (r) => r.abort());
-    await enterNook(page);
-    const alert = page.getByRole('alert').filter({ hasText: /couldn.t finish loading/ });
-    await expect(alert).toBeVisible();
-    await expect(alert.getByRole('button', { name: 'Try again' })).toBeVisible();
-    await alert.getByRole('button', { name: 'Use the still painting' }).click();
-    await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(0);
-  });
-
   test('the look-around hint fades once you have looked around', async ({ page }, info) => {
     test.skip(info.project.name.startsWith('phone') || info.project.name.startsWith('tablet'), 'Keyboard check.');
     await enterNook(page);
-    await expect(page.locator('canvas[data-painted-nook][data-ready="true"]')).toHaveCount(1, { timeout: 30000 });
+    await expect(page.locator('[data-layered-nook][data-ready="true"]')).toHaveCount(1, { timeout: 30000 });
     const hint = page.getByText(/scroll to lean in/);
     await expect(hint).toHaveCSS('opacity', '1');
     await page.keyboard.press('ArrowLeft');

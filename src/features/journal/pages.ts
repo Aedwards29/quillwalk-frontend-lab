@@ -14,7 +14,7 @@ export interface JournalContent {
 }
 
 const W = 768, H = 1086;
-const DISPLAY = '"Playfair Display Variable", Georgia, serif';
+const DISPLAY = '"Young Serif", Georgia, serif';
 const BODY = 'Georgia, "Times New Roman", serif';
 const INK = '#3a2617', INK_SOFT = 'rgba(58,38,23,0.72)', GOLD = '#c9a24a', RED = '#7a2a1c';
 

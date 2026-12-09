@@ -110,3 +110,6 @@
 @keyframes qw-sigil { from { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
 @keyframes qw-seam { from { opacity: 0.45; } to { opacity: 0.95; } }
 @keyframes qw-flare { 0% { opacity: 1; filter: brightness(1.8); } 100% { opacity: 1; filter: brightness(1); } }
+
+/* Seated: the entrance caption and Skip step aside for the room's own controls. */
+.qw-entrance__chrome--gone { opacity: 0; pointer-events: none; transition: opacity .4s ease; }

@@ -17,6 +17,8 @@ function guardNetwork(page: Page) {
 }
 
 async function expectNoSeriousA11yIssues(page: Page) {
+  // Measure the settled page: contrast mid-fade (the room's chrome eases in as you sit down) isn't what readers see.
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity));
   const results = await new AxeBuilder({ page: page as unknown as ConstructorParameters<typeof AxeBuilder>[0]["page"] }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
   expect(serious.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);

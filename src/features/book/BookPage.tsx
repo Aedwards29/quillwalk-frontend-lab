@@ -6,14 +6,13 @@ import { worldFor, type Option } from '../../fixtures/worlds';
 import { DEFAULT_PREFS, useLibrary, type CharacterDraft } from '../../state/library';
 import { useSession } from '../../state/session';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
-import { RoomBackdrop } from '../../design-system/RoomBackdrop';
+import { IconBack, IconNext } from '../../design-system/icons';
+import { GENRE_COLOUR, GENRE_SHORT, seriesNumber } from './series';
 import { BookCover } from './BookCover';
 import './book.css';
 
 const PAGES = ['Title', 'The world', 'Who you are', 'How you read', 'Prologue'] as const;
-/** Gold dust: left %, delay s, duration s (fixed so it looks the same every time). */
-const MOTES = [[12, 0, 3.4], [24, 1.1, 2.8], [33, 0.4, 3.9], [41, 2, 3.1], [52, 0.8, 3.6], [60, 1.6, 2.9], [68, 0.2, 4.2], [77, 1.3, 3.3], [86, 2.4, 3.7], [46, 2.9, 3.2], [18, 2.2, 4], [72, 3.1, 2.7]] as const;
-const PORTRAIT_TINTS = ['#5a2e22', '#2f4f4f', '#3b3561', '#6b4f1d', '#4a5a2a', '#5c2a4a'];
+const PORTRAIT_TINTS = ['#8C1D2B', '#0E6E6B', '#3E6B26', '#1E3A6E', '#B83E62', '#B0431A'];
 
 export function BookPage() {
   const { id = '' } = useParams();
@@ -93,39 +92,33 @@ export function BookPage() {
 
   return (
     <>
-      <RoomBackdrop art="nook" dim focus />
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 bg-gradient-to-b from-night/90 to-transparent px-4 py-3">
-        <Link to="/nook" state={{ returnBook: id }} className="qw-btn qw-btn--quiet">← Back to the shelf</Link>
-        {phase === 'pages' && <p className="hidden text-sm text-parchment-dim sm:block" aria-live="polite">Page {page + 1} of {PAGES.length}: {PAGES[page]}</p>}
+      <header className="qw-bookbar">
+        <Link to="/nook" state={{ returnBook: id }} className="qw-btn qw-btn--quiet"><IconBack /> Back to the shelf</Link>
+        {phase === 'pages'
+          ? <p className="qw-bookbar__meta max-sm:sr-only" aria-live="polite">Page {page + 1} of {PAGES.length}: {PAGES[page]}</p>
+          : work && <p className="qw-bookbar__meta" aria-hidden="true">No. {seriesNumber(work.id)} · {GENRE_SHORT[work.genre]}</p>}
       </header>
-      <main id="main" className="qw-book">
+      <main id="main" className="qw-book" style={work ? ({ ['--band' as string]: GENRE_COLOUR[work.genre] }) : undefined}>
         {!work || !world || !character ? (
-          <p className="text-parchment-dim" role="status">Taking the book down from the shelf…</p>
+          <p className="qw-book__blurb" role="status">Taking the book down from the shelf…</p>
         ) : phase !== 'pages' ? (
           <div className="qw-book__opening">
             <h1 className="sr-only">{work.title}</h1>
             <div ref={coverRef} className={`qw-book__stage ${awake ? 'qw-book__stage--awake' : ''} ${phase === 'opening' ? 'qw-book__stage--opening' : ''}`}
               onFocus={() => setAwake(true)} onClick={() => phase === 'cover' && openBook(0)} aria-hidden="true">
               <div className="qw-book__inner" />
-              <div className="qw-book__spill" />
               <div className={`qw-book__cover-wrap ${phase === 'opening' ? 'qw-book__cover-wrap--open' : ''}`}>
                 <BookCover work={work} size="lg" />
               </div>
-              {!reduced && (
-                <div className="qw-book__motes">
-                  {MOTES.map((m, i) => <span key={i} style={{ left: `${m[0]}%`, animationDelay: `${m[1]}s`, animationDuration: `${m[2]}s` }} />)}
-                </div>
-              )}
             </div>
             <div className="max-w-md">
-              <p className="font-display text-xl text-parchment">{work.title}</p>
-              <p className="text-parchment-dim">{work.author}, {work.year}</p>
-              <p className="mt-3 text-pretty text-parchment-dim">{work.blurb}</p>
+              <p className="qw-book__blurb">{work.blurb}</p>
+              <p className="qw-book__note">First published in {work.year}, now in the public domain.</p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
               <button ref={openBtn} type="button" className="qw-btn qw-btn--ember" onClick={() => openBook(0)} disabled={phase === 'opening'}>Open the book</button>
               <button type="button" className="qw-btn qw-btn--brass" onClick={() => openBook(PAGES.length - 1)} disabled={phase === 'opening'}>
-                Express setup <span className="sr-only">: use suggested character and settings, go straight to the prologue</span>
+                Start with a ready-made character <span className="sr-only">: suggested character and settings, straight to the prologue</span>
               </button>
             </div>
           </div>
@@ -133,10 +126,10 @@ export function BookPage() {
           <article key={page} className={`qw-page qw-page--enter-${dir}`} aria-labelledby="page-heading">
             <PageBody page={page} work={work} world={world} character={character} setCharacter={setCharacter} prefs={prefs} setPrefs={setPrefs} headingRef={headingRef} nameError={nameError} />
             <nav className="qw-page__folio" aria-label="Pages">
-              {page > 0 ? <button type="button" className="qw-ink-btn" onClick={() => go(page - 1)}>← Previous page</button> : <span />}
+              {page > 0 ? <button type="button" className="qw-ink-btn" onClick={() => go(page - 1)}><IconBack /> Previous page</button> : <span />}
               <span className="qw-page__count" aria-hidden="true">{page + 1} / {PAGES.length}</span>
               {page < PAGES.length - 1
-                ? <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={() => go(page + 1)}>Turn the page →</button>
+                ? <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={() => go(page + 1)}>Turn the page <IconNext /></button>
                 : <button type="button" className="qw-ink-btn qw-ink-btn--primary" onClick={() => void begin()} disabled={starting} aria-busy={starting}>{starting ? 'Dipping the pen…' : 'Begin Chapter One'}</button>}
             </nav>
           </article>
@@ -162,11 +155,10 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
     case 0:
       return (
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <p className="text-sm uppercase tracking-[0.2em] text-[#6b5640]">A living novel</p>
           <H>{work.title}</H>
-          <p className="mt-1 italic">after {work.author} ({work.year})</p>
-          <p className="mt-8 max-w-sm italic text-[#5c4a38]">&ldquo;{world.epigraph}&rdquo;</p>
-          <p className="mt-10 max-w-sm text-sm text-[#6b5640]">{work.rightsNote}</p>
+          <p className="qw-page__byline">A living novel after {work.author}</p>
+          <p className="mt-8 max-w-sm italic">&ldquo;{world.epigraph}&rdquo;</p>
+          <p className="qw-page__colophon">After the {work.year} original, now in the public domain.</p>
         </div>
       );
     case 1:
@@ -176,16 +168,16 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
         <div>
           <H>Who you are</H>
           <p className="mt-2">You enter the story as someone new. The famous characters remain themselves.</p>
-          <label className="mt-4 block font-display text-lg text-[#4a2a1a]" htmlFor="char-name">Your character&rsquo;s name</label>
+          <label className="mt-4 block font-display text-lg text-[#151312]" htmlFor="char-name">Your character&rsquo;s name</label>
           <input id="char-name" className="qw-input mt-1" maxLength={40} autoComplete="off" value={character.name}
             aria-invalid={!!nameError} aria-describedby={nameError ? 'char-name-error' : undefined}
             onChange={(e) => set('name', e.target.value)} />
-          {nameError && <p id="char-name-error" role="alert" className="mt-1 text-[0.95rem] text-[#8a1f1f]">{nameError}</p>}
+          {nameError && <p id="char-name-error" role="alert" className="mt-1 text-[0.95rem] text-[#8C1D2B]">{nameError}</p>}
           <fieldset className="qw-fieldset">
             <legend>Portrait</legend>
             <div className="qw-portraits">
               {PORTRAIT_TINTS.map((tint, i) => (
-                <label key={tint} className="qw-choice !rounded-full !p-1">
+                <label key={tint} className="qw-choice !p-1">
                   <input type="radio" name="portrait" className="sr-only" checked={character.portrait === i} onChange={() => set('portrait', i)} />
                   <span className="qw-portrait" style={{ background: tint }} aria-hidden="true">{(character.name.trim()[0] ?? '?').toUpperCase()}</span>
                   <span className="sr-only">Seal {i + 1}</span>
@@ -210,7 +202,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
           <Choices legend="Faithfulness to the original" name="departure" value={prefs.departure} onChange={(v) => setP('departure', v as StoryPrefs['departure'])}
             options={[{ id: 'faithful', label: 'Faithful', detail: 'Stay close to the book’s events.' }, { id: 'balanced', label: 'Balanced', detail: 'Familiar shape, room to wander.' }, { id: 'free', label: 'Free', detail: 'Your choices can change everything.' }]} />
           <div className="qw-fieldset">
-            <label htmlFor="creativity" className="font-display text-lg text-[#4a2a1a]">Creativity: {['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}</label>
+            <label htmlFor="creativity" className="font-display text-lg text-[#151312]">Creativity: {['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}</label>
             <input id="creativity" type="range" min={0} max={4} step={1} value={prefs.creativity} className="mt-2 w-full accent-[#5a2e22]"
               aria-valuetext={['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}
               onChange={(e) => setP('creativity', Number(e.target.value) as StoryPrefs['creativity'])} />
@@ -227,7 +219,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
       return (
         <div>
           <H>Prologue</H>
-          <p className="mt-2 text-[0.95rem] italic text-[#5c4a38]">{character.name.trim() || 'You'}, {bg?.label.toLowerCase()}, {loc?.label.toLowerCase()}.</p>
+          <p className="mt-2 text-[0.95rem] italic text-[#5E5A53]">{character.name.trim() || 'The Traveller'}, {bg?.label.toLowerCase()}, {loc?.label.toLowerCase()}.</p>
           {world.prologue.map((p, i) => <p key={i} className="mt-4">{p}</p>)}
         </div>
       );
