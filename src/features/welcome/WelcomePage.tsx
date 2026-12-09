@@ -36,11 +36,13 @@ export function WelcomePage() {
     <>
       <RoomBackdrop />
       <main id="main" className="relative z-10 flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
+        {/* A soft pool of shadow behind the words, so they don't sit on the door's carving and seam. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_62%_58%_at_50%_52%,rgb(15_10_20/0.78),rgb(15_10_20/0.5)_45%,transparent_78%)] max-sm:bg-[radial-gradient(ellipse_95%_60%_at_50%_52%,rgb(15_10_20/0.75),rgb(15_10_20/0.45)_55%,transparent_85%)]" />
         <Wordmark className="h-auto w-[min(78vw,22rem)] drop-shadow-[0_6px_24px_rgb(0_0_0/0.6)]" />
         <h1 ref={headingRef} className="mt-6 max-w-2xl text-balance text-3xl leading-tight text-parchment sm:text-4xl md:text-5xl">
           Audiobooks you hear. Comics you see. <span className="text-ember">Living novels you live.</span>
         </h1>
-        <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-parchment-dim">
+        <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-parchment/90">
           Step into the worlds of great books, become someone of your own making, and choose where the story goes.
         </p>
 
@@ -71,7 +73,7 @@ export function WelcomePage() {
           </p>
         )}
 
-        <p className="mt-10 max-w-md text-xs leading-relaxed text-parchment-dim/80">
+        <p className="mt-10 max-w-md text-xs leading-relaxed text-parchment-dim">
           Frontend Lab prototype. Accounts and stories are simulated, and nothing you type is sent anywhere.
         </p>
       </main>
