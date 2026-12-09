@@ -17,8 +17,8 @@ import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
 import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
-import { useEnvironment } from '../../../state/environment';
-import { FIRE_HUE } from '../painted/media';
+import { WindowScene } from './WindowScene';
+import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
@@ -108,22 +108,8 @@ function quadAt(x0: number, y0: number, x1: number, y1: number, z: number) {
   return g;
 }
 
-/** The view through the window, far behind the glass so it slides against the frame as you look. */
-function WindowView() {
-  const geo = useMemo(() => {
-    const [px, py] = WINDOW.pad;
-    return quadAt(WINDOW.x0 - px, WINDOW.y0 - py, WINDOW.x1 + px, WINDOW.y1 + py, 14);
-  }, []);
-  const map = useMemo(() => loadTex('/art/room/window-view.webp'), []);
-  return (
-    <mesh geometry={geo} renderOrder={0}>
-      <meshBasicMaterial map={map} toneMapped={false} />
-    </mesh>
-  );
-}
-
 const FIRE_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform float uTime; uniform float uHue;
+uniform sampler2D uMap; uniform float uTime; uniform float uHue; uniform float uOn;
 varying vec2 vUv;
 // Hue rotation in YIQ, for the fire colour choice (only the flames change, the logs and stone don't).
 vec3 hue(vec3 c, float a) {
@@ -146,7 +132,18 @@ void main() {
   float flick = 0.9 + 0.18 * n(vec2(uTime * 4.0, 1.7)) + 0.06 * n(vec2(uTime * 13.0, 5.1));
   float flame = smoothstep(0.35, 0.8, dot(c.rgb, vec3(0.5, 0.4, 0.1)));
   c.rgb *= mix(1.0, flick, flame);
-  c.rgb = mix(c.rgb, max(hue(c.rgb, -uHue), 0.0), smoothstep(0.2, 0.6, flame) * step(0.001, abs(uHue)));
+  // A chosen colour takes the flames and, more gently, the warm light they throw on the back of the
+  // firebox; the stone jambs at the sides keep their own colour.
+  float inner = smoothstep(0.07, 0.15, vUv.x) * (1.0 - smoothstep(0.88, 0.95, vUv.x));
+  float glow = smoothstep(0.12, 0.4, c.r - c.b) * 0.6;
+  c.rgb = mix(c.rgb, max(hue(c.rgb, -uHue), 0.0), max(smoothstep(0.2, 0.6, flame), glow) * inner * step(0.001, abs(uHue)));
+  // Put out: the flames go, the firebox falls dark, and the logs keep a slow glow of embers along the bottom.
+  float out_ = 1.0 - uOn;
+  float baseHot = smoothstep(0.3, 0.75, dot(base.rgb, vec3(0.5, 0.4, 0.1)));
+  vec3 soot = base.rgb * vec3(0.16, 0.13, 0.12);
+  float ember = baseHot * (1.0 - smoothstep(0.12, 0.42, vUv.y)) * (0.55 + 0.45 * n(vec2(vUv.x * 30.0, uTime * 0.7)));
+  vec3 cold = soot + max(hue(vec3(0.9, 0.28, 0.05), -uHue), 0.0) * ember * 0.55;
+  c.rgb = mix(c.rgb, cold, out_);
   gl_FragColor = c;
   #include <colorspace_fragment>
 }`;
@@ -157,14 +154,27 @@ function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false,
-    uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 }, uHue: { value: 0 } },
+    uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 }, uHue: { value: 0 }, uOn: { value: 1 } },
   }), []);
-  useFrame((s) => {
+  const tint = useMemo(() => new THREE.Color(), []);
+  useFrame((s, dt) => {
     const t = s.clock.elapsedTime;
+    const env = useEnvironment.getState();
     mat.uniforms.uTime!.value = t;
-    const want = FIRE_HUE[useEnvironment.getState().fireColour];
-    mat.uniforms.uHue!.value += (want - (mat.uniforms.uHue!.value as number)) * 0.08;
-    if (light.current) light.current.intensity = 2.2 + 0.6 * Math.sin(t * 7.3) * Math.sin(t * 3.1);
+    const fc = FIRE_COLOURS[env.fireColour] ?? FIRE_COLOURS.natural;
+    // Turn the colour wheel the short way round, at the same pace whatever the frame rate.
+    const cur = mat.uniforms.uHue!.value as number;
+    const d = ((((fc.hue - cur) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    const next = cur + d * (1 - Math.exp(-dt * 3));
+    mat.uniforms.uHue!.value = Math.abs(fc.hue) < 1e-6 && Math.abs(d) < 1e-3 ? 0 : ((((next + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+    // Lighting takes a moment to catch; putting it out dies down a little slower.
+    const on = mat.uniforms.uOn!.value as number;
+    const k = 1 - Math.exp(-dt * (env.fireOn ? 1.6 : 0.9));
+    mat.uniforms.uOn!.value = on + ((env.fireOn ? 1 : 0) - on) * k;
+    if (light.current) {
+      light.current.intensity = (mat.uniforms.uOn!.value as number) * (2.2 + 0.6 * Math.sin(t * 7.3) * Math.sin(t * 3.1));
+      light.current.color.lerp(tint.set(fc.light), 0.08);
+    }
   });
   return <mesh geometry={geo} material={mat} renderOrder={2} />;
 }
@@ -437,7 +447,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
         <Env />
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
-        <WindowView />
+        <WindowScene still={reduced} />
         <Room />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />

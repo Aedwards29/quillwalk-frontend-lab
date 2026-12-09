@@ -15,7 +15,7 @@ test('everyone sits in the one room, and an old saved room choice is forgotten',
   await enterNook(page);
   await expect(page.locator('[data-layered-nook]')).toHaveCount(1);
   const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}'));
-  expect(env.version).toBe(4);
+  expect(env.version).toBe(5);
   expect(env.state.room).toBeUndefined();
 });
 
@@ -47,6 +47,40 @@ test.describe('the journal', () => {
     await roomMenu(page).getByRole('button', { name: 'Mantelpiece' }).click();
     await page.getByRole('button', { name: 'Blue', exact: true }).click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.fireColour)).toBe('blue');
+  });
+
+  test('the fire can be put out and lit again', async ({ page }) => {
+    await enterNook(page);
+    await roomMenu(page).getByRole('button', { name: 'Mantelpiece' }).click();
+    await page.getByRole('button', { name: 'Put the fire out' }).click();
+    await expect(page.getByText('The fire is out; the embers still glow.')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.fireOn)).toBe(false);
+    // Choosing a flame colour lights it again.
+    await page.getByRole('button', { name: 'Green', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Put the fire out' })).toBeVisible();
+  });
+
+  test('the lamp takes a colour, and choosing one switches it on', async ({ page }) => {
+    await enterNook(page);
+    await roomMenu(page).getByRole('button', { name: 'Desk' }).click();
+    await page.getByRole('button', { name: /Switch the lamp off/ }).click();
+    await expect(page.getByText('Brightness: off')).toBeVisible();
+    await page.getByRole('button', { name: 'Moonlight', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Moonlight', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: /Switch the lamp off/ })).toBeVisible();
+  });
+
+  test('the window looks out on a chosen scene; space has no hour or weather', async ({ page }) => {
+    await enterNook(page);
+    await roomMenu(page).getByRole('button', { name: 'Window' }).click();
+    const harbour = page.getByRole('button', { name: /^The harbour/ });
+    await harbour.click();
+    await expect(harbour).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: 'Weather' })).toBeVisible();
+    await page.getByRole('button', { name: /^Space battle/ }).click();
+    await expect(page.getByRole('group', { name: 'Weather' })).toHaveCount(0);
+    await expect(page.getByText(/no hour and no weather/)).toBeVisible();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment')!).state.scene)).toBe('spacebattle');
   });
 
   test('the look-around hint fades once you have looked around', async ({ page }, info) => {

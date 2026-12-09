@@ -29,3 +29,6 @@ None yet. Planned adaptations (Casebound, Apache-2.0, and Questopia, MIT) will b
 
 ## Depth Anything V2 Small (tooling only, not shipped)
 Used offline to compute `public/art/room/room-shell-depth.png`. Model: Depth Anything V2 Small, Apache-2.0 (github.com/DepthAnything/Depth-Anything-V2), ONNX export from github.com/fabio-sim/Depth-Anything-ONNX. No model code or weights are in this repository.
+
+## Sound and music
+Every sound in the app is synthesised in the browser with the Web Audio API by this project's own code (`src/features/audio/`): room tone, weather, fire, page turns, the sounds outside the window and the music, which is composed as it plays. No recordings, samples or third-party compositions are used, so there is nothing to license.

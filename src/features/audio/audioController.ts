@@ -3,13 +3,18 @@
  * Nothing is created until the reader turns sound on (browsers also require a user gesture).
  *
  * Buses and ducking follow REA_ATMOSPHERE_AUDIO §3.
- * Milestone 2 ambience is synthesised (filtered noise for rain, crackle for the fire), so there is
- * no third-party audio to license yet. Music arrives once licensed tracks are approved.
+ * Everything is synthesised in the browser: the room, rain, wind and fire, the sounds outside the window
+ * (sceneAmbience.ts) and the music (music.ts), so there is no third-party audio to license.
  */
-export type Channel = 'music' | 'ambience' | 'weather' | 'fire' | 'pages' | 'interface' | 'narration';
+import { MusicPlayer, makeReverb } from './music';
+import { SceneBed } from './sceneAmbience';
+import type { Ambience, MusicStyle } from '../sanctuary/windowScenes';
+
+export type Channel = 'music' | 'ambience' | 'outside' | 'weather' | 'fire' | 'pages' | 'interface' | 'narration';
 export const CHANNELS: { id: Channel; label: string }[] = [
   { id: 'music', label: 'Music' },
   { id: 'ambience', label: 'Room ambience' },
+  { id: 'outside', label: 'Outside the window' },
   { id: 'weather', label: 'Weather' },
   { id: 'fire', label: 'Fireplace' },
   { id: 'pages', label: 'Page turns' },
@@ -26,6 +31,15 @@ class AudioController {
   private rainGain: GainNode | null = null;
   private windGain: GainNode | null = null;
   private crackleTimer: number | null = null;
+  private fireGate: GainNode | null = null;
+  private fireOn = true;
+  private noise: AudioBuffer | null = null;
+  private reverb: ConvolverNode | null = null;
+  private music: MusicPlayer | null = null;
+  private musicStyle: MusicStyle | null = null;
+  private bed: SceneBed | null = null;
+  private bedKind: Ambience | null = null;
+  private night = false;
   private masterLevel = 0.8;
   private muted = false;
   private hidden = false;
@@ -39,7 +53,10 @@ class AudioController {
       const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new Ctx();
       this.master = this.ctx.createGain();
-      this.master.connect(this.ctx.destination);
+      // A gentle limiter last of all, so a drum and a thunderclap together never clip.
+      const limit = this.ctx.createDynamicsCompressor();
+      limit.threshold.value = -10; limit.knee.value = 8; limit.ratio.value = 6; limit.attack.value = 0.005; limit.release.value = 0.25;
+      this.master.connect(limit).connect(this.ctx.destination);
       // channel gain → duck gain → master. Ducking never touches the reader's own levels.
       for (const { id } of CHANNELS) {
         const g = this.ctx.createGain();
@@ -48,7 +65,14 @@ class AudioController {
         g.connect(d).connect(this.master);
         this.gains.set(id, g); this.ducks.set(id, d);
       }
+      this.noise = this.noiseBuffer(4);
+      this.reverb = makeReverb(this.ctx);
+      this.reverb.connect(this.gains.get('music')!);
       this.buildAmbience();
+      // Whatever was chosen before sound was on starts now.
+      const style = this.musicStyle, kind = this.bedKind;
+      this.musicStyle = null; this.bedKind = null;
+      this.setMusic(style); if (kind) this.setScene(kind, this.night);
       // A hidden tab goes quiet, and comes back to the reader's own mute setting.
       document.addEventListener('visibilitychange', () => { this.hidden = document.hidden; this.applyMaster(); });
     }
@@ -69,7 +93,7 @@ class AudioController {
   duck(reading: boolean) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    for (const ch of ['weather', 'fire', 'ambience'] as Channel[]) {
+    for (const ch of ['weather', 'fire', 'ambience', 'outside'] as Channel[]) {
       this.ducks.get(ch)?.gain.setTargetAtTime(reading ? 0.5 : 1, t, reading ? 0.1 : 0.27);
     }
   }
@@ -105,6 +129,31 @@ class AudioController {
 
   async stop() { await this.ctx?.suspend(); }
 
+  /** The music on the gramophone: a style, or none. Styles cross-fade. */
+  setMusic(style: MusicStyle | null) {
+    if (style === this.musicStyle && (this.music || !style)) return;
+    this.musicStyle = style;
+    if (!this.ctx || !this.noise || !this.reverb) return;
+    this.music?.stop(); this.music = null;
+    if (style) this.music = new MusicPlayer(this.ctx, this.gains.get('music')!, this.reverb, this.noise, style);
+  }
+
+  /** The sounds outside the window, for a scene (at night, the birds give way to crickets and owls). */
+  setScene(kind: Ambience, night: boolean) {
+    this.night = night;
+    if (kind === this.bedKind && this.bed) { this.bed.night = night; return; }
+    this.bedKind = kind;
+    if (!this.ctx || !this.noise) return;
+    this.bed?.stop();
+    this.bed = new SceneBed(this.ctx, this.gains.get('outside')!, this.noise, kind, night);
+  }
+
+  /** The fire's roar and crackle die away when it is put out, and come back when it is lit. */
+  setFireOn(on: boolean) {
+    this.fireOn = on;
+    if (this.fireGate && this.ctx) this.fireGate.gain.setTargetAtTime(on ? 1 : 0.02, this.ctx.currentTime, on ? 0.8 : 1.5);
+  }
+
   setVolume(ch: Channel, v: number) {
     const g = this.gains.get(ch);
     if (g && this.ctx) g.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
@@ -134,7 +183,7 @@ class AudioController {
   private buildAmbience() {
     const ctx = this.ctx!;
     // Room tone: very quiet low rumble.
-    const room = ctx.createGain(); room.gain.value = 0.05; room.connect(this.gains.get('ambience')!);
+    const room = ctx.createGain(); room.gain.value = 0.09; room.connect(this.gains.get('ambience')!);
     this.loopNoise('lowpass', 180, 0.5, room);
     // Rain against glass.
     this.rainGain = ctx.createGain(); this.rainGain.gain.value = 0; this.rainGain.connect(this.gains.get('weather')!);
@@ -143,15 +192,16 @@ class AudioController {
     this.windGain = ctx.createGain(); this.windGain.gain.value = 0; this.windGain.connect(this.gains.get('weather')!);
     this.loopNoise('bandpass', 420, 0.4, this.windGain);
     // Fire: soft roar plus random crackles.
-    const fire = this.gains.get('fire')!;
-    const roar = ctx.createGain(); roar.gain.value = 0.08; roar.connect(fire);
+    this.fireGate = ctx.createGain(); this.fireGate.gain.value = this.fireOn ? 1 : 0.02; this.fireGate.connect(this.gains.get('fire')!);
+    const fire = this.fireGate;
+    const roar = ctx.createGain(); roar.gain.value = 0.15; roar.connect(fire);
     this.loopNoise('lowpass', 400, 0.7, roar);
     const crackle = () => {
       if (!this.ctx) return;
       if (this.ctx.state === 'running') {
         const t = this.ctx.currentTime;
         const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuffer(0.03);
-        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.25 * Math.random(), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+        const g = this.ctx.createGain(); g.gain.setValueAtTime(0.4 * Math.random(), t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
         const f = this.ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500;
         src.connect(f).connect(g).connect(fire); src.start(t);
       }
@@ -162,6 +212,7 @@ class AudioController {
 
   dispose() {
     if (this.crackleTimer) window.clearTimeout(this.crackleTimer);
+    this.music?.stop(); this.bed?.stop(); this.music = null; this.bed = null;
     this.sources.forEach((s) => { try { s.stop(); } catch { /* already stopped */ } });
     void this.ctx?.close();
     this.ctx = null; this.gains.clear(); this.ducks.clear(); this.sources = [];

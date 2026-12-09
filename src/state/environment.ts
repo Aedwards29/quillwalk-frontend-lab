@@ -4,6 +4,34 @@ import { persist } from 'zustand/middleware';
 export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm';
 
+/** What lies outside the window. The first six are on Earth and follow the hour and the weather; the
+ *  last three are in space, where there is neither. */
+export type SceneId = 'countryside' | 'siege' | 'dragon' | 'harbour' | 'valley' | 'snowpeak' | 'moonbase' | 'departure' | 'spacebattle';
+
+/** Flame colours: a hue turn in radians applied to the flames, and the colour of the light they cast. */
+export const FIRE_COLOURS = {
+  natural: { label: 'Natural', hue: 0, light: '#ff9040' },
+  gold: { label: 'Gold', hue: 0.35, light: '#ffc248' },
+  crimson: { label: 'Crimson', hue: -0.4, light: '#ff4030' },
+  rose: { label: 'Rose', hue: -0.85, light: '#ff5f9c' },
+  violet: { label: 'Violet', hue: -2.3, light: '#8a6bff' },
+  blue: { label: 'Blue', hue: 3.4, light: '#5aa8ff' },
+  teal: { label: 'Teal', hue: 2.6, light: '#40e0c8' },
+  green: { label: 'Green', hue: 1.9, light: '#62f060' },
+} as const;
+export type FireColour = keyof typeof FIRE_COLOURS;
+
+/** Desk lamp colours: the bulb behind the shade. */
+export const LAMP_COLOURS = {
+  warm: { label: 'Warm', hex: '#ffd08a' },
+  candle: { label: 'Candle', hex: '#ffab52' },
+  daylight: { label: 'Daylight', hex: '#f4f1ea' },
+  rose: { label: 'Rose', hex: '#ff9fb0' },
+  emerald: { label: 'Emerald', hex: '#8ff0b0' },
+  moonlight: { label: 'Moonlight', hex: '#a8c4ff' },
+} as const;
+export type LampColour = keyof typeof LAMP_COLOURS;
+
 interface EnvironmentState {
   mode: 'auto' | 'manual';
   time: TimeOfDay;
@@ -16,8 +44,15 @@ interface EnvironmentState {
   lampLevel: number;
   curtains: 'open' | 'closed';
   /** Colour of the flames in the nook's fireplace. */
-  fireColour: 'natural' | 'blue' | 'green' | 'violet';
-  setFireColour(c: 'natural' | 'blue' | 'green' | 'violet'): void;
+  fireColour: FireColour;
+  /** Whether the fire is lit. Unlit, the logs keep a faint glow of embers. */
+  fireOn: boolean;
+  lampColour: LampColour;
+  scene: SceneId;
+  setFireColour(c: FireColour): void;
+  setFireOn(on: boolean): void;
+  setLampColour(c: LampColour): void;
+  setScene(s: SceneId): void;
   setLampLevel(v: number): void;
   toggleLamps(): void;
   setCurtains(c: 'open' | 'closed'): void;
@@ -37,18 +72,23 @@ export const useEnvironment = create<EnvironmentState>()(
       setWeather: (weather) => set({ weather }),
       setLightning: (lightning) => set({ lightning }),
       setAnimateAtmosphere: (animateAtmosphere) => set({ animateAtmosphere }),
-      lampLevel: 0.85, curtains: 'open', fireColour: 'natural',
-      setFireColour: (fireColour) => set({ fireColour }),
+      lampLevel: 0.85, curtains: 'open', fireColour: 'natural', fireOn: true, lampColour: 'warm', scene: 'countryside',
+      setFireColour: (fireColour) => set({ fireColour, fireOn: true }),
+      setFireOn: (fireOn) => set({ fireOn }),
+      setLampColour: (lampColour) => set((s) => ({ lampColour, lampLevel: s.lampLevel > 0.05 ? s.lampLevel : 0.85 })),
+      setScene: (scene) => set({ scene }),
       setLampLevel: (v) => set({ lampLevel: Math.max(0, Math.min(1, v)) }),
       toggleLamps: () => set((s) => ({ lampLevel: s.lampLevel > 0.05 ? 0 : 0.85 })),
       setCurtains: (curtains) => set({ curtains }),
     }),
     {
-      name: 'qwlab.environment', version: 4,
+      name: 'qwlab.environment', version: 5,
       // v4: there is one room now (the layered nook); the earlier 3D room, the painting and their detail levels are gone.
+      // v5: fire on/off, lamp colour and the window scene; any unknown fire colour falls back to natural.
       migrate: (state) => {
         const s = { ...(state as Record<string, unknown>) };
         delete s.room; delete s.detail;
+        if (!(String(s.fireColour) in FIRE_COLOURS)) s.fireColour = 'natural';
         return s as unknown as EnvironmentState;
       },
     },

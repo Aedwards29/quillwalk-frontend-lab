@@ -74,8 +74,8 @@ test('curtains draw and lamps dim from the room panels, and the choice is rememb
   await win.getByRole('button', { name: 'Return to my chair' }).click();
   await roomMenu(page).getByRole('button', { name: 'Desk' }).click();
   const desk = page.getByRole('region', { name: 'Your desk' });
-  await desk.getByLabel(/Lamplight/).fill('0');
-  await expect(desk.getByText('Lamplight: off')).toBeVisible();
+  await desk.getByLabel(/Brightness/).fill('0');
+  await expect(desk.getByText('Brightness: off')).toBeVisible();
   await page.reload();
   const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}').state);
   expect(env.curtains).toBe('closed');

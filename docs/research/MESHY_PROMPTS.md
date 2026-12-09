@@ -37,3 +37,44 @@ Preview prompts end with: ". Single standalone prop, realistic Victorian library
 1. Image-to-image, reference = the ladder cropped from the photoreal master: "Extract the rolling library ladder in this image onto a clean plain light-grey studio background, shown whole from its brass hooks at the top to its two brass wheels at the bottom, standing upright at a slight three-quarter angle. Keep it exactly as drawn: dark polished walnut, two straight side stiles, flat wide treads, two curved brass hooks at the top, two small brass wheels at the foot. No books, no shelves, no rail, no shadows on the background."
 2. Image-to-image, reference = step 1: "Show this exact same library ladder standing perfectly vertical and straight, seen from the front at a slight three-quarter angle from the right, centred, the whole ladder in frame from the brass hooks at the top to the brass wheels at the bottom. Keep every detail the same: dark walnut stiles, the same flat treads, brass hooks and brass wheels. Plain light-grey studio background, no shadows."
 3. Image-to-3D from step 2, texture prompt: "Dark polished walnut wood with a fine straight grain and a soft satin sheen on the stiles and flat treads; aged warm brass hooks, rivets and wheels, softly worn, not mirror-bright."
+
+## Window scenes (2026-12-09)
+Owner's approval in chat to use Meshy for the room (2026-12-09, "Connected meshy"). Model: GPT Image 2.5 (`gpt-image-2-5-sunburst`), text-to-image (9 credits) or image-to-image (12 credits). Paintings are 2:3 (1024 x 1536); sprites are 1:1 and cut out locally by `scripts/make-window-scenes.py`.
+
+### The nine scenes and six sprites
+Shared endings, appended where the prompt says so:
+- View: "Seen as a distant view through a tall window (but show no window frame, no glass, no interior, no curtains, no text, no watermark). Portrait composition: the upper half is open sky, the horizon about 58 percent of the way down. Rich painterly photorealism, like a finely detailed oil painting with natural light, soft atmospheric perspective."
+- On grey (sprites): "isolated and centred on a perfectly plain flat light grey background (#d8d8d8), whole subject in frame with margin all round, no shadow on the background, no ground, no text."
+- On black (space sprites): "isolated and centred on a pure black background, whole subject in frame with margin all round, no stars, no text."
+
+| Asset | Mode | Prompt |
+|---|---|---|
+| countryside | i2i from countryside-src.png | Repaint this exact landscape at high resolution with crisp fine detail: the same hills, river, lake, woods and the castle on the right, in clear warm afternoon light with soft white clouds. Keep the composition and every landmark where it is. [view] |
+| siege | t2i | A medieval castle under siege, seen from far across a wide valley: a grey stone castle with towers on a rocky rise, an attacking army encamped on the plain below with tents and banners of plain colours, three wooden trebuchets, siege towers, several fires burning on the walls and in the outer village with tall columns of dark smoke drifting, afternoon light. [view] |
+| dragon | t2i | A walled hill town with a tall stone keep beside a mountain lake, valleys and pine-forested slopes beyond, a few rooftops in the town burning with orange flames and smoke rising, scorched marks on the walls, dramatic afternoon sky with tall clouds and plenty of open sky above the town. [view] |
+| dragon-sprite | t2i | A single great dragon in flight with both wings fully spread wide and symmetrical, seen from slightly below and in front, bronze-red scales, pale belly, long tail, horned head turned slightly, fierce and majestic, detailed fantasy realism, [on grey] |
+| ship-sprite | t2i | A single three-masted wooden tall ship under full white sails, seen from behind at three-quarter as it sails away, dark wooden hull with a gilded stern, small pennant flags, detailed painterly realism, waterline at the bottom edge of the hull, [on grey] |
+| harbour | t2i | An old stone harbour town seen from a hillside above: a curved quay with moored tall sailing ships and fishing boats, warehouses with red tile roofs, a white lighthouse at the end of a long breakwater, the open sea stretching to a far horizon, gulls, afternoon light. [view] |
+| valley | t2i | Lush green rolling hills and a deep river valley between forested mountains, a tall white waterfall plunging down a mossy cliff on the left into a pool with rising mist, the river winding away through meadows, distant blue mountain ranges, afternoon light. [view] |
+| snowpeak | t2i | A majestic snow-covered mountain peak with wind-blown snow at its summit, rising above a quiet alpine valley, pine forests heavy with snow, a frozen lake, a small wooden chalet with smoke from its chimney, crisp afternoon light. [view] |
+| earth-sprite | t2i | The planet Earth seen from space, the whole disc, blue oceans, white clouds, green and brown continents, a thin glowing blue atmosphere at the limb, lit from the left so the right edge falls into night, photographic realism, [on black] |
+| gasgiant-sprite | t2i | A ringed gas giant planet seen from space at a slight tilt, banded amber, cream and rust clouds, broad bright rings crossing in front, lit from the left, photographic realism, [on black] |
+| moonbase | t2i | The view from inside a lunar base: the grey cratered surface of the Moon with white domed habitat modules, an antenna mast, solar panel arrays, a landing pad with small lights, rover tracks in the dust, a black sky full of stars with the Earth hanging large in the upper sky. Seen as a view through a tall window (show no window frame, no interior, no text). Portrait composition with the horizon about 62 percent of the way down. Cinematic photographic realism. |
+| departure | t2i | Deep space: a rich field of stars with a soft violet and teal nebula drifting across, dark and calm, no planets, no ships, no text. Portrait composition. Photographic astrophotography realism. |
+| spacebattle | t2i | An epic space battle above a blue planet: two fleets of large grey capital starships facing each other at a distance, a huge battlecruiser in the middle distance firing broadside cannons, drifting wreckage, distant explosions, a colourful nebula and stars, the curve of the planet at the bottom. No small fighters, no text. Portrait composition. Cinematic concept-art realism. |
+| fighter-sprite | t2i | A single small sleek space fighter craft seen from the side flying to the right, white and grey hull with red stripes, two glowing blue engines at the back, cinematic realism, [on black] |
+| shuttle-sprite | t2i | A single small lunar lander shuttle seen from the side, white and silver with gold foil, four landing legs, a bright engine flame pointing down, cinematic realism, [on black] |
+
+### The hours (image-to-image from each scene's afternoon painting)
+Each prompt ends with the scene's own note (below) and: "Keep the composition exactly the same: every hill, mountain, building, ship, tree, cloud shape and the horizon stay precisely where they are, at the same size. Same painterly photorealism. No window frame, no text, no watermark."
+
+- **Morning:** "Show this exact same scene in early morning just after dawn: soft low golden sunlight from the left, a pale pink and blue sky, thin mist lying in the valleys and over any water."
+- **Sunset:** "Show this exact same scene at sunset: the sun low near the horizon, a glowing orange, rose and violet sky, long warm light and deep blue shadows."
+- **Night:** "Show this exact same scene at night under a bright moon: a deep blue night sky full of stars, the moon high in the sky, cool silver moonlight on the land and water, everything darker."
+
+- countryside: "The castle's windows glow warm at night."
+- siege: "The fires on the castle walls and in the village keep burning, glowing brighter in the dark, with smoke lit orange from below."
+- dragon: "The burning rooftops keep burning, glowing orange in the dark, and the town's windows glow warm."
+- harbour: "At night the lighthouse lamp is lit, ship lanterns and the town's windows glow warm, reflections on the water."
+- valley: "The waterfall stays where it is, its mist catching the light."
+- snowpeak: "At night the chalet's windows glow warm and the snow glows pale blue under the moon."

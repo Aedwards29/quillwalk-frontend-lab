@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSession } from '../../state/session';
-import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
+import { FIRE_COLOURS, LAMP_COLOURS, useEnvironment, type FireColour, type LampColour, type TimeOfDay, type Weather } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
-import { PRESETS, matchingPreset, useAudioMix, type SoundPreset } from '../../state/audio';
+import { PRESETS, matchingPreset, useAudioMix, type MusicChoice, type SoundPreset } from '../../state/audio';
 import { audio, CHANNELS, type Channel } from '../audio/audioController';
 import { adapters } from '../../adapters';
 import { Link } from 'react-router';
@@ -13,7 +13,7 @@ import { useLibrary } from '../../state/library';
 import '../book/book.css';
 import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
 import { useNook } from '../../state/nook';
-import { FIRE_HUE, type FireColour } from './painted/media';
+import { MUSIC, SCENES, sceneById, sceneImage, sceneThumb, type MusicStyle } from './windowScenes';
 
 const pill = 'min-h-11 rounded-[2px] border-[1.5px] px-4 text-sm font-semibold transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
 
@@ -41,10 +41,16 @@ function Toggle({ label, checked, onChange, hint }: { label: string; checked: bo
 
 export function WindowPanel() {
   const env = useEnvironment();
+  const scene = sceneById(env.scene);
+  const space = scene.kind === 'space';
+  // The window's arched head and pane (drawn by the frame around this panel) show the chosen view.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--qw-scene', `url('${sceneImage(env.scene, env.time)}')`);
+  }, [env.scene, env.time]);
   return (
     <div>
       {/* The window itself: the view outside with the hour and weather chosen below, and the curtains. */}
-      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={env.weather} data-curtains={env.curtains}>
+      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={space ? 'clear' : env.weather} data-curtains={env.curtains} data-space={space || undefined}>
         <div className="qw-winview__sky" />
         <div className="qw-winview__weather" />
         <div className="qw-winview__glass" />
@@ -52,17 +58,35 @@ export function WindowPanel() {
         <div className="qw-winview__curtain qw-winview__curtain--l" />
         <div className="qw-winview__curtain qw-winview__curtain--r" />
       </div>
-      <p className="text-parchment-dim">The hour follows your device&rsquo;s clock unless you choose one. Weather here is simulated; no location is used.</p>
-      <Choice legend="Time of day" value={env.mode === 'auto' ? ('auto' as const) : env.time}
-        options={[['auto', 'Automatic'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['night', 'Night']] as ['auto' | TimeOfDay, string][]}
-        onChange={(v) => (v === 'auto' ? env.setMode('auto') : env.setTime(v))} />
-      <Choice legend="Weather" value={env.weather}
-        options={[['clear', 'Clear'], ['cloudy', 'Cloudy'], ['rain', 'Rain'], ['snow', 'Snow'], ['storm', 'Thunderstorm']] as [Weather, string][]}
-        onChange={env.setWeather} />
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-sm text-parchment-dim">Outside the window</legend>
+        <div className="qw-scenes">
+          {SCENES.map((sc) => (
+            <button key={sc.id} type="button" className="qw-scene" aria-pressed={env.scene === sc.id} onClick={() => env.setScene(sc.id)}>
+              <img src={sceneThumb(sc.id)} alt="" width={120} height={180} loading="lazy" />
+              <span className="qw-scene__label">{sc.label}</span>
+              <span className="qw-scene__blurb">{sc.blurb}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
+      {space ? (
+        <p className="mt-4 text-sm text-parchment-dim">Out in space there is no hour and no weather; the view keeps its own light.</p>
+      ) : (
+        <>
+          <p className="mt-4 text-parchment-dim">The hour follows your device&rsquo;s clock unless you choose one. Weather here is simulated; no location is used.</p>
+          <Choice legend="Time of day" value={env.mode === 'auto' ? ('auto' as const) : env.time}
+            options={[['auto', 'Automatic'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['night', 'Night']] as ['auto' | TimeOfDay, string][]}
+            onChange={(v) => (v === 'auto' ? env.setMode('auto') : env.setTime(v))} />
+          <Choice legend="Weather" value={env.weather}
+            options={[['clear', 'Clear'], ['cloudy', 'Cloudy'], ['rain', 'Rain'], ['snow', 'Snow'], ['storm', 'Thunderstorm']] as [Weather, string][]}
+            onChange={env.setWeather} />
+        </>
+      )}
       <Choice legend="Curtains" value={env.curtains}
         options={[['open', 'Open'], ['closed', 'Drawn']] as ['open' | 'closed', string][]}
         onChange={env.setCurtains} />
-      {env.weather === 'storm' && (
+      {!space && env.weather === 'storm' && (
         <Toggle label="Show distant lightning" checked={env.lightning} onChange={env.setLightning} hint="Off by default. A slow, soft glow, never rapid flashing." />
       )}
     </div>
@@ -71,8 +95,9 @@ export function WindowPanel() {
 
 export function GramophonePanel() {
   const { soundEnabled, setSoundEnabled } = usePreferences();
-  const { volumes, setVolume, master, setMaster, muted, setMuted, applyPreset } = useAudioMix();
+  const { volumes, setVolume, master, setMaster, muted, setMuted, applyPreset, music, setMusic } = useAudioMix();
   const weather = useEnvironment((s) => s.weather);
+  const scene = sceneById(useEnvironment((s) => s.scene));
   const preset = matchingPreset(volumes);
   const pct = (v: number) => `${Math.round(v * 100)}%`;
 
@@ -92,8 +117,11 @@ export function GramophonePanel() {
         {soundEnabled ? 'Lift the needle (sound off)' : 'Set the needle down (sound on)'}
       </button>
       <p className="mt-3 text-sm text-parchment-dim">
-        Room, rain, wind, fire and page sounds are synthesised in your browser. Music will play here once licensed tracks are approved.
+        Every sound here is made in your browser as it plays: the room, the weather, the fire, the world outside the window, and music composed afresh each time.
       </p>
+      <Choice legend="Music" value={music}
+        options={[['match', `To suit the window (${MUSIC[scene.music]})`], ...(Object.keys(MUSIC) as MusicStyle[]).map((m) => [m, MUSIC[m]] as [MusicChoice, string]), ['off', 'No music']] as [MusicChoice, string][]}
+        onChange={setMusic} />
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <label className="grid min-w-[13rem] flex-1 grid-cols-[4.5rem_1fr_3rem] items-center gap-3 text-sm">
           <span>Volume</span>
@@ -106,7 +134,7 @@ export function GramophonePanel() {
         </button>
       </div>
       <fieldset className="mt-4">
-        <legend className="mb-2 text-sm text-parchment-dim">Scenes</legend>
+        <legend className="mb-2 text-sm text-parchment-dim">Sound mixes</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(PRESETS) as SoundPreset[]).map((p) => (
             <button key={p} type="button" className={pill} aria-pressed={preset === p} onClick={() => choosePreset(p)}>{PRESETS[p].label}</button>
@@ -201,7 +229,7 @@ export function DeskPanel() {
   const story = useLibrary((s) => s.stories[0]);
   const [title, setTitle] = useState('');
   useEffect(() => { if (story) void adapters.catalogue.work(story.workId).then((w) => setTitle(w?.title ?? 'Your story')); }, [story]);
-  const { lampLevel, setLampLevel } = useEnvironment();
+  const { lampLevel, setLampLevel, lampColour, setLampColour } = useEnvironment();
   const pct = Math.round(lampLevel * 100);
   return (
     <div>
@@ -215,10 +243,18 @@ export function DeskPanel() {
       ) : (
         <p className="text-parchment-dim">No story is open yet. When you begin one, it will wait for you here, open at your page.</p>
       )}
-      <label htmlFor="lamp-level" className="mt-5 block text-sm text-parchment-dim">Lamplight: {pct === 0 ? 'off' : `${pct}%`}</label>
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button type="button" className={pill} aria-pressed={lampLevel > 0.05} onClick={() => setLampLevel(lampLevel > 0.05 ? 0 : 0.85)}>
+          {lampLevel > 0.05 ? 'Switch the lamp off' : 'Switch the lamp on'}
+        </button>
+      </div>
+      <label htmlFor="lamp-level" className="mt-4 block text-sm text-parchment-dim">Brightness: {pct === 0 ? 'off' : `${pct}%`}</label>
       <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full"
-        aria-valuetext={pct === 0 ? 'Lamps off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
-      <p className="mt-1 text-xs text-parchment-dim">You can also switch the desk lamp in the room itself, and draw a curtain by choosing it.</p>
+        aria-valuetext={pct === 0 ? 'Lamp off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
+      <Choice legend="Lamp colour" value={lampColour}
+        options={(Object.keys(LAMP_COLOURS) as LampColour[]).map((c) => [c, LAMP_COLOURS[c].label]) as [LampColour, string][]}
+        onChange={setLampColour} />
+      <p className="mt-2 text-xs text-parchment-dim">You can also switch the desk lamp in the room itself, and draw a curtain by choosing it.</p>
       <button type="button" className="qw-btn qw-btn--brass mt-5 w-full sm:w-auto" onClick={() => useNook.getState().focus('journal')}>Open my journal</button>
     </div>
   );
@@ -279,11 +315,15 @@ export function JournalPanel() {
 }
 
 export function MantelPanel() {
-  const { fireColour, setFireColour } = useEnvironment();
+  const { fireColour, setFireColour, fireOn, setFireOn } = useEnvironment();
   return (
     <div>
-      <Choice legend="Fire colour" value={fireColour}
-        options={(Object.keys(FIRE_HUE) as FireColour[]).map((c) => [c, c === 'natural' ? 'Natural' : c.charAt(0).toUpperCase() + c.slice(1)]) as [FireColour, string][]}
+      <button type="button" className="qw-btn qw-btn--ember w-full sm:w-auto" aria-pressed={fireOn} onClick={() => setFireOn(!fireOn)}>
+        {fireOn ? 'Put the fire out' : 'Light the fire'}
+      </button>
+      <p className="mt-2 text-xs text-parchment-dim">{fireOn ? 'The fire is lit.' : 'The fire is out; the embers still glow.'}</p>
+      <Choice legend="Flame colour" value={fireColour}
+        options={(Object.keys(FIRE_COLOURS) as FireColour[]).map((c) => [c, FIRE_COLOURS[c].label]) as [FireColour, string][]}
         onChange={setFireColour} />
       <div className="mt-5" />
       <p className="font-display text-lg text-ember">Coming soon</p>

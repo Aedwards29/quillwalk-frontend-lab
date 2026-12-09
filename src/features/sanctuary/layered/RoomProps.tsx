@@ -15,7 +15,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { useEnvironment } from '../../../state/environment';
+import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
 import { usePreferences } from '../../../state/preferences';
 import { ContactShadow, useStanding } from './DeskObjects';
 import { CAMERA, FIREBOX, WINDOW } from './scene';
@@ -214,10 +214,17 @@ function Grate() {
     return raw;
   }, [raw]);
   const glow = useRef<THREE.PointLight>(null);
+  const lit = useRef(1);
+  const tint = useMemo(() => new THREE.Color(), []);
   const at = dir((FIREBOX.x0 + FIREBOX.x1) / 2 + 6, FIREBOX.y1 - 10).multiplyScalar(FIREBOX.z + 0.04);
   useFrame((s) => {
     const t = s.clock.elapsedTime;
-    if (glow.current) glow.current.intensity = 0.9 + 0.35 * Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1);
+    const env = useEnvironment.getState();
+    lit.current += ((env.fireOn ? 1 : 0.18) - lit.current) * 0.03;
+    if (glow.current) {
+      glow.current.intensity = lit.current * (0.9 + 0.35 * Math.sin(t * 5.1) * Math.sin(t * 2.3 + 1));
+      glow.current.color.lerp(tint.set((FIRE_COLOURS[env.fireColour] ?? FIRE_COLOURS.natural).light), 0.08);
+    }
   });
   return (
     <group position={[at.x, at.y, at.z]} rotation={[0, -0.25, 0]}>
@@ -237,7 +244,7 @@ void main() {
   // the outer edge and deepens the folds; the hem swings a little more than the head.
   float u = uv.x, down = 1.0 - uv.y;
   float tie = exp(-pow((down - 0.6) / 0.14, 2.0));
-  float span = mix(1.0, 0.34, uGather) * mix(1.0, 0.75, uGather * tie);
+  float span = mix(1.0, 0.3, uGather) * mix(1.0, 0.78, uGather * tie);
   vec3 p = position;
   p.x = uSide * (u * span) * ${'${W}'};
   float folds = sin(u * 6.2831 * 4.5 + down * 0.8);
@@ -258,13 +265,17 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
+/** Plate pixels from the window's glass to each curtain's outer edge (clear of the sideboard at 1387). */
+const CURTAIN_MARGIN = 12;
+
 function Curtain({ side, map }: { side: -1 | 1; map: THREE.Texture }) {
   const z = WINDOW.z - 0.35;
-  // Hung from a rod above the arch, to the floor, each half as wide as the opening plus a margin.
+  // Hung from a rod above the arch, to the floor, each half as wide as the opening plus a margin. The
+  // outer edges sit just outside the window's trim: any wider and the left one hangs through the sideboard.
   const top = dir(0, WINDOW.y0 - 30).multiplyScalar(z).y;
   const bottom = FLOOR + 0.005;
-  const left = dir(WINDOW.x0 - 70, 0).multiplyScalar(z).x;
-  const right = dir(WINDOW.x1 + 70, 0).multiplyScalar(z).x;
+  const left = dir(WINDOW.x0 - CURTAIN_MARGIN, 0).multiplyScalar(z).x;
+  const right = dir(WINDOW.x1 + CURTAIN_MARGIN, 0).multiplyScalar(z).x;
   const W = (right - left) / 2 + 0.02;
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: CLOTH_VERT.replace('${W}', W.toFixed(4)), fragmentShader: CLOTH_FRAG, side: THREE.DoubleSide,
@@ -295,7 +306,7 @@ function Curtains() {
   }, []);
   const z = WINDOW.z - 0.35;
   const y = dir(0, WINDOW.y0 - 30).multiplyScalar(z).y + 0.008;
-  const l = dir(WINDOW.x0 - 90, 0).multiplyScalar(z).x, r = dir(WINDOW.x1 + 90, 0).multiplyScalar(z).x;
+  const l = dir(WINDOW.x0 - CURTAIN_MARGIN - 18, 0).multiplyScalar(z).x, r = dir(WINDOW.x1 + CURTAIN_MARGIN + 18, 0).multiplyScalar(z).x;
   const rod = useMemo(() => new THREE.TubeGeometry(new THREE.LineCurve3(new THREE.Vector3(l, y, -z), new THREE.Vector3(r, y, -z)), 1, 0.008, 8, false), [l, r, y, z]);
   return (
     <group>

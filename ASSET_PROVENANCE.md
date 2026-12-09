@@ -138,3 +138,42 @@ Owner's approval in chat on 2026-12-09 to recreate the room's 3D assets with Mes
 | fire-grate preview | 01a25761-ac45-746e-89ed-d583f291c08d | 20 |
 | fire-grate refine 4K PBR | 01a25762-7e55-75e9-adab-7bee2dc868b8 | 10 |
 | velvet-green texture (text-to-image, gpt-image-2) | 01a25761-b86c-7789-b868-ec27c2ee1137 | 9 |
+
+#### Window scenes (2026-12-09)
+Owner's approval in chat on 2026-12-09 ("Connected meshy") to use Meshy for animated scenes outside the window. Nine paintings (six Earth scenes, each at four hours of the day, and three space scenes) and six sprites, all made with Meshy's GPT Image 2.5 model. `countryside` was repainted from `public/art/room/window-view.webp` (the master's own view). Each morning, sunset and night version was made from its scene's afternoon painting, so the landmarks stay in place. Prompts are in `docs/research/MESHY_PROMPTS.md`. `scripts/make-window-scenes.py` does four things: it scales the paintings to 768 x 1152 WebP; it paints the animation masks (water, small lights, fire, falling water) from each painting's own pixels; it makes the picker thumbnails; and it cuts the sprites from their grey or black grounds. The raw PNGs are not committed. Total: 354 credits.
+
+| Source image | Used as | Task id | Credits |
+|---|---|---|---|
+| countryside | public/art/window/countryside-afternoon.webp, -mask.png, -thumb.webp | 01a25bb3-e2f6-7630-b33c-97f78ef6a213 | 12 |
+| siege | public/art/window/siege-afternoon.webp, -mask.png, -thumb.webp | 01a25bb5-4cda-7443-b9ae-b065439847f3 | 9 |
+| dragon | public/art/window/dragon-afternoon.webp, -mask.png, -thumb.webp | 01a25bb6-1d32-74e8-9908-5aa2ff02926a | 9 |
+| dragon-sprite | public/art/window/dragon.webp | 01a25bb6-ee6c-744e-86e1-c277c41a8acd | 9 |
+| ship-sprite | public/art/window/ship.webp | 01a25bb7-bccd-7218-9651-dc5d58576bce | 9 |
+| harbour | public/art/window/harbour-afternoon.webp, -mask.png, -thumb.webp | 01a25bb3-e1fe-712d-9c69-ec614d5ba6d6 | 9 |
+| valley | public/art/window/valley-afternoon.webp, -mask.png, -thumb.webp | 01a25bb5-4c3d-7369-996a-b611f35507ce | 9 |
+| snowpeak | public/art/window/snowpeak-afternoon.webp, -mask.png, -thumb.webp | 01a25bb6-1e0c-740b-8827-9d7c7cdede8d | 9 |
+| earth-sprite | public/art/window/earth.webp | 01a25bb6-ee19-71a8-a5ea-ecd9e2395a5d | 9 |
+| gasgiant-sprite | public/art/window/gasgiant.webp | 01a25bb8-0cc0-75a3-a482-5893d1843ef9 | 9 |
+| moonbase | public/art/window/moonbase.webp, -mask.png, -thumb.webp | 01a25bb3-e189-7650-ab43-72a08402a5ba | 9 |
+| departure | public/art/window/departure.webp, -mask.png, -thumb.webp | 01a25bb5-4c9b-7641-a85a-93d98d315988 | 9 |
+| spacebattle | public/art/window/spacebattle.webp, -mask.png, -thumb.webp | 01a25bb6-6a5e-757b-86fe-63c891befda3 | 9 |
+| fighter-sprite | public/art/window/fighter.webp | 01a25bb7-384a-73a5-8e89-028b3ddd215f | 9 |
+| shuttle-sprite | public/art/window/shuttle.webp | 01a25bb7-c8da-7629-9401-36b245262876 | 9 |
+| countryside-morning | public/art/window/countryside-morning.webp | 01a25bb8-14ce-77ff-9ff8-1d120056d9bd | 12 |
+| countryside-sunset | public/art/window/countryside-sunset.webp | 01a25bb8-ee7c-7055-897f-7cc749e7833c | 12 |
+| countryside-night | public/art/window/countryside-night.webp | 01a25bb9-c86b-713c-a9c9-1307c4e7a821 | 12 |
+| siege-morning | public/art/window/siege-morning.webp | 01a25bba-a2e9-7749-8b45-297ef3051248 | 12 |
+| siege-sunset | public/art/window/siege-sunset.webp | 01a25bbb-7dfd-754f-8f1b-ca734ad864de | 12 |
+| siege-night | public/art/window/siege-night.webp | 01a25bbc-54ad-736e-8a29-dc5e4f59cf36 | 12 |
+| dragon-morning | public/art/window/dragon-morning.webp | 01a25bb8-1288-7057-8205-76c2f9981249 | 12 |
+| dragon-sunset | public/art/window/dragon-sunset.webp | 01a25bb8-ef9f-70cf-8371-f99165fb7b5a | 12 |
+| dragon-night | public/art/window/dragon-night.webp | 01a25bb9-ca49-777f-93ea-97463fa35001 | 12 |
+| harbour-morning | public/art/window/harbour-morning.webp | 01a25bba-a4b2-774a-8b95-4b1458fea539 | 12 |
+| harbour-sunset | public/art/window/harbour-sunset.webp | 01a25bbb-7ffc-70ae-8716-3fcce1d781fc | 12 |
+| harbour-night | public/art/window/harbour-night.webp | 01a25bbc-57d3-7644-87e2-43fd35bb38eb | 12 |
+| valley-morning | public/art/window/valley-morning.webp | 01a25bb8-139f-72f8-b411-6e9c8def7190 | 12 |
+| valley-sunset | public/art/window/valley-sunset.webp | 01a25bb8-ec2f-701b-93e1-dbb2c4381969 | 12 |
+| valley-night | public/art/window/valley-night.webp | 01a25bb9-c6c9-737d-bb24-01bab6db4bf7 | 12 |
+| snowpeak-morning | public/art/window/snowpeak-morning.webp | 01a25bba-a314-76e4-8251-f5df00338539 | 12 |
+| snowpeak-sunset | public/art/window/snowpeak-sunset.webp | 01a25bbb-7f15-724c-a055-1520f2b82794 | 12 |
+| snowpeak-night | public/art/window/snowpeak-night.webp | 01a25bbc-58e0-7457-a504-ccf7d3383a28 | 12 |

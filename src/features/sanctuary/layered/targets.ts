@@ -15,14 +15,14 @@ type Rect = [number, number, number, number];
 const inRect = (r: Rect, x: number, y: number) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];
 
 /** In plate pixels at the curtains' own depth (they hang in front of the window, so they move against the
- *  plate as you look around; the caller measures the pointer at that depth). The rod runs 90 px past the
- *  window each side; open, each curtain gathers to about two fifths of its half. */
-const ROD: [number, number] = [WINDOW.x0 - 90, WINDOW.x1 + 90];
+ *  plate as you look around; the caller measures the pointer at that depth). Each curtain's outer edge is
+ *  12 px outside the glass (RoomProps CURTAIN_MARGIN); open, each gathers to under a third of its half. */
+const EDGE: [number, number] = [WINDOW.x0 - 12, WINDOW.x1 + 12];
 export function curtainRects(closed: boolean): Rect[] {
   const top = WINDOW.y0 - 40, bottom = 735;
-  if (closed) return [[ROD[0] - 10, top, ROD[1] + 10, bottom]];
-  const g = ((ROD[1] - ROD[0]) / 2) * 0.42;
-  return [[ROD[0] - 20, top, ROD[0] + g, bottom], [ROD[1] - g, top, ROD[1] + 20, bottom]];
+  if (closed) return [[EDGE[0] - 8, top, EDGE[1] + 8, bottom]];
+  const g = ((EDGE[1] - EDGE[0]) / 2) * 0.32;
+  return [[EDGE[0] - 10, top, EDGE[0] + g, bottom], [EDGE[1] - g, top, EDGE[1] + 10, bottom]];
 }
 
 const PLACES: { id: 'bookshelf' | 'desk' | 'mantel' | 'window'; label: string; rect: Rect }[] = [
