@@ -8,17 +8,16 @@ async function enterNook(page: Page) {
 }
 const roomMenu = (page: Page) => page.getByRole('navigation', { name: 'Room' });
 
-test('touch devices start in the illustrated room', async ({ page }, info) => {
-  test.skip(!info.project.name.startsWith('phone'), 'Only phones start in the illustrated room.');
+test('everyone starts in the layered room', async ({ page }) => {
   await enterNook(page);
-  await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(1);
-  await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
+  await expect(page.locator('[data-layered-nook]')).toHaveCount(1);
+  await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(0);
 });
 
 test.describe('in the illustrated room', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 2 }));
+      if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 3 }));
     });
   });
 

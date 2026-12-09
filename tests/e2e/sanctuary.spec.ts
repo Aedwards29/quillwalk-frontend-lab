@@ -3,7 +3,7 @@ import { test, expect, type Page } from '@playwright/test';
 // Touch devices start in the illustrated room; these tests are about the 3D room unless they say otherwise.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: '3d' }, version: 2 }));
+    if (!localStorage.getItem('qwlab.environment')) localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: '3d' }, version: 3 }));
   });
 });
 
@@ -59,7 +59,7 @@ test('sound stays off until the reader turns it on', async ({ page }) => {
 test('illustrated room works without 3D and keeps the full Room menu', async ({ page }) => {
   await enterNook(page);
   await page.getByRole('button', { name: 'Comfort' }).click();
-  await page.getByRole('button', { name: 'Illustrated room' }).click();
+  await page.getByRole('button', { name: 'Earlier painting' }).click();
   await expect(page.locator('canvas[data-engine]')).toHaveCount(0);
   await expect(page.locator('canvas[data-painted-nook]')).toHaveCount(1);
   await expect(roomMenu(page).getByRole('button')).toHaveCount(5);
@@ -71,7 +71,7 @@ test('the illustrated room comes alive: click the painting to visit a place, swi
   await page.addInitScript(() => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 2 }));
+    localStorage.setItem('qwlab.environment', JSON.stringify({ state: { room: 'illustrated' }, version: 3 }));
   });
   await enterNook(page);
   const painting = page.locator('canvas[data-painted-nook][data-ready=true]');

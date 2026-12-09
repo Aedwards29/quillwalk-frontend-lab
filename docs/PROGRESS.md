@@ -156,3 +156,36 @@
 - `scripts/make-nook-maps.py` was rerun on the photoreal master, so the depth, window, fire, front-layer, plate and object maps match the new art.
 - Fire: the heat shimmer and flicker now move only the flame pixels (fire mask minus the grate), so the stone arch, grate and hearth stay still.
 - Curtains: the drawn velvet fades in under the valance and out at the sill, the leading hem gathers in soft folds, the two halves meet with no seam, and the desk and globe stay in front using the front-layer outline instead of a depth threshold.
+
+## 2026-12-08 — Layered room on the generated empty-room plate (preview: /nook?room=layered)
+- The 21:9 empty-room plate becomes a real-depth relief: `scripts/make-room-scene.py` finds the left wall's vanishing point, calibrates the depth map against the bookcase front (X = -1) and measures the shelves and desk top.
+- 3D books fill every shelf compartment, using the generated spine textures; the one under the pointer slides out.
+- The desk objects are Meshy models standing on the desk: the hourglass turns over when touched, the armillary's rings turn, and the lamp switches the room's lamps.
+- The window view is far behind the glass, so it slides against the frame as you look; the fire is its own layer in the firebox, with only the flames moving.
+- An off-axis camera crops the plate to the screen's shape (never stretched) and leans towards the hovered place. The armchairs are pinned to the screen's lower corners.
+- Menus are framed as their objects through a theme pack (src/themes), the first step towards selling genre sets.
+
+## 2026-12-08: layered room, props and menu frames (PR 13)
+- Menu frames now use the generated frame art (nine-slice border images; bookcase, gramophone, window, mantel, desk blotter). Contents scroll inside the frame. Reviewed at 3954×1281 and 390×844 (browser emulation only).
+- Layered room (`?room=layered`, now also overrides the 3D room setting): rolling ladder on a brass rail that slides along the bookcase to the section under the pointer; gramophone in the corner (click opens its menu); cast-iron grate with ember glow; velvet cloth curtains with folds, tie-back gather and a slow sway that draw across from the Window menu.
+- typecheck, 22 unit tests, build, budget (121.3 KB initial JS) and 120 e2e tests pass.
+
+## 2026-12-08 (late): one room, one entrance (PR 13)
+- The layered room is now the room everyone lands in (`room: 'layered'`, stored settings migrate at v3). The 3D room and the flat painting stay in Comfort as "Earlier 3D room" and "Earlier painting".
+- New entrance: it plays over the live room on the same page (`/enter` renders `NookPage entering`, so the room is not remounted when you reach `/nook`). The hall (`entrance-hall.webp`, the closed-door art with the arched doorway cut to alpha) opens onto the real room; the camera pushes through, walks on (dolly with matched zoom so the plate's edges never show) and sits; the armchairs and the room controls arrive with the seat. Skip with the button, Esc or S; reduced motion goes straight to the seat with a fade.
+- Window menu: the menu's parts are panes of old glass in wooden muntins, with the view outside behind them.
+- Full e2e (130) and unit tests pass; checked in browser emulation at 3954×1281, 1600×900 and 390×844.
+
+## 2026-12-09: round 3 (Auson's screenshots: drapes, clicking, props)
+- Clicking: the room was hit-tested with the old painting's coordinates, so targets were off. Now one per-frame target (desk object, gramophone, book, curtains, then place) drives the cursor, a small label by the pointer, and the click. A click or tap waits two frames so it acts on what is under it, not the last hover.
+- Curtains: clicking them draws or opens them. They are hit-tested at their own depth so the target follows them as the view moves.
+- Desk props stand back from the front edge, each with a soft contact shadow. Book blocks are shallower with leather and page textures. The ladder foot is on the floor, and the gramophone is off the hearth slab with duller, aged brass.
+- Window menu: the top of the menu is now a window (view tinted by the chosen hour and weather, rain or snow on the glass, glazing bars, velvet curtains that close when Drawn is chosen), with the controls on the panelling below.
+- Checks: tsc, 23 unit tests, build, budget, e2e (desktop-1440 and phone-390: 50 passed, 2 skipped). Screenshots at 1600×900, 3954×1281 and 390×844 in browser emulation only.
+
+## 2026-12-09: round 4 (Auson's iPhone portrait screenshots)
+- Look around on touch: drag the room under your finger to reach every side (bookshelf to gramophone) in portrait. A drag never opens anything; a tap still does. Pinch zoom is left to the browser.
+- Entrance: the doors stay shut with a magic effect (light tracing the arch as the room loads, glowing sigils, gold motes through the seam) until the room has fully loaded and drawn a few frames; then one move in, now 3.9 s. It never waits more than 9 s at the door. The walk is shorter on portrait phones, where the narrow view magnified the painting until the lamp tore.
+- Armchairs step out of view on portrait screens, where they crowded the Room menu.
+- Window menu: the frame art is drawn over a glazed arched head, so the tracery is filled with glass and sky (tinted by hour and weather), not open to the room. The pane sits straight under it; the title and controls are on the panelling below.
+- Checks: tsc, 23 unit tests, build, full e2e (123 passed, 7 skipped). Browser emulation only (390×844 touch, 1600×900); not tested on a physical iPhone.

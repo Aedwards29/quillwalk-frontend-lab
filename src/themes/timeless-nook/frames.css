@@ -1,0 +1,380 @@
+/* The Timeless Reading Nook: menu frames dressed as the objects they belong to.
+   Everything is scoped to [data-theme="timeless-nook"], so another pack can restyle the same frames.
+   Ornament is CSS only (gradients and shadows), so it scales sharply on any screen. */
+
+[data-theme='timeless-nook'] {
+  --oak-1: #4a2c18; --oak-2: #2e1a0e; --oak-3: #1d1009; --oak-hi: #7a4a2a;
+  --brass-1: #f1d48a; --brass-2: #c99a45; --brass-3: #7a5520;
+  --stone-1: #d9cdb6; --stone-2: #b3a386; --stone-3: #7d6f58;
+  --velvet: #1f3a2a; --leather: #23402e; --parchment: #efe2c4; --ink-dark: #2a1a10;
+  --frame-text: #f3e6c8;
+}
+
+[data-theme='timeless-nook'].qw-frame {
+  position: relative; color: var(--frame-text);
+  border-radius: 6px; isolation: isolate;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), 0 2px 0 rgb(255 220 160 / 0.06) inset;
+}
+[data-theme='timeless-nook'] .qw-frame__body { position: relative; padding: 1.1rem 1.25rem 1.25rem; }
+[data-theme='timeless-nook'] .qw-frame__crown,
+[data-theme='timeless-nook'] .qw-frame__foot { position: relative; pointer-events: none; }
+
+/* Wood grain shared by the cabinet-like frames. */
+[data-theme='timeless-nook'][data-frame='bookcase'],
+[data-theme='timeless-nook'][data-frame='gramophone'],
+[data-theme='timeless-nook'][data-frame='window'],
+[data-theme='timeless-nook'][data-frame='desk'] {
+  background:
+    repeating-linear-gradient(92deg, rgb(255 210 150 / 0.025) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(88deg, rgb(0 0 0 / 0.12) 0 1px, transparent 1px 13px),
+    linear-gradient(180deg, var(--oak-1), var(--oak-2) 55%, var(--oak-3));
+  border: 1px solid #0d0704;
+}
+
+/* ── Bookshelf: a small bookcase. A carved cornice, a row of spines on the top shelf, stiles at
+      the sides and a plinth. The list of books sits on the "shelf" inside. */
+[data-theme='timeless-nook'][data-frame='bookcase'] {
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), inset 14px 0 0 -2px var(--oak-2), inset -14px 0 0 -2px var(--oak-2),
+    inset 15px 0 0 -2px #0d0704, inset -15px 0 0 -2px #0d0704;
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__crown {
+  height: 46px; border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(180deg, var(--oak-hi), var(--oak-1) 30%, var(--oak-3) 31%, var(--oak-2) 38%, var(--oak-3) 100%);
+  box-shadow: inset 0 -6px 0 #0d0704;
+}
+[data-theme='timeless-nook'] .qw-frame__spines {
+  position: absolute; left: 18px; right: 18px; bottom: 6px; height: 26px;
+  background:
+    repeating-linear-gradient(90deg,
+      #6b2318 0 9px, #0d0704 9px 10px, #24402c 10px 17px, #0d0704 17px 18px, #1d2638 18px 29px, #0d0704 29px 30px,
+      #5c4024 30px 37px, #0d0704 37px 38px, #702a1c 38px 46px, #0d0704 46px 47px, #2a3a26 47px 58px, #0d0704 58px 59px),
+    #3b2a1a;
+  box-shadow: inset 0 3px 0 rgb(255 220 160 / 0.15), inset 0 -2px 0 rgb(0 0 0 / 0.4);
+}
+[data-theme='timeless-nook'] .qw-frame__spines::after {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 3px, rgb(201 162 74 / 0.75) 3px 4px, transparent 4px 9px),
+    linear-gradient(180deg, transparent 0 30%, transparent 30%);
+  -webkit-mask: linear-gradient(180deg, transparent 0 6px, #000 6px 8px, transparent 8px 17px, #000 17px 19px, transparent 19px);
+  mask: linear-gradient(180deg, transparent 0 6px, #000 6px 8px, transparent 8px 17px, #000 17px 19px, transparent 19px);
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__body { padding-inline: 1.6rem; }
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__foot {
+  height: 18px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, #0d0704, var(--oak-1) 20%, var(--oak-2) 70%, var(--oak-3));
+}
+
+/* ── Gramophone: a walnut cabinet with brass trim, the horn above and two dials either side. */
+[data-theme='timeless-nook'][data-frame='gramophone'] { border: 2px solid var(--brass-3); box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), inset 0 0 0 4px rgb(201 154 69 / 0.35); }
+[data-theme='timeless-nook'][data-frame='gramophone'] .qw-frame__crown {
+  height: 64px; display: flex; align-items: center; justify-content: center; gap: 1.4rem;
+  background: radial-gradient(120% 90% at 50% 120%, rgb(255 190 110 / 0.18), transparent 60%);
+  border-bottom: 2px solid var(--brass-3);
+}
+[data-theme='timeless-nook'] .qw-frame__dial {
+  width: 34px; height: 34px; border-radius: 50%;
+  background:
+    conic-gradient(from 200deg, transparent 0 4%, #0d0704 4% 5%, transparent 5% 100%),
+    repeating-conic-gradient(var(--brass-3) 0 3deg, var(--brass-2) 3deg 10deg),
+    var(--brass-2);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.6), inset 0 0 0 3px var(--brass-1), inset 0 0 0 6px var(--brass-3);
+}
+[data-theme='timeless-nook'] .qw-frame__horn {
+  width: 70px; height: 52px; border-radius: 50% 50% 46% 46% / 60% 60% 40% 40%;
+  background: radial-gradient(circle at 50% 45%, #2a1608 0 18%, var(--brass-3) 19% 28%, var(--brass-2) 40%, var(--brass-1) 62%, var(--brass-3) 70%);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.55), inset 0 -4px 6px rgb(0 0 0 / 0.35);
+}
+/* Volume sliders become brass. */
+[data-theme='timeless-nook'][data-frame='gramophone'] input[type='range'] { accent-color: var(--brass-2); }
+[data-theme='timeless-nook'][data-frame='gramophone'] .qw-frame__foot {
+  height: 14px; background: repeating-linear-gradient(90deg, var(--brass-3) 0 2px, transparent 2px 9px), linear-gradient(180deg, var(--oak-3), #0d0704);
+  border-top: 2px solid var(--brass-3); border-radius: 0 0 6px 6px;
+}
+
+/* ── Window: a mullioned frame with an arched head and the glass's cool sheen behind the menu. */
+[data-theme='timeless-nook'][data-frame='window'] {
+  border-radius: 140px 140px 6px 6px / 70px 70px 6px 6px;
+  border: 10px solid var(--oak-2);
+  outline: 1px solid #0d0704;
+  background:
+    linear-gradient(160deg, rgb(200 220 235 / 0.10), transparent 40%),
+    linear-gradient(180deg, rgb(28 34 40 / 0.92), rgb(20 16 14 / 0.94));
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), inset 0 0 0 2px rgb(0 0 0 / 0.5), inset 0 0 40px rgb(140 170 200 / 0.08);
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__crown { height: 58px; }
+[data-theme='timeless-nook'] .qw-frame__arch {
+  position: absolute; inset: 6px 22% 0; border: 4px solid var(--oak-1); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+}
+[data-theme='timeless-nook'] .qw-frame__arch::after {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-50%); background: var(--oak-1);
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__crown::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--oak-1); box-shadow: 0 2px 0 #0d0704;
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__foot {
+  height: 16px; margin: 0 -10px -10px; background: linear-gradient(180deg, var(--oak-hi), var(--oak-1) 40%, var(--oak-3));
+  border-radius: 0 0 6px 6px; box-shadow: 0 6px 12px rgb(0 0 0 / 0.5);
+}
+
+/* ── Mantelpiece: a carved stone surround with corbels holding the shelf above. */
+[data-theme='timeless-nook'][data-frame='mantel'] {
+  background: linear-gradient(180deg, rgb(24 16 11 / 0.95), rgb(16 10 7 / 0.97));
+  border: 14px solid transparent; border-top-width: 0;
+  border-image: linear-gradient(180deg, var(--stone-1), var(--stone-2) 50%, var(--stone-3)) 1;
+  border-radius: 0;
+}
+[data-theme='timeless-nook'][data-frame='mantel'] .qw-frame__crown {
+  height: 40px; margin: 0 -28px; display: flex; justify-content: space-between; align-items: flex-end;
+  background: linear-gradient(180deg, var(--stone-1) 0 30%, var(--stone-2) 30% 36%, var(--stone-1) 36% 46%, var(--stone-3) 46% 50%, transparent 50%);
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.5));
+}
+[data-theme='timeless-nook'] .qw-frame__corbel {
+  width: 30px; height: 22px; margin: 0 14px; background: linear-gradient(180deg, var(--stone-2), var(--stone-3));
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 60% 100%, 40% 100%, 0 35%);
+}
+[data-theme='timeless-nook'][data-frame='mantel'] .qw-frame__body { background: radial-gradient(120% 60% at 50% 110%, rgb(255 140 60 / 0.16), transparent 60%); }
+
+/* ── Desk: green leather blotter with gilt tooling, set in the desk's oak. */
+[data-theme='timeless-nook'][data-frame='desk'] { padding: 12px; }
+[data-theme='timeless-nook'][data-frame='desk'] .qw-frame__body {
+  border-radius: 3px;
+  background: radial-gradient(130% 100% at 50% 0%, #2c5038, var(--leather) 60%, #16281c);
+  box-shadow: inset 0 0 0 5px rgb(0 0 0 / 0.25), inset 0 0 0 6px rgb(201 162 74 / 0.6), inset 0 0 0 9px transparent, inset 0 0 0 10px rgb(201 162 74 / 0.35);
+}
+
+/* ── Journal: a page of the journal. */
+[data-theme='timeless-nook'][data-frame='journal'] {
+  color: var(--ink-dark);
+  background: radial-gradient(140% 100% at 50% 0%, #f6ebd2, var(--parchment) 60%, #d8c49c);
+  border: 1px solid #a88d5e; box-shadow: 0 24px 60px rgb(0 0 0 / 0.55), inset 0 0 40px rgb(120 80 30 / 0.25);
+}
+[data-theme='timeless-nook'][data-frame='journal'] :is(p, li, span, label, legend, small) { color: inherit; }
+
+/* ── Plain: the default lantern card, for settings. */
+[data-theme='timeless-nook'][data-frame='plain'] {
+  background: color-mix(in srgb, var(--color-ink) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-ember) 35%, transparent);
+}
+
+/* Headings in every frame use the brass of the room. */
+[data-theme='timeless-nook'].qw-frame :is(h2, h3) { color: var(--brass-1); text-shadow: 0 1px 0 rgb(0 0 0 / 0.6); }
+[data-theme='timeless-nook'][data-frame='journal'] :is(h2, h3) { color: #4a2a12; text-shadow: none; }
+
+/* ── Painted frame art (Meshy, see ASSET_PROVENANCE.md). When the art is present it replaces the CSS
+      ornament above: a nine-slice border-image cut at the insets in frames/frames.json, scaled by
+      --fk so the frame stays in proportion on phones and ultrawides. The CSS crown and foot are hidden,
+      because the art already carries the cornice, the horn and dials, the arch and the corbels. */
+[data-theme='timeless-nook'] { --fk: 0.3; }
+@media (max-width: 640px) { [data-theme='timeless-nook'] { --fk: 0.2; } }
+@media (min-width: 1800px) { [data-theme='timeless-nook'] { --fk: 0.36; } }
+
+[data-theme='timeless-nook'].qw-frame:is([data-frame='bookcase'], [data-frame='gramophone'], [data-frame='window'], [data-frame='mantel'], [data-frame='desk']) {
+  border-style: solid; border-color: transparent; border-radius: 0; outline: 0;
+  box-shadow: none; filter: drop-shadow(0 22px 30px rgb(0 0 0 / 0.6));
+  background-clip: padding-box; background-origin: padding-box;
+  border-image-repeat: stretch;
+}
+[data-theme='timeless-nook'].qw-frame:is([data-frame='bookcase'], [data-frame='gramophone'], [data-frame='window'], [data-frame='mantel'], [data-frame='desk'])
+  :is(.qw-frame__crown, .qw-frame__foot) { display: none; }
+
+[data-theme='timeless-nook'][data-frame='bookcase'] {
+  border-width: calc(202px * var(--fk)) calc(125px * var(--fk)) calc(151px * var(--fk));
+  border-image-source: url('/art/room/frames/bookcase.webp'); border-image-slice: 202 125 151 125;
+  background: linear-gradient(180deg, #1a0e07, #24150b 40%, #140a05);
+}
+[data-theme='timeless-nook'][data-frame='gramophone'] {
+  border-width: calc(247px * var(--fk)) calc(100px * var(--fk)) calc(250px * var(--fk));
+  border-image-source: url('/art/room/frames/gramophone.webp'); border-image-slice: 247 99 250 101;
+  background: radial-gradient(120% 80% at 50% 0%, #2e1a0e, #1a0d06 70%);
+}
+[data-theme='timeless-nook'][data-frame='window'] {
+  border-width: calc(302px * var(--fk)) calc(177px * var(--fk)) calc(153px * var(--fk));
+  border-image-source: url('/art/room/frames/window.webp'); border-image-slice: 302 178 153 176;
+  background: linear-gradient(160deg, rgb(70 95 120 / 0.35), transparent 45%), linear-gradient(180deg, #161c22, #100d0b);
+}
+[data-theme='timeless-nook'][data-frame='mantel'] {
+  border-width: calc(207px * var(--fk)) calc(185px * var(--fk)) calc(116px * var(--fk));
+  border-image-source: url('/art/room/frames/mantel.webp'); border-image-slice: 207 184 116 185;
+  background: radial-gradient(120% 60% at 50% 110%, rgb(255 140 60 / 0.18), transparent 60%), #120a06;
+}
+[data-theme='timeless-nook'][data-frame='desk'] {
+  padding: 0;
+  border-width: calc(135px * var(--fk)) calc(120px * var(--fk));
+  border-image-source: url('/art/room/frames/blotter.webp'); border-image-slice: 135 120;
+  background: radial-gradient(130% 100% at 50% 0%, #2c5038, var(--leather) 60%, #16281c);
+}
+[data-theme='timeless-nook'][data-frame='desk'] .qw-frame__body { box-shadow: none; background: transparent; }
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__body { padding-inline: 1.25rem; }
+
+/* The frame stays whole while its contents scroll: the section caps the height, the frame fills it and
+   only the body scrolls, inside the painted opening. */
+[data-theme='timeless-nook'].qw-frame { display: flex; flex-direction: column; min-height: 0; max-height: 100%; }
+[data-theme='timeless-nook'] .qw-frame__body {
+  min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--brass-3) transparent;
+}
+[data-theme='timeless-nook'] .qw-frame__body > .flex:first-child { flex-wrap: wrap; }
+
+/* ── Window menu as a window: the top of the opening is the window itself (clear old glass in its
+      glazing bars, the view outside with the hour and the weather you choose, and the curtains, which
+      draw across when you choose Drawn). The controls sit below it on the sill and the panelling. */
+[data-theme='timeless-nook'][data-frame='window'] { width: min(100%, 27rem); margin-left: auto; }
+/* The frame art is drawn over everything (::after), so the arched head can be glazed underneath it
+   (::before): old glass showing the sky, seen through the art's own tracery. Nothing in the window is
+   open to the room behind the menu. */
+[data-theme='timeless-nook'].qw-frame[data-frame='window'] { border-image: none; }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']::after {
+  content: ''; position: absolute; z-index: 3; pointer-events: none;
+  inset: calc(-302px * var(--fk)) calc(-177px * var(--fk)) calc(-153px * var(--fk));
+  border-style: solid; border-color: transparent;
+  border-width: calc(302px * var(--fk)) calc(177px * var(--fk)) calc(153px * var(--fk));
+  border-image: url('/art/room/frames/window.webp') 302 178 153 176 / calc(302px * var(--fk)) calc(177px * var(--fk)) calc(153px * var(--fk)) stretch;
+}
+[data-theme='timeless-nook'].qw-frame[data-frame='window']::before {
+  content: ''; position: absolute; z-index: 0; pointer-events: none;
+  top: calc(-284px * var(--fk)); left: calc(-115px * var(--fk)); right: calc(-115px * var(--fk)); height: calc(290px * var(--fk));
+  border-radius: 50% 50% 0 0 / calc(250px * var(--fk)) calc(250px * var(--fk)) 0 0;
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 0.12) 0 18%, transparent 18% 24%, rgb(255 255 255 / 0.05) 24% 28%, transparent 28%),
+    linear-gradient(180deg, rgb(20 12 6 / 0.35), rgb(20 12 6 / 0.1) 60%, transparent),
+    url('/art/room/window-view.webp') 50% 32% / 100% auto no-repeat, #6d6a63;
+  filter: var(--sky-filter, none);
+  transition: filter 1.2s ease;
+}
+/* The hour and the weather tint the whole window, the arched head and the pane alike. */
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-time='morning']) { --sky-filter: brightness(1.08) saturate(0.85) hue-rotate(-8deg) contrast(0.95); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-time='afternoon']) { --sky-filter: brightness(1.12) saturate(1.05); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-time='sunset']) { --sky-filter: sepia(0.35) saturate(1.45) hue-rotate(-14deg) brightness(0.95); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-time='night']) { --sky-filter: brightness(0.32) saturate(0.55) hue-rotate(185deg) contrast(1.1); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview:is([data-weather='cloudy'], [data-weather='rain'])) { --sky-filter: brightness(0.8) saturate(0.6) contrast(0.9); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-weather='storm']) { --sky-filter: brightness(0.5) saturate(0.45) contrast(1.05); }
+[data-theme='timeless-nook'].qw-frame[data-frame='window']:has(.qw-winview[data-weather='snow']) { --sky-filter: brightness(1.05) saturate(0.35) contrast(0.85); }
+/* The pane comes first, straight under the arched head, so the glass runs on unbroken; the title and
+   the controls sit below it on the panelling. The pane stays put while the controls scroll. */
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body {
+  display: flex; flex-direction: column; padding: 0 1rem 1rem;
+  background:
+    repeating-linear-gradient(92deg, rgb(255 210 150 / 0.025) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #2a170b, #1d0f06);
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child,
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:last-child > div { display: contents; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:first-child { padding-top: 0.7rem; align-items: center; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:first-child h2 { font-size: 1.35rem; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body > div:first-child button { margin-left: auto; }
+[data-theme='timeless-nook'] .qw-winview {
+  order: -1; position: sticky; top: 0; z-index: 2; flex: none;
+  height: clamp(7.5rem, 24vh, 15rem); margin: 0 -1rem; overflow: hidden; isolation: isolate;
+  border-bottom: 6px solid #3a2213;
+  box-shadow: inset 0 0 22px rgb(0 0 0 / 0.5), 0 3px 0 #1a0e06, 0 8px 14px rgb(0 0 0 / 0.45);
+}
+[data-theme='timeless-nook'] .qw-winview__sky {
+  position: absolute; inset: -4%; background: url('/art/room/window-view.webp') 50% 45% / cover no-repeat;
+  filter: var(--sky-filter, none); transition: filter 1.2s ease;
+}
+/* Weather on the glass. */
+[data-theme='timeless-nook'] .qw-winview__weather { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s; }
+[data-theme='timeless-nook'] .qw-winview[data-weather='rain'] .qw-winview__weather,
+[data-theme='timeless-nook'] .qw-winview[data-weather='storm'] .qw-winview__weather {
+  opacity: 1; background: repeating-linear-gradient(103deg, transparent 0 9px, rgb(220 230 245 / 0.28) 9px 10px, transparent 10px 23px);
+  background-size: 120px 120px; animation: qw-rain 0.55s linear infinite;
+}
+[data-theme='timeless-nook'] .qw-winview[data-weather='snow'] .qw-winview__weather {
+  opacity: 1; background:
+    radial-gradient(2px 2px at 20px 30px, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 70px 80px, #fff 50%, transparent 51%),
+    radial-gradient(2px 2px at 110px 20px, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 40px 100px, #fff 50%, transparent 51%);
+  background-size: 130px 130px; animation: qw-snow 6s linear infinite;
+}
+@keyframes qw-rain { to { background-position: -26px 120px; } }
+@keyframes qw-snow { to { background-position: 30px 130px; } }
+@media (prefers-reduced-motion: reduce) { [data-theme='timeless-nook'] .qw-winview__weather { animation: none !important; } }
+html[data-motion='reduced'] [data-theme='timeless-nook'] .qw-winview__weather { animation: none !important; }
+/* Old glass: a cool sheen and a faint ripple; then the glazing bars, 3 lights across and 2 down. */
+[data-theme='timeless-nook'] .qw-winview__glass {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(118deg, rgb(255 255 255 / 0.13) 0 14%, transparent 14% 19%, rgb(255 255 255 / 0.06) 19% 22%, transparent 22%),
+    repeating-linear-gradient(97deg, transparent 0 26px, rgb(255 255 255 / 0.03) 26px 28px, transparent 28px 47px);
+}
+[data-theme='timeless-nook'] .qw-winview__bars {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 4px), #3a2213 calc(33.33% - 4px), #6b4426 33.33%, #3a2213 calc(33.33% + 4px), transparent calc(33.33% + 4px)),
+    linear-gradient(90deg, transparent calc(66.66% - 4px), #3a2213 calc(66.66% - 4px), #6b4426 66.66%, #3a2213 calc(66.66% + 4px), transparent calc(66.66% + 4px)),
+    linear-gradient(180deg, transparent calc(50% - 4px), #3a2213 calc(50% - 4px), #6b4426 50%, #3a2213 calc(50% + 4px), transparent calc(50% + 4px));
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5));
+}
+/* The curtains: green velvet gathered at the sides, drawn across when chosen. */
+[data-theme='timeless-nook'] .qw-winview__curtain {
+  position: absolute; top: -2%; bottom: -2%; width: 18%; z-index: 2; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.38) 0 3px, transparent 3px 11px, rgb(255 255 255 / 0.07) 11px 13px, transparent 13px 18px),
+    url('/art/room/velvet-green.webp') 0 0 / 140px auto;
+  box-shadow: 0 0 14px rgb(0 0 0 / 0.65);
+  transition: width 1.3s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+[data-theme='timeless-nook'] .qw-winview__curtain--l { left: 0; border-radius: 0 0 40% 0 / 0 0 6% 0; }
+[data-theme='timeless-nook'] .qw-winview__curtain--r { right: 0; border-radius: 0 0 0 40% / 0 0 0 6%; }
+[data-theme='timeless-nook'] .qw-winview[data-curtains='closed'] .qw-winview__curtain { width: 51%; border-radius: 0; }
+html[data-motion='reduced'] [data-theme='timeless-nook'] .qw-winview__curtain { transition-duration: 0.2s; }
+/* The controls on the panelling below: brass and parchment, as elsewhere in the room. */
+[data-theme='timeless-nook'][data-frame='window'] fieldset legend { color: var(--brass-1); letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.72rem; }
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body button[aria-pressed] {
+  background: rgb(255 240 210 / 0.05); border-color: rgb(201 154 69 / 0.5); color: var(--frame-text);
+}
+[data-theme='timeless-nook'][data-frame='window'] .qw-frame__body button[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--brass-1), var(--brass-2) 60%, var(--brass-3)); color: #2a1a0c; border-color: var(--brass-3);
+}
+
+/* ── Bookshelf menu as shelves: the inside of the case is its dark back panel, the genre labels are brass
+      label-holders, and every row of books stands on a real shelf board with its shadow behind. */
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-frame__body {
+  background:
+    repeating-linear-gradient(90deg, rgb(255 210 150 / 0.02) 0 3px, transparent 3px 11px),
+    linear-gradient(180deg, #1c0f07, #24140a 50%, #160b05);
+  box-shadow: inset 0 14px 18px -8px rgb(0 0 0 / 0.8), inset 12px 0 16px -10px rgb(0 0 0 / 0.7), inset -12px 0 16px -10px rgb(0 0 0 / 0.7);
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] [role='group'][aria-label='Shelves'] button {
+  border-radius: 3px; border: 1px solid var(--brass-3); color: #2a1a0c; font-family: var(--font-display);
+  background: linear-gradient(180deg, var(--brass-1), var(--brass-2) 60%, var(--brass-3));
+  box-shadow: inset 0 1px 0 rgb(255 240 200 / 0.7), 0 1px 2px rgb(0 0 0 / 0.6);
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] [role='group'][aria-label='Shelves'] button[aria-pressed='false'] {
+  background: linear-gradient(180deg, #e9dcc0, #cdb991); border-color: #8a7550;
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-shelf { column-gap: 0; row-gap: 0.4rem; }
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-shelf > li {
+  position: relative; padding: 0.4rem 0.35rem 0.9rem;
+  background:
+    linear-gradient(180deg, transparent calc(100% - 12px), var(--oak-hi) calc(100% - 12px), var(--oak-1) calc(100% - 9px), var(--oak-2) calc(100% - 3px), #0d0704 100%),
+    radial-gradient(80% 40% at 50% 100%, rgb(0 0 0 / 0.45), transparent 70%);
+}
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-shelf__book { gap: 0.3rem; }
+[data-theme='timeless-nook'][data-frame='bookcase'] .qw-shelf__book .qw-cover { box-shadow: 3px 0 6px rgb(0 0 0 / 0.6); }
+
+/* ── Mantel menu inside the fireplace: the firebox's sooty brick and the glow of the fire beneath. */
+[data-theme='timeless-nook'][data-frame='mantel'] .qw-frame__body {
+  background:
+    radial-gradient(120% 55% at 50% 112%, rgb(255 140 50 / 0.30), rgb(255 90 30 / 0.08) 45%, transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='40'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='2'%3E%3Cpath d='M0 1H60M0 21H60M1 1V21M31 21V41'/%3E%3C/g%3E%3Cg fill='%23fff' fill-opacity='.025'%3E%3Crect x='3' y='3' width='26' height='16'/%3E%3Crect x='33' y='23' width='26' height='16'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 60px 40px,
+    linear-gradient(180deg, #1b100b, #2a170e 60%, #3a1d0e);
+  box-shadow: inset 0 18px 26px -10px rgb(0 0 0 / 0.85);
+}
+[data-theme='timeless-nook'][data-frame='mantel'] .qw-frame__body p { text-shadow: 0 1px 3px rgb(0 0 0 / 0.9); }
+
+/* ── Gramophone menu as the cabinet's face: walnut veneer, a brass name-plate for the title, and the
+      mixer as brass faders. */
+[data-theme='timeless-nook'][data-frame='gramophone'] .qw-frame__body {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(120 70 30 / 0.35), transparent 60%),
+    repeating-linear-gradient(93deg, rgb(255 200 140 / 0.03) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #2c1709, #1c0e05);
+  box-shadow: inset 0 0 0 2px rgb(201 154 69 / 0.35), inset 0 0 26px rgb(0 0 0 / 0.6);
+}
+[data-theme='timeless-nook'][data-frame='gramophone'] .qw-frame__body > div:first-child h2 {
+  padding: 0.15rem 0.7rem; border-radius: 3px; color: #2a1a0c; text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
+  background: linear-gradient(180deg, var(--brass-1), var(--brass-2) 60%, var(--brass-3));
+  box-shadow: inset 0 1px 0 rgb(255 240 200 / 0.7), 0 2px 4px rgb(0 0 0 / 0.6);
+}

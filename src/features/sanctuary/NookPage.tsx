@@ -9,14 +9,25 @@ import { useNook } from '../../state/nook';
 import { useShelf } from '../../state/shelf';
 import { ShelfCard, ShelfMorph, ShelfReturn, focusShelfBook } from './shelf/ShelfOverlay';
 import { audio } from '../audio/audioController';
-import { TIMELESS_NOOK, type HotspotId } from './rooms';
+import { type HotspotId } from './rooms';
+import { DEFAULT_THEME } from '../../themes';
+import { MenuFrame } from '../../themes/MenuFrame';
 import { hasWebGL } from './webgl';
+import { EntranceOverlay, type IntroPose, type RoomLoad } from '../entrance/EntranceOverlay';
 import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const NookScene = lazy(() => import('./scene/NookScene'));
 const PaintedNook = lazy(() => import('./painted/PaintedNook'));
+const LayeredNook = lazy(() => import('./layered/LayeredNook'));
+// The layered room (real depth and 3D objects) is in progress; preview it with ?room=layered.
+/** While the room's code loads: the room's own plate, so nothing from another room flashes up. */
+function LayeredPlaceholder() {
+  return <img src="/art/room/room-shell-2560.webp" alt="" aria-hidden="true" className="fixed inset-0 h-full w-full object-cover" />;
+}
+const layeredPreview = () => new URLSearchParams(window.location.search).get('room') === 'layered';
 const JournalBook = lazy(() => import('../journal/JournalBook'));
-const room = TIMELESS_NOOK;
+const theme = DEFAULT_THEME;
+const room = theme.room;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
   bookshelf: { title: 'The bookshelf', body: () => <BookshelfPanel /> },
@@ -36,8 +47,16 @@ class SceneBoundary extends Component<{ onError(): void; children: ReactNode }, 
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export function NookPage() {
+export function NookPage({ entering = false }: { entering?: boolean }) {
   const navigate = useNavigate();
+  // The entrance plays over this same page (the /enter route renders it with `entering`), so the
+  // room you walk into is the room you sit in: no second picture of it, and no reload at the seat.
+  const intro = useRef<IntroPose>({ walk: 0, stand: 0, active: false });
+  // How far the room has loaded; the entrance waits on the closed doors until it's done (layered room only).
+  const roomLoad = useRef<RoomLoad>({ progress: 0, done: false, wait: true });
+  const roomWrap = useRef<HTMLDivElement>(null);
+  const [seated, setSeated] = useState(!entering);
+  const markEntered = usePreferences((s) => s.markEntered);
   const { reader, signOut } = useSession();
   const { motion, soundEnabled } = usePreferences();
   const roomMode = useEnvironment((s) => s.room);
@@ -48,7 +67,10 @@ export function NookPage() {
   const panelHeading = useRef<HTMLHeadingElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const ready = useRef(false);
-  const use3d = roomMode === '3d' && !sceneFailed && hasWebGL();
+  const [layeredFailed, setLayeredFailed] = useState(false);
+  const layered = (roomMode === 'layered' || layeredPreview()) && !layeredFailed && hasWebGL();
+  useEffect(() => { roomLoad.current.wait = layered; }, [layered]);
+  const use3d = roomMode === '3d' && !layered && !sceneFailed && hasWebGL();
   const [paintedFailed, setPaintedFailed] = useState(false);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
   const [bookOpen, setBookOpen] = useState(false);
@@ -66,7 +88,7 @@ export function NookPage() {
     return () => window.removeEventListener('qw:explored', on);
   }, []);
   // The illustrated room comes alive (look around, fire, window, globe, curtains, lamps) wherever WebGL works.
-  const painted = !use3d && !paintedFailed && hasWebGL();
+  const painted = !use3d && !layered && !paintedFailed && hasWebGL();
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches);
   const location = useLocation();
   const pulled = useShelf((s) => s.pulled);
@@ -89,7 +111,7 @@ export function NookPage() {
     else if (lastDecor.current) { lastDecor.current = false; requestAnimationFrame(() => panelHeading.current?.focus()); }
   }, [pulled]);
 
-  useEffect(() => { document.title = `Quillwalk · ${room.displayName}`; }, []);
+  useEffect(() => { if (!entering) document.title = `Quillwalk · ${room.displayName}`; }, [entering]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -133,6 +155,14 @@ export function NookPage() {
             </Suspense>
           </SceneBoundary>
         </>
+      ) : layered ? (
+        <div ref={roomWrap} className="fixed inset-0 z-0">
+          <SceneBoundary onError={() => setLayeredFailed(true)}>
+            <Suspense fallback={<LayeredPlaceholder />}>
+              <LayeredNook reduced={reduced} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
+            </Suspense>
+          </SceneBoundary>
+        </div>
       ) : (
         <>
           <RoomBackdrop art="nook" dim={!painted} />
@@ -140,7 +170,11 @@ export function NookPage() {
         </>
       )}
 
-      <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
+      {entering && (
+        <EntranceOverlay intro={intro} roomWrap={roomWrap} roomLoad={roomLoad} reduced={reduced} onSeated={() => setSeated(true)}
+          onDone={() => { markEntered(); navigate('/nook', { replace: true }); }} />
+      )}
+      <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>
         <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
         <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 to-transparent px-3 py-2 sm:px-6 sm:py-3">
           <Wordmark compact className="h-auto w-28 sm:w-36" />
@@ -156,7 +190,7 @@ export function NookPage() {
         <main id="main" className="flex flex-1 flex-col">
           <h1 className="sr-only">{room.displayName}</h1>
           <p className="sr-only">{room.summary} Use the room menu below to visit each part of the room.</p>
-          {!use3d && !painted && (
+          {!use3d && !painted && !layered && (
             <div className="pointer-events-auto mx-auto mt-10 max-w-xl px-5 text-center">
               <p className="font-display text-3xl">{room.displayName}</p>
               <p className="mt-3 text-parchment-dim">{room.summary}</p>
@@ -178,8 +212,9 @@ export function NookPage() {
             <section
               id={panel === 'bookshelf' ? 'books' : undefined}
               aria-labelledby="nook-panel-title"
-              className="qw-lantern pointer-events-auto mx-3 mb-3 max-h-[48dvh] overflow-y-auto p-5 sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[24rem] sm:max-h-[calc(100dvh-12rem)]"
+              className="pointer-events-auto mx-3 mb-3 flex max-h-[60dvh] flex-col sm:absolute sm:right-6 sm:top-20 sm:mx-0 sm:mb-0 sm:w-[30rem] sm:max-h-[calc(100dvh-9rem)] 2xl:w-[34rem]"
             >
+              <MenuFrame pack={theme} kind={theme.frames[panel ?? 'settings']}>
               {pulled && panel === 'bookshelf' ? <ShelfCard /> : (
                 <>
                   <div className="flex items-start justify-between gap-3">
@@ -191,6 +226,7 @@ export function NookPage() {
                   <div className="mt-3">{current.body()}</div>
                 </>
               )}
+              </MenuFrame>
             </section>
           )}
 

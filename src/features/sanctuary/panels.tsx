@@ -1,6 +1,6 @@
 import { useShelf } from '../../state/shelf';
 import { useEffect, useState, type MouseEvent } from 'react';
-import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
+import { useEnvironment, type TimeOfDay, type Weather, type RoomMode } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
 import { PRESETS, matchingPreset, useAudioMix, type SoundPreset } from '../../state/audio';
 import { audio, CHANNELS, type Channel } from '../audio/audioController';
@@ -42,6 +42,15 @@ export function WindowPanel() {
   const env = useEnvironment();
   return (
     <div>
+      {/* The window itself: the view outside with the hour and weather chosen below, and the curtains. */}
+      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={env.weather} data-curtains={env.curtains}>
+        <div className="qw-winview__sky" />
+        <div className="qw-winview__weather" />
+        <div className="qw-winview__glass" />
+        <div className="qw-winview__bars" />
+        <div className="qw-winview__curtain qw-winview__curtain--l" />
+        <div className="qw-winview__curtain qw-winview__curtain--r" />
+      </div>
       <p className="text-parchment-dim">The hour follows your device&rsquo;s clock unless you choose one. Weather here is simulated; no location is used.</p>
       <Choice legend="Time of day" value={env.mode === 'auto' ? ('auto' as const) : env.time}
         options={[['auto', 'Automatic'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['night', 'Night']] as ['auto' | TimeOfDay, string][]}
@@ -127,7 +136,7 @@ export function ComfortPanel() {
         options={[['system', 'Follow my device'], ['reduced', 'Reduce motion'], ['full', 'Full motion']] as [MotionPreference, string][]}
         onChange={setMotion} />
       <Choice legend="Room" value={env.room}
-        options={[['3d', '3D room'], ['illustrated', 'Illustrated room']] as ['3d' | 'illustrated', string][]}
+        options={[['layered', 'The nook'], ['3d', 'Earlier 3D room'], ['illustrated', 'Earlier painting']] as [RoomMode, string][]}
         onChange={env.setRoom} />
       <Choice legend="Room detail" value={env.detail}
         options={[['auto', 'Automatic'], ['high', 'High'], ['balanced', 'Balanced'], ['low', 'Low (saves battery)']] as ['auto' | 'high' | 'balanced' | 'low', string][]}
@@ -268,7 +277,7 @@ export function MantelPanel() {
   const { fireColour, setFireColour } = useEnvironment();
   return (
     <div>
-      <Choice legend="Fire colour (illustrated room)" value={fireColour}
+      <Choice legend="Fire colour" value={fireColour}
         options={(Object.keys(FIRE_HUE) as FireColour[]).map((c) => [c, c === 'natural' ? 'Natural' : c.charAt(0).toUpperCase() + c.slice(1)]) as [FireColour, string][]}
         onChange={setFireColour} />
       <div className="mt-5" />

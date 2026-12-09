@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { WelcomePage } from '../features/welcome/WelcomePage';
-import { EntrancePage } from '../features/entrance/EntrancePage';
 import { NookPage } from '../features/sanctuary/NookPage';
 import { BookPage } from '../features/book/BookPage';
 import { ReaderPage } from '../features/reader/ReaderPage';
@@ -28,7 +27,7 @@ export function App() {
       <AudioSync />
       <Routes>
         <Route path="/" element={<WelcomePage />} />
-        <Route path="/enter" element={<EntrancePage />} />
+        <Route path="/enter" element={<NookPage entering />} />
         <Route path="/nook" element={<NookPage />} />
         <Route path="/book/:id" element={<BookPage />} />
         <Route path="/read/:storyId" element={<ReaderPage />} />

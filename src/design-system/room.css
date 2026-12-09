@@ -21,3 +21,7 @@
   box-shadow: 0 30px 80px rgb(0 0 0 / .55);
 }
 .qw-morph--return { background: #efe4cf; }
+
+/* The armchairs frame the seated view on landscape screens. On a portrait phone the bottom of the
+   screen is the Room menu's, and the chair arms only crowd it, so they step out of view there. */
+@media (max-aspect-ratio: 4/5) { .qw-armchairs { display: none; } }

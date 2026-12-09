@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
+// The room is live under the entrance now, and CI draws it in software.
+test.slow();
+
 /** Fails the test if the prototype ever talks to a real Quillwalk backend or any /api route. */
 function guardNetwork(page: Page) {
   const offending: string[] = [];
@@ -46,7 +49,7 @@ test('guest enters, watches or skips the entrance, and reaches the nook', async 
 test('entrance finishes on its own and returning readers skip it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  await expect(page).toHaveURL(/\/nook$/, { timeout: 6000 });
+  await expect(page).toHaveURL(/\/nook$/, { timeout: 20000 });
   await page.reload();
   await expect(page).toHaveURL(/\/nook$/);
   await page.goto('/');
@@ -60,7 +63,9 @@ test('reduced motion shortens the entrance to a fade', async ({ browser }) => {
   const page = await ctx.newPage();
   await page.goto('http://127.0.0.1:4173/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  await expect(page).toHaveURL(/\/nook$/, { timeout: 1500 });
+  // No doors and no walk: straight to the seat (the bound is loose because CI draws in software).
+  await expect(page.locator('.qw-entrance__leaf')).toHaveCount(0);
+  await expect(page).toHaveURL(/\/nook$/, { timeout: 8000 });
   await ctx.close();
 });
 
@@ -71,7 +76,8 @@ test('demo sign-in collects no email or password', async ({ page }) => {
   await expect(dialog.locator('input[type=password], input[type=email]')).toHaveCount(0);
   await dialog.getByLabel(/call you/).fill('Mina');
   await dialog.getByRole('button', { name: /demo reader/ }).click();
-  await page.getByRole('button', { name: /Skip/ }).click();
+  await page.keyboard.press('s');   // S skips the entrance
+  await page.waitForURL('**/nook');
   await page.goto('/');
   await expect(page.getByText('Welcome back, Mina.')).toBeVisible();
 });

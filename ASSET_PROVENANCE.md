@@ -71,3 +71,56 @@ On 2026-12-08 the nine hero props (armchair, desk lamp, armillary, gramophone, i
 | public/art/nook-master-photoreal*.webp, tile 20 (row 2, column 0) | 01a2572d-a6e7-73f7-9e62-ddd55c33c200 | 12 | gpt-image-2-5-sunburst |
 | public/art/nook-master-photoreal*.webp, tile 21 (row 2, column 1) | 01a2572d-b0db-778f-89bc-a22bb40fd0d2 | 12 | gpt-image-2-5-sunburst |
 | public/art/nook-master-photoreal*.webp, tile 22 (row 2, column 2) | 01a2572d-bb94-714e-ba29-bdbdd5afa9be | 12 | gpt-image-2-5-sunburst |
+| public/art/room/{shell,front,ladder}.webp | Placeholder plates for the layered room, cut from the photoreal nook master by `scripts/make-room-layers.py` | Quillwalk (owner) | Owner's art | 2026-12-08 | To be replaced by the generated empty-room plate and cut-outs | No |
+
+### Layered room assets (2026-12-08)
+
+For the layered rebuild (spec: project files `room-rebuild/ASSET_SPEC.md`). Everything is under `public/art/room/` and `public/models/room/`; `public/art/room/layers.json` gives sizes, offsets and the master-to-plate mapping. Meshy total for this batch: 312 credits.
+
+- `room-shell.png` (5120 x 2160, lossless) plus `.webp` and `-2560.webp`: the photoreal master emptied by a Meshy image edit (GPT Image 2.5), extended left and right by two Meshy outpaints, then re-detailed in 6 overlapping Meshy tiles that were registered (under 1.2 px of drift) and blended. The plate maps to the master as x_shell = 1.015873 x_master + 609.5 and y_shell = y_master (a 1.6% horizontal stretch from the 21:9 composite).
+- `room-shell-depth.png` (16-bit): Depth Anything V2 Small (Apache-2.0, ONNX export from github.com/fabio-sim/Depth-Anything-ONNX) run locally in overlapping windows and fitted to a global pass. Relative inverse depth, white = near.
+- `desk.png/.webp`: cut from the room shell (GrabCut seeded by depth), pixel-exact. `armchair-left/right.png/.webp`: cut from the photoreal master by depth; offsets for both frames are in `layers.json`.
+- Models (`public/models/room/`, meshopt + WebP 2K, all under 15k triangles): `armillary.glb` (nodes `stand`, `orb`, `rings`; spin axis is local Y through x = z = 0) and `hourglass.glb` (nodes `frame`, `glass`) are split locally from the PR 10 Meshy props; `inkwell-quill.glb` and `desk-lamp.glb` are the 4K re-textures, simplified; `teacup`, `book-stack` and `rolling-ladder` are new Meshy text-to-3D generations.
+- `spines/spine-01..08.webp` (512 x 2048): four Meshy text-to-image sheets of two spines each, split and resized. Lettering is decorative and illegible.
+- `frames/<name>-full|top|left|right|bottom.png` and `frames.json` (border-image slice insets): Meshy text-to-image on a magenta key, keyed to alpha and sliced locally.
+
+| Asset | Task id | Credits |
+|---|---|---|
+| Empty-room edit, full frame (gpt-image-2-5-sunburst; used) | 01a25742-ded2-7181-afe1-c97e96cdad62 | 12 |
+| Empty-room edit trial (nano-banana-pro; not used) | 01a25742-eb00-72cb-8f86-58635a2d0e38 | 9 |
+| 21:9 outpaint, left strip | 01a25743-efa3-753c-b21a-093d903f48c7 | 12 |
+| 21:9 outpaint, right strip | 01a25743-fbff-714e-bfa0-2b85517e27f3 | 12 |
+| room-shell detail tile 00 | 01a25744-efc1-7101-8793-822fe0f794f8 | 12 |
+| room-shell detail tile 01 | 01a25744-f9ee-73a9-b0e3-af3cb5a6d5f6 | 12 |
+| room-shell detail tile 02 | 01a25745-0374-7751-9b90-f169f6e64629 | 12 |
+| room-shell detail tile 10 | 01a25745-0e04-719b-a320-76e2a82d3c70 | 12 |
+| room-shell detail tile 11 | 01a25745-1a3b-75c9-92eb-46e8caa7f12d | 12 |
+| room-shell detail tile 12 | 01a25745-2864-7597-bfba-4f9cfeafb9a8 | 12 |
+| Depth trial via image edit, L (not used) | 01a25746-3314-72a4-8507-88fa8b414ef8 | 12 |
+| Depth trial via image edit, R (not used) | 01a25746-3f41-7224-81a9-7d8f05e82364 | 12 |
+| public/models/room/teacup.glb preview | 01a2574a-599f-72ea-ae58-668058b8854e | 20 |
+| public/models/room/teacup.glb refine 4K PBR | 01a2574e-e3fa-74bb-9e6b-1cf001e2a928 | 10 |
+| public/models/room/book-stack.glb preview | 01a2574a-6bcc-7075-86f0-fd27bd05fc98 | 20 |
+| public/models/room/book-stack.glb refine 4K PBR | 01a2574e-f07b-7347-ae39-d1e269968805 | 10 |
+| public/models/room/rolling-ladder.glb preview | 01a2574a-92e0-7526-9116-7a1a502f79a6 | 20 |
+| public/models/room/rolling-ladder.glb refine 4K PBR | 01a2574e-fd7a-7641-822f-7a5ba6ebf952 | 10 |
+| Spine sheet 1 → spines/spine-01, 02 | 01a2574a-b9ae-76e6-8bc2-aa4448a60b6d | 9 |
+| Spine sheet 2 → spines/spine-03, 04 | 01a2574a-be8e-7416-9eef-755e11e2c2d7 | 9 |
+| Spine sheet 3 → spines/spine-05, 06 | 01a2574a-c3d3-73fd-9ced-9af0fb9f4a16 | 9 |
+| Spine sheet 4 → spines/spine-07, 08 | 01a2574a-c844-75d8-ad63-f2a51f9d0484 | 9 |
+| frames/bookcase-*.png | 01a25751-bdd9-7309-b9e1-2a356204b24d | 9 |
+| frames/gramophone-*.png | 01a25751-c2b9-777e-b43f-7f5ee9cb59a7 | 9 |
+| frames/window-*.png | 01a25751-c7d3-70b7-be89-25e9c2ac8186 | 9 |
+| frames/mantel-*.png | 01a25751-cc88-70cb-a146-41fd22f3734b | 9 |
+| frames/blotter-*.png | 01a25751-d138-73e2-9a53-f31784cdbf81 | 9 |
+
+#### Additions for the layered room (2026-12-08)
+- `public/models/room/gramophone.glb`: the PR 10 gramophone (4K re-texture), simplified to 13.9k triangles. No new credits.
+- `public/models/room/fire-grate.glb`: a new cast-iron grate with oak logs, 14.3k triangles.
+- `public/art/room/velvet-green.webp` (1024, tileable): made tileable locally with a wrap crossfade and lighting flattening.
+
+| Asset | Task id | Credits |
+|---|---|---|
+| fire-grate preview | 01a25761-ac45-746e-89ed-d583f291c08d | 20 |
+| fire-grate refine 4K PBR | 01a25762-7e55-75e9-adab-7bee2dc868b8 | 10 |
+| velvet-green texture (text-to-image, gpt-image-2) | 01a25761-b86c-7789-b868-ec27c2ee1137 | 9 |
