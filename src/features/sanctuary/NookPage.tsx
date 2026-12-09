@@ -142,7 +142,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
       )}
 
       {entering && (
-        <EntranceOverlay intro={intro} roomWrap={roomWrap} roomLoad={roomLoad} reduced={reduced} onSeated={() => setSeated(true)}
+        <EntranceOverlay intro={intro} roomLoad={roomLoad} reduced={reduced} onSeated={() => setSeated(true)}
           onDone={() => { markEntered(); navigate('/nook', { replace: true }); }} />
       )}
       <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>

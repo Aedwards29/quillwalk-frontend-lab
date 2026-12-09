@@ -1,48 +1,53 @@
 /**
- * The entrance as data (REA_CINEMATIC_STORYTELLING §2.1–2.3): a timed list of shots read by one clock.
+ * The entrance as data (REA_CINEMATIC_STORYTELLING §2): a timed list of shots read by one clock.
  * `frameAt(t)` is pure, so the same t always gives the same frame (tests and `?t=` screenshots rely on it).
  *
- * One continuous move into the layered room, never a cut: the hall doors open onto the live room, the
- * camera pushes through the doorway, walks on towards the desk, slows, and sits.
+ * The same doors as the welcome page, never a second picture of them. While the room loads behind them,
+ * light gathers at the seam. Then the doors part onto a portal of turning gold light, you are drawn
+ * through it into a flood of light, and it clears with you already seated in the nook. The room is never
+ * shown half-made or squeezed into the doorway: it first appears whole, through the clearing light.
  */
 export interface Shot {
-  id: 'doors' | 'opening' | 'push' | 'sit';
+  id: 'open' | 'through' | 'arrive';
   start: number; end: number;           // seconds
   caption: string;
 }
 
 export const SHOTS: Shot[] = [
-  { id: 'doors', start: 0, end: 0.5, caption: 'It opens onto lamplight…' },
-  { id: 'opening', start: 0.5, end: 1.5, caption: 'It opens onto lamplight…' },
-  { id: 'push', start: 1.5, end: 2.8, caption: 'Your chair is waiting.' },
-  { id: 'sit', start: 2.8, end: 3.9, caption: 'Your chair is waiting.' },
+  { id: 'open', start: 0, end: 1.2, caption: 'The doors open onto somewhere else…' },
+  { id: 'through', start: 1.2, end: 2.0, caption: 'The doors open onto somewhere else…' },
+  { id: 'arrive', start: 2.0, end: 3.6, caption: 'Your chair is waiting.' },
 ];
 export const DURATION = SHOTS.at(-1)!.end;
-/** No cut to black: the room is live behind the doors and the same camera carries on into the nook. */
-export const HANDOFF = 0;
-/** Where the push ends: the doorway has grown past the screen's edges. */
-export const PUSH_SCALE = 4.6;
-/** How far behind the chair the walk starts, in scene units (1 ≈ 1.85 m), and how much higher (standing). */
-export const WALK_BACK = 0.55;
-export const STAND_UP = 0.07;
+/** How far the doors swing (degrees): parted onto the portal, not flung wide. */
+export const DOOR_SWING = 42;
+/** The push towards the doorway: a lean while the doors part, then drawn through. */
+export const LEAN_SCALE = 1.22;
+export const PUSH_SCALE = 3.4;
+/** Where you appear: a little behind and above the seat, settling into it as the light clears
+ *  (scene units, 1 ≈ 1.85 m). */
+export const WALK_BACK = 0.16;
+export const STAND_UP = 0.035;
 
 export interface Frame {
   shot: Shot['id'];
   caption: string;
-  /** Door leaves' swing, 0 (shut) to 1 (fully open, about 80°). */
+  /** Door leaves' swing, 0 (shut) to 1 (DOOR_SWING). */
   doors: number;
-  /** Light through the seam, 0 to 1. */
+  /** Light at the seam, 0 to 1. */
   light: number;
-  /** The hall's push: scale and a small drift, in % of the stage. */
+  /** The portal behind the doors: 0 to 1. */
+  portal: number;
+  /** The hall's push (scale) and a small drift, in % of the stage. */
   scale: number; panX: number; panY: number;
-  /** The hall's opacity: it slips away once the doorway is past the screen's edges. */
+  /** The hall's opacity: gone once the flood of light covers the screen. */
   hall: number;
-  /** The room camera: distance behind the chair, height above sitting, and a zoom that keeps the plate's edges hidden. */
+  /** The flood of light over everything, 0 to 1. */
+  flash: number;
+  /** The room camera: distance behind the chair and height above sitting. */
   walk: number; stand: number;
   /** 1 once the reader is seated; the room's controls fade in with it. */
   seated: number;
-  /** Kept for the reduced-motion path; the full move never fades to black. */
-  fade: number;
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -54,26 +59,25 @@ const within = (t: number, s: Shot) => clamp01((t - s.start) / (s.end - s.start)
 const arrive = (u: number) => 1 - Math.pow(1 - clamp01(u), 3);
 
 export function frameAt(t: number): Frame {
-  const [doors, opening, push, sit] = SHOTS as [Shot, Shot, Shot, Shot];
-  const shot = t < doors.end ? doors : t < opening.end ? opening : t < push.end ? push : sit;
-  const uDoors = within(t, doors); const uOpen = within(t, opening); const uPush = within(t, push);
-  // The walk runs from the start of the push to the end, decelerating into the seat.
-  const uWalk = clamp01((t - push.start) / (sit.end - push.start));
-  const uSit = within(t, sit);
+  const [open, through, land] = SHOTS as [Shot, Shot, Shot];
+  const shot = t < open.end ? open : t < through.end ? through : land;
+  const uOpen = within(t, open), uThrough = within(t, through), uLand = within(t, land);
+  // The light floods in through the second half of the push and holds for a breath before clearing.
+  const floodIn = clamp01((uThrough - 0.35) / 0.65);
+  const clear = clamp01((uLand - 0.12) / 0.88);
   return {
     shot: shot.id,
     caption: shot.caption,
     doors: film(uOpen),
-    // The seam glows as the latch lifts, flares as the doors part, then settles into the room light.
-    light: t < opening.start ? 0.25 + 0.5 * film(uDoors) : t < opening.end ? 0.75 * (1 - film(uOpen)) + 0.25 * Math.sin(Math.PI * uOpen) : 0,
-    // A slow lean while the latch lifts, then straight through the doorway.
-    scale: 1 + 0.03 * film(uDoors) + 0.06 * film(uOpen) + (PUSH_SCALE - 1.09) * Math.pow(clamp01(uPush), 1.5),
-    panX: 0, panY: -1.2 * film(uPush),
-    hall: 1 - clamp01((uPush - 0.9) / 0.1),
-    walk: WALK_BACK * (1 - arrive(uWalk)),
-    // Standing height holds through the doorway, then lowers as you sit (a small dip and settle).
-    stand: STAND_UP * (1 - film(uSit)) - 0.012 * Math.sin(Math.PI * clamp01((uSit - 0.55) / 0.45)),
-    seated: clamp01((t - sit.end + 0.5) / 0.5),
-    fade: 0,
+    light: 0.6 + 0.4 * Math.sin(Math.PI * Math.min(1, uOpen * 1.4)) * (1 - uThrough),
+    portal: film(clamp01(uOpen * 1.3)),
+    scale: 1 + (LEAN_SCALE - 1) * film(uOpen) + (PUSH_SCALE - LEAN_SCALE) * Math.pow(uThrough, 2.2),
+    panX: 0, panY: -1.5 * film(uThrough),
+    hall: 1 - clamp01((uThrough - 0.85) / 0.15),
+    flash: t < through.start ? 0 : t < land.start ? film(floodIn) : 1 - film(clear),
+    // You appear a step behind the seat, and settle into it as the light clears.
+    walk: WALK_BACK * (1 - arrive(uLand)),
+    stand: STAND_UP * (1 - film(uLand)),
+    seated: clamp01((t - land.end + 0.6) / 0.6),
   };
 }

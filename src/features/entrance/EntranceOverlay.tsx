@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DURATION, frameAt } from './shots';
+import { DOOR_SWING, DURATION, frameAt } from './shots';
 import './entrance.css';
 
 /** What the entrance drives in the room underneath: the room camera's walk and its seat. */
@@ -23,18 +23,18 @@ const REDUCED_MS = 0;
 const WATCHDOG_MS = DURATION * 1000 + 2500;
 
 /**
- * The entrance, played over the live room (REA_CINEMATIC_STORYTELLING §2): the hall's doors open onto
- * the nook itself, the camera pushes through the doorway, walks on to the desk and sits. There is no
- * separate picture of the room and no cut: the hall is a layer with the doorway cut out, the room
- * behind it is the real scene, and the same camera carries on once you're seated.
+ * The entrance (REA_CINEMATIC_STORYTELLING §2), over the live room. It starts on the very doors of the
+ * welcome page (the same art, framed the same way), so entering is one continuous moment, not a cut to a
+ * second set of doors. While the room loads behind them, light traces the arch and gathers at the seam.
+ * Then the doors part onto a portal of turning gold light, you are drawn through into a flood of light,
+ * and it clears with you settling into your chair in the nook, already whole.
  *
  * One clock (paused while the tab is hidden) drives the shots in shots.ts. Skip with the button, Esc
- * or S. Reduced motion shows the room at once with a short fade.
+ * or S. Reduced motion goes straight to the seat.
  */
-export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, onDone }: {
+export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: {
   intro: React.MutableRefObject<IntroPose>;
   roomLoad?: React.MutableRefObject<RoomLoad>;
-  roomWrap: React.RefObject<HTMLDivElement | null>;
   reduced: boolean;
   onSeated: () => void;
   onDone: () => void;
@@ -45,7 +45,10 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
   const trace = useRef<SVGGElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const doorway = useRef<HTMLDivElement>(null);
+  const portal = useRef<HTMLDivElement>(null);
+  const flash = useRef<HTMLDivElement>(null);
+  const spill = useRef<HTMLDivElement>(null);
+  const captionEl = useRef<HTMLParagraphElement>(null);
   const left = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
@@ -55,11 +58,7 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
   useEffect(() => {
     document.title = 'Quillwalk · Entering';
     skipRef.current?.focus();
-    const wrap = roomWrap.current;
-    const resetRoom = () => {
-      if (wrap) { wrap.style.transform = ''; wrap.style.clipPath = ''; }
-      intro.current = { walk: 0, stand: 0, active: false };
-    };
+    const resetRoom = () => { intro.current = { walk: 0, stand: 0, active: false }; };
     const finish = () => {
       if (done.current) return;
       done.current = true;
@@ -87,7 +86,6 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
     // Gathering: the doors stay shut while the room loads behind them, with light gathering at the seam.
     let gather = fixed ? -1 : 0;
     let last = performance.now(); let raf = 0; let lastCaption = ''; let seatedSent = false;
-    let startScale = 0;
     const draw = () => {
       if (done.current) return;
       const f = frameAt(t);
@@ -95,33 +93,20 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
       const p = gather >= 0 ? Math.min(load?.wait ? load.progress : 1, gather / MIN_GATHER_S) : 1;
       if (trace.current) trace.current.style.setProperty('--p', String(p));
       if (magic.current) magic.current.style.opacity = String(Math.max(0, 1 - f.doors * 1.6));
-      if (stage.current) stage.current.style.transform = `translate(${f.panX}%, ${f.panY}%) scale(${f.scale})`;
-      if (left.current) left.current.style.transform = `rotateY(${f.doors * 80}deg)`;
-      if (right.current) right.current.style.transform = `rotateY(${-f.doors * 80}deg)`;
-      if (light.current) { light.current.style.opacity = String(f.light); light.current.style.setProperty('--seam', String(1 + f.doors * 9)); }
-      // The hall slips away only once the doorway (arch included) is past every edge of the screen.
-      const dr = doorway.current?.getBoundingClientRect();
-      let past = 0;
-      if (dr && dr.width > 0) {
-        const W = window.innerWidth, H = window.innerHeight;
-        const over = Math.min(-dr.left / W, (dr.right - W) / W, -(dr.top + dr.height * 0.15) / H, (dr.bottom - H) / H);
-        past = Math.max(0, Math.min(1, (over - 0.12) / 0.3));
-      }
-      if (root.current) root.current.style.opacity = String(Math.min(f.hall, 1 - past));
+      if (stage.current) stage.current.style.transform = gather < 0 ? `translate(${f.panX}%, ${f.panY}%) scale(${f.scale})` : '';
+      const opening = gather < 0;
+      if (left.current) left.current.style.transform = `rotateY(${(opening ? f.doors : 0) * DOOR_SWING}deg)`;
+      if (right.current) right.current.style.transform = `rotateY(${-(opening ? f.doors : 0) * DOOR_SWING}deg)`;
+      // The portal fills the doorway the moment the doors move, so the painted doors never show behind them.
+      if (portal.current) portal.current.style.opacity = String(opening ? Math.min(1, f.doors * 12) : 0);
+      if (light.current) { light.current.style.opacity = String(opening ? f.light * (1 - f.doors) : 0.35 + 0.4 * p); light.current.style.setProperty('--seam', String(1 + f.doors * 6)); }
+      if (root.current) root.current.style.opacity = String(opening ? f.hall : 1);
+      if (flash.current) flash.current.style.opacity = String(opening ? f.flash : 0);
+      // The portal's light, over the scrim, spilling onto the edges of the doors as they part.
+      if (spill.current) { spill.current.style.opacity = String(opening ? f.portal * (0.35 + 0.65 * f.doors) : 0); spill.current.style.setProperty('--gap', String(0.2 + f.doors * 0.8)); }
+      // The words step aside while the light floods in, and come back as it clears.
+      if (captionEl.current) captionEl.current.style.opacity = String(opening ? Math.max(0, 1 - f.flash * 1.6) : 1);
       intro.current = { walk: f.walk, stand: f.stand, active: true };
-      // The room sits behind the doorway: scaled so it just fills the opening, growing with the push
-      // (a little slower than the hall, as it is further away) until it fills the screen.
-      const d = doorway.current?.getBoundingClientRect();
-      if (wrap && d && d.width > 0) {
-        const W = window.innerWidth, H = window.innerHeight;
-        const fit = Math.max(d.width / W, d.height / H);
-        if (!startScale) startScale = fit;
-        const s = Math.min(1, fit * Math.pow(fit / startScale, -0.18));
-        const k = s >= 1 ? 0 : (1 - s) / Math.max(1e-3, 1 - startScale);
-        const dx = (d.left + d.width / 2 - W / 2) * k, dy = (d.top + d.height / 2 - H / 2) * k;
-        wrap.style.transformOrigin = '50% 50%';
-        wrap.style.transform = s >= 1 ? '' : `translate(${dx}px, ${dy}px) scale(${s})`;
-      }
       const cap = gather >= 0 ? 'The nook is waking…' : f.caption;
       if (cap !== lastCaption) { lastCaption = cap; setCaption(cap); }
       if (f.seated > 0 && !seatedSent) { seatedSent = true; setSeatedNow(true); onSeated(); }
@@ -158,9 +143,17 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
       <div ref={root} className="qw-entrance__hall" aria-hidden="true">
         <div className="qw-entrance__stage" ref={stage}>
           <div className="qw-entrance__frame">
-            <div className="qw-entrance__doorway" ref={doorway} />
-            <img className="qw-entrance__art" src="/art/entrance-hall.webp"
-              srcSet="/art/entrance-hall-960.webp 960w, /art/entrance-hall.webp 1672w" sizes="100vw" alt="" />
+            <img className="qw-entrance__art" src="/art/entrance-closed.webp"
+              srcSet="/art/entrance-closed-960.webp 960w, /art/entrance-closed.webp 1672w" sizes="100vw" alt="" />
+            {!reduced && <div className="qw-entrance__portal" ref={portal}><span /><span /><span /></div>}
+            {!reduced && (
+              <div className="qw-entrance__doors">
+                <div className="qw-entrance__leaf qw-entrance__leaf--left" ref={left} />
+                <div className="qw-entrance__leaf qw-entrance__leaf--right" ref={right} />
+              </div>
+            )}
+            <div className="qw-entrance__vignette" />
+            {!reduced && <div className="qw-entrance__spill" ref={spill} />}
             <div className="qw-entrance__light" ref={light} />
             {!reduced && (
               <div className="qw-entrance__magic" ref={magic}>
@@ -170,25 +163,18 @@ export function EntranceOverlay({ intro, roomWrap, roomLoad, reduced, onSeated, 
                     <path pathLength={1} d="M99.5 100 L99.5 14 Q99.5 0.5 50 0.5" />
                   </g>
                 </svg>
-                <span className="qw-entrance__sigil" style={{ left: '25%' }} />
-                <span className="qw-entrance__sigil" style={{ left: '75%' }} />
                 <span className="qw-entrance__seam" />
                 {MOTES.map((m, i) => (
                   <span key={i} className="qw-entrance__mote" style={{ left: `${m.left}%`, width: m.size, height: m.size, animationDelay: `${m.delay}s`, animationDuration: `${m.dur}s`, ['--drift' as string]: `${m.drift}px` }} />
                 ))}
               </div>
             )}
-            {!reduced && (
-              <div className="qw-entrance__doors">
-                <div className="qw-entrance__leaf qw-entrance__leaf--left" ref={left} />
-                <div className="qw-entrance__leaf qw-entrance__leaf--right" ref={right} />
-              </div>
-            )}
           </div>
         </div>
       </div>
+      {!reduced && <div className="qw-entrance__flash" ref={flash} aria-hidden="true" />}
       {/* Once you're seated the entrance's own words and Skip step aside, so they never sit over the room's controls. */}
-      <p className={`qw-entrance__caption ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>
+      <p ref={captionEl} className={`qw-entrance__caption ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-live="polite">{reduced ? 'The door opens onto lamplight…' : caption}</p>
       <button ref={skipRef} type="button" className={`qw-btn qw-btn--quiet qw-entrance__skip ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-keyshortcuts="Escape S" tabIndex={seatedNow ? -1 : undefined}>
         Skip <span className="sr-only">entrance animation</span>
       </button>

@@ -283,3 +283,15 @@ Owner: "the books portals and mini world entrances are not right". Compared with
 - **Video:** the owner can make clips with Gemini (Veo) or ChatGPT (Sora). docs/VIDEO_BRIEF.md lists each clip: file name, the painting to upload, the prompt. The room will loop them seamlessly by crossfading two copies half a cycle apart.
 - Checks: tsc, 17 unit tests, build, e2e in Edge at five sizes (137 passed, 3 skipped).
 
+### 2026-12-09: the entrance, one set of doors and a portal
+Owner: "Entrance is flawed: why do two sets of doors open and then glitch?" Cause: the welcome page shows one painting of the doors, the entrance cut to a second painting (the hall) and swung leaves cut from a third. The live room was shrunk into the doorway with a CSS transform and grown to fill the screen, which jumped when the hall faded.
+- **One set of doors.** The entrance opens on the welcome page's own doors: the same art, framed exactly as the welcome page frames it, with the same scrim. Pressing Enter changes nothing on screen but the words.
+- **A portal, not a corridor**, as the owner suggested:
+  - while the room loads, light traces the arch and gathers at the seam
+  - the doors part onto a well of turning gold light that spills onto their edges
+  - you are drawn through into a flood of light
+  - it clears with you settling into your chair in the nook, already whole
+- The room is never shown squeezed or half-made, and the hall art (entrance-hall.webp) is no longer used. 3.6 s after loading; Skip, Esc and S as before; reduced motion goes straight to the seat.
+- Unit tests for the new shots, including that the hall never goes before the light covers the screen.
+- Checks: tsc, 18 unit tests, build, e2e in Edge at five sizes (137 passed, 3 skipped), stills at each moment on desktop and phone, and a real-time run.
+

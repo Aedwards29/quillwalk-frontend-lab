@@ -74,6 +74,29 @@ Start with one per place, at the time of day shown. The other times of day can f
 Prompt for each: *"Bring this painting to life: (What should move). Everything else stays still."* Then
 add the rule line.
 
+### Times of day and weather: what to make, and what not to
+
+- **One clip per painting.** Each place already has a morning, afternoon, sunset and night painting, so
+  make one clip from each: 4 clips per place. The room already crossfades between times of day, so it
+  crossfades between the clips the same way. Start with **afternoon and night** for every place (the two
+  most often seen), then add morning and sunset.
+- **Weather is never baked into a view.** Rain, snow, mist and storm are the overlays in section 2,
+  laid over whichever view is showing. 5 weather clips cover every place at every time, instead of
+  4 × 5 = 20 versions of each place.
+- **Lighting stays live.** Dimming for night, lightning flashes, and the window's glow on the room are
+  drawn by the room itself over the clip, so they never have to be in the video.
+- Space scenes (`moonbase`, `spacebattle`, `departure`) have no times of day: one clip each.
+
+So a complete set is about 37 clips:
+- 7 places × 4 times
+- 3 space scenes
+- 5 weather overlays
+- the fire
+- 5 nooks
+
+That's too many for one sitting, because Gemini limits how many videos a day you can make. Do it in this
+order: fire and rain first; then afternoon and night for every place; then the nooks; then the rest.
+
 ## 4. Book nooks (upload the world, 9:16)
 
 | File | Upload (`C:\Users\Auson\quillwalk-frontend-lab\meshy-jobs\nooks\…`) | What should move |

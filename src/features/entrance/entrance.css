@@ -1,40 +1,57 @@
-/* Entrance shot sequence. Transforms are set per frame from shots.ts; CSS only lays the pieces out.
-   The door leaves are the closed-door concept art split down the seam, each hinged at its outer edge. */
-/* The entrance plays over the live room: the hall is a layer with the doorway cut out of it (alpha in
-   entrance-hall.webp), so what shows through the doors is the real nook. */
+/* The entrance. Transforms are set per frame from shots.ts; CSS only lays the pieces out.
+   It opens on the welcome page's own doors: the same art, framed exactly as the welcome page frames it
+   (object-fit: cover at 50% 45%), so nothing jumps when you press Enter. */
 .qw-entrance { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
-.qw-entrance__hall { position: absolute; inset: 0; }
-/* Past the art's edges on wide screens, the hall falls into shadow (no stretched art). The surround is
-   part of the frame, so it moves with the push and never uncovers the room. */
-.qw-entrance__frame::before {
-  content: ''; position: absolute; inset: -4% -70%; pointer-events: none; z-index: -1;
-  background: url('/art/entrance-closed-960.webp') center / 100% 100% no-repeat;
-  filter: blur(42px) brightness(0.42) saturate(1.1);
-  /* Only beside the art: never behind the doorway, where the room shows through. */
-  -webkit-mask: linear-gradient(90deg, #000 0 29.5%, transparent 29.5% 70.5%, #000 70.5%);
-  mask: linear-gradient(90deg, #000 0 29.5%, transparent 29.5% 70.5%, #000 70.5%);
-  box-shadow: 0 0 0 100vmax #160d07;
-}
-.qw-entrance__frame::after {
-  content: ''; position: absolute; inset: -1px; pointer-events: none;
-  box-shadow: inset 0 0 140px 60px #160d07;
-}
-/* The opening, in the art's coordinates: the room underneath is fitted to it each frame. */
-.qw-entrance__doorway { position: absolute; left: 34.21%; width: 31.88%; top: 12.54%; height: 77.26%; pointer-events: none; }
-
-.qw-entrance__stage { position: absolute; inset: 0; transform-origin: 50% 55%; will-change: transform; }
-/* The art's own frame (1672 × 941), covering the screen like object-fit: cover at 50% 45%, so the
-   door leaves can be placed in image coordinates on any screen shape. */
+.qw-entrance__hall { position: absolute; inset: 0; background: var(--color-night); }
+.qw-entrance__stage { position: absolute; inset: 0; transform-origin: 50% 52%; will-change: transform; }
+/* The art's own frame (1672 × 941), as object-fit: cover at 50% 45%, so the leaves and the portal can be
+   placed in the art's coordinates on any screen shape. */
 .qw-entrance__frame {
   --ar: calc(1672 / 941);
   position: absolute; left: 50%; top: 45%;
-  /* Cover, but on ultrawide screens never crop or blow the art up by more than 20 % past fitting the
-     height: the rest of the width gets a soft, dark extension of the art (below) instead of a stretched,
-     blurry crop. */
-  width: max(100dvh * var(--ar), min(100vw, 100dvh * var(--ar) * 1.2));
-  height: calc(max(100dvh * var(--ar), min(100vw, 100dvh * var(--ar) * 1.2)) / var(--ar));
+  width: max(100vw, 100dvh * var(--ar)); height: calc(max(100vw, 100dvh * var(--ar)) / var(--ar));
   transform: translate(-50%, -45%); perspective: 1600px;
 }
+/* The welcome page's scrim, so the doors look exactly as they did a moment ago. */
+.qw-entrance__vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(21 19 18 / 0.45), rgb(21 19 18 / 0.2) 70%, transparent 100%),
+    linear-gradient(180deg, rgb(21 19 18 / 0.35), transparent 30% 70%, rgb(21 19 18 / 0.5));
+}
+/* The portal behind the doors: a well of warm light with slow currents turning in it. */
+.qw-entrance__portal {
+  position: absolute; left: 34.21%; width: 31.88%; top: 12.54%; height: 77.26%; opacity: 0; overflow: hidden;
+  border-radius: 50% 50% 0 0 / 14.03% 14.03% 0 0;
+  background: radial-gradient(ellipse 62% 48% at 50% 52%, #fff7e0 0%, #ffd27a 14%, #e88a2c 36%, #8a3a12 62%, #2a0f06 100%);
+}
+.qw-entrance__portal span {
+  position: absolute; left: 50%; top: 52%; width: 260%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+  mix-blend-mode: screen; animation: qw-portal-turn 7s linear infinite;
+  background: repeating-conic-gradient(from 0deg, rgb(255 240 205 / 0) 0deg, rgb(255 222 150 / 0.85) 6deg, rgb(255 240 205 / 0) 15deg, rgb(255 240 205 / 0) 22deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 4%, #000 22%, #000 55%, transparent 80%);
+  mask: radial-gradient(closest-side, transparent 4%, #000 22%, #000 55%, transparent 80%);
+  filter: blur(2.5px);
+}
+.qw-entrance__portal span:nth-child(2) { animation-duration: 11s; animation-direction: reverse; opacity: 0.7; width: 200%; }
+.qw-entrance__portal span:nth-child(3) {
+  width: 90%; animation: qw-portal-breathe 1.6s ease-in-out infinite alternate; filter: blur(14px);
+  background: radial-gradient(closest-side, #fffdf6, rgb(255 236 190 / 0.6) 45%, transparent);
+  -webkit-mask: none; mask: none;
+}
+@keyframes qw-portal-turn { to { rotate: 360deg; } }
+@keyframes qw-portal-breathe { from { scale: 0.85; opacity: 0.75; } to { scale: 1.1; opacity: 1; } }
+/* The portal's light above the scrim: bright through the gap, spilling onto the doors' inner edges. */
+.qw-entrance__spill {
+  position: absolute; left: 30%; width: 40%; top: 8%; height: 86%; opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse calc(22% * var(--gap, 0.2) + 6%) 48% at 50% 54%, rgb(255 236 190 / 0.55), rgb(255 190 100 / 0.35) 45%, rgb(240 140 50 / 0.14) 75%, transparent);
+}
+/* The flood of light you pass through; it clears onto the nook. */
+.qw-entrance__flash {
+  position: absolute; inset: 0; opacity: 0; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, #fffaf0 0%, #ffe9bd 45%, #f0b866 85%, #c27a36 100%);
+}
+.qw-entrance__caption, .qw-entrance__skip { z-index: 3; }
 .qw-entrance__art { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The two door leaves: the closed-door art cut to the doorway (x 34.2–65.8 %, y 12.5–89.8 %), hinged at the jambs. */
 .qw-entrance__doors { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -61,7 +78,7 @@
   position: absolute; left: 0; right: 0; bottom: 9vh; margin: 0; padding: 0 1.5rem; text-align: center; font-family: var(--font-display); font-style: italic;
   font-size: 1.25rem; color: var(--color-parchment); text-shadow: 0 2px 12px rgb(0 0 0 / 0.8); animation: qw-fade-in 0.8s 0.2s both;
 }
-.qw-entrance__skip { position: absolute; top: 1rem; right: 1rem; z-index: 2; pointer-events: auto; }
+.qw-entrance__skip { position: absolute; top: 1rem; right: 1rem; pointer-events: auto; }
 
 @keyframes qw-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -83,12 +100,6 @@
   stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--p)); transition: stroke-dashoffset 0.35s ease-out;
   filter: drop-shadow(0 0 4px #ffcf6a) drop-shadow(0 0 12px rgb(255 190 90 / 0.8));
 }
-.qw-entrance__sigil {
-  position: absolute; top: 33%; width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 232 160 / 0.8), rgb(255 190 90 / 0.3) 55%, transparent);
-  mix-blend-mode: screen; animation: qw-sigil 2.4s ease-in-out infinite alternate;
-}
-.qw-entrance__sigil:nth-of-type(2) { animation-delay: -1.2s; }
 .qw-entrance__seam {
   position: absolute; left: 50%; top: 2%; bottom: 0; width: 18px; transform: translateX(-50%);
   background: linear-gradient(180deg, transparent, rgb(255 226 160 / 0.7) 20%, rgb(255 226 160 / 0.85) 80%, rgb(255 200 110 / 0.4));
@@ -100,14 +111,12 @@
   animation-name: qw-mote; animation-timing-function: ease-out; animation-iteration-count: infinite;
 }
 .qw-entrance__magic--open .qw-entrance__trace path { stroke-dashoffset: 0; stroke: #fff6dc; }
-.qw-entrance__magic--open .qw-entrance__sigil { animation: qw-flare 0.6s ease-out both; }
 .qw-entrance__magic--open .qw-entrance__seam { animation: qw-flare 0.5s ease-out both; }
 @keyframes qw-mote {
   0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
   15% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--drift, 0), -70vh) scale(1.1); }
 }
-@keyframes qw-sigil { from { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.08); } }
 @keyframes qw-seam { from { opacity: 0.45; } to { opacity: 0.95; } }
 @keyframes qw-flare { 0% { opacity: 1; filter: brightness(1.8); } 100% { opacity: 1; filter: brightness(1); } }
 
