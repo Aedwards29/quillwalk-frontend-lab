@@ -93,8 +93,8 @@ export function GramophonePanel() {
       <p className="mt-3 text-sm text-parchment-dim">
         Room, rain, wind, fire and page sounds are synthesised in your browser. Music will play here once licensed tracks are approved.
       </p>
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <label className="grid flex-1 grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <label className="grid min-w-[13rem] flex-1 grid-cols-[4.5rem_1fr_3rem] items-center gap-3 text-sm">
           <span>Volume</span>
           <input type="range" min={0} max={1} step={0.05} value={master} aria-valuetext={`Volume ${pct(master)}`} className="accent-[var(--color-ember)]"
             onChange={(e) => setMaster(Number(e.target.value))} />
@@ -168,7 +168,7 @@ export function BookshelfPanel() {
   }, [genre]);
   return (
     <div>
-      <div role="group" aria-label="Shelves" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Shelves" className="qw-shelf-tabs">
         {[{ id: 'all' as const, label: 'All shelves' }, ...(genres ?? [])].map((g) => (
           <button key={g.id} type="button" aria-pressed={genre === g.id}
             className={pill}
@@ -214,7 +214,7 @@ export function DeskPanel() {
       <input id="lamp-level" type="range" min={0} max={100} step={5} value={pct} className="mt-2 w-full accent-[#D4A84B]"
         aria-valuetext={pct === 0 ? 'Lamps off' : `${pct} percent`} onChange={(e) => setLampLevel(Number(e.target.value) / 100)} />
       <p className="mt-1 text-xs text-parchment-dim">You can also click the desk lamp in the room to switch the lamps on or off, and click a curtain to draw it.</p>
-      <button type="button" className="qw-btn qw-btn--quiet mt-4" onClick={() => useNook.getState().focus('journal')}>Open my journal</button>
+      <button type="button" className="qw-btn qw-btn--brass mt-5 w-full sm:w-auto" onClick={() => useNook.getState().focus('journal')}>Open my journal</button>
     </div>
   );
 }

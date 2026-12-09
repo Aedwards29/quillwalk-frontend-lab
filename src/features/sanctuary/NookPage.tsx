@@ -176,14 +176,16 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
       )}
       <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>
         <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
-        <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 to-transparent px-3 py-2 sm:px-6 sm:py-3">
-          <Wordmark compact className="h-auto w-28 sm:w-36" />
-          <div className="flex items-center gap-1">
-            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
+        <header className="pointer-events-auto flex items-center justify-between gap-2 bg-gradient-to-b from-night/85 via-night/40 to-transparent px-3 pb-6 pt-2 sm:px-6 sm:pt-3">
+          <Wordmark compact className="h-auto w-32 drop-shadow-[0_2px_8px_rgb(0_0_0/0.7)] sm:w-40" />
+          {/* One small brass-edged bar, so the controls read as controls against the busy ceiling. */}
+          <div className="qw-topbar">
+            <button type="button" className="qw-topbar__btn" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
+              <span className="qw-topbar__dot" aria-hidden="true" />
               {soundEnabled ? 'Sound on' : 'Sound off'}
             </button>
-            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={(e) => open('settings', e.currentTarget)}>Comfort</button>
-            <button type="button" className="qw-btn qw-btn--quiet whitespace-nowrap px-2 text-sm sm:px-3 sm:text-base" onClick={() => { void audio.stop(); void signOut(); navigate('/'); }}>Leave</button>
+            <button type="button" className="qw-topbar__btn" aria-pressed={panel === 'settings'} onClick={(e) => (panel === 'settings' ? back() : open('settings', e.currentTarget))}>Comfort</button>
+            <button type="button" className="qw-topbar__btn" onClick={() => { void audio.stop(); void signOut(); navigate('/'); }}>Leave</button>
           </div>
         </header>
 
@@ -217,11 +219,20 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
               <MenuFrame pack={theme} kind={theme.frames[panel ?? 'settings']}>
               {pulled && panel === 'bookshelf' ? <ShelfCard /> : (
                 <>
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="text-2xl">{current.title}</h2>
-                    <button type="button" className="qw-btn qw-btn--quiet -mr-2 -mt-1 whitespace-nowrap px-3 text-sm" onClick={back}>
-                      {view.kind === 'focus' ? 'Return to my chair' : 'Close'}
-                    </button>
+                  <div className="qw-panel-head">
+                    <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="min-w-0 text-2xl">{current.title}</h2>
+                    {view.kind === 'focus' ? (
+                      // Narrow frames show "My chair"; the name stays "Return to my chair" everywhere.
+                      <button type="button" className="qw-panel-close" aria-label="Return to my chair" onClick={back}>
+                        <span aria-hidden="true" className="qw-panel-close__arrow">&larr;</span>
+                        <span className="qw-panel-close__long">Return to my chair</span>
+                        <span className="qw-panel-close__short">My chair</span>
+                      </button>
+                    ) : (
+                      <button type="button" className="qw-panel-close" onClick={back}>
+                        <span aria-hidden="true" className="qw-panel-close__arrow">&times;</span>Close
+                      </button>
+                    )}
                   </div>
                   <div className="mt-3">{current.body()}</div>
                 </>
