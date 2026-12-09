@@ -295,3 +295,17 @@ Owner: "Entrance is flawed: why do two sets of doors open and then glitch?" Caus
 - Unit tests for the new shots, including that the hall never goes before the light covers the screen.
 - Checks: tsc, 18 unit tests, build, e2e in Edge at five sizes (137 passed, 3 skipped), stills at each moment on desktop and phone, and a real-time run.
 
+### 2026-12-09: the window menu, whole
+Owner (phone screenshot): "why does window menus look like this? Why is there curtain in the window and why is the menu not encompassing the entire window matching the shape?" Causes:
+- The frame art was nine-sliced around the panel and stretched, with a separately glazed rounded head drawn under it. On a phone the rounded head stuck out above the pointed arch.
+- The view was drawn twice, at two scales.
+- A sticky pane with painted curtains covered the controls as they scrolled.
+
+Now the menu is a section of the panelled wall with the window set into it:
+- The carved Gothic window is drawn whole, at its own proportions, never stretched.
+- The chosen view shows behind its glass (head, quatrefoil and side lights), tinted by the weather, with rain or snow on the glass.
+- The controls sit on the panelling below and scroll freely. Nothing hangs outside the menu.
+- No curtains in the menu: "Drawn" closes the room's own curtains.
+
+Checks: tsc, 18 unit tests, build, e2e at five sizes (137 passed), stills on phone and desktop.
+

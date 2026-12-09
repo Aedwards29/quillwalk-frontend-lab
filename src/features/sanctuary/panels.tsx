@@ -43,20 +43,17 @@ export function WindowPanel() {
   const env = useEnvironment();
   const scene = sceneById(env.scene);
   const space = scene.kind === 'space';
-  // The window's arched head and pane (drawn by the frame around this panel) show the chosen view.
+  // The window in the panel shows the chosen view.
   useEffect(() => {
     document.documentElement.style.setProperty('--qw-scene', `url('${sceneImage(env.scene, env.time)}')`);
   }, [env.scene, env.time]);
   return (
     <div>
-      {/* The window itself: the view outside with the hour and weather chosen below, and the curtains. */}
-      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={space ? 'clear' : env.weather} data-curtains={env.curtains} data-space={space || undefined}>
+      {/* The window itself, with the view outside at the hour and in the weather chosen below. (The curtains are the room's own: Drawn closes them there.) */}
+      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={space ? 'clear' : env.weather} data-space={space || undefined}>
         <div className="qw-winview__sky" />
         <div className="qw-winview__weather" />
         <div className="qw-winview__glass" />
-        <div className="qw-winview__bars" />
-        <div className="qw-winview__curtain qw-winview__curtain--l" />
-        <div className="qw-winview__curtain qw-winview__curtain--r" />
       </div>
       <fieldset className="mt-4">
         <legend className="mb-2 text-sm text-parchment-dim">Outside the window</legend>
