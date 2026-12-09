@@ -29,7 +29,7 @@ const { cx: CX, cy: CY, f: F } = CAMERA;
 const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) / F, -1);
 /** Where each place is on the plate: the view leans a little towards one while its button is hovered. */
 const PLACE_CENTRES = {
-  bookshelf: [450, 450], desk: [1285, 800], mantel: [2010, 700], window: [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2], gramophone: [2163, 900],
+  bookshelf: [450, 450], desk: [1285, 800], mantel: [2010, 700], window: [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2], gramophone: [1240, 520],
 } as const;
 
 /** Where you're looking: -1..1 each way. A mouse leans a little; touch drags the view across the whole
@@ -61,8 +61,13 @@ varying vec2 vUv;
 void main() {
   vUv = uv;
   vec2 px = vec2(uv.x, 1.0 - uv.y) * uPlate;
-  vec3 dd = texture2D(uDepth, uv).rgb;
-  float d = (dd.r * 65280.0 + dd.g * 255.0) / 65535.0;
+  // Dilate the near depth by a few pixels: an edge in front (the desk's end, a door frame) then rides
+  // on its own depth and the stretch between depths falls on what is behind it, so edges stay straight.
+  float d = 0.0;
+  for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) {
+    vec3 dd = texture2D(uDepth, uv + vec2(float(i), float(j)) * 2.0 / uPlate).rgb;
+    d = max(d, (dd.r * 65280.0 + dd.g * 255.0) / 65535.0);
+  }
   float z = 1.0 / max(uAB.x * d + uAB.y, 0.05);
   vec3 p = vec3((px.x - uCam.x) / uCam.z, -(px.y - uCam.y) / uCam.z, -1.0) * z;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -89,7 +94,7 @@ function Room() {
       uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
     },
   }), []);
-  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, 512, 216), []);
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, 1024, 432), []);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 

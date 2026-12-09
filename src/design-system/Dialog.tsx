@@ -25,7 +25,7 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className="qw-lantern m-auto w-[min(92vw,30rem)] p-0 text-parchment backdrop:bg-night/70 backdrop:backdrop-blur-sm"
+      className="qw-lantern m-auto w-[min(92vw,30rem)] p-0 text-parchment backdrop:bg-night/80"
     >
       <div className="p-6 sm:p-8">
         <div className="mb-4 flex items-start justify-between gap-4">

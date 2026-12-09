@@ -206,9 +206,9 @@ export function DeskPanel() {
   return (
     <div>
       {story ? (
-        <div className="rounded-md border border-ember-dim/40 p-3">
+        <div className="rounded-[2px] border-[1.5px] border-parchment/25 p-3">
           <p className="text-sm text-parchment-dim">Open on your desk</p>
-          <p className="font-display text-lg text-ember-bright">{title || '\u00a0'}</p>
+          <p className="font-display text-lg text-parchment">{title || '\u00a0'}</p>
           <p className="text-sm text-parchment-dim">as {story.character.name}</p>
           <Link to={`/read/${story.id}`} className="qw-btn qw-btn--ember mt-3 inline-flex">Continue reading</Link>
         </div>
@@ -237,11 +237,11 @@ export function JournalPanel() {
     <div className="space-y-5">
       <button type="button" className="qw-btn qw-btn--ink" onClick={() => window.dispatchEvent(new Event('qw:journal-book'))}>Open the journal book</button>
       <section aria-labelledby="journal-saved">
-        <h3 id="journal-saved" className="font-display text-lg text-ember-bright">Saved stories</h3>
+        <h3 id="journal-saved" className="font-display text-lg text-parchment">Saved stories</h3>
         {stories.length ? (
           <ul className="mt-2 space-y-2">
             {stories.map((st) => (
-              <li key={st.id} className="rounded-md border border-ember-dim/40 p-3">
+              <li key={st.id} className="rounded-[2px] border-[1.5px] border-parchment/25 p-3">
                 <p className="font-display">{titles[st.workId] ?? '\u00a0'}</p>
                 <p className="text-sm text-parchment-dim">as {st.character.name} · last read {when(st.updatedAt)}</p>
                 <Link to={`/read/${st.id}`} className="qw-btn qw-btn--ember mt-2 inline-flex">Continue</Link>
@@ -251,11 +251,11 @@ export function JournalPanel() {
         ) : <p className="mt-1 text-sm text-parchment-dim">Stories you begin are saved here automatically, open at your page.</p>}
       </section>
       <section aria-labelledby="journal-past">
-        <h3 id="journal-past" className="font-display text-lg text-ember-bright">Finished playthroughs</h3>
+        <h3 id="journal-past" className="font-display text-lg text-parchment">Finished playthroughs</h3>
         <p className="mt-1 text-xs text-parchment-dim">Examples until your own endings are recorded.</p>
         <ul className="mt-2 space-y-2">
           {SAMPLE_PLAYTHROUGHS.map((p) => (
-            <li key={p.workId} className="rounded-md border border-ember-dim/30 p-3 opacity-80">
+            <li key={p.workId} className="rounded-[2px] border-[1.5px] border-parchment/20 p-3 opacity-80">
               <p className="font-display">{p.title}</p>
               <p className="text-sm text-parchment-dim">as {p.as}: <em>{p.ending}</em></p>
             </li>
@@ -263,7 +263,7 @@ export function JournalPanel() {
         </ul>
       </section>
       <section aria-labelledby="journal-moments">
-        <h3 id="journal-moments" className="font-display text-lg text-ember-bright">Moments that mattered</h3>
+        <h3 id="journal-moments" className="font-display text-lg text-parchment">Moments that mattered</h3>
         <p className="mt-1 text-xs text-parchment-dim">Examples. Your major choices and feats will be written here until trophies arrive on the mantel.</p>
         <ul className="mt-2 space-y-2">
           {SAMPLE_MILESTONES.map((m) => (

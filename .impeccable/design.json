@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: Quillwalk",
+  "extensions": {
+    "colorMeta": {
+      "night": { "role": "primary", "displayName": "Series Ink", "canonical": "#151312", "tonalRamp": ["#080807", "#0D0B0B", "#110F0E", "#151312", "#504E4D", "#8A8989", "#C5C4C4", "#E8E7E7"] },
+      "parchment": { "role": "primary", "displayName": "Jacket White", "canonical": "#F6F5F0", "tonalRamp": ["#626260", "#949390", "#C5C4C0", "#F6F5F0", "#F8F8F4", "#FBFAF8", "#FDFDFB", "#FEFEFE"] },
+      "gothic": { "role": "secondary", "displayName": "Gothic Oxblood", "canonical": "#8C1D2B", "tonalRamp": ["#380C11", "#54111A", "#701722", "#8C1D2B", "#A95660", "#C68E95", "#E2C7CA", "#F4E8EA"] },
+      "science-fiction": { "role": "secondary", "displayName": "Deep Lagoon Teal", "canonical": "#0E6E6B", "tonalRamp": ["#062C2B", "#084240", "#0B5856", "#0E6E6B", "#4A9290", "#87B7B5", "#C3DBDA", "#E7F1F0"] },
+      "fantasy": { "role": "secondary", "displayName": "Moss Cloth Green", "canonical": "#3E6B26", "tonalRamp": ["#192B0F", "#254017", "#32561E", "#3E6B26", "#6E905C", "#9FB593", "#CFDAC9", "#ECF0E9"] },
+      "mystery": { "role": "secondary", "displayName": "Detective Navy", "canonical": "#1E3A6E", "tonalRamp": ["#0C172C", "#122342", "#182E58", "#1E3A6E", "#566B92", "#8F9DB7", "#C7CEDB", "#E9EBF1"] },
+      "romance": { "role": "secondary", "displayName": "Rose Madder", "canonical": "#B83E62", "tonalRamp": ["#4A1927", "#6E253B", "#93324E", "#B83E62", "#CA6E89", "#DC9FB1", "#EDCFD8", "#F8ECEF"] },
+      "adventure": { "role": "secondary", "displayName": "Rust Red", "canonical": "#B0431A", "tonalRamp": ["#461B0A", "#6A2810", "#8D3615", "#B0431A", "#C47253", "#D8A18D", "#EBD0C6", "#F7ECE8"] },
+      "ember": { "role": "tertiary", "displayName": "Live Marigold", "canonical": "#E9A21A", "tonalRamp": ["#5D410A", "#8C6110", "#BA8215", "#E9A21A", "#EFB953", "#F4D18D", "#FAE8C6", "#FDF6E8"] },
+      "ink": { "role": "neutral", "displayName": "Bound Ink", "canonical": "#1F1C1A", "tonalRamp": ["#0C0B0A", "#131110", "#191615", "#1F1C1A", "#575553", "#8F8E8D", "#C7C6C6", "#E9E8E8"] },
+      "parchment-dim": { "role": "neutral", "displayName": "Faded Jacket", "canonical": "#BDB8AE", "tonalRamp": ["#4C4A46", "#716E68", "#97938B", "#BDB8AE", "#CECAC2", "#DEDCD7", "#EFEDEB", "#F8F8F7"] },
+      "rule": { "role": "neutral", "displayName": "Printer's Rule", "canonical": "#3A3632", "tonalRamp": ["#171614", "#23201E", "#2E2B28", "#3A3632", "#6B6865", "#9D9B99", "#CECDCC", "#EBEBEB"] },
+      "caption-ink": { "role": "neutral", "displayName": "Caption Ink", "canonical": "#5E5A53", "tonalRamp": ["#262421", "#383632", "#4B4842", "#5E5A53", "#86837E", "#AFADA9", "#D7D6D4", "#EFEFEE"] },
+      "ember-dim": { "role": "neutral", "displayName": "Warm Slate", "canonical": "#6E6A63", "tonalRamp": ["#2C2A28", "#42403B", "#58554F", "#6E6A63", "#928F8A", "#B7B5B1", "#DBDAD8", "#F1F0EF"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The opening page's title band only." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles on ink; chapter titles on leaves." },
+      "title": { "displayName": "Title", "purpose": "Step titles, panel heads, cover titles, the bookplate name." },
+      "body": { "displayName": "Body", "purpose": "UI prose on ink and on the title band, held to 34-36ch." },
+      "reading": { "displayName": "Reading", "purpose": "Story text on jacket-white leaves, scaled by the reader setting." },
+      "label": { "displayName": "Label", "purpose": "Buttons, slips, panel close; sentence case, no tracking." },
+      "volume-number": { "displayName": "Volume Number", "purpose": "No. 01 to No. 08 on covers and spines; tabular lining figures." }
+    },
+    "shadows": [
+      { "name": "jacket", "value": "0 1px 0 rgb(0 0 0 / 0.25), 0 14px 26px -8px rgb(0 0 0 / 0.55)", "purpose": "Every cover at rest." },
+      { "name": "jacket-lifted", "value": "0 1px 0 rgb(0 0 0 / 0.25), 0 26px 40px -10px rgb(0 0 0 / 0.5)", "purpose": "The volume on the book page stage as the reader comes near." },
+      { "name": "sheet", "value": "0 24px 48px -12px rgb(0 0 0 / 0.45)", "purpose": "The book page's setup sheet." },
+      { "name": "gutter-shade", "value": "inset 18px 0 24px -16px rgb(40 30 20 / 0.28)", "purpose": "The inner edge of each leaf in a spread (mirrored on the left leaf)." },
+      { "name": "message-card", "value": "0 18px 40px rgb(0 0 0 / 0.35)", "purpose": "Dialogs over the room or a page." },
+      { "name": "focus-ring", "value": "0 0 0 2px #151312, 0 0 0 4px #E9A21A", "purpose": "Keyboard focus on ink." },
+      { "name": "focus-ring-on-paper", "value": "0 0 0 2px #F6F5F0, 0 0 0 4px #151312", "purpose": "Keyboard focus on jacket white." },
+      { "name": "title-band-rules", "value": "inset 0 10px 0 #F6F5F0, inset 0 11px 0 #151312, inset 0 -10px 0 #F6F5F0, inset 0 -11px 0 #151312", "purpose": "The hairline set 10px inside each long edge of the white title band." }
+    ],
+    "motion": [
+      { "name": "ease-settle", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default easing for state colour changes (160ms) and for volumes lifting or settling." },
+      { "name": "state-change", "value": "160ms", "purpose": "Background and colour changes on buttons and slips." },
+      { "name": "volume-settle", "value": "900ms ease-settle, 60ms stagger", "purpose": "The front list's volumes settle onto the ledge in turn; the one authored moment on the opening page." },
+      { "name": "volume-lift", "value": "translateY(-14px) over 420ms", "purpose": "A front-list volume under the pointer or focus." },
+      { "name": "cover-open", "value": "rotateY(-165deg) over 1.25s cubic-bezier(0.55, 0, 0.2, 1)", "purpose": "The jacket swinging open on its spine on the book page." },
+      { "name": "page-turn", "value": "0.55s cubic-bezier(0.3, 0.1, 0.2, 1)", "purpose": "Setup sheets turning in." },
+      { "name": "reduced-motion", "value": "1ms", "purpose": "OS or in-app reduced motion collapses all animation and transition durations." }
+    ],
+    "breakpoints": [
+      { "name": "phone-compact", "value": "479px" },
+      { "name": "phone", "value": "640px" },
+      { "name": "tablet", "value": "860px" },
+      { "name": "wide", "value": "1536px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Jacket white on series ink; marigold under the pointer.",
+      "html": "<button class=\"ds-btn-primary\">Enter as a guest</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.65rem 1.35rem; border-radius: 2px; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 1rem; font-weight: 650; background: #F6F5F0; color: #151312; border: 1.5px solid #F6F5F0; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms; } .ds-btn-primary:hover { background: #E9A21A; border-color: #E9A21A; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #151312, 0 0 0 4px #E9A21A; }"
+    },
+    {
+      "name": "Primary Button on Paper",
+      "kind": "button",
+      "refersTo": "button-primary-on-paper",
+      "description": "Ink on the white title band or a page; hovers to the series' first colour.",
+      "html": "<div style=\"background:#F6F5F0;padding:16px\"><button class=\"ds-btn-paper\">Enter as a guest</button></div>",
+      "css": ".ds-btn-paper { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0.65rem 1.35rem; border-radius: 2px; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 1rem; font-weight: 650; background: #151312; color: #F6F5F0; border: 1.5px solid #151312; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms; } .ds-btn-paper:hover { background: #8C1D2B; border-color: #8C1D2B; } .ds-btn-paper:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #151312; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action on ink: a printed outline.",
+      "html": "<button class=\"ds-btn-outline\">Sign in</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; min-height: 46px; padding: 0.65rem 1.35rem; border-radius: 2px; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-size: 1rem; font-weight: 650; background: transparent; color: #F6F5F0; border: 1.5px solid color-mix(in srgb, #F6F5F0 55%, transparent); cursor: pointer; transition: background-color 160ms, border-color 160ms; } .ds-btn-outline:hover { border-color: #F6F5F0; background: rgb(246 245 240 / 0.08); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 2px #151312, 0 0 0 4px #E9A21A; }"
+    },
+    {
+      "name": "Room Menu",
+      "kind": "nav",
+      "refersTo": "room-slip",
+      "description": "Flat ink slips 2px apart; the chosen place takes the live colour.",
+      "html": "<ul class=\"ds-roommenu\"><li><button class=\"ds-slip\" aria-pressed=\"true\">Bookshelf</button></li><li><button class=\"ds-slip\" aria-pressed=\"false\">Desk</button></li><li><button class=\"ds-slip\" aria-pressed=\"false\">Mantelpiece</button></li><li><button class=\"ds-slip\" aria-pressed=\"false\">Window</button></li></ul>",
+      "css": ".ds-roommenu { display: flex; flex-wrap: wrap; gap: 2px; list-style: none; margin: 0; padding: 0; } .ds-slip { min-height: 46px; padding: 0 1.1rem; border: 0; background: #151312; color: #F6F5F0; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; font-weight: 650; font-size: 0.98rem; cursor: pointer; transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms; } .ds-slip:hover { background: #2A2623; } .ds-slip[aria-pressed='true'] { background: #E9A21A; color: #151312; } .ds-slip:focus-visible { outline: none; box-shadow: 0 0 0 2px #151312, 0 0 0 4px #E9A21A; }"
+    },
+    {
+      "name": "Field on Paper",
+      "kind": "input",
+      "refersTo": "input-on-paper",
+      "description": "White field with a printed ink border, for setup sheets.",
+      "html": "<input class=\"ds-input\" placeholder=\"Your name\">",
+      "css": ".ds-input { width: 100%; min-height: 46px; padding: 0.5rem 0.75rem; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.5); background: #fff; color: #1F1C1A; font-size: 1.05rem; } .ds-input:focus-visible { outline: none; border-color: #151312; box-shadow: 0 0 0 2px #F6F5F0, 0 0 0 4px #151312; }"
+    },
+    {
+      "name": "Series Jacket",
+      "kind": "card",
+      "description": "Three-band paperback cover: genre colour, jacket-white title band, genre colour, with volume number, colophon and printed device.",
+      "html": "<div class=\"ds-cover\" style=\"--band:#8C1D2B\"><div class=\"ds-cover__top\"><span class=\"ds-cover__no\">No. 01</span><span class=\"ds-cover__genre\">Gothic</span></div><div class=\"ds-cover__band\"><span class=\"ds-cover__title\">Dracula</span><span class=\"ds-cover__author\">Bram Stoker</span></div><div class=\"ds-cover__foot\"><svg viewBox=\"0 0 24 24\" class=\"ds-cover__emblem\" fill=\"currentColor\"><path d=\"M12 8.6c-.5-.9-1-1.5-1.5-1.8l.2 1.7C9.5 7.6 7.1 6.7 2.4 7.4c2 1.1 2.7 2.7 2.1 4.5 1.9-.8 3.7-.3 4.6 1.7.6-1.3 1.6-1.9 2.9-1.9s2.3.6 2.9 1.9c.9-2 2.7-2.5 4.6-1.7-.6-1.8.1-3.4 2.1-4.5-4.7-.7-7.1.2-8.3 1.1l.2-1.7c-.5.3-1 .9-1.5 1.8z\"/></svg><span class=\"ds-cover__imprint\">Quillwalk</span></div></div>",
+      "css": ".ds-cover { width: 9rem; aspect-ratio: 2 / 3; display: grid; grid-template-rows: 32% 1fr 30%; background: #F6F5F0; color: #151312; border-radius: 1px 2px 2px 1px; overflow: hidden; position: relative; container-type: inline-size; font-family: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif; box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 14px 26px -8px rgb(0 0 0 / 0.55); transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); } .ds-cover:hover { transform: translateY(-4px); } .ds-cover::after { content: ''; position: absolute; inset: 0 auto 0 3.2%; width: 1px; background: rgb(0 0 0 / 0.16); } .ds-cover__top, .ds-cover__foot { background: var(--band); color: #fff; } .ds-cover__top { display: flex; flex-direction: column; justify-content: space-between; padding: 6cqi 7cqi 5cqi 9cqi; } .ds-cover__no { font-size: max(10px, 7.5cqi); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums lining-nums; } .ds-cover__genre { font-size: max(9.5px, 6.4cqi); font-weight: 600; } .ds-cover__band { display: flex; flex-direction: column; justify-content: center; gap: 4cqi; padding: 4cqi 8cqi 4cqi 10cqi; border-block: 1.6cqi solid #F6F5F0; box-shadow: inset 0 0.6cqi 0 var(--band), inset 0 -0.6cqi 0 var(--band); } .ds-cover__title { font-family: 'Young Serif', Georgia, serif; font-size: 11.5cqi; line-height: 1.04; } .ds-cover__author { font-size: max(9.5px, 6.4cqi); font-weight: 600; color: #3A3632; } .ds-cover__foot { display: flex; align-items: center; justify-content: space-between; padding: 0 7cqi 0 9cqi; } .ds-cover__emblem { width: 26cqi; height: 26cqi; } .ds-cover__imprint { font-family: 'Young Serif', Georgia, serif; font-size: 7cqi; }"
+    },
+    {
+      "name": "Spine",
+      "kind": "custom",
+      "description": "The phone form of a front-list volume: genre strip, colophon, vertical title, number.",
+      "html": "<span class=\"ds-spine\" style=\"--band:#0E6E6B\"><span class=\"ds-spine__title\">The Time Machine</span><span class=\"ds-spine__no\">03</span></span>",
+      "css": ".ds-spine { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.5rem; width: 3rem; height: 14.8rem; padding: 0.55rem 0 0.5rem; background: var(--band); color: #fff; box-shadow: inset 0 9px 0 -6px rgb(255 255 255 / 0.9), inset 0 -9px 0 -6px rgb(255 255 255 / 0.9), 0 10px 18px -8px rgb(0 0 0 / 0.6); } .ds-spine__title { flex: 1; writing-mode: vertical-rl; font-family: 'Young Serif', Georgia, serif; font-size: 0.86rem; line-height: 1; white-space: nowrap; overflow: hidden; } .ds-spine__no { font-family: 'Schibsted Grotesk', Arial, sans-serif; font-size: 0.78rem; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; }"
+    },
+    {
+      "name": "Bookplate",
+      "kind": "custom",
+      "refersTo": "bookplate",
+      "description": "The ex libris plate made out to the reader on the first page of every story.",
+      "html": "<div class=\"ds-plate\" style=\"--band:#8C1D2B\"><p class=\"ds-plate__ex\">Ex libris</p><p class=\"ds-plate__name\">Ada Vale</p><p class=\"ds-plate__role\">Physician · London</p><p class=\"ds-plate__work\">Dracula</p></div>",
+      "css": ".ds-plate { width: min(84%, 20rem); padding: 2rem 1.5rem 1.6rem; text-align: center; background: #F6F5F0; color: #151312; border: 1.5px solid #151312; box-shadow: inset 0 0 0 5px #F6F5F0, inset 0 0 0 6px #151312; } .ds-plate p { margin: 0; } .ds-plate__ex { font-family: 'Schibsted Grotesk', Arial, sans-serif; font-weight: 650; font-size: 0.9rem; color: var(--band); } .ds-plate__name { margin-top: 0.5rem; font-family: 'Young Serif', Georgia, serif; font-size: 2rem; line-height: 1.1; } .ds-plate__role { font-family: 'Literata Variable', Georgia, serif; font-style: italic; color: #5E5A53; } .ds-plate__work { margin-top: 1rem; font-family: 'Young Serif', Georgia, serif; font-size: 1.15rem; }"
+    },
+    {
+      "name": "Story Choice",
+      "kind": "button",
+      "description": "A choice at the foot of the turn's last leaf; takes a wash of the volume's colour on hover.",
+      "html": "<div style=\"background:#F6F5F0;padding:16px;--band:#8C1D2B\"><button class=\"ds-choice\">Break the seal and read the letter at once.</button></div>",
+      "css": ".ds-choice { width: 100%; min-height: 44px; text-align: left; padding: 0.45em 0.75em; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.35); background: #fff; color: #1F1C1A; font-family: 'Literata Variable', Georgia, serif; font-size: 1rem; line-height: 1.35; cursor: pointer; } .ds-choice:hover { border-color: var(--band); background: color-mix(in srgb, var(--band) 8%, #fff); } .ds-choice:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #151312; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quillwalk Library series",
+    "overview": "Every story is a numbered volume in one colour-coded paperback series, and the reader holds it. The system is offset printing, not furniture: colour laid down flat and fully committed, a three-band jacket grammar (genre colour, a jacket-white title band, genre colour again), hairline rules set inside the band edges, and type that sits on the page like ink. Series ink (#151312) is the ground everywhere the reader is between books; the volume in hand lends its genre colour to the page it opens onto; jacket white is the paper you read on.\n\nDensity is low and confident. A screen carries one jacket's worth of information: a title band, one or two actions, the volumes themselves. Ornament comes from the series furniture (volume numbers, the quill colophon, each book's own printed device, the bookplate), never from texture, gradient or glass. Marigold is held back for whatever is live under the reader's hand.\n\nThe photographed Timeless Reading Nook is the one place that is not printed. Its carved frames, wood, brass and fire belong to the room picture and keep their depth. What sits inside those frames takes the series: a jacket-white title band, flat ink controls, marigold for the chosen state.",
+    "keyCharacteristics": [
+      "Flat, offset-printed colour; one colour per kind of story.",
+      "The three-band jacket as the recurring layout grammar, from the cover to the opening page.",
+      "Young Serif display, Schibsted Grotesk furniture, Literata for reading.",
+      "Square-cut forms (2px) throughout.",
+      "Marigold reserved for the live state.",
+      "The room picture keeps its material depth; series content sits inside it."
+    ],
+    "rules": [
+      { "name": "The Live Colour Rule", "body": "Marigold marks only what is live under the reader's hand: chosen, pressed, focused or pointed at. It is never a heading colour, a decoration or a genre.", "section": "colors" },
+      { "name": "The One Book In Hand Rule", "body": "Outside the cover and series lists, a genre colour appears only when its volume is in hand, and then it colours that whole context: the book page field, the reader's spine strip, drop cap and ornaments.", "section": "colors" },
+      { "name": "The Flat Ink Rule", "body": "Colour is laid down flat. No gradients, glow or glass on any series surface; depth comes from the objects (a jacket, a leaf), not from the paint.", "section": "colors" },
+      { "name": "The No Italic Display Rule", "body": "Young Serif has no italic. Emphasis in a display line is carried by a genre colour (the promise line is set in Gothic Oxblood), never by a synthesised slant.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "Series furniture and controls are set in sentence case with no added tracking; only the volume number is tracked, and only slightly.", "section": "typography" },
+      { "name": "The Live Text Rule", "body": "Titles on covers, spines and plates are live text, never baked into an image.", "section": "typography" },
+      { "name": "The Front List Rule", "body": "Desktop shows the front list as front covers; phones show it as spines. The series is always shown whole, never cropped to a carousel.", "section": "layout" },
+      { "name": "The Uneven Shelf Rule", "body": "Volumes share a width, not a pressing: every 3n+1 volume is 0.97x and every 4n+2 is 1.03x, so the row reads as real books.", "section": "layout" },
+      { "name": "The Objects Cast, Surfaces Don't Rule", "body": "Only things that are books or paper cast shadows. Bars, slips, buttons, bands and panels are flat.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do lay every series colour down flat: genre bands, the book field, slips and buttons are single fills.",
+      "Do use the three-band jacket (genre, jacket white, genre) for anything that presents a volume, and the white title band for the primary message of a page.",
+      "Do give each volume its colour only where that volume is in hand or listed.",
+      "Do reserve marigold (ember) for chosen, pressed, focused and pointed-at states.",
+      "Do keep corners at 2px and borders at 1.5px; group controls as slips 2px apart.",
+      "Do set titles in Young Serif, furniture and controls in Schibsted Grotesk sentence case, and story text in Literata.",
+      "Do show desktop front lists as front covers and phone front lists as spines, always all eight volumes.",
+      "Do leave the photographed room's carved frames, wood, brass and fire as they are, and put series content inside them.",
+      "Do keep the entrance doors' warm glow; it is the room's light, kept at the owner's request."
+    ],
+    "donts": [
+      "Don't use marigold for headings, decoration or a genre; adventure is rust.",
+      "Don't put gradients, glow, glass or blur on a series surface.",
+      "Don't round series controls into pills or soft cards.",
+      "Don't fake an italic in Young Serif; carry emphasis with a genre colour.",
+      "Don't bake titles into cover images.",
+      "Don't let bars, slips or panels cast shadows; only jackets, sheets and leaves do."
+    ]
+  }
+}

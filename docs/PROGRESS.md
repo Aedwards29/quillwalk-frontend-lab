@@ -219,3 +219,11 @@ Owner's brief: "make this an awesome and awe inspiring website… colors and fon
   - Reader: the page before the choices keeps its prose, and only the last two lines or so travel with the choices. There is a new e2e check for this on a phone. The leaf is jacket white, set ragged-right instead of justified, and the text-size control uses drawn minus/plus icons.
   - Kept against the review: the warm glow at the entrance doors, which the owner asked for.
 - Checks: tsc, 17 unit tests, build, budget (initial JS 126 KB gzip), full e2e in Edge across five sizes (117 passed, 3 skipped), axe clean, `impeccable detect` clean, `impeccable first-viewport` ok at 1440×900, 1280×720 and 390×844. Browser emulation only.
+
+### 2026-12-09: the room, looked at closely
+Owner's note: assets clash and sink into each other; the gramophone sits on (and merges into) the floor; the lamp clashes with the desk and floats at its edge.
+- **Jagged desk edge fixed.** The room plate is lifted into a relief by its depth map, and its coarse grid put the desk's end on a staircase whenever the view moved. Now the near depth is dilated by a few pixels and the grid is twice as fine, so near edges ride on their own depth and the stretch falls on the floor behind.
+- **A sideboard (new asset).** A walnut sideboard with its mantel clock stands against the back wall between the door and the window, cut from the master the room was made from, so it carries the room's own light. The gramophone now stands on it, where the master had a wireless set, instead of on the floor in front of the fire. The hearth is clear again, and on phones the gramophone is now in view.
+- **The desk composed.** The lamp stands on the desk (no longer half over its back-left corner) with a reading stack under it. The inkwell and cup sit towards the sitter, the hourglass and armillary back-right: no longer one row along the back edge.
+- **The mantel dressed.** A compass clock, a brass globe and a framed map (from the same master) stand on the bare shelf, each at its own depth along the receding wall, so they keep their places as the view moves.
+- Checks: tsc, build, e2e 117 passed / 3 skipped.

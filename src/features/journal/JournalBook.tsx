@@ -121,16 +121,16 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
       <p className="sr-only" aria-live="polite">{isOpen ? `Showing: ${SPREADS[spread] ?? ''}.` : ''}</p>
       <div className="flex flex-wrap items-center justify-center gap-2 bg-night/70 px-3 py-3">
         {!isOpen ? (
-          <button ref={openBtn} type="button" className="qw-btn qw-btn--ember min-h-11 rounded-full px-5" onClick={open}>Open the journal</button>
+          <button ref={openBtn} type="button" className="qw-btn qw-btn--ember min-h-11 rounded-[2px] px-5" onClick={open}>Open the journal</button>
         ) : (
           <>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label="Previous page"><IconBack /> <span aria-hidden="true">Back</span></button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label="Previous page"><IconBack /> <span aria-hidden="true">Back</span></button>
             <span className="min-w-[9rem] text-center font-display text-sm text-parchment-dim" aria-hidden="true">{SPREADS[spread]}</span>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label="Next page"><span aria-hidden="true">Next</span> <IconNext /></button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label="Next page"><span aria-hidden="true">Next</span> <IconNext /></button>
           </>
         )}
-        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={onList}>Read as a list</button>
-        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-full px-4" onClick={onClose}>Return to my chair</button>
+        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onList}>Read as a list</button>
+        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onClose}>Return to my chair</button>
       </div>
     </div>
   );

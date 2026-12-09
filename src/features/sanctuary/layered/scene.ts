@@ -10,5 +10,5 @@ export const COMPARTMENTS: readonly { z0: number; z1: number; y0: number; y1: nu
 /** Window glass and firebox, in plate pixels. */
 export const WINDOW = { x0: 1405, y0: 150, x1: 1660, y1: 612, pad: [80, 60] as const, z: 4.293 } as const;
 /** Desk objects: where each stands (desk top, scene units) and how tall it is. */
-export const DESK: Record<string, { x: number; y: number; z: number; h: number }> = {"lamp": {"x": -0.4045, "y": -0.3755, "z": -2.4423, "h": 0.3}, "inkwell": {"x": -0.2144, "y": -0.3755, "z": -2.3654, "h": 0.15}, "teacup": {"x": -0.0882, "y": -0.3755, "z": -2.2758, "h": 0.045}, "hourglass": {"x": 0.2015, "y": -0.3755, "z": -2.4423, "h": 0.12}, "books": {"x": 0.3256, "y": -0.3755, "z": -2.3469, "h": 0.065}, "armillary": {"x": 0.5163, "y": -0.3755, "z": -2.5033, "h": 0.23}};
+export const DESK: Record<string, { x: number; y: number; z: number; h: number }> = {"lamp": {"x": -0.3227, "y": -0.3755, "z": -2.4826, "h": 0.29}, "books": {"x": -0.1919, "y": -0.3755, "z": -2.2252, "h": 0.065}, "inkwell": {"x": -0.0786, "y": -0.3755, "z": -2.3287, "h": 0.15}, "teacup": {"x": 0.0426, "y": -0.3755, "z": -2.1305, "h": 0.045}, "hourglass": {"x": 0.2652, "y": -0.3755, "z": -2.3841, "h": 0.12}, "armillary": {"x": 0.5163, "y": -0.3755, "z": -2.5033, "h": 0.23}};
 export const FIREBOX = { x0: 1880, y0: 596, x1: 2082, y1: 832, z: 2.877 } as const;

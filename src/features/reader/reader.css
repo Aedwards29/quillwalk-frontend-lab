@@ -7,7 +7,7 @@
 .qw-reader__loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-parchment-dim); }
 .qw-reader__controls { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 1rem 0.9rem; }
 .qw-reader__status { margin: 0; font-size: 0.9rem; color: var(--color-parchment-dim); text-align: center; }
-.qw-reader__drawer { position: absolute; z-index: 30; top: 3.4rem; right: 1rem; width: min(22rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; border-radius: 10px;
+.qw-reader__drawer { position: absolute; z-index: 30; top: 3.4rem; right: 1rem; width: min(22rem, calc(100vw - 2rem)); padding: 1rem 1.1rem; border-radius: 2px;
   background: #F6F5F0; color: #1F1C1A; box-shadow: 0 20px 50px rgb(0 0 0 / 0.55); font-family: var(--font-reading); }
 .qw-reader__drawer dl { display: grid; gap: 0.5rem; margin: 0; }
 .qw-reader__drawer dt { font-family: var(--font-sans); font-size: 0.8rem; font-weight: 650; color: #5E5A53; }
@@ -44,13 +44,13 @@
 .qw-leaf__choices { margin-top: auto; padding-top: 0.8em; border-top: 1px solid rgb(21 19 18 / 0.22); font-size: 0.95em; }
 .qw-leaf__choices h3 { margin: 0 0 0.4em; font-family: var(--font-display); font-weight: 400; color: #151312; font-size: 1.1em; }
 .qw-leaf__choices ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.35em; }
-.qw-leaf__choice { width: 100%; min-height: 40px; text-align: left; padding: 0.45em 0.75em; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.35); background: #fff; color: #1F1C1A; font: inherit; line-height: 1.35; cursor: pointer; }
+.qw-leaf__choice { width: 100%; min-height: 44px; text-align: left; padding: 0.45em 0.75em; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.35); background: #fff; color: #1F1C1A; font: inherit; line-height: 1.35; cursor: pointer; }
 .qw-leaf__choice:hover { border-color: var(--band, #8C1D2B); background: color-mix(in srgb, var(--band, #8C1D2B) 8%, #fff); }
 .qw-leaf__custom { margin-top: 0.55em; }
 .qw-leaf__custom label { display: block; font-family: var(--font-display); color: #151312; font-size: 0.95em; }
 .qw-leaf__custom-row { display: flex; gap: 0.4em; margin-top: 0.2em; }
-.qw-leaf__custom input { flex: 1; min-width: 0; min-height: 40px; padding: 0.3em 0.6em; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.5); background: #fff; color: #1F1C1A; font: inherit; }
-.qw-leaf__write { min-height: 40px; padding: 0 0.9em; border-radius: 2px; background: #151312; color: #F6F5F0; border: 0; font-family: var(--font-sans); font-weight: 650; cursor: pointer; }
+.qw-leaf__custom input { flex: 1; min-width: 0; min-height: 44px; padding: 0.3em 0.6em; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.5); background: #fff; color: #1F1C1A; font: inherit; }
+.qw-leaf__write { min-height: 44px; padding: 0 0.9em; border-radius: 2px; background: #151312; color: #F6F5F0; border: 0; font-family: var(--font-sans); font-weight: 650; cursor: pointer; }
 .qw-leaf__proto { display: flex; align-items: center; gap: 0.4em; margin-top: 0.45em; font-size: 0.78em; color: #5E5A53; }
 .qw-leaf button:focus-visible, .qw-leaf input:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #151312; }
 

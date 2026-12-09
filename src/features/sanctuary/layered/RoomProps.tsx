@@ -2,7 +2,10 @@
  * The room's larger things as real 3D models and cloth (Meshy, see ASSET_PROVENANCE.md):
  * - the rolling library ladder rides its brass rail along the bookcase, following the shelf section
  *   under the pointer (it never moves with the books);
- * - the gramophone stands in the corner; touching it opens the gramophone menu, and its horn turns
+ * - a walnut sideboard stands against the back wall between the door and the window (cut from the
+ *   painted master the room was made from, so it carries the room's own light), with its mantel clock;
+ * - the mantel shelf carries a compass clock, a brass globe and a framed map, cut from the same master;
+ * - the gramophone stands on the sideboard; touching it opens the gramophone menu, and its horn turns
  *   a little while sound is on;
  * - the cast-iron grate and logs sit in the firebox with their own ember glow;
  * - velvet curtains hang either side of the window as cloth: folds, a slow sway, and they gather
@@ -70,9 +73,76 @@ function LadderRail() {
   );
 }
 
+// ── Sideboard ────────────────────────────────────────────────────────────────────────────────────
+// Plate pixels of the cut-out (public/art/room/sideboard.webp, 498×470), standing a little proud of the
+// back wall (the plate's wall there reads about 4.1 deep). Its top board's front edge is at plate v 544; the gramophone stands on that board.
+export const SIDEBOARD = { x0: 1137.8, y0: 465, x1: 1386.7, y1: 700, z: 3.82, topV: 544 } as const;
+const TOP_Y = -((SIDEBOARD.topV - CY) * SIDEBOARD.z) / F;
+
+function Sideboard() {
+  const map = useMemo(() => {
+    const t = new THREE.TextureLoader().load('/art/room/sideboard.webp');
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }, []);
+  const geo = useMemo(() => {
+    const { x0, y0, x1, y1, z } = SIDEBOARD;
+    const c = [dir(x0, y1), dir(x1, y1), dir(x1, y0), dir(x0, y0)].map((d) => d.multiplyScalar(z));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(c.flatMap((v) => [v.x, v.y, v.z]), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    return g;
+  }, []);
+  return (
+    <mesh geometry={geo} renderOrder={2}>
+      <meshBasicMaterial map={map} transparent alphaTest={0.02} toneMapped={false} />
+    </mesh>
+  );
+}
+
+// ── Mantel things ────────────────────────────────────────────────────────────────────────────────
+// Cut from the master's mantel (public/art/room/mantel-things.webp, master crop x 2900–3840, y 740–1010).
+// The mantel runs along the receding right wall, so each thing stands at its own depth, just in front
+// of the wall behind it (read from the plate's depth), and keeps its place as the view moves.
+const MANTEL_CROP = { x: 2900, y: 740, w: 940, h: 270, drop: 8 } as const;
+const MANTEL_THINGS: readonly { x0: number; y0: number; x1: number; y1: number; z: number }[] = [
+  { x0: 106, y0: 134, x1: 212, y1: 224, z: 2.9 }, // compass clock
+  { x0: 450, y0: 110, x1: 540, y1: 230, z: 2.28 },  // brass globe
+  { x0: 655, y0: 32, x1: 880, y1: 241, z: 1.95 },  // framed map, leaning on the wall
+];
+const master = (cx: number, cy: number) => [(1.015873 * (MANTEL_CROP.x + cx) + 609.5) / 2, (MANTEL_CROP.y + cy + MANTEL_CROP.drop) / 2] as const;
+
+function MantelThings() {
+  const map = useMemo(() => {
+    const t = new THREE.TextureLoader().load('/art/room/mantel-things.webp');
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }, []);
+  const geos = useMemo(() => MANTEL_THINGS.map(({ x0, y0, x1, y1, z }) => {
+    const [u0, v0] = master(x0, y0), [u1, v1] = master(x1, y1);
+    const c = [dir(u0, v1), dir(u1, v1), dir(u1, v0), dir(u0, v0)].map((d) => d.multiplyScalar(z));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(c.flatMap((v) => [v.x, v.y, v.z]), 3));
+    const W = MANTEL_CROP.w, H = MANTEL_CROP.h;
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([x0 / W, 1 - y1 / H, x1 / W, 1 - y1 / H, x1 / W, 1 - y0 / H, x0 / W, 1 - y0 / H], 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    return g;
+  }), []);
+  return (
+    <>
+      {geos.map((g, i) => (
+        <mesh key={i} geometry={g} renderOrder={2}>
+          <meshBasicMaterial map={map} transparent alphaTest={0.02} toneMapped={false} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
 // ── Gramophone ───────────────────────────────────────────────────────────────────────────────────
-// On the wood floor in front of the hearth slab, clear of the right-hand wall (X ≈ 1.23).
-export const GRAMOPHONE = { x: 1.08, z: -2.05, h: 0.36, floor: -0.62 };
+// On the sideboard's top, at its left end where the painting had a wireless set, set back from the edge.
+export const GRAMOPHONE = { x: -0.06, z: -(SIDEBOARD.z + 0.08), h: 0.3, floor: TOP_Y };
 
 function Gramophone() {
   const obj = useStanding('/models/room/gramophone.glb', GRAMOPHONE.h);
@@ -80,7 +150,7 @@ function Gramophone() {
   useFrame((s) => {
     const g = ref.current; if (!g) return;
     const on = usePreferences.getState().soundEnabled;
-    g.rotation.y = -1.1 + (on ? Math.sin(s.clock.elapsedTime * 0.6) * 0.015 : 0);
+    g.rotation.y = -0.55 + (on ? Math.sin(s.clock.elapsedTime * 0.6) * 0.015 : 0);
   });
   const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [0.3, 0.25];
   // Brass that reads as brass: the generated horn is a near-mirror, which under point lights gives
@@ -91,7 +161,7 @@ function Gramophone() {
   }), [obj]);
   return (
     <group position={[GRAMOPHONE.x, GRAMOPHONE.floor, GRAMOPHONE.z]}>
-      <group rotation={[0, -1.1, 0]}><ContactShadow w={fw} d={fd} opacity={0.8} /></group>
+      <group rotation={[0, -0.55, 0]}><ContactShadow w={fw} d={fd} opacity={0.7} /></group>
       <group ref={ref} userData={{ place: 'gramophone' }}><primitive object={obj} /></group>
     </group>
   );
@@ -228,6 +298,8 @@ export function RoomProps({ hover, ndc, onGramophoneHover, curtainPoint, reduced
     <>
       <Ladder hover={hover} reduced={reduced} />
       <LadderRail />
+      <Sideboard />
+      <MantelThings />
       <group ref={gram}><Gramophone /></group>
       <Grate />
       <Curtains />

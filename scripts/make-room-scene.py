@@ -134,8 +134,10 @@ zf = float(np.median(Z[fy0:fy1, fx0:fx1][opening > 0.5]))
 Yd = float(-(785 - CY) / F * np.median(Z[783:788, 1200:1360]))
 DESK_ITEMS = {  # plate px of each object's footprint centre, and its height in scene units
     # Kept back from the front edge (v 785) so nothing overhangs it.
-    'lamp': (965, 728, 0.30), 'inkwell': (1085, 736, 0.15), 'teacup': (1168, 746, 0.045),
-    'hourglass': (1362, 728, 0.12), 'books': (1452, 738, 0.065), 'armillary': (1560, 722, 0.23),
+    # Composed, not lined up: the lamp back-left on the desk (clear of its corner), a reading stack under
+    # it, inkwell and cup towards the sitter, hourglass and armillary back-right.
+    'lamp': (1022, 724, 0.29), 'books': (1092, 752, 0.065), 'inkwell': (1176, 740, 0.15),
+    'teacup': (1262, 764, 0.045), 'hourglass': (1408, 734, 0.12), 'armillary': (1560, 722, 0.23),
 }
 desk = {}
 for k, (u, v, h) in DESK_ITEMS.items():
