@@ -1,28 +1,28 @@
 /**
- * Book nooks on the bookcase: carved arched niches between the books, each a doorway into the world of
- * one volume. Its little doors stand open, the far one ajar, with the world's light coming through; point at one and they
- * swing open, and the world comes up brighter. Inside, the world is alive: water falls and ripples,
- * lamps flicker, mist drifts, fireflies blink or dust turns in the light. Clicking steps into that book.
+ * Book nooks on the bookcase, after the owner's illustration: broad carved arches set into the shelves
+ * among the books, each a window into the world of one volume, lit from within. The world is alive:
+ * water falls and ripples, lamps flicker, mist drifts, fireflies blink or dust turns in the light.
+ * Point at one and its world comes up bright and its light spills further; click to step into the book.
  *
- * Each nook is real geometry on the shelf, turned a little to the room: the frame (carved art, keyed
- * to alpha) at the front, two door leaves hung in its opening, and the world standing a little behind,
- * so moving your head looks further into it. Its light spills onto the neighbouring books.
+ * The world is not painted on the doorway. It is drawn on a backdrop well behind it, facing the chair
+ * (WORLD_DEPTH), so it is never seen at a slant however the bookcase runs, and moving your head looks
+ * into it like a window into somewhere much bigger than the shelf.
  */
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { CAMERA } from './scene';
-import { DEPTH, FRAMES, REACH, type NookLayout, type WorldMotion } from './nooks';
+import { FRAMES, WORLD_DEPTH, type NookLayout, type WorldMotion } from './nooks';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 const ART = '/art/room/nooks';
-/** Door angles (radians, 0 shut). The near leaf (the side you see the nook from) stands well open so it
- *  never hides the world; the far leaf is the one left ajar, and both open wide when pointed at. */
-const NEAR = { rest: 1.95, open: 2.45 }, FAR = { rest: 0.95, open: 1.75 };
 
 const WORLD_VERT = /* glsl */ `
-varying vec2 vUv;
-void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+varying vec2 vUv; varying vec3 vWorld;
+void main() {
+  vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
 
 // The world: the painting, with what moves in it drawn over it. Rects are in the picture's fractions,
 // y from the top; the plane's own uv is mapped onto the picture with "cover" (uCrop).
@@ -30,7 +30,9 @@ const WORLD_FRAG = /* glsl */ `
 uniform sampler2D uMap; uniform float uT; uniform float uOpen; uniform vec4 uCrop;
 uniform vec4 uFlow; uniform vec4 uRipple; uniform vec4 uMist; uniform vec3 uLamps[3]; uniform int uLampN;
 uniform float uMotes; uniform vec3 uLight;
-varying vec2 vUv;
+// The backdrop: its centre, its right and up directions, its normal (towards the chair) and half-size.
+uniform vec3 uB; uniform vec3 uR; uniform vec3 uU; uniform vec3 uN; uniform vec2 uHalf;
+varying vec2 vUv; varying vec3 vWorld;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
@@ -39,7 +41,12 @@ float inR(vec4 r, vec2 p, float soft) {
   return smoothstep(r.x, r.x + soft, p.x) * smoothstep(r.z, r.z - soft, p.x) * smoothstep(r.y, r.y + soft, p.y) * smoothstep(r.w, r.w - soft, p.y);
 }
 void main() {
-  vec2 p = vec2(mix(uCrop.x, uCrop.z, vUv.x), mix(uCrop.y, uCrop.w, vUv.y));
+  // Through the doorway onto the backdrop.
+  vec3 ray = normalize(vWorld - cameraPosition);
+  float k = dot(uB - cameraPosition, uN) / dot(ray, uN);
+  vec3 hit = cameraPosition + ray * k - uB;
+  vec2 bu = vec2(dot(hit, uR) / uHalf.x, dot(hit, uU) / uHalf.y) * 0.5 + 0.5;
+  vec2 p = vec2(mix(uCrop.x, uCrop.z, bu.x), mix(uCrop.y, uCrop.w, bu.y));
   vec2 q = vec2(p.x, 1.0 - p.y); // y from the top
   float t = uT;
   // Falling water: the picture runs down in fine strands.
@@ -80,8 +87,11 @@ void main() {
       c += col * blink * smoothstep(r, 0.0, length(d)) * 0.9;
     }
   }
-  // Ajar, the world is dimmer; open, it comes up.
-  c *= mix(0.78, 1.08, uOpen);
+  // The doorway's reveal: the carved jambs shade the edges of the view a little, as a deep niche does.
+  float edge = min(min(vUv.x, 1.0 - vUv.x) * 2.2, 1.0 - vUv.y * 0.15);
+  c *= mix(0.62, 1.0, smoothstep(0.0, 0.35, edge));
+  // At rest the world glows; pointed at, it comes up brighter.
+  c *= mix(1.0, 1.22, uOpen);
   gl_FragColor = vec4(c, 1.0);
   #include <colorspace_fragment>
 }`;
@@ -92,7 +102,10 @@ uniform vec3 uLight; uniform float uI; uniform vec2 uHole;
 varying vec2 vUv;
 void main() {
   vec2 d = (vUv - vec2(0.5, 0.45)) * vec2(1.0, 1.25);
-  float g = exp(-dot(d, d) * 9.0);
+  float g = exp(-dot(d, d) * 7.0);
+  // Fade to nothing well inside the plane's edges, so it never shows as a box.
+  vec2 b = min(vUv, 1.0 - vUv);
+  g *= smoothstep(0.0, 0.3, b.x) * smoothstep(0.0, 0.3, b.y);
   // Not on the nook itself: its light falls on what is around it.
   vec2 e = abs(vUv - 0.5) - uHole;
   g *= smoothstep(-0.01, 0.03, max(e.x, e.y));
@@ -108,53 +121,38 @@ function frameMap(style: string) {
   return t;
 }
 
-/** A door leaf's face: dark walnut with grain, a moulded panel and the arch's line. */
-let doorTex: THREE.Texture | null = null;
-function doorMap() {
-  if (doorTex) return doorTex;
-  const W = 64, H = 192, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#3a2214'; g.fillRect(0, 0, W, H);
-  for (let x = 0; x < W; x += 2) { g.fillStyle = `rgba(${x % 6 ? 20 : 90},${x % 6 ? 10 : 55},0,${0.12 + ((x * 37) % 11) / 60})`; g.fillRect(x, 0, 1, H); }
-  g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 3; g.strokeRect(10, 40, W - 20, H - 56);
-  g.strokeStyle = 'rgba(200,150,80,0.35)'; g.lineWidth = 1; g.strokeRect(12.5, 42.5, W - 25, H - 61);
-  doorTex = new THREE.CanvasTexture(c); doorTex.colorSpace = THREE.SRGBColorSpace;
-  return doorTex;
-}
-
-/** One door leaf's outline: straight sides and its half of the arch. `side` -1 hangs from the left
- *  edge of the doorway, +1 from the right; the hinge is at x = 0. */
-function leafShape(a: number, hs: number, rise: number, side: -1 | 1) {
-  const s = new THREE.Shape();
-  const k = -side; // towards the middle of the doorway
-  s.moveTo(0, 0); s.lineTo(k * a, 0); s.lineTo(k * a, hs + rise);
-  const N = 16;
-  for (let i = 1; i <= N; i++) {
-    const th = (i / N) * (Math.PI / 2);
-    s.lineTo(k * a - k * a * Math.sin(th), hs + rise * Math.cos(th));
-  }
-  s.lineTo(0, 0);
-  return s;
-}
-
 function Nook({ n, hovered, index, still }: { n: NookLayout; hovered: React.MutableRefObject<number>; index: number; still: boolean }) {
   const fr = FRAMES[n.frame], o = fr.opening;
   const { w, h } = n;
   // The doorway in the frame's own coordinates (centre of the frame at 0, 0).
   const ox0 = (o.u0 - 0.5) * w, ox1 = (o.u1 - 0.5) * w;
-  const oyB = (0.5 - o.v1) * h, oyS = (0.5 - o.spring) * h, oyT = (0.5 - o.v0) * h;
-  const a = (ox1 - ox0) / 2;
+  const oyB = (0.5 - o.v1) * h, oyT = (0.5 - o.v0) * h;
 
   const parts = useMemo(() => {
     const m = n.motion as WorldMotion;
-    const map = loader.load(`${ART}/${n.world}.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
-    // The world plane: behind the doorway, reaching past the far side.
-    const pw = (ox1 - ox0) + REACH + 0.012, ph = (oyT - oyB) + 0.02;
-    const picAspect = 2 / 3, planeAspect = pw / ph;
-    // Cover: show the picture's full height and the middle of its width (or the reverse).
+    const map = loader.load(`${ART}/${n.world}.webp`); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const pw = ox1 - ox0, ph = oyT - oyB;
+    // The doorway in the world, and the backdrop behind it, facing the chair (the camera's rest is the origin).
+    const model = new THREE.Matrix4().makeRotationY(n.rotY).setPosition(n.pos);
+    const corners = [[ox0, oyB], [ox1, oyB], [ox0, oyT], [ox1, oyT]].map(([x, y]) => new THREE.Vector3(x, y, -0.004).applyMatrix4(model));
+    const C = new THREE.Vector3((ox0 + ox1) / 2, (oyB + oyT) / 2, -0.004).applyMatrix4(model);
+    const N = C.clone().normalize().negate();               // towards the chair
+    const R = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), N).normalize();
+    const U = new THREE.Vector3().crossVectors(N, R);
+    const B = C.clone().addScaledVector(N, -WORLD_DEPTH);
+    // How much of the backdrop the doorway shows from the chair, with room to look around the edges.
+    const scale = (C.length() + WORLD_DEPTH) / C.length();
+    let hx = 0, hy = 0;
+    for (const p of corners) {
+      const q = p.clone().multiplyScalar(C.dot(N) / p.dot(N)).sub(C);
+      hx = Math.max(hx, Math.abs(q.dot(R))); hy = Math.max(hy, Math.abs(q.dot(U)));
+    }
+    const half = new THREE.Vector2(hx * scale * 1.3, hy * scale * 1.12);
+    // Cover: the picture's full height and the middle of its width (or the reverse).
+    const picAspect = 2 / 3, bAspect = half.x / half.y;
     let crop = new THREE.Vector4(0, 0, 1, 1);
-    if (planeAspect < picAspect) { const s = planeAspect / picAspect; crop = new THREE.Vector4(0.5 - s / 2, 0, 0.5 + s / 2, 1); }
-    else { const s = picAspect / planeAspect; crop = new THREE.Vector4(0, 0.5 - s / 2, 1, 0.5 + s / 2); }
+    if (bAspect < picAspect) { const s = bAspect / picAspect; crop = new THREE.Vector4(0.5 - s / 2, 0, 0.5 + s / 2, 1); }
+    else { const s = picAspect / bAspect; crop = new THREE.Vector4(0, 0.5 - s / 2, 1, 0.5 + s / 2); }
     const lamps = (m.lamps ?? []).slice(0, 3).map(([x, y, r]) => new THREE.Vector3(x, y, r));
     while (lamps.length < 3) lamps.push(new THREE.Vector3());
     const light = new THREE.Color(m.light);
@@ -168,68 +166,42 @@ function Nook({ n, hovered, index, still }: { n: NookLayout; hovered: React.Muta
         uLamps: { value: lamps }, uLampN: { value: Math.min(3, m.lamps?.length ?? 0) },
         uMotes: { value: m.motes === 'fireflies' ? 2 : m.motes === 'dust' ? 1 : 0 },
         uLight: { value: new THREE.Vector3(light.r, light.g, light.b) },
+        uB: { value: B }, uR: { value: R }, uU: { value: U }, uN: { value: N }, uHalf: { value: half },
       },
     });
     const glow = new THREE.ShaderMaterial({
       vertexShader: WORLD_VERT, fragmentShader: GLOW_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { uLight: { value: new THREE.Vector3(light.r, light.g, light.b) }, uI: { value: 0.3 }, uHole: { value: new THREE.Vector2(0.5 / 3.2, 0.5 / 1.35) } },
+      uniforms: { uLight: { value: new THREE.Vector3(light.r, light.g, light.b) }, uI: { value: 0.3 }, uHole: { value: new THREE.Vector2(0.5 / 1.7, 0.5 / 1.5) } },
     });
-    const frame = new THREE.MeshStandardMaterial({ map: frameMap(n.frame), alphaTest: 0.5, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
-    const door = new THREE.MeshStandardMaterial({ map: doorMap(), color: '#8a7a70', roughness: 0.6 });
-    const brass = new THREE.MeshStandardMaterial({ color: '#c79a4a', metalness: 0.8, roughness: 0.35 });
-    // Door leaves, cut to the doorway (a hair narrower, so they clear each other and the frame).
-    const hs = oyS - oyB, rise = oyT - oyS;
-    const ex = { depth: 0.0035, bevelEnabled: false, curveSegments: 1 };
-    const leafL = new THREE.ExtrudeGeometry(leafShape(a - 0.0008, hs, rise - 0.0006, -1), ex);
-    const leafR = new THREE.ExtrudeGeometry(leafShape(a - 0.0008, hs, rise - 0.0006, 1), ex);
-    // Map the panel texture across each leaf's face.
-    for (const [g, s] of [[leafL, -1], [leafR, 1]] as const) {
-      const pos = g.attributes.position!, uv = g.attributes.uv!;
-      for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) * -s) / a, pos.getY(i) / (hs + rise));
-      uv.needsUpdate = true;
-    }
-    return { world, glow, frame, door, brass, leafL, leafR, pw, ph };
-  }, [n, index, ox0, ox1, oyB, oyS, oyT, a]);
+    const frame = new THREE.MeshStandardMaterial({ map: frameMap(n.frame), alphaTest: 0.5, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+    return { world, glow, frame, pw, ph };
+  }, [n, index, ox0, ox1, oyB, oyT]);
 
-  const leafL = useRef<THREE.Group>(null), leafR = useRef<THREE.Group>(null);
   const state = useRef({ open: 0, t: index * 13.7 });
   useFrame((_, dt) => {
     const s = state.current;
     const want = hovered.current === index ? 1 : 0;
     s.open += (want - s.open) * (1 - Math.exp(-dt * (want ? 4.5 : 3)));
     if (!still) s.t += dt;
-    // At rest the doors breathe a little on their hinges, as if a draught came through from the other side.
-    const sway = still ? 0 : Math.sin(s.t * 0.9) * 0.05 + Math.sin(s.t * 2.3) * 0.015;
-    if (leafL.current) leafL.current.rotation.y = -(NEAR.rest + (NEAR.open - NEAR.rest) * s.open + sway * 0.4);
-    if (leafR.current) leafR.current.rotation.y = FAR.rest + (FAR.open - FAR.rest) * s.open - sway;
     parts.world.uniforms.uT!.value = s.t;
     parts.world.uniforms.uOpen!.value = s.open;
-    const fk = still ? 1 : 0.9 + 0.1 * Math.sin(s.t * 7.1) * Math.sin(s.t * 3.3);
-    parts.glow.uniforms.uI!.value = (0.16 + 0.3 * s.open) * fk;
+    const fk = still ? 1 : 0.92 + 0.08 * Math.sin(s.t * 7.1) * Math.sin(s.t * 3.3);
+    parts.glow.uniforms.uI!.value = (0.22 + 0.35 * s.open) * fk;
   });
 
   return (
     <group position={n.pos} rotation={[0, n.rotY, 0]}>
-      {/* The world, behind the doorway. */}
-      <mesh position={[ox0 + parts.pw / 2 - 0.006, (oyB + oyT) / 2, -DEPTH]} material={parts.world} renderOrder={3}>
+      {/* The world, seen through the doorway. */}
+      <mesh position={[(ox0 + ox1) / 2, (oyB + oyT) / 2, -0.004]} material={parts.world} renderOrder={3}>
         <planeGeometry args={[parts.pw, parts.ph]} />
       </mesh>
       {/* The carved frame. */}
       <mesh position={[0, 0, 0.002]} material={parts.frame} renderOrder={4}>
         <planeGeometry args={[w, h]} />
       </mesh>
-      {/* The doors, hung at the sides of the doorway, ajar. */}
-      <group ref={leafL} position={[ox0 + 0.0004, oyB, -0.002]}>
-        <mesh geometry={parts.leafL} material={parts.door} renderOrder={4} />
-        <mesh position={[a * 0.82, (oyS - oyB) * 0.5, 0.004]} material={parts.brass} renderOrder={4}><sphereGeometry args={[0.0018, 8, 6]} /></mesh>
-      </group>
-      <group ref={leafR} position={[ox1 - 0.0004, oyB, -0.002]}>
-        <mesh geometry={parts.leafR} material={parts.door} renderOrder={4} />
-        <mesh position={[-a * 0.82, (oyS - oyB) * 0.5, 0.004]} material={parts.brass} renderOrder={4}><sphereGeometry args={[0.0018, 8, 6]} /></mesh>
-      </group>
       {/* Its light on the books either side and the shelf below. */}
       <mesh position={[0, 0, 0.012]} material={parts.glow} renderOrder={6}>
-        <planeGeometry args={[w * 3.2, h * 1.35]} />
+        <planeGeometry args={[w * 1.7, h * 1.5]} />
       </mesh>
     </group>
   );

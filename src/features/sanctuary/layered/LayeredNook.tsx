@@ -207,7 +207,7 @@ function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
   const geo = useMemo(() => quadAt(FIREBOX.x0, FIREBOX.y0, FIREBOX.x1, FIREBOX.y1, FIREBOX.z - 0.12), []);
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false,
+    fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false, depthTest: false,
     uniforms: { uMap: { value: loadTex('/art/room/fire.webp') }, uTime: { value: 0 }, uHue: { value: 0 }, uOn: { value: 1 } },
   }), []);
   const tint = useMemo(() => new THREE.Color(), []);

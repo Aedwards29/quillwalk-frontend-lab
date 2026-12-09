@@ -6,7 +6,7 @@ Inputs (Meshy text-to-image, GPT Image 2.5, 1024 x 1536; see ASSET_PROVENANCE.md
   frame-<style>.png    two carved frames on a magenta key
 
 Outputs in public/art/room/nooks/:
-  <world>.webp         576 px tall
+  <world>.webp         1152 px tall
   frame-<style>.webp   keyed to alpha, cropped to the frame, edges coloured from solid wood
   nooks.json           per frame: its aspect and its arched opening (fractions of the frame), which
                        the doors and the world behind are cut to (BookNooks.tsx)
@@ -24,7 +24,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 WORLDS = ['grotto', 'library', 'falls', 'alley', 'canal', 'garden', 'cloister']
 
 for w in WORLDS:
-    im = Image.open(SRC / f'{w}.png').convert('RGB').resize((384, 576), Image.LANCZOS)
+    im = Image.open(SRC / f'{w}.png').convert('RGB').resize((768, 1152), Image.LANCZOS)
     im.save(OUT / f'{w}.webp', quality=84, method=6)
 
 meta = {}
