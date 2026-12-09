@@ -175,3 +175,10 @@
 - New entrance: it plays over the live room on the same page (`/enter` renders `NookPage entering`, so the room is not remounted when you reach `/nook`). The hall (`entrance-hall.webp`, the closed-door art with the arched doorway cut to alpha) opens onto the real room; the camera pushes through, walks on (dolly with matched zoom so the plate's edges never show) and sits; the armchairs and the room controls arrive with the seat. Skip with the button, Esc or S; reduced motion goes straight to the seat with a fade.
 - Window menu: the menu's parts are panes of old glass in wooden muntins, with the view outside behind them.
 - Full e2e (130) and unit tests pass; checked in browser emulation at 3954×1281, 1600×900 and 390×844.
+
+## 2026-12-09: round 3 (Auson's screenshots: drapes, clicking, props)
+- Clicking: the room was hit-tested with the old painting's coordinates, so targets were off. Now one per-frame target (desk object, gramophone, book, curtains, then place) drives the cursor, a small label by the pointer, and the click. A click or tap waits two frames so it acts on what is under it, not the last hover.
+- Curtains: clicking them draws or opens them. They are hit-tested at their own depth so the target follows them as the view moves.
+- Desk props stand back from the front edge, each with a soft contact shadow. Book blocks are shallower with leather and page textures. The ladder foot is on the floor, and the gramophone is off the hearth slab with duller, aged brass.
+- Window menu: the top of the menu is now a window (view tinted by the chosen hour and weather, rain or snow on the glass, glazing bars, velvet curtains that close when Drawn is chosen), with the controls on the panelling below.
+- Checks: tsc, 23 unit tests, build, budget, e2e (desktop-1440 and phone-390: 50 passed, 2 skipped). Screenshots at 1600×900, 3954×1281 and 390×844 in browser emulation only.

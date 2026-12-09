@@ -42,6 +42,15 @@ export function WindowPanel() {
   const env = useEnvironment();
   return (
     <div>
+      {/* The window itself: the view outside with the hour and weather chosen below, and the curtains. */}
+      <div className="qw-winview" aria-hidden="true" data-time={env.time} data-weather={env.weather} data-curtains={env.curtains}>
+        <div className="qw-winview__sky" />
+        <div className="qw-winview__weather" />
+        <div className="qw-winview__glass" />
+        <div className="qw-winview__bars" />
+        <div className="qw-winview__curtain qw-winview__curtain--l" />
+        <div className="qw-winview__curtain qw-winview__curtain--r" />
+      </div>
       <p className="text-parchment-dim">The hour follows your device&rsquo;s clock unless you choose one. Weather here is simulated; no location is used.</p>
       <Choice legend="Time of day" value={env.mode === 'auto' ? ('auto' as const) : env.time}
         options={[['auto', 'Automatic'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['sunset', 'Sunset'], ['night', 'Night']] as ['auto' | TimeOfDay, string][]}

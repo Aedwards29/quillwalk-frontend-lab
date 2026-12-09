@@ -133,8 +133,9 @@ zf = float(np.median(Z[fy0:fy1, fx0:fx1][opening > 0.5]))
 # and 0.97 units, so 1 unit is about 1.85 m).
 Yd = float(-(785 - CY) / F * np.median(Z[783:788, 1200:1360]))
 DESK_ITEMS = {  # plate px of each object's footprint centre, and its height in scene units
-    'lamp': (965, 742, 0.30), 'inkwell': (1085, 760, 0.15), 'teacup': (1160, 776, 0.045),
-    'hourglass': (1365, 748, 0.12), 'books': (1450, 762, 0.065), 'armillary': (1548, 738, 0.23),
+    # Kept back from the front edge (v 785) so nothing overhangs it.
+    'lamp': (965, 728, 0.30), 'inkwell': (1085, 736, 0.15), 'teacup': (1168, 746, 0.045),
+    'hourglass': (1362, 728, 0.12), 'books': (1452, 738, 0.065), 'armillary': (1560, 722, 0.23),
 }
 desk = {}
 for k, (u, v, h) in DESK_ITEMS.items():

@@ -14,7 +14,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useEnvironment } from '../../../state/environment';
 import { usePreferences } from '../../../state/preferences';
-import { useStanding } from './DeskObjects';
+import { ContactShadow, useStanding } from './DeskObjects';
 import { CAMERA, FIREBOX, WINDOW } from './scene';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
@@ -23,12 +23,16 @@ const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) 
 const ease = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 // ── Ladder ───────────────────────────────────────────────────────────────────────────────────────
-const LADDER = { h: 1.18, zNear: 2.35, zFar: 4.6, foot: -0.8 };
+// The foot stands on the floor just in front of the lower cupboards (their fronts are at X ≈ -0.77),
+// and the top hooks over the rail at the bookcase face, so the lean comes from those two points.
+const LADDER = { h: 1.18, zNear: 2.35, zFar: 4.6, foot: -0.72, floor: -0.635, rail: -0.97 };
+const LEAN = Math.asin((LADDER.foot - LADDER.rail) / LADDER.h);
 
 function Ladder({ hover, reduced }: { hover: React.MutableRefObject<THREE.Vector2 | null>; reduced: boolean }) {
   const obj = useStanding('/models/room/rolling-ladder.glb', LADDER.h);
   const ref = useRef<THREE.Group>(null);
   const z = useRef(3.1);
+  const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [0.26, 0.13];
   useFrame((_, dt) => {
     const g = ref.current; if (!g) return;
     const p = hover.current;
@@ -42,10 +46,11 @@ function Ladder({ hover, reduced }: { hover: React.MutableRefObject<THREE.Vector
     g.rotation.x = reduced ? 0 : Math.sin(performance.now() / 180) * Math.min(0.01, Math.abs(g.position.z + z.current) * 0.2);
   });
   return (
-    <group ref={ref} position={[LADDER.foot, FLOOR, -3.1]}>
+    <group ref={ref} position={[LADDER.foot, LADDER.floor, -3.1]}>
       {/* Leans in towards the shelves from its foot on the floor. */}
       <group rotation={[0, Math.PI / 2, 0]}>
-        <group rotation={[-0.2, 0, 0]}><primitive object={obj} /></group>
+        <ContactShadow w={fw} d={fd * 0.8} opacity={0.75} />
+        <group rotation={[-LEAN, 0, 0]}><primitive object={obj} /></group>
       </group>
     </group>
   );
@@ -54,8 +59,8 @@ function Ladder({ hover, reduced }: { hover: React.MutableRefObject<THREE.Vector
 /** The brass rail the ladder hangs from, along the bookcase just under the cornice. */
 function LadderRail() {
   const geo = useMemo(() => {
-    const y = FLOOR + LADDER.h * Math.cos(0.2) + 0.01;
-    const path = new THREE.LineCurve3(new THREE.Vector3(-0.97, y, -1.9), new THREE.Vector3(-0.97, y, -6.2));
+    const y = LADDER.floor + LADDER.h * Math.cos(LEAN) + 0.01;
+    const path = new THREE.LineCurve3(new THREE.Vector3(LADDER.rail, y, -1.9), new THREE.Vector3(LADDER.rail, y, -6.2));
     return new THREE.TubeGeometry(path, 1, 0.006, 8, false);
   }, []);
   return (
@@ -66,7 +71,8 @@ function LadderRail() {
 }
 
 // ── Gramophone ───────────────────────────────────────────────────────────────────────────────────
-export const GRAMOPHONE = { x: 1.2, z: -2.08, h: 0.36 };
+// On the wood floor in front of the hearth slab, clear of the right-hand wall (X ≈ 1.23).
+export const GRAMOPHONE = { x: 1.08, z: -2.05, h: 0.36, floor: -0.62 };
 
 function Gramophone() {
   const obj = useStanding('/models/room/gramophone.glb', GRAMOPHONE.h);
@@ -76,7 +82,19 @@ function Gramophone() {
     const on = usePreferences.getState().soundEnabled;
     g.rotation.y = -1.1 + (on ? Math.sin(s.clock.elapsedTime * 0.6) * 0.015 : 0);
   });
-  return <group ref={ref} position={[GRAMOPHONE.x, FLOOR, GRAMOPHONE.z]} userData={{ place: 'gramophone' }}><primitive object={obj} /></group>;
+  const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [0.3, 0.25];
+  // Brass that reads as brass: the generated horn is a near-mirror, which under point lights gives
+  // black patches and hot streaks; a little roughness spreads the room's reflections over it.
+  useMemo(() => obj.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (m && 'roughness' in m && !m.userData.tuned) { m.roughness = Math.max(m.roughness, 0.52); m.metalness = Math.min(m.metalness, 0.7); if ('color' in m) (m as THREE.MeshStandardMaterial).color.multiplyScalar(0.78); m.userData.tuned = true; }
+  }), [obj]);
+  return (
+    <group position={[GRAMOPHONE.x, GRAMOPHONE.floor, GRAMOPHONE.z]}>
+      <group rotation={[0, -1.1, 0]}><ContactShadow w={fw} d={fd} opacity={0.8} /></group>
+      <group ref={ref} userData={{ place: 'gramophone' }}><primitive object={obj} /></group>
+    </group>
+  );
 }
 
 // ── Grate ────────────────────────────────────────────────────────────────────────────────────────
@@ -186,17 +204,23 @@ function Curtains() {
 }
 
 /** Everything above, plus picking for the gramophone (bounds test, like the desk objects). */
-export function RoomProps({ hover, ndc, onGramophoneHover, reduced }: {
+export function RoomProps({ hover, ndc, onGramophoneHover, curtainPoint, reduced }: {
   hover: React.MutableRefObject<THREE.Vector2 | null>; ndc: React.MutableRefObject<THREE.Vector2 | null>;
-  onGramophoneHover: React.MutableRefObject<boolean>; reduced: boolean;
+  onGramophoneHover: React.MutableRefObject<boolean>; curtainPoint: React.MutableRefObject<THREE.Vector2 | null>; reduced: boolean;
 }) {
   const gram = useRef<THREE.Group>(null);
   const { camera, raycaster } = useThree();
   const box = useMemo(() => new THREE.Box3(), []);
   const hit = useMemo(() => new THREE.Vector3(), []);
+  const curtainPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, 1), WINDOW.z - 0.35), []);
   useFrame(() => {
-    if (!gram.current || !ndc.current) { onGramophoneHover.current = false; return; }
+    if (!gram.current || !ndc.current) { onGramophoneHover.current = false; curtainPoint.current = null; return; }
     raycaster.setFromCamera(ndc.current, camera);
+    // Where the pointer meets the curtains' plane, as plate pixels at that depth (how they were laid out).
+    const zc = WINDOW.z - 0.35;
+    if (raycaster.ray.intersectPlane(curtainPlane, hit)) {
+      curtainPoint.current = new THREE.Vector2(CAMERA.cx + (CAMERA.f * hit.x) / zc, CAMERA.cy - (CAMERA.f * hit.y) / zc);
+    } else curtainPoint.current = null;
     box.setFromObject(gram.current);
     onGramophoneHover.current = !box.isEmpty() && raycaster.ray.intersectBox(box, hit) !== null;
   });

@@ -10,9 +10,9 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
-import { HOTSPOT_RECTS, touchAt } from '../painted/regions';
 import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
 import { DeskObjects } from './DeskObjects';
@@ -21,15 +21,16 @@ import { useEnvironment } from '../../../state/environment';
 import { FIRE_HUE } from '../painted/media';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
+import { DESK_LABELS, placeAt, type Target } from './targets';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 
 /** Plate pixel → direction from the camera (z = -1). */
 const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) / F, -1);
-/** Master (1672 × 941 regions) ↔ plate (2560 × 1080) pixels. */
-const K = 3840 / 1672;
-const masterToPlate = (x: number, y: number) => [(1.015873 * x * K + 609.5) / 2, (y * K) / 2] as const;
-const plateToMaster = (u: number, v: number) => [((u * 2 - 609.5) / 1.015873) / K, (v * 2) / K] as const;
+/** Where each place is on the plate: the view leans a little towards one while its button is hovered. */
+const PLACE_CENTRES = {
+  bookshelf: [450, 450], desk: [1285, 800], mantel: [2010, 700], window: [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2], gramophone: [2163, 900],
+} as const;
 
 type Look = { x: number; y: number; zoom: number };
 type Crop = { x0: number; y0: number; x1: number; y1: number };
@@ -152,7 +153,7 @@ function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
 }
 
 /** Real books on the real shelves. The one under the pointer slides out towards the room. */
-function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> }) {
+function Books({ hover, underRef }: { hover: React.MutableRefObject<THREE.Vector2 | null>; underRef: React.MutableRefObject<number> }) {
   const books = useMemo<BookSpec[]>(() => makeBooks(COMPARTMENTS), []);
   const group = useRef<THREE.Group>(null);
   const pull = useRef(new Float32Array(books.length));
@@ -166,6 +167,7 @@ function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> 
     const g = group.current; if (!g) return;
     const h = hover.current;
     const under = h ? rects.findIndex((r) => h.x >= r.u0 && h.x <= r.u1 && h.y >= r.v0 && h.y <= r.v1) : -1;
+    underRef.current = under;
     books.forEach((b, i) => {
       let want = 0;
       if (under >= 0 && books[under]!.shelf === b.shelf) {
@@ -180,7 +182,6 @@ function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> 
       m.position.set(b.x + a * b.d * 0.6, b.y + a * 0.004, b.z);
       m.rotation.set(0, 0, b.lean - a * 0.06);
     });
-    document.body.style.cursor = under >= 0 || document.body.dataset.deskHover ? 'pointer' : '';
   });
   return (
     <group ref={group}>
@@ -193,16 +194,56 @@ function Books({ hover }: { hover: React.MutableRefObject<THREE.Vector2 | null> 
   );
 }
 
+/** Works out what is under the pointer each frame (the room moves as you look, so this can't be done
+ *  only on pointer moves), and shows it: the pointing cursor and a small label by the pointer. */
+function PointerTarget({ hover, bookUnder, gramHover, curtainPoint, label, target }: {
+  hover: React.MutableRefObject<THREE.Vector2 | null>; bookUnder: React.MutableRefObject<number>;
+  gramHover: React.MutableRefObject<boolean>; curtainPoint: React.MutableRefObject<THREE.Vector2 | null>; label: React.RefObject<HTMLDivElement | null>; target: React.MutableRefObject<Target | null>;
+}) {
+  useFrame(() => {
+    const h = hover.current;
+    const desk = document.body.dataset.deskHover;
+    let t: Target | null = null;
+    if (h) {
+      if (desk) t = { kind: 'desk-object', label: DESK_LABELS[desk] ?? 'On the desk' };
+      else if (gramHover.current) t = { kind: 'place', id: 'gramophone', label: 'The gramophone' };
+      else if (bookUnder.current >= 0) t = { kind: 'book', label: 'The bookshelf' };
+      else t = placeAt(h.x, h.y, useEnvironment.getState().curtains === 'closed', curtainPoint.current ?? h);
+    }
+    target.current = t;
+    document.body.style.cursor = t ? 'pointer' : '';
+    const el = label.current;
+    if (el) {
+      if (t && el.textContent !== t.label) el.textContent = t.label;
+      el.style.opacity = t ? '1' : '0';
+    }
+  });
+  return null;
+}
+
 /** Off-axis camera: the view is a window (crop) onto the plate, panned by looking around, with a
  *  small real head movement on top for parallax. Never stretched: the crop keeps the screen's shape. */
+/** Soft reflections for brass, glass and porcelain: a neutral studio room, dimmed and warmed by the
+ *  lights, so metals read as metal instead of mirror-black with hot streaks. */
+function Env() {
+  const { gl, scene } = useThree();
+  useEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    scene.environmentIntensity = 0.32;
+    return () => { scene.environment = null; env.dispose(); pm.dispose(); };
+  }, [gl, scene]);
+  return null;
+}
+
 function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look>; crop: React.MutableRefObject<Crop>; reduced: boolean; intro?: React.MutableRefObject<IntroPose> }) {
   const { camera, size } = useThree();
   const cur = useRef({ px: 0, py: 0, hx: 0, hy: 0, zoom: 1 });
   useFrame((_, dt) => {
     const L = look.current, c = cur.current;
     const hovered = useNook.getState().hovered;
-    const r = hovered && hovered !== 'settings' ? HOTSPOT_RECTS[hovered] : null;
-    const toward = r ? masterToPlate((r[0] + r[2]) / 2, (r[1] + r[3]) / 2) : null;
+    const toward = hovered && hovered in PLACE_CENTRES ? PLACE_CENTRES[hovered as keyof typeof PLACE_CENTRES] : null;
     const k = reduced ? 1 : 1 - Math.exp(-dt * 2.6);
     const tpx = (reduced ? 0 : L.x * 110) + (toward ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
     const tpy = (reduced ? 0 : -L.y * 50) + (toward ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
@@ -247,6 +288,10 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
   const gramHover = useRef(false);
+  const curtainPoint = useRef<THREE.Vector2 | null>(null);
+  const bookUnder = useRef(-1);
+  const tip = useRef<HTMLDivElement>(null);
+  const target = useRef<Target | null>(null);
 
   // The armchairs belong to the seated view: they rise into the corners as you sit at the end of the entrance.
   useEffect(() => {
@@ -270,7 +315,9 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
     const onMove = (e: PointerEvent) => {
       look.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       look.current.y = -(e.clientY / window.innerHeight - 0.5) * 2;
-      hover.current = toPlate(e);
+      const overUi = !!(e.target as Element | null)?.closest?.('button, a, input, [role="dialog"], section, nav, header');
+      hover.current = overUi ? null : toPlate(e);
+      if (tip.current) tip.current.style.transform = `translate(${e.clientX + 16}px, ${e.clientY + 18}px)`;
       ndc.current = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
       if (chairs.current && !reduced) chairs.current.style.transform = `translate3d(${-look.current.x * 22}px, ${look.current.y * 8}px, 0)`;
     };
@@ -278,14 +325,19 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
     const onWheel = (e: WheelEvent) => { look.current.zoom = Math.min(1.35, Math.max(1, look.current.zoom - e.deltaY * 0.0008)); };
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], section, nav')) return;
-      if (document.body.dataset.deskHover) { clicked.current = true; return; }
-      if (gramHover.current) { onOpen('gramophone'); return; }
-      const p = toPlate(e);
-      if (p.x < 870 && p.y > 120 && p.y < 760) { onOpen('bookshelf'); return; }
-      const t = touchAt(...plateToMaster(p.x, p.y));
+      // Act on exactly what the label shows: what you see is what you click. A tap (or a click before the
+      // next frame) has not been looked at yet, so point there first and act once the frame has caught up.
+      hover.current = toPlate(e);
+      ndc.current = new THREE.Vector2((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+      requestAnimationFrame(() => requestAnimationFrame(() => act()));
+    };
+    const act = () => {
+      const t = target.current;
       if (!t) return;
-      if (t.kind === 'place') onOpen(t.id);
-      else if (t.kind === 'journal') onJournal();
+      if (t.kind === 'desk-object') { if (document.body.dataset.deskHover === 'books') onJournal(); else clicked.current = true; return; }
+      if (t.kind === 'curtains') { const env = useEnvironment.getState(); env.setCurtains(env.curtains === 'closed' ? 'open' : 'closed'); return; }
+      if (t.kind === 'book') { onOpen('bookshelf'); return; }
+      onOpen(t.id);
     };
     window.addEventListener('pointermove', onMove);
     document.addEventListener('pointerleave', onLeave);
@@ -305,16 +357,21 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
         <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
+        <Env />
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowView />
         <Room />
         <Fire light={fireLight} />
-        <Books hover={hover} />
+        <Books hover={hover} underRef={bookUnder} />
+        <PointerTarget hover={hover} bookUnder={bookUnder} gramHover={gramHover} curtainPoint={curtainPoint} label={tip} target={target} />
         <Suspense fallback={null}><DeskObjects ndc={ndc} click={clicked} /></Suspense>
-        <Suspense fallback={null}><RoomProps hover={hover} ndc={ndc} onGramophoneHover={gramHover} reduced={reduced} /></Suspense>
+        <Suspense fallback={null}><RoomProps hover={hover} ndc={ndc} onGramophoneHover={gramHover} curtainPoint={curtainPoint} reduced={reduced} /></Suspense>
       </Canvas>
       {/* The armchairs belong to the viewer, not the room: they stay at the screen's lower corners
           on any screen shape and drift a little more than the room (the nearest layer). */}
+      <div ref={tip} aria-hidden="true" className="qw-room-tip" style={{ position: 'fixed', left: 0, top: 0, zIndex: 30, pointerEvents: 'none', opacity: 0, transition: 'opacity 0.15s',
+        padding: '0.3rem 0.7rem', borderRadius: 999, background: 'rgb(15 10 20 / 0.82)', border: '1px solid rgb(212 168 75 / 0.6)', color: '#f4e8d0',
+        fontFamily: 'var(--font-display)', fontSize: '0.95rem', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgb(0 0 0 / 0.5)' }} />
       <div ref={chairs} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
         <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: '-1vw', bottom: '-1vh', height: '17vh', width: 'auto' }} />
         <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: '-1vw', bottom: '-1vh', height: '13.5vh', width: 'auto' }} />

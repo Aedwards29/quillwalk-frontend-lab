@@ -30,8 +30,30 @@ export function useStanding(url: string, h: number) {
     root.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     const holder = new THREE.Group();
     holder.add(root);
+    holder.userData.footprint = [size.x * k, size.z * k];
     return holder;
   }, [scene, h]);
+}
+
+/** A soft contact shadow: the dark where an object meets the desk (light can't reach under it). */
+let blobTex: THREE.Texture | null = null;
+function blob() {
+  if (blobTex) return blobTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(0,0,0,0.85)'); r.addColorStop(0.45, 'rgba(0,0,0,0.5)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+  blobTex = new THREE.CanvasTexture(c);
+  return blobTex;
+}
+export function ContactShadow({ w, d, opacity = 0.7 }: { w: number; d: number; opacity?: number }) {
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0.0012, 0]} renderOrder={2}>
+      <planeGeometry args={[w * 1.45, d * 1.45]} />
+      <meshBasicMaterial map={blob()} transparent depthWrite={false} opacity={opacity} color="#000" toneMapped={false} />
+    </mesh>
+  );
 }
 
 function Item({ kind, act }: { kind: Kind; act: React.MutableRefObject<Partial<Record<Kind, number>>> }) {
@@ -69,10 +91,15 @@ function Item({ kind, act }: { kind: Kind; act: React.MutableRefObject<Partial<R
   });
   // Hourglass turns about its centre, so offset the model down by half its height inside the pivot.
   const pivotY = kind === 'hourglass' ? at.h / 2 : 0;
+  const [fw, fd] = (obj.userData.footprint as [number, number] | undefined) ?? [at.h, at.h];
+  const turn = Math.atan2(-at.x, -at.z) * 0.5;
   return (
-    <group ref={ref} position={[at.x, at.y + pivotY, at.z]} rotation={[0, Math.atan2(-at.x, -at.z) * 0.5, 0]} userData={{ kind }}>
-      <primitive object={obj} position={[0, -pivotY, 0]} />
-    </group>
+    <>
+      <group position={[at.x, at.y, at.z]} rotation={[0, turn, 0]}><ContactShadow w={fw} d={fd} /></group>
+      <group ref={ref} position={[at.x, at.y + pivotY, at.z]} rotation={[0, turn, 0]} userData={{ kind }}>
+        <primitive object={obj} position={[0, -pivotY, 0]} />
+      </group>
+    </>
   );
 }
 

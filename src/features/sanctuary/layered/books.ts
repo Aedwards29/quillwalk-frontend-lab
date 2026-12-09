@@ -22,6 +22,41 @@ function rand(seed: number) {
   return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
 
+/** A leather cover: grain, darker worn edges and a gilt rule inset from the edge (the end book of each
+ *  run shows its cover to the room, so it must read as a book, not a coloured block). */
+function coverTexture(color: string) {
+  const W = 128, H = 192;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d')!;
+  g.fillStyle = color; g.fillRect(0, 0, W, H);
+  const r = rand(color.length * 97 + color.charCodeAt(1));
+  for (let i = 0; i < 2200; i++) {
+    const a = r() * 0.10; g.fillStyle = r() < 0.5 ? `rgba(0,0,0,${a})` : `rgba(255,230,190,${a * 0.6})`;
+    g.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2);
+  }
+  const edge = g.createLinearGradient(0, 0, W, 0);
+  edge.addColorStop(0, 'rgba(0,0,0,0.35)'); edge.addColorStop(0.12, 'rgba(0,0,0,0)'); edge.addColorStop(0.88, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,0.35)');
+  g.fillStyle = edge; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(214,170,90,0.85)'; g.lineWidth = 2; g.strokeRect(12, 12, W - 24, H - 24);
+  g.strokeStyle = 'rgba(214,170,90,0.45)'; g.lineWidth = 1; g.strokeRect(17, 17, W - 34, H - 34);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+/** Page edges: fine lines of paper, a little uneven, darker towards the boards. */
+function pagesTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#dccaa2'; g.fillRect(0, 0, 64, 256);
+  const r = rand(5);
+  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(120,90,50,${0.05 + r() * 0.12})`; g.fillRect(0, y, 64, 1); }
+  const e = g.createLinearGradient(0, 0, 64, 0);
+  e.addColorStop(0, 'rgba(60,40,20,0.5)'); e.addColorStop(0.15, 'rgba(0,0,0,0)'); e.addColorStop(0.85, 'rgba(0,0,0,0)'); e.addColorStop(1, 'rgba(60,40,20,0.5)');
+  g.fillStyle = e; g.fillRect(0, 0, 64, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 let palette: { spine: THREE.Material; board: THREE.Material }[] | null = null;
 function materials() {
   if (palette) return palette;
@@ -31,7 +66,7 @@ function materials() {
     map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     return {
       spine: new THREE.MeshStandardMaterial({ map, roughness: 0.6, metalness: 0.05 }),
-      board: new THREE.MeshStandardMaterial({ color: BOARD[i % BOARD.length], roughness: 0.62, emissive: BOARD[i % BOARD.length], emissiveIntensity: 0.12 }),
+      board: new THREE.MeshStandardMaterial({ map: coverTexture(BOARD[i % BOARD.length]!), roughness: 0.6, emissive: BOARD[i % BOARD.length], emissiveIntensity: 0.08 }),
     };
   });
   return palette;
@@ -49,7 +84,7 @@ function tinted(base: THREE.MeshStandardMaterial, step: number) {
 export function makeBooks(compartments: readonly { z0: number; z1: number; y0: number; y1: number }[]): BookSpec[] {
   const r = rand(11);
   const pal = materials();
-  const pages = new THREE.MeshStandardMaterial({ color: '#d8c59c', roughness: 0.9 });
+  const pages = new THREE.MeshStandardMaterial({ map: pagesTexture(), roughness: 0.9 });
   const out: BookSpec[] = [];
   compartments.forEach((c, shelf) => {
     const room = c.y1 - c.y0;
@@ -60,11 +95,12 @@ export function makeBooks(compartments: readonly { z0: number; z1: number; y0: n
     while (z - 0.02 > end) {
       const t = Math.min(z - end, 0.022 + r() * 0.028);
       const h = room * (0.74 + r() * 0.23);
-      const d = 0.15 + r() * 0.03;
+      // Real book depths (about 15–19 cm), not shelf-deep blocks.
+      const d = 0.082 + r() * 0.02;
       const m = pal[Math.floor(r() * pal.length)]!;
       const spine = tinted(m.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
       // Box faces: +X (spine), -X, +Y (pages), -Y, +Z, -Z.
-      out.push({ x: -1 - d / 2 + 0.006, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, shelf, materials: [spine, m.board, pages, pages, m.board, m.board] });
+      out.push({ x: -1 - d / 2 - 0.004, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, shelf, materials: [spine, pages, pages, pages, m.board, m.board] });
       z -= t + 0.0015;
     }
   });
