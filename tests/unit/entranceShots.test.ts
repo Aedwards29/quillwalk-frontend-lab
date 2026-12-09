@@ -20,7 +20,7 @@ describe('entrance shots', () => {
   });
   it('the walk never stops or reverses until the seat', () => {
     let last = Infinity;
-    for (let t = 1.9; t <= DURATION; t += 0.05) { const w = frameAt(t).walk; expect(w).toBeLessThanOrEqual(last); last = w; }
+    for (let t = SHOTS[2]!.start; t <= DURATION; t += 0.05) { const w = frameAt(t).walk; expect(w).toBeLessThanOrEqual(last); last = w; }
     expect(frameAt(3.0).walk).toBeLessThan(frameAt(2.4).walk);
   });
   it('film easing keeps moving at the ends of a shot', () => {

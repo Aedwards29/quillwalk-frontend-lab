@@ -182,3 +182,10 @@
 - Desk props stand back from the front edge, each with a soft contact shadow. Book blocks are shallower with leather and page textures. The ladder foot is on the floor, and the gramophone is off the hearth slab with duller, aged brass.
 - Window menu: the top of the menu is now a window (view tinted by the chosen hour and weather, rain or snow on the glass, glazing bars, velvet curtains that close when Drawn is chosen), with the controls on the panelling below.
 - Checks: tsc, 23 unit tests, build, budget, e2e (desktop-1440 and phone-390: 50 passed, 2 skipped). Screenshots at 1600×900, 3954×1281 and 390×844 in browser emulation only.
+
+## 2026-12-09: round 4 (Auson's iPhone portrait screenshots)
+- Look around on touch: drag the room under your finger to reach every side (bookshelf to gramophone) in portrait. A drag never opens anything; a tap still does. Pinch zoom is left to the browser.
+- Entrance: the doors stay shut with a magic effect (light tracing the arch as the room loads, glowing sigils, gold motes through the seam) until the room has fully loaded and drawn a few frames; then one move in, now 3.9 s. It never waits more than 9 s at the door. The walk is shorter on portrait phones, where the narrow view magnified the painting until the lamp tore.
+- Armchairs step out of view on portrait screens, where they crowded the Room menu.
+- Window menu: the frame art is drawn over a glazed arched head, so the tracery is filled with glass and sky (tinted by hour and weather), not open to the room. The pane sits straight under it; the title and controls are on the panelling below.
+- Checks: tsc, 23 unit tests, build, full e2e (123 passed, 7 skipped). Browser emulation only (390×844 touch, 1600×900); not tested on a physical iPhone.

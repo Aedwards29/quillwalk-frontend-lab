@@ -12,10 +12,10 @@ export interface Shot {
 }
 
 export const SHOTS: Shot[] = [
-  { id: 'doors', start: 0, end: 0.8, caption: 'A door you have always known.' },
-  { id: 'opening', start: 0.8, end: 1.9, caption: 'It opens onto lamplight…' },
-  { id: 'push', start: 1.9, end: 3.3, caption: 'Your chair is waiting.' },
-  { id: 'sit', start: 3.3, end: 4.6, caption: 'Your chair is waiting.' },
+  { id: 'doors', start: 0, end: 0.5, caption: 'It opens onto lamplight…' },
+  { id: 'opening', start: 0.5, end: 1.5, caption: 'It opens onto lamplight…' },
+  { id: 'push', start: 1.5, end: 2.8, caption: 'Your chair is waiting.' },
+  { id: 'sit', start: 2.8, end: 3.9, caption: 'Your chair is waiting.' },
 ];
 export const DURATION = SHOTS.at(-1)!.end;
 /** No cut to black: the room is live behind the doors and the same camera carries on into the nook. */

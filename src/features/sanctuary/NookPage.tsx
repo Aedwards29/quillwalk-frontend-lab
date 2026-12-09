@@ -13,7 +13,7 @@ import { type HotspotId } from './rooms';
 import { DEFAULT_THEME } from '../../themes';
 import { MenuFrame } from '../../themes/MenuFrame';
 import { hasWebGL } from './webgl';
-import { EntranceOverlay, type IntroPose } from '../entrance/EntranceOverlay';
+import { EntranceOverlay, type IntroPose, type RoomLoad } from '../entrance/EntranceOverlay';
 import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const NookScene = lazy(() => import('./scene/NookScene'));
@@ -52,6 +52,8 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   // The entrance plays over this same page (the /enter route renders it with `entering`), so the
   // room you walk into is the room you sit in: no second picture of it, and no reload at the seat.
   const intro = useRef<IntroPose>({ walk: 0, stand: 0, active: false });
+  // How far the room has loaded; the entrance waits on the closed doors until it's done (layered room only).
+  const roomLoad = useRef<RoomLoad>({ progress: 0, done: false, wait: true });
   const roomWrap = useRef<HTMLDivElement>(null);
   const [seated, setSeated] = useState(!entering);
   const markEntered = usePreferences((s) => s.markEntered);
@@ -67,6 +69,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   const ready = useRef(false);
   const [layeredFailed, setLayeredFailed] = useState(false);
   const layered = (roomMode === 'layered' || layeredPreview()) && !layeredFailed && hasWebGL();
+  useEffect(() => { roomLoad.current.wait = layered; }, [layered]);
   const use3d = roomMode === '3d' && !layered && !sceneFailed && hasWebGL();
   const [paintedFailed, setPaintedFailed] = useState(false);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
@@ -156,7 +159,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
         <div ref={roomWrap} className="fixed inset-0 z-0">
           <SceneBoundary onError={() => setLayeredFailed(true)}>
             <Suspense fallback={<LayeredPlaceholder />}>
-              <LayeredNook reduced={reduced} intro={intro} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
+              <LayeredNook reduced={reduced} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
             </Suspense>
           </SceneBoundary>
         </div>
@@ -168,7 +171,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
       )}
 
       {entering && (
-        <EntranceOverlay intro={intro} roomWrap={roomWrap} reduced={reduced} onSeated={() => setSeated(true)}
+        <EntranceOverlay intro={intro} roomWrap={roomWrap} roomLoad={roomLoad} reduced={reduced} onSeated={() => setSeated(true)}
           onDone={() => { markEntered(); navigate('/nook', { replace: true }); }} />
       )}
       <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>

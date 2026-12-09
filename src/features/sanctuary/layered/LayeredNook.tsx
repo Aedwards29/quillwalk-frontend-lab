@@ -32,8 +32,20 @@ const PLACE_CENTRES = {
   bookshelf: [450, 450], desk: [1285, 800], mantel: [2010, 700], window: [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2], gramophone: [2163, 900],
 } as const;
 
-type Look = { x: number; y: number; zoom: number };
+/** Where you're looking: -1..1 each way. A mouse leans a little; touch drags the view across the whole
+ *  room (`touch`), which narrow portrait screens need to see it all. */
+type Look = { x: number; y: number; zoom: number; touch?: boolean };
 type Crop = { x0: number; y0: number; x1: number; y1: number };
+
+/** Loads in flight (plates, models, textures), counted from the moment this module runs, so the entrance
+ *  can wait for a fully loaded room instead of stalling part-way through its move. */
+const loads = { pending: 0, started: 0, lastChange: performance.now() };
+{
+  const m = THREE.DefaultLoadingManager;
+  const start = m.itemStart.bind(m), end = m.itemEnd.bind(m);
+  m.itemStart = (url: string) => { loads.pending++; loads.started++; loads.lastChange = performance.now(); start(url); };
+  m.itemEnd = (url: string) => { loads.pending = Math.max(0, loads.pending - 1); loads.lastChange = performance.now(); end(url); };
+}
 
 function loadTex(url: string, srgb = true, nearest = false) {
   const t = new THREE.TextureLoader().load(url);
@@ -244,9 +256,16 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     const L = look.current, c = cur.current;
     const hovered = useNook.getState().hovered;
     const toward = hovered && hovered in PLACE_CENTRES ? PLACE_CENTRES[hovered as keyof typeof PLACE_CENTRES] : null;
-    const k = reduced ? 1 : 1 - Math.exp(-dt * 2.6);
-    const tpx = (reduced ? 0 : L.x * 110) + (toward ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
-    const tpy = (reduced ? 0 : -L.y * 50) + (toward ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
+    const k = 1 - Math.exp(-dt * (L.touch ? 9 : 2.6));
+    const A = size.width / Math.max(1, size.height);
+    // Touch: the full width of the room is in reach (a drag is the reader's own move, so it isn't
+    // reduced motion's "movement on its own"). Mouse: a gentle lean.
+    let bh = PLATE.h / L.zoom, bw = bh * A;
+    if (A > PLATE.w / PLATE.h) { bw = PLATE.w / L.zoom; bh = bw / A; }
+    const rx = L.touch ? Math.max(110, (PLATE.w - bw) / 2) : reduced ? 0 : 110;
+    const ry = L.touch ? Math.max(50, (PLATE.h - bh) / 2) : reduced ? 0 : 50;
+    const tpx = L.x * rx + (toward && !L.touch ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
+    const tpy = -L.y * ry + (toward && !L.touch ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
     c.px += (tpx - c.px) * k; c.py += (tpy - c.py) * k;
     c.zoom += (L.zoom * (toward ? 1.08 : 1) - c.zoom) * k;
     c.hx += ((reduced ? 0 : L.x * 0.06) - c.hx) * k; c.hy += ((reduced ? 0 : L.y * 0.03) - c.hy) * k;
@@ -255,12 +274,14 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     // the plate's edges, so the view narrows in step (a dolly with a matching zoom), which keeps the
     // near walls in frame while the far wall still grows as you approach: real parallax.
     const I = intro?.current.active ? intro.current : null;
-    const walk = I ? I.walk : 0, stand = I ? I.stand : 0;
+    // On a portrait phone the room is seen through a narrow slice, so the same walk would magnify the
+    // painting's nearest parts (the lamp, the ceiling) until they tear: walk a shorter way there.
+    const pf = A < 1 ? 0.4 : 1;
+    const walk = I ? I.walk * pf : 0, stand = I ? I.stand * pf : 0;
     // While the room is still framed by the doorway its edges can't be seen, so the view starts wider
     // (more of the room through the door) and tightens as the doorway passes the screen's edges.
-    const edge = Math.min(1, 0.4 + Math.max(0, WALK_BACK - walk) * 2.4);
+    const edge = Math.min(1, 0.4 + Math.max(0, WALK_BACK * pf - walk) * 2.4 / pf);
     const zoom = c.zoom * (1 + (walk * 1.05 + stand * 2.5) * edge);
-    const A = size.width / Math.max(1, size.height);
     let ch = PLATE.h / zoom, cw = ch * A;
     if (A > PLATE.w / PLATE.h) { cw = PLATE.w / zoom; ch = cw / A; }
     const ccx = Math.min(PLATE.w - cw / 2, Math.max(cw / 2, PLATE.w / 2 + c.px));
@@ -278,12 +299,34 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
   return null;
 }
 
-export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { reduced: boolean; intro?: React.MutableRefObject<IntroPose>; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
+export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoaded }: { reduced: boolean; intro?: React.MutableRefObject<IntroPose>; onLoaded?: (progress: number, done: boolean) => void; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
   const look = useRef<Look>({ x: 0, y: 0, zoom: 1 });
   const crop = useRef<Crop>({ x0: 0, y0: 0, x1: PLATE.w, y1: PLATE.h });
   const hover = useRef<THREE.Vector2 | null>(null);
   const fireLight = useRef<THREE.PointLight>(null);
   const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
+  // Fully loaded: the canvas is up, nothing has been loading for a moment, and a few frames have been
+  // drawn (so shaders are compiled and textures are on the GPU before anything moves).
+  useEffect(() => {
+    if (!ready) return;
+    const t0 = performance.now();
+    let raf = 0; let frames = -1;
+    const loop = () => {
+      const now = performance.now();
+      const settled = loads.pending === 0 && now - loads.lastChange > 350 && (loads.started > 0 || now - t0 > 1200);
+      if (settled && frames < 0) frames = 0;
+      if (frames >= 0) frames++;
+      const p = loads.started ? (loads.started - loads.pending) / loads.started : 0;
+      if (frames >= 4) { setLoaded(true); onLoadedRef.current?.(1, true); return; }
+      onLoadedRef.current?.(Math.min(0.97, p), false);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
   const chairs = useRef<HTMLDivElement>(null);
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
@@ -312,7 +355,32 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
       const c = crop.current;
       return new THREE.Vector2(c.x0 + (e.clientX / window.innerWidth) * (c.x1 - c.x0), c.y0 + (e.clientY / window.innerHeight) * (c.y1 - c.y0));
     };
+    // Touch: drag the room under your finger. A drag is not a tap, so it doesn't open anything.
+    let drag: { x: number; y: number; lx: number; ly: number; moved: boolean } | null = null;
+    let suppressClick = false;
+    const overUiEl = (e: Event) => !!(e.target as Element | null)?.closest?.('button, a, input, [role="dialog"], section, nav, header');
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || overUiEl(e)) return;
+      if (!look.current.touch) { look.current.touch = true; look.current.x = 0; look.current.y = 0; }
+      drag = { x: e.clientX, y: e.clientY, lx: look.current.x, ly: look.current.y, moved: false };
+      suppressClick = false;
+    };
+    const onUp = () => { if (drag?.moved) suppressClick = true; drag = null; };
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') {
+        if (!drag) return;
+        const c = crop.current, cw = c.x1 - c.x0, ch = c.y1 - c.y0;
+        const A = window.innerWidth / Math.max(1, window.innerHeight);
+        let bh = PLATE.h / look.current.zoom, bw = bh * A;
+        if (A > PLATE.w / PLATE.h) { bw = PLATE.w / look.current.zoom; bh = bw / A; }
+        const rx = Math.max(110, (PLATE.w - bw) / 2), ry = Math.max(50, (PLATE.h - bh) / 2);
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (Math.hypot(dx, dy) > 8) drag.moved = true;
+        look.current.x = Math.max(-1, Math.min(1, drag.lx - (dx * cw) / window.innerWidth / rx));
+        look.current.y = Math.max(-1, Math.min(1, drag.ly - (dy * ch) / window.innerHeight / ry));
+        return;
+      }
+      look.current.touch = false;
       look.current.x = (e.clientX / window.innerWidth - 0.5) * 2;
       look.current.y = -(e.clientY / window.innerHeight - 0.5) * 2;
       const overUi = !!(e.target as Element | null)?.closest?.('button, a, input, [role="dialog"], section, nav, header');
@@ -325,6 +393,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
     const onWheel = (e: WheelEvent) => { look.current.zoom = Math.min(1.35, Math.max(1, look.current.zoom - e.deltaY * 0.0008)); };
     const onClick = (e: MouseEvent) => {
       if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], section, nav')) return;
+      if (suppressClick) { suppressClick = false; return; }
       // Act on exactly what the label shows: what you see is what you click. A tap (or a click before the
       // next frame) has not been looked at yet, so point there first and act once the frame has caught up.
       hover.current = toPlate(e);
@@ -340,18 +409,22 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
       onOpen(t.id);
     };
     window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
     document.addEventListener('pointerleave', onLeave);
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('pointermove', onMove); document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('wheel', onWheel); window.removeEventListener('click', onClick);
       document.body.style.cursor = '';
     };
   }, [onOpen, onJournal, reduced]);
 
   return (
-    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06' }}>
+    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
       <Canvas flat dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
@@ -372,7 +445,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro }: { red
       <div ref={tip} aria-hidden="true" className="qw-room-tip" style={{ position: 'fixed', left: 0, top: 0, zIndex: 30, pointerEvents: 'none', opacity: 0, transition: 'opacity 0.15s',
         padding: '0.3rem 0.7rem', borderRadius: 999, background: 'rgb(15 10 20 / 0.82)', border: '1px solid rgb(212 168 75 / 0.6)', color: '#f4e8d0',
         fontFamily: 'var(--font-display)', fontSize: '0.95rem', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgb(0 0 0 / 0.5)' }} />
-      <div ref={chairs} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
+      <div ref={chairs} aria-hidden="true" className="qw-armchairs" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
         <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: '-1vw', bottom: '-1vh', height: '17vh', width: 'auto' }} />
         <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: '-1vw', bottom: '-1vh', height: '13.5vh', width: 'auto' }} />
       </div>
