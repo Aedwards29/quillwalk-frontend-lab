@@ -189,3 +189,20 @@ Owner's approval in chat on 2026-12-09 to rebuild any asset that needs it, and t
 | public/art/window/{ship,gasgiant}.webp | Re-cut from the same Meshy sprites by `scripts/make-window-scenes.py`: the ship's patch of painted sea is feathered away, and the ringed planet's night side is solid (a circle fitted to its lit limb), so stars no longer show through it. | as above | 0 |
 
 Total for this pass: 39 credits.
+
+#### Book nooks (2026-12-09)
+Owner's request in chat on 2026-12-09: the little doorways into other worlds on the bookcase in their illustration (`quillwalk_timeless_reading_nook_v4`), placed as there, ajar and animated. Seven worlds and two carved frames. The raw PNGs are in `meshy-jobs/nooks/` (not committed).
+
+| Asset | Source | Task ids | Credits |
+|---|---|---|---|
+| public/art/room/nooks/grotto.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6e20-7537-afb9-f72b00b9b1c0 | 9 |
+| public/art/room/nooks/library.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6f0f-7640-9770-913fd0913d72 | 9 |
+| public/art/room/nooks/falls.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6ea4-7735-8674-26d9df85a66b | 9 |
+| public/art/room/nooks/alley.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6ebe-7051-a9ee-ce9f078a0d77 | 9 |
+| public/art/room/nooks/canal.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6f16-73a2-8a5a-1b429e7e09d9 | 9 |
+| public/art/room/nooks/garden.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6f09-72c0-9148-198fa8395692 | 9 |
+| public/art/room/nooks/cloister.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3), resized to 384 x 576 by `scripts/make-book-nooks.py`. | 01a25cdd-6ef4-749f-8dcd-57814643e0e6 | 9 |
+| public/art/room/nooks/frame-arch.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3) on a magenta key, keyed to alpha, cropped and its edges coloured from solid wood by `scripts/make-book-nooks.py`, which also measures its arched opening (`nooks.json`). | 01a25cdd-6f31-71b1-97f0-ad5c14ac82ab | 9 |
+| public/art/room/nooks/frame-lattice.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3) on a magenta key, keyed to alpha, cropped and its edges coloured from solid wood by `scripts/make-book-nooks.py`, which also measures its arched opening (`nooks.json`). | 01a25cdd-6f75-747a-b6bd-f9f5d7208002 | 9 |
+
+Total for the nooks: 81 credits.

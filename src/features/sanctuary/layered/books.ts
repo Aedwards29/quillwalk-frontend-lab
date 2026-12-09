@@ -98,7 +98,10 @@ function tinted(base: THREE.MeshStandardMaterial, step: number) {
   return m;
 }
 
-export function makeBooks(compartments: readonly { z0: number; z1: number; y0: number; y1: number }[]): BookSpec[] {
+/** A stretch of shelf the books leave free (a book nook stands there): z from zFar to zNear. */
+export interface ShelfGap { shelf: number; zNear: number; zFar: number }
+
+export function makeBooks(compartments: readonly { z0: number; z1: number; y0: number; y1: number }[], gaps: readonly ShelfGap[] = []): BookSpec[] {
   const r = rand(11);
   const pal = materials();
   // Page edges seen on a shelf are in shadow: the heads dim, the feet (barely seen) darker still.
@@ -110,9 +113,16 @@ export function makeBooks(compartments: readonly { z0: number; z1: number; y0: n
     const near = Math.max(c.z0, c.z1), far = Math.min(c.z0, c.z1);
     let z = near - 0.03;
     const end = far + 0.02;
+    const mine = gaps.filter((g) => g.shelf === shelf);
+    // The gap a book standing from z down to z - t would run into, if any.
+    const into = (top: number, bottom: number) => mine.find((g) => bottom < g.zNear && top > g.zFar);
     while (z - 0.03 > end) {
+      // At a nook: step past it.
+      const at = into(z, z - 0.03);
+      if (at) { z = at.zFar - 0.002; continue; }
       const m = pal[Math.floor(r() * pal.length)]!;
-      const left = z - end;
+      const room0 = mine.filter((g) => g.zNear < z).reduce((a, g) => Math.max(a, g.zNear), end);
+      const left = z - room0;
       // Now and then a few volumes lie flat in a pile.
       if (r() < 0.12 && left > 0.16) {
         const len = room * (0.62 + r() * 0.12), n = 2 + Math.floor(r() * 2);
@@ -132,8 +142,8 @@ export function makeBooks(compartments: readonly { z0: number; z1: number; y0: n
       const n = 3 + Math.floor(r() * 7);
       const h0 = room * (0.8 + r() * 0.12), t0 = 0.024 + r() * 0.018, d = 0.082 + r() * 0.016;
       let k = 0;
-      for (; k < n && z - 0.02 > end; k++) {
-        const t = Math.min(z - end, t0 * (0.9 + r() * 0.2));
+      for (; k < n && z - 0.02 > room0; k++) {
+        const t = Math.min(z - room0, t0 * (0.9 + r() * 0.2));
         const h = Math.min(room * 0.95, h0 * (0.99 + r() * 0.02));
         const spine = tinted(m.spine as THREE.MeshStandardMaterial, Math.floor(r() * 4));
         out.push({ x: -1 - d / 2 - 0.004, y: c.y0 + h / 2, z: z - t / 2, t, h, d, lean: 0, tilt: 0, span: t, rise: h, shelf,
@@ -141,13 +151,13 @@ export function makeBooks(compartments: readonly { z0: number; z1: number; y0: n
         z -= t + 0.0012;
       }
       // Sometimes the run ends in a gap, and its last volume leans into it.
-      if (r() < 0.22 && z - end > 0.07 && k > 0) {
+      if (r() < 0.22 && z - room0 > 0.07 && k > 0) {
         const b = out[out.length - 1]!;
         const a = 0.14 + r() * 0.1;
         b.tilt = -a;
         b.y = c.y0 + (b.h / 2) * Math.cos(a) + (b.t / 2) * Math.sin(a);
         b.z -= (b.h / 2) * Math.sin(a) - 0.002;
-        z -= b.h * Math.sin(a) + 0.03 + r() * 0.04;
+        z = Math.max(room0 + 0.002, z - (b.h * Math.sin(a) + 0.03 + r() * 0.04));
       } else {
         z -= 0.002;
       }

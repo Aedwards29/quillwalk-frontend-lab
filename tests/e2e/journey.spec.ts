@@ -60,10 +60,10 @@ test('entrance finishes on its own and returning readers skip it', async ({ page
   await expect(page).toHaveURL(/\/nook$/);
 });
 
-test('reduced motion shortens the entrance to a fade', async ({ browser }) => {
-  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+test('reduced motion shortens the entrance to a fade', async ({ browser }, info) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: info.project.use.baseURL });
   const page = await ctx.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
   // No doors and no walk: straight to the seat (the bound is loose because CI draws in software).
   await expect(page.locator('.qw-entrance__leaf')).toHaveCount(0);

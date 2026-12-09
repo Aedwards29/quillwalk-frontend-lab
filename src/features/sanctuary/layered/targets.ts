@@ -9,7 +9,8 @@ export type Target =
   | { kind: 'place'; id: 'bookshelf' | 'desk' | 'mantel' | 'window' | 'gramophone'; label: string }
   | { kind: 'curtains'; label: string }
   | { kind: 'desk-object'; label: string }
-  | { kind: 'book'; label: string };
+  | { kind: 'book'; label: string }
+  | { kind: 'nook'; work: string; label: string };
 
 type Rect = [number, number, number, number];
 const inRect = (r: Rect, x: number, y: number) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3];

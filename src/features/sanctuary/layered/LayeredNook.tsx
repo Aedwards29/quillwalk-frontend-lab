@@ -15,6 +15,10 @@ import { useNook } from '../../../state/nook';
 import type { HotspotId } from '../rooms';
 import { CAMERA, COMPARTMENTS, DEPTH, FIREBOX, PLATE, WINDOW } from './scene';
 import { makeBooks, type BookSpec } from './books';
+import { BookNooks } from './BookNooks';
+import { layoutNooks } from './nooks';
+import { SPINE_TITLE } from '../../book/series';
+import { useNavigate } from 'react-router';
 import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
 import { WindowScene } from './WindowScene';
@@ -24,6 +28,8 @@ import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
+/** The book nooks between the books (nooks.ts); the books leave each its stretch of shelf. */
+const NOOK_LAYOUT = layoutNooks();
 
 /** Plate pixel → direction from the camera (z = -1). */
 const dir = (u: number, v: number) => new THREE.Vector3((u - CX) / F, -(v - CY) / F, -1);
@@ -222,7 +228,7 @@ function Fire({ light }: { light: React.RefObject<THREE.PointLight | null> }) {
 
 /** Real books on the real shelves. The one under the pointer slides out towards the room. */
 function Books({ hover, underRef }: { hover: React.MutableRefObject<THREE.Vector2 | null>; underRef: React.MutableRefObject<number> }) {
-  const books = useMemo<BookSpec[]>(() => makeBooks(COMPARTMENTS), []);
+  const books = useMemo<BookSpec[]>(() => makeBooks(COMPARTMENTS, NOOK_LAYOUT), []);
   const group = useRef<THREE.Group>(null);
   const pull = useRef(new Float32Array(books.length));
   // Each book's spine on the plate, for picking from the pointer.
@@ -264,8 +270,8 @@ function Books({ hover, underRef }: { hover: React.MutableRefObject<THREE.Vector
 
 /** Works out what is under the pointer each frame (the room moves as you look, so this can't be done
  *  only on pointer moves), and shows it: the pointing cursor and a small label by the pointer. */
-function PointerTarget({ hover, bookUnder, gramHover, curtainPoint, label, target }: {
-  hover: React.MutableRefObject<THREE.Vector2 | null>; bookUnder: React.MutableRefObject<number>;
+function PointerTarget({ hover, bookUnder, nookUnder, gramHover, curtainPoint, label, target }: {
+  hover: React.MutableRefObject<THREE.Vector2 | null>; bookUnder: React.MutableRefObject<number>; nookUnder: React.MutableRefObject<number>;
   gramHover: React.MutableRefObject<boolean>; curtainPoint: React.MutableRefObject<THREE.Vector2 | null>; label: React.RefObject<HTMLDivElement | null>; target: React.MutableRefObject<Target | null>;
 }) {
   useFrame(() => {
@@ -275,6 +281,7 @@ function PointerTarget({ hover, bookUnder, gramHover, curtainPoint, label, targe
     if (h) {
       if (desk) t = { kind: 'desk-object', label: DESK_LABELS[desk] ?? 'On the desk' };
       else if (gramHover.current) t = { kind: 'place', id: 'gramophone', label: 'The gramophone' };
+      else if (nookUnder.current >= 0) { const n = NOOK_LAYOUT[nookUnder.current]!; t = { kind: 'nook', work: n.work, label: `Step into ${SPINE_TITLE[n.work] ?? 'the story'}` }; }
       else if (bookUnder.current >= 0) t = { kind: 'book', label: 'The bookshelf' };
       else t = placeAt(h.x, h.y, useEnvironment.getState().curtains === 'closed', curtainPoint.current ?? h);
     }
@@ -389,6 +396,8 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
   const gramHover = useRef(false);
   const curtainPoint = useRef<THREE.Vector2 | null>(null);
   const bookUnder = useRef(-1);
+  const nookUnder = useRef(-1);
+  const navigate = useNavigate();
   const tip = useRef<HTMLDivElement>(null);
   const target = useRef<Target | null>(null);
 
@@ -462,6 +471,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
       if (t.kind === 'desk-object') { if (document.body.dataset.deskHover === 'books') onJournal(); else clicked.current = true; return; }
       if (t.kind === 'curtains') { const env = useEnvironment.getState(); env.setCurtains(env.curtains === 'closed' ? 'open' : 'closed'); return; }
       if (t.kind === 'book') { onOpen('bookshelf'); return; }
+      if (t.kind === 'nook') { navigate(`/book/${t.work}`); return; }
       onOpen(t.id);
     };
     window.addEventListener('pointermove', onMove);
@@ -477,7 +487,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
       window.removeEventListener('wheel', onWheel); window.removeEventListener('click', onClick);
       document.body.style.cursor = '';
     };
-  }, [onOpen, onJournal, reduced]);
+  }, [onOpen, onJournal, reduced, navigate]);
 
   return (
     <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
@@ -493,7 +503,8 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         <WindowFrame />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />
-        <PointerTarget hover={hover} bookUnder={bookUnder} gramHover={gramHover} curtainPoint={curtainPoint} label={tip} target={target} />
+        <BookNooks nooks={NOOK_LAYOUT} hover={hover} underRef={nookUnder} still={reduced} />
+        <PointerTarget hover={hover} bookUnder={bookUnder} nookUnder={nookUnder} gramHover={gramHover} curtainPoint={curtainPoint} label={tip} target={target} />
         <Suspense fallback={null}><DeskObjects ndc={ndc} click={clicked} /></Suspense>
         <Suspense fallback={null}><RoomProps hover={hover} ndc={ndc} onGramophoneHover={gramHover} curtainPoint={curtainPoint} reduced={reduced} /></Suspense>
       </Canvas>
