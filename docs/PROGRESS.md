@@ -317,3 +317,7 @@ Owner: "you can allow it for quillwalk-frontend-lab" (fal's API, ADR 0003).
 - Verified on 2026-12-10 with one owner-approved test image (`fal-ai/flux/dev`, square_hd, request 01a25e95-ed16-73a3-9750-dbc3c100b7a1, about $0.03): an Edwardian brass lamp, in `fal-jobs/` only. It does not ship.
 
 Checks: tsc, unit tests, build and budget, plus a dry run of the script.
+
+### 2026-12-10: fal script takes paintings and makes video
+- `--file <field>=<path>` uploads local frames (for example a painting as Veo 3.1's first and last frame), every output file is downloaded (video as well as images), and `--resume <request id>` fetches a finished job without resubmitting.
+- Checks: dry run of a Veo 3.1 Lite loop from `fire.webp`, a resume of the test lamp job, and one upload to fal storage (free). No video has been generated yet.

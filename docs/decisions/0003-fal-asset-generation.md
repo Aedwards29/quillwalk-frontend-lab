@@ -11,6 +11,7 @@ Source art has come from Meshy jobs run by hand, with the raw outputs in `meshy-
 - `FAL_KEY` lives in `.env.local`, which git ignores. It never gets a `VITE_` prefix, so Vite never exposes it to the bundle. The key is named "quillwalk-frontend-lab (agent)" at https://fal.ai/dashboard/keys, where it can be revoked.
 - The default model is `fal-ai/flux/dev` (text-to-image, $0.025 per megapixel at the time of writing). `--endpoint` and `--input` take any other fal model and its own parameters.
 - The script dry-runs unless given `--yes`. Submitted jobs go through fal's queue. The request id is written to `fal-jobs/history.json` before the script waits, so a failed wait is never resubmitted (a second submit is a second billed job).
+- `--file <field>=<path>` uploads a local painting to fal's storage for models that take frames or images (for example `fal-ai/veo3.1/lite/first-last-frame-to-video`, with the same painting as first and last frame for a loop). Every output file in the result is downloaded, so video works as well as stills. `--resume <request id>` fetches a job whose wait failed without paying again. Uploads happen only with `--yes`.
 - Outputs land in `fal-jobs/` (not committed). Art that ships is copied into `public/` by a post-processing script and gets a row in `ASSET_PROVENANCE.md`, as with Meshy.
 
 ## Consequences
