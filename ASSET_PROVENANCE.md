@@ -206,3 +206,9 @@ Owner's request in chat on 2026-12-09: the little doorways into other worlds on 
 | public/art/room/nooks/frame-lattice.webp | Meshy text-to-image (GPT Image 2.5, precision-edit tier, 2:3) on a magenta key, keyed to alpha, cropped and its edges coloured from solid wood by `scripts/make-book-nooks.py`, which also measures its arched opening (`nooks.json`). | 01a25cdd-6f75-747a-b6bd-f9f5d7208002 | 9 |
 
 Total for the nooks: 81 credits.
+
+## fal generations
+Made with `scripts/fal-generate.mjs` (ADR 0003). The raw outputs and request ids are in `fal-jobs/` (not committed). None yet.
+
+| Asset | Source | Request ids | Cost |
+|---|---|---|---|

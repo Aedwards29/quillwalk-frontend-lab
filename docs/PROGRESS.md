@@ -309,3 +309,11 @@ Now the menu is a section of the panelled wall with the window set into it:
 
 Checks: tsc, 18 unit tests, build, e2e at five sizes (137 passed), stills on phone and desktop.
 
+
+### 2026-12-10: fal set up for asset generation
+Owner: "you can allow it for quillwalk-frontend-lab" (fal's API, ADR 0003).
+- `npm run fal -- --prompt "..." [--name x] [--endpoint ...] [--input '{...}'] [--yes]` generates source art into `fal-jobs/` (git-ignored). Without `--yes` it is a dry run.
+- `@fal-ai/client` 1.11 as a dev dependency. `FAL_KEY` in `.env.local` only, never `VITE_`. Nothing in `src/` uses fal.
+- Verified on 2026-12-10 with one owner-approved test image (`fal-ai/flux/dev`, square_hd, request 01a25e95-ed16-73a3-9750-dbc3c100b7a1, about $0.03): an Edwardian brass lamp, in `fal-jobs/` only. It does not ship.
+
+Checks: tsc, unit tests, build and budget, plus a dry run of the script.

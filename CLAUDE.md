@@ -7,6 +7,7 @@ A frontend prototype for Quillwalk, an AI-assisted interactive **reading** platf
 - **Mock data only.** Only `src/adapters/mock` exists. Never call the real Quillwalk backend, Replit, quillwalk.com or quillwalk.app. The e2e suite fails on any such request.
 - **Aedwards29/quillwalk is read-only reference.** Never commit to it, and never copy its code, config, secrets or private content. The approved brand files are already in `public/brand/`.
 - **No real auth, payments, AI providers, achievements, weather APIs, radio streams or exports.** Simulate them, and label simulations clearly.
+  - Exception (owner approval, 2026-12-10, ADR 0003): `scripts/fal-generate.mjs` may call fal to generate source art on a developer's machine. Nothing in `src/` may import fal or read `FAL_KEY`, and each generation is billable, so run one only when the owner asks.
 - **Don't invent backend endpoints** or present assumed ones as existing. Interfaces live in `src/adapters/contracts`, and backend questions go in `docs/research/QUILLWALK_FRONTEND_INTEGRATION_CONTRACT.md`.
 - **Owner approval is needed** for new paid services, new third-party tools or MCP servers, domain or DNS changes, and moving to the next milestone.
 - Fableforge is out of scope.

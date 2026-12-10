@@ -18,3 +18,6 @@ playwright-report
 # Meshy job folders (task snapshots, downloads); assets that ship are copied into public/
 meshy-jobs/
 video-in/
+
+# fal job folders (results, downloads); assets that ship are copied into public/
+fal-jobs/
