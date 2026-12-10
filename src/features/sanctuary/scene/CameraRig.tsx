@@ -13,6 +13,9 @@ interface Props {
 }
 
 const DEG = Math.PI / 180;
+
+/** The seated look direction, shared with scene parts that react to it (the armchair hides when you face backwards). */
+export const seatLook = { yaw: 0 };
 const SETTLE = 1e-4;
 
 /**
@@ -27,6 +30,8 @@ export function CameraRig({ room, view, reducedMotion, compact }: Props) {
   const invalidate = useThree((s) => s.invalidate);
 
   const look = useRef({ yaw: 0, pitch: 0 });
+  /** The look direction actually shown, eased towards `look` along the shorter way round. */
+  const shown = useRef({ yaw: 0, pitch: 0 });
   const curTarget = useRef(new THREE.Vector3(...room.seated.target));
   const goalPos = useMemo(() => new THREE.Vector3(), []);
   const goalTarget = useMemo(() => new THREE.Vector3(), []);
@@ -40,7 +45,10 @@ export function CameraRig({ room, view, reducedMotion, compact }: Props) {
     const el = gl.domElement;
     let dragging = false; let lx = 0; let ly = 0;
     const clampLook = () => {
-      look.current.yaw = THREE.MathUtils.clamp(look.current.yaw, -yawLimit, yawLimit);
+      // A limit of 180° means the chair swivels all the way round: wrap instead of clamping.
+      look.current.yaw = yawLimit >= Math.PI - 1e-6
+        ? THREE.MathUtils.euclideanModulo(look.current.yaw + Math.PI, Math.PI * 2) - Math.PI
+        : THREE.MathUtils.clamp(look.current.yaw, -yawLimit, yawLimit);
       look.current.pitch = THREE.MathUtils.clamp(look.current.pitch, pMin, pMax);
       invalidate();
     };
@@ -74,7 +82,7 @@ export function CameraRig({ room, view, reducedMotion, compact }: Props) {
     };
   }, [gl, view.kind, yawLimit, pMin, pMax, invalidate]);
 
-  useEffect(() => { if (view.kind === 'focus') look.current = { yaw: 0, pitch: 0 }; invalidate(); }, [view, invalidate]);
+  useEffect(() => { if (view.kind === 'focus') { look.current = { yaw: 0, pitch: 0 }; shown.current = { yaw: 0, pitch: 0 }; } invalidate(); }, [view, invalidate]);
 
   useFrame((_, delta) => {
     const pose = view.kind === 'focus' ? room.hotspots.find((h) => h.id === view.hotspot)?.pose ?? room.seated : room.seated;
@@ -83,11 +91,17 @@ export function CameraRig({ room, view, reducedMotion, compact }: Props) {
     if (view.kind === 'seated') {
       // Rotate the seated look direction by yaw/pitch around the eye.
       const dir = goalTarget.clone().sub(goalPos);
-      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), look.current.yaw);
+      const ka = reducedMotion ? 1 : 1 - Math.exp(-delta * 9);
+      const dy = THREE.MathUtils.euclideanModulo(look.current.yaw - shown.current.yaw + Math.PI, Math.PI * 2) - Math.PI;
+      shown.current.yaw += dy * ka;
+      shown.current.pitch += (look.current.pitch - shown.current.pitch) * ka;
+      if (Math.abs(dy) > 1e-4 || Math.abs(look.current.pitch - shown.current.pitch) > 1e-4) invalidate();
+      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), shown.current.yaw);
       const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
-      dir.applyAxisAngle(right, look.current.pitch);
+      dir.applyAxisAngle(right, shown.current.pitch);
       goalTarget.copy(goalPos).add(dir);
     }
+    seatLook.yaw = view.kind === 'seated' ? shown.current.yaw : 0;
     const snap = reducedMotion || first.current;
     first.current = false;
     // Critically damped approach (~0.35 s); frame-rate independent.

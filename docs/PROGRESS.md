@@ -78,4 +78,29 @@
 - `Prop` (`scene/Prop.tsx`) fits each model to its slot and keeps the old primitives as the Suspense fallback, as the fallback if a model fails, and on the low detail level, which fetches no models. Model materials get a procedural studio reflection (three's RoomEnvironment) so the brass reads as metal; the rest of the room is unchanged.
 - New placements: the fern stands left of the window and the globe sits on the sill. The armchair sits around the seated camera and is out of frame in the seated view, as the old arms were.
 - Screens reviewed at desktop 1440 and phone 390 (browser emulation, CPU WebGL): `docs/screens/props-desk.png`, `docs/screens/props-mantel.png`, `docs/screens/props-gramophone.png`, `docs/screens/props-phone.png`.
+
+## Entrance shot sequence and the sound mixer (2026-12-08)
+- Entrance (REA_CINEMATIC_STORYTELLING §2): the sequence is data (`src/features/entrance/shots.ts`), with three shots read by one clock.
+  - Doors: light glows at the seam.
+  - Opening: the two door leaves, cut from the closed-door art and hinged at the jambs, swing open and hand over to the painted open doors.
+  - Push-in: the camera moves towards the armchair with "film" easing.
+  - The clock pauses while the tab is hidden and is clamped so it never jumps. `frameAt(t)` is pure (unit-tested), and `/enter?t=2.3` freezes a frame for screenshots.
+  - Skip with the button, Esc or S. Reduced motion shows the open room and fades. Screens: `docs/screens/entrance-shots.png`.
+- Sound (REA_ATMOSPHERE_AUDIO §3): sound is still off until chosen, and it is no longer switched back on by itself on a later visit.
+  - Mixer: a master volume, sliders that show their percentage (with `aria-valuetext`), scenes ("Quiet study", "Rain on the glass", "By the fire") and "Mute all" (M anywhere).
+  - Weather beds follow the weather: rain, plus wind for storms and snow. Thunder follows a lightning flash after 0.8 to 3 s.
+  - Each page turn in the reader makes a short paper swish that varies a little each time.
+  - Weather, fire and room ambience step back 6 dB while a book is open, and a hidden tab goes quiet.
+  - All sounds are still synthesised in the browser, so there is no third-party audio.
+- Tests: 19 unit tests, plus `sound.spec.ts`. The shelf test now waits for the 3D shelf before pulling a book.
+
+## Photoreal pass, 360° swivel and spinning armillary (branch `claude/photoreal`, on top of the props PR)
+- Owner feedback (2026-12-08): "more photo realistic", turn round to see the fireplace and mantel on a phone, the desk sphere should spin, and swivel 360°.
+- Swivel: the seated view now turns all the way round on every device (drag, arrows, touch), easing the short way round. The armchair hides while facing back so it doesn't block the view.
+- Behind the chair: the room is deeper and finished with a panelled wall, a procedural framed landscape under a picture light, two sconces and a console with a candle and a vase. Nothing is downloaded for it.
+- Armillary: turns slowly on its own; a tap or click spins it fast (a quarter-turn with reduced motion).
+- Look: wood grain, floor planks and plaster are procedural textures mapped in world space (no seams, no downloads). Soft shadows, reflections from a generated studio environment, and by detail level: A = ambient occlusion + bloom + filmic tone + vignette + SMAA; B = bloom only; C = none, no shadows.
+  - The lowest level (C, also used without a graphics card) keeps plain colours, no image reflections and no extra rear-wall lights, so slow devices draw as fast as before.
+- New dependencies: `@react-three/postprocessing` 3.2.2 (MIT) and `postprocessing` 6.39.6 (Zlib), loaded in their own chunk only on levels A and B. Budget: initial 118.6 KB; NookScene 176.1 KB; Effects 179.8 KB gzip.
+- Tests: 19 unit, 100 browser checks across 5 viewports, all passing in the software renderer. Not yet seen on a real GPU or phone.
 - Hero props re-textured at 4K PBR for the photoreal pass (90 credits) and served with 2K (or 1.5K) textures, 0.94 to 1.45 MB each. Models total 14 MB; the NookScene chunk is unchanged at 173.3 KB gzip.

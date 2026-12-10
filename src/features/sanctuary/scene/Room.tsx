@@ -8,6 +8,8 @@ import { useEnvironment } from '../../../state/environment';
 import { DECOR_TITLES, useShelf } from '../../../state/shelf';
 import { ShelfBooks } from '../shelf/ShelfBooks';
 import { WindowView } from './WindowView';
+import { RearWall, SeatShell, Spinner } from './RearWall';
+import { surface, type SurfaceKind } from './surfaces';
 import { TIERS, type TierSettings } from '../tiers';
 import { SHELF, ease } from '../shelf/layout';
 import { Prop } from './Prop';
@@ -32,11 +34,25 @@ const RESERVE = { y: SHELF.y, z: SHELF.reserve };
 
 const SPINES = ['#3a1f24', '#2f3f5c', '#2d5a27', '#6b4a2b', '#1c1418', '#722F37', '#243a2e', '#4a3524', '#26323a', '#5a3a28', '#2b2238', '#8a6a3a', '#efe6d6'];
 
+/** Which painted surface a shell colour gets: oak grain, floor planks or plaster; anything else stays plain. */
+const SURFACE: Record<string, SurfaceKind> = {
+  [C.oak]: 'wood', [C.oakDark]: 'wood', [C.trim]: 'wood', [C.panel]: 'wood', [C.floor]: 'planks',
+  [C.wall]: 'wood', [C.ceiling]: 'plaster',
+};
+
 function Box({ args, position, color, rough = 0.85, metal = 0, rotation }: {
   args: [number, number, number]; position: [number, number, number]; color: string; rough?: number; metal?: number; rotation?: [number, number, number];
 }) {
+  const kind = SURFACE[color];
+  if (kind) {
+    return (
+      <mesh position={position} rotation={rotation} material={surface(kind, color, kind === 'planks' ? 0.5 : rough, metal)} castShadow receiveShadow>
+        <boxGeometry args={args} />
+      </mesh>
+    );
+  }
   return (
-    <mesh position={position} rotation={rotation}>
+    <mesh position={position} rotation={rotation} castShadow receiveShadow>
       <boxGeometry args={args} />
       <meshStandardMaterial color={color} roughness={rough} metalness={metal} />
     </mesh>
@@ -324,22 +340,24 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
   return (
     <group>
       {/* Shell: floor, coffered ceiling, walls (back wall built around the window opening) */}
-      <Box args={[6.2, 0.05, 6]} position={[0, -0.025, -0.4]} color={C.floor} rough={0.55} />
-      <Box args={[6.2, 0.05, 6]} position={[0, H, -0.4]} color={C.ceiling} />
-      {[-2.2, -1.1, 0, 1.1, 2.2].map((x) => <Box key={`cx${x}`} args={[0.12, 0.14, 6]} position={[x, H - 0.08, -0.4]} color={C.oakDark} />)}
-      {[-2.6, -1.4, -0.2, 1.0, 2.2].map((z) => <Box key={`cz${z}`} args={[6.2, 0.14, 0.12]} position={[0, H - 0.08, z]} color={C.oakDark} />)}
+      {/* The room runs from the window wall (z = -3) to the wall behind the chair (z = 3.4). */}
+      <Box args={[6.2, 0.05, 6.9]} position={[0, -0.025, 0.2]} color={C.floor} rough={0.55} />
+      <Box args={[6.2, 0.05, 6.9]} position={[0, H, 0.2]} color={C.ceiling} />
+      {[-2.2, -1.1, 0, 1.1, 2.2].map((x) => <Box key={`cx${x}`} args={[0.12, 0.14, 6.9]} position={[x, H - 0.08, 0.2]} color={C.oakDark} />)}
+      {[-2.6, -1.4, -0.2, 1.0, 2.2, 3.2].map((z) => <Box key={`cz${z}`} args={[6.2, 0.14, 0.12]} position={[0, H - 0.08, z]} color={C.oakDark} />)}
       <Box args={[wl + 3.05, H, 0.1]} position={[(wl - 3.05) / 2, H / 2, -3]} color={C.wall} />
       <Box args={[3.05 - wr, H, 0.1]} position={[(wr + 3.05) / 2, H / 2, -3]} color={C.wall} />
       <Box args={[WIN.w, WIN.y0, 0.1]} position={[WIN.x, WIN.y0 / 2, -3]} color={C.wall} />
       <Box args={[WIN.w, H - top, 0.1]} position={[WIN.x, (H + top) / 2, -3]} color={C.wall} />
       {/* arch spandrels close the opening above the round head */}
       {[-1, 1].map((s) => <Box key={s} args={[0.45, 0.9, 0.1]} position={[WIN.x + s * (WIN.w / 2 - 0.2), WIN.y1 + 0.45 + 0.25, -3]} color={C.wall} rotation={[0, 0, s * 0.55]} />)}
-      <Box args={[0.1, H, 6]} position={[-3.05, H / 2, -0.4]} color={C.wall} />
-      <Box args={[0.1, H, 6]} position={[3.05, H / 2, -0.4]} color={C.wall} />
+      <Box args={[0.1, H, 6.9]} position={[-3.05, H / 2, 0.2]} color={C.wall} />
+      <Box args={[0.1, H, 6.9]} position={[3.05, H / 2, 0.2]} color={C.wall} />
       {/* wainscot panelling */}
       <Box args={[wl + 3.0, 0.95, 0.04]} position={[(wl - 3.0) / 2, 0.475, -2.94]} color={C.panel} />
       <Box args={[3.0 - wr, 0.95, 0.04]} position={[(wr + 3.0) / 2, 0.475, -2.94]} color={C.panel} />
-      <Box args={[0.04, 0.95, 6]} position={[2.98, 0.475, -0.4]} color={C.panel} />
+      <Box args={[0.04, 0.95, 6.9]} position={[2.98, 0.475, 0.2]} color={C.panel} />
+      <Box args={[0.04, 0.95, 2.8]} position={[-2.98, 0.475, 2.0]} color={C.panel} />
       <Box args={[6.1, 0.06, 0.06]} position={[0, 0.98, -2.92]} color={C.trim} />
       {/* rug */}
       <mesh position={[0, 0.006, -0.3]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[3.4, 2.6]} /><meshStandardMaterial color={C.rug} roughness={1} /></mesh>
@@ -478,14 +496,16 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
           } />
           <mesh position={[-0.3, 0.83, 0.15]}><cylinderGeometry args={[0.04, 0.032, 0.06, 16]} /><meshStandardMaterial color="#e9e2d2" roughness={0.4} /></mesh>
           {/* restrained futuristic device: a brass armillary with a teal core */}
-          <Prop name="armillary-sphere" enabled={tier.models} fit={{ height: 0.36 }} position={[0.25, 0.8, -0.24]} fallback={
-            <group position={[0.35, 1.0, -0.22]}>
-              <mesh><sphereGeometry args={[0.05, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={1.1} /></mesh>
-              <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.1, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-              <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.125, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-              <mesh position={[0, -0.17, 0]}><cylinderGeometry args={[0.012, 0.05, 0.1, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
-            </group>
-          } />
+          <Spinner animate={animate} position={[0.25, 0.8, -0.24]}>
+            <Prop name="armillary-sphere" enabled={tier.models} fit={{ height: 0.36 }} fallback={
+              <group position={[0.1, 0.2, 0.02]}>
+                <mesh><sphereGeometry args={[0.05, 20, 20]} /><meshStandardMaterial color="#4FA8A8" emissive="#3D8B8B" emissiveIntensity={1.1} /></mesh>
+                <mesh rotation={[1.2, 0.3, 0]}><torusGeometry args={[0.1, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+                <mesh rotation={[0.3, 1.1, 0]}><torusGeometry args={[0.125, 0.005, 8, 48]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+                <mesh position={[0, -0.17, 0]}><cylinderGeometry args={[0.012, 0.05, 0.1, 12]} /><meshStandardMaterial color={C.brass} metalness={0.9} roughness={0.3} /></mesh>
+              </group>
+            } />
+          </Spinner>
           {/* the teal core's glow, kept with either version */}
           <pointLight position={[0.25, 1.0, -0.24]} color="#3D8B8B" intensity={0.25} distance={0.8} decay={2} />
         </group>
@@ -493,7 +513,11 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
 
       <Lamps atmosphere={atmosphere} animate={animate} models={tier.models} />
 
+      {/* The wall behind the chair: the seat swivels a full turn */}
+      <RearWall lights={tier.shadows} />
+
       {/* Armchair arms and a burgundy throw in the foreground: the reader is seated */}
+      <SeatShell>
       <Prop name="wingback-armchair" enabled={tier.models} fit={{ size: [1.5, 1.3, 1.05] }} position={[0, 0, 1.78]} rotation={[0, Math.PI, 0]} fallback={<>
         <Box args={[0.22, 0.2, 0.9]} position={[-0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
         <Box args={[0.22, 0.2, 0.9]} position={[0.62, 0.72, 1.75]} color={C.leather} rough={0.55} />
@@ -502,6 +526,7 @@ export function Room({ room, atmosphere, animate, reduced = false, tier = TIERS.
         ))}
         <Box args={[0.05, 0.3, 0.5]} position={[-0.74, 0.7, 1.5]} color="#6a1e26" rough={1} rotation={[0, 0, 0.12]} />
       </>} />
+      </SeatShell>
 
       {/* Reserved trophy anchors (empty in the prototype) */}
       {room.trophyAnchors.map((p, i) => <group key={i} position={p} name={`trophy-anchor-${i}`} />)}

@@ -2,8 +2,8 @@ import { useShelf } from '../../state/shelf';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { useEnvironment, type TimeOfDay, type Weather } from '../../state/environment';
 import { usePreferences, type MotionPreference } from '../../state/preferences';
-import { useAudioMix } from '../../state/audio';
-import { audio, CHANNELS } from '../audio/audioController';
+import { PRESETS, matchingPreset, useAudioMix, type SoundPreset } from '../../state/audio';
+import { audio, CHANNELS, type Channel } from '../audio/audioController';
 import { adapters } from '../../adapters';
 import { Link } from 'react-router';
 import type { Genre, GenreId, WorkSummary } from '../../adapters/contracts';
@@ -58,14 +58,19 @@ export function WindowPanel() {
 
 export function GramophonePanel() {
   const { soundEnabled, setSoundEnabled } = usePreferences();
-  const { volumes, setVolume } = useAudioMix();
+  const { volumes, setVolume, master, setMaster, muted, setMuted, applyPreset } = useAudioMix();
   const weather = useEnvironment((s) => s.weather);
-
-  useEffect(() => { audio.setRaining(weather === 'rain' ? 0.5 : weather === 'storm' ? 0.8 : 0); }, [weather, soundEnabled]);
+  const preset = matchingPreset(volumes);
+  const pct = (v: number) => `${Math.round(v * 100)}%`;
 
   const toggle = async () => {
     if (soundEnabled) { await audio.stop(); setSoundEnabled(false); }
-    else { await audio.start(volumes); audio.setRaining(weather === 'rain' ? 0.5 : weather === 'storm' ? 0.8 : 0); setSoundEnabled(true); }
+    else { await audio.start(volumes, master, muted); audio.setWeather(weather); setSoundEnabled(true); }
+  };
+  const choosePreset = (p: SoundPreset) => {
+    applyPreset(p);
+    const v = useAudioMix.getState().volumes;
+    (Object.keys(v) as Channel[]).forEach((ch) => audio.setVolume(ch, v[ch]));
   };
 
   return (
@@ -74,17 +79,38 @@ export function GramophonePanel() {
         {soundEnabled ? 'Lift the needle (sound off)' : 'Set the needle down (sound on)'}
       </button>
       <p className="mt-3 text-sm text-parchment-dim">
-        Room, rain and fire sounds are synthesised in your browser. Music will play here once licensed tracks are approved.
+        Room, rain, wind, fire and page sounds are synthesised in your browser. Music will play here once licensed tracks are approved.
       </p>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <label className="grid flex-1 grid-cols-[5rem_1fr_3rem] items-center gap-3 text-sm">
+          <span>Volume</span>
+          <input type="range" min={0} max={1} step={0.05} value={master} aria-valuetext={`Volume ${pct(master)}`} className="accent-[var(--color-ember)]"
+            onChange={(e) => setMaster(Number(e.target.value))} />
+          <span className="text-right tabular-nums text-parchment-dim" aria-hidden="true">{pct(master)}</span>
+        </label>
+        <button type="button" className={pill} aria-pressed={muted} onClick={() => setMuted(!muted)} aria-keyshortcuts="M">
+          {muted ? 'Unmute all' : 'Mute all'}
+        </button>
+      </div>
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-sm text-parchment-dim">Scenes</legend>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(PRESETS) as SoundPreset[]).map((p) => (
+            <button key={p} type="button" className={pill} aria-pressed={preset === p} onClick={() => choosePreset(p)}>{PRESETS[p].label}</button>
+          ))}
+        </div>
+      </fieldset>
       <div className="mt-4 flex flex-col gap-3">
         {CHANNELS.map(({ id, label }) => (
-          <label key={id} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 text-sm">
+          <label key={id} className="grid grid-cols-[8.5rem_1fr_3rem] items-center gap-3 text-sm">
             <span>{label}</span>
-            <input type="range" min={0} max={1} step={0.05} value={volumes[id]} className="accent-[var(--color-ember)]"
+            <input type="range" min={0} max={1} step={0.05} value={volumes[id]} aria-valuetext={`${label} ${pct(volumes[id])}`} className="accent-[var(--color-ember)]"
               onChange={(e) => { const v = Number(e.target.value); setVolume(id, v); audio.setVolume(id, v); }} />
+            <span className="text-right tabular-nums text-parchment-dim" aria-hidden="true">{pct(volumes[id])}</span>
           </label>
         ))}
       </div>
+      <p className="mt-3 text-xs text-parchment-dim">Press M anywhere to mute or unmute. Weather and fire step back while a book is open.</p>
     </div>
   );
 }
@@ -122,6 +148,7 @@ export function BookshelfPanel() {
   const [genres, setGenres] = useState<Genre[] | null>(null);
   const [works, setWorks] = useState<WorkSummary[] | null>(null);
   const [genre, setGenre] = useState<GenreId | 'all'>('all');
+  const live = useShelf((s) => s.live && s.works.length > 0);
   useEffect(() => { void adapters.catalogue.genres().then(setGenres); }, []);
   useEffect(() => {
     setWorks(null);
@@ -136,7 +163,7 @@ export function BookshelfPanel() {
             onClick={() => setGenre(g.id)}>{g.label}</button>
         ))}
       </div>
-      <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
+      <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books" data-shelf={live ? '3d' : 'list'}>
         {(works ?? []).map((w) => (
           <li key={w.id}>
             <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id} onClick={(e) => pullFromShelf(e, w)}>

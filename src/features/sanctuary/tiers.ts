@@ -19,12 +19,16 @@ export interface TierSettings {
   flames: boolean;
   /** Fetch the generated prop models (low keeps the procedural stand-ins and downloads nothing). */
   models: boolean;
+  /** Soft shadows from the window light (and the fire on high). */
+  shadows: boolean;
+  /** Post-processing: ambient occlusion and bloom (high), bloom only (balanced), none (low). */
+  post: 'full' | 'bloom' | 'none';
 }
 
 export const TIERS: Record<Tier, TierSettings> = {
-  A: { dpr: 1.75, antialias: true, weather: 1, clouds: true, flames: true, models: true },
-  B: { dpr: 1.25, antialias: true, weather: 0.6, clouds: true, flames: true, models: true },
-  C: { dpr: 1, antialias: false, weather: 0.35, clouds: false, flames: false, models: false },
+  A: { dpr: 1.75, antialias: true, weather: 1, clouds: true, flames: true, models: true, shadows: true, post: 'full' },
+  B: { dpr: 1.25, antialias: true, weather: 0.6, clouds: true, flames: true, models: true, shadows: true, post: 'bloom' },
+  C: { dpr: 1, antialias: false, weather: 0.35, clouds: false, flames: false, models: false, shadows: false, post: 'none' },
 };
 
 export const DETAIL_TIER: Record<Exclude<Detail, 'auto'>, Tier> = { high: 'A', balanced: 'B', low: 'C' };

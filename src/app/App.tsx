@@ -6,6 +6,7 @@ import { NookPage } from '../features/sanctuary/NookPage';
 import { BookPage } from '../features/book/BookPage';
 import { ReaderPage } from '../features/reader/ReaderPage';
 import { useSession } from '../state/session';
+import { AudioSync } from '../features/audio/AudioSync';
 import { usePreferences, prefersReducedMotion } from '../state/preferences';
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      <AudioSync />
       <Routes>
         <Route path="/" element={<WelcomePage />} />
         <Route path="/enter" element={<EntrancePage />} />

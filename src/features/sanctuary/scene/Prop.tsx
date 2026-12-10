@@ -49,6 +49,7 @@ function Loaded({ name, fit, envIntensity }: { name: PropModel; fit: Fit; envInt
     object.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
+      mesh.castShadow = true; mesh.receiveShadow = true;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const m of mats) {
         if (m instanceof THREE.MeshStandardMaterial) { m.envMap = env; m.envMapIntensity = envIntensity; }

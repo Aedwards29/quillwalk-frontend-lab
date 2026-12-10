@@ -76,7 +76,10 @@ function Lightning() {
   useFrame(({ clock }, dt) => {
     const sky = scene.getObjectByName('sky') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | undefined;
     if (!sky) return;
-    if (clock.elapsedTime > next.current) { flash.current = 0.35; next.current = clock.elapsedTime + 6 + Math.random() * 8; }
+    if (clock.elapsedTime > next.current) {
+      flash.current = 0.35; next.current = clock.elapsedTime + 6 + Math.random() * 8;
+      window.dispatchEvent(new Event('qw:lightning'));   // thunder follows (AudioSync)
+    }
     flash.current = Math.max(0, flash.current - dt * 1.2); // slow fade: no rapid strobing
     sky.material.uniforms.flash!.value = flash.current;
   });
