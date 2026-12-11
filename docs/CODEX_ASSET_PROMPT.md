@@ -210,6 +210,23 @@ npm exec --yes --package=meshy-cli@0.4.0 -- meshy <command> --output-schema v1 -
 - If Blender is open with the BlenderMCP add-on, you can send `{"type":"execute_code","params":{"code":...}}`
   as JSON to `127.0.0.1:9876`, or use the BlenderMCP tools if your client has them. Save the user's work
   before changing an open scene.
+- **What you may use from the BlenderMCP add-on (the owner's rule):**
+  - **Allowed:** running code in Blender (`execute_code` / `execute_blender_code`), reading the scene
+    (`get_scene_info`, `get_addon_status`), and viewport or render looks (`look`). These are free.
+  - **Allowed, with a ledger row:** downloading from **Poly Haven** only (`search_assets` /
+    `import_asset` limited to Poly Haven). Its assets are CC0. Record each one in the ledger and in
+    `ASSET_PROVENANCE.md` (asset name, Poly Haven URL, CC0).
+  - **Not allowed:**
+    - the add-on's generators: `generate_3d`, `generate_image`, `generate_video` and
+      `generate_gaussian_world`
+    - its Hyper3D, Hunyuan3D, Tripo, World Labs, fal and Meshy integrations, **including any free trial
+      key**
+    - Sketchfab and Poly Pizza downloads (mixed licences)
+
+    These skip the ledger, the cheapest-model rule and the dry run. Generate only with `npm run fal`
+    (images and video) and the Meshy CLI (3D models), as set out above.
+  - Don't turn on any integration, paste or request any key, or change the add-on's settings
+    (telemetry stays off, remote connections stay off).
 - Use Blender for:
   1. **Model cleanup** (every Meshy model): apply transforms; real-world scale in metres; origin at the
      base centre, +Y up in glTF; remove floaters and interior faces; decimate to the poly target; merge

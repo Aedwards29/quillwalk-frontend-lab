@@ -34,6 +34,12 @@ All of it must be data and art, not one-off scene code.
    - **fal.ai for every other generation.**
    - The **cheapest model that passes the quality bar**, stepping up only on failure.
    - **Dry-run before every billed job**, never resubmit, and keep a ledger.
+   - **From the BlenderMCP add-on, only:** running code in Blender, reading the scene and `look`, plus
+     Poly Haven (CC0) downloads recorded in the ledger and provenance. **Never** its generators
+     (`generate_3d`, `generate_image`, `generate_video`, `generate_gaussian_world`), its
+     Hyper3D, Hunyuan3D, Tripo, World Labs, fal or Meshy integrations (no free trial keys either), or
+     Sketchfab or Poly Pizza downloads. Never change the add-on's settings or keys. Generate only with
+     `npm run fal` and the Meshy CLI. See the asset prompt's Blender section.
 3. `DESIGN.md`, `PRODUCT.md`, `docs/PROGRESS.md`.
 4. **How the Nook is built** (read the code, not just this summary):
    - `src/themes/types.ts`, `src/themes/index.ts`, `src/themes/timeless-nook/` (`index.ts`,
