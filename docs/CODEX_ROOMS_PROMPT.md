@@ -61,10 +61,17 @@ All of it must be data and art, not one-off scene code.
 
 ## The owner's references (look, don't ship)
 
-`room-refs/` (git-ignored) holds three mood pictures from the owner:
-- `forest-window-ref.jpg`
-- `cloud-observatory-ref.jpg`
-- `rain-study-ref.jpg`
+The owner's three mood pictures are in the git-ignored folder
+`C:\Users\Auson\quillwalk-frontend-lab\room-refs\` (`room-refs/` from the repo root):
+
+| Room | Reference file | Size |
+|---|---|---|
+| The Forest Window Seat (`forest-window`) | `C:\Users\Auson\quillwalk-frontend-lab\room-refs\forest-window-ref.jpg` | 736 × 1288 |
+| The Cloud Observatory (`cloud-observatory`) | `C:\Users\Auson\quillwalk-frontend-lab\room-refs\cloud-observatory-ref.jpg` | 736 × 1104 |
+| The Rain Study (`rain-study`) | `C:\Users\Auson\quillwalk-frontend-lab\room-refs\rain-study-ref.jpg` | 736 × 1104 |
+
+Open each one before you plan or prompt its room. Because the folder is ignored, the files exist only on
+this machine. If one is missing, stop and ask the owner for it.
 
 **Their licence is unknown, and they look like other people's AI art. Never commit them, never copy them
 into `public/`, and never upload them to fal or Meshy as an input image.** Look at them yourself, then
@@ -97,6 +104,8 @@ materials and light. Check every draft against this table. If a draft moves a pl
 
 ### 1. The Forest Window Seat (`forest-window`)
 
+- **Reference (look only):** `C:\Users\Auson\quillwalk-frontend-lab\room-refs\forest-window-ref.jpg`
+
 - **Mood:** a hushed Gothic reading alcove in an old-growth forest. Misty, green-grey daylight; candlelight
   and a low fire in the evening. Suits fairy tales, fantasy, romance and the classics.
 - **Bookshelf:** dark carved walnut bookcases on the left, with arched tops to the upper bays, books in
@@ -123,6 +132,8 @@ materials and light. Check every draft against this table. If a draft moves a pl
   menu is drawn as this cusped arch.
 
 ### 2. The Cloud Observatory (`cloud-observatory`)
+
+- **Reference (look only):** `C:\Users\Auson\quillwalk-frontend-lab\room-refs\cloud-observatory-ref.jpg`
 
 - **Mood:** a grand two-storey library high above a sea of clouds and alpine peaks at golden hour. Awe and
   stillness. Suits adventure, epics, science fiction and travel.
@@ -151,6 +162,8 @@ materials and light. Check every draft against this table. If a draft moves a pl
   ornament (star points, meridian lines). The window menu is a section of the curved mullioned glass.
 
 ### 3. The Rain Study (`rain-study`)
+
+- **Reference (look only):** `C:\Users\Auson\quillwalk-frontend-lab\room-refs\rain-study-ref.jpg`
 
 - **Mood:** a modern timber study in a rainforest during steady rain. Calm, enclosed, deep green. Suits
   mystery, literary and contemporary fiction.
