@@ -21,3 +21,6 @@ video-in/
 
 # fal job folders (results, downloads); assets that ship are copied into public/
 fal-jobs/
+
+# Owner mood references for new rooms (unknown licence: never ship, never upload)
+room-refs/
