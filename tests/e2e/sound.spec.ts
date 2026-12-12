@@ -4,6 +4,7 @@ async function intoNook(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
   await page.waitForURL('**/enter');
+  await expect(page.getByRole('button', { name: /Skip/ })).toBeVisible();
   await page.keyboard.press('s');   // S skips the entrance
   await page.waitForURL('**/nook');
 }
