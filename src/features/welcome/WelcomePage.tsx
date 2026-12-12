@@ -4,7 +4,7 @@ import { Dialog } from '../../design-system/Dialog';
 import { useSession } from '../../state/session';
 import { usePreferences } from '../../state/preferences';
 import { Wordmark } from '../../design-system/Wordmark';
-import { RoomBackdrop } from '../../design-system/RoomBackdrop';
+import { PortalWall } from '../../design-system/PortalWall';
 import './welcome.css';
 
 type DemoMode = null | 'sign-in' | 'create';
@@ -38,7 +38,7 @@ export function WelcomePage() {
   return (
     <>
       {/* The closed doors of the library: the owner's preferred way in. */}
-      <RoomBackdrop art="portal" />
+      <PortalWall />
       <main id="main" className="qw-doorway">
         <div aria-hidden="true" className="qw-doorway__pool" />
         <Wordmark className="qw-doorway__mark" />

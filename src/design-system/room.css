@@ -27,3 +27,18 @@
 /* The armchairs frame the seated view on landscape screens. On a portrait phone the bottom of the
    screen is the Room menu's, and the chair arms only crowd it, so they step out of view there. */
 @media (max-aspect-ratio: 4/5) { .qw-armchairs { display: none; } }
+
+/* ---- The bookshelf wall with a world inside each little door (PortalWall) ---- */
+.qw-portalwall__frame {
+  --px: 0; --py: 0;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100vw, 100dvh * var(--ar)); height: calc(max(100vw, 100dvh * var(--ar)) / var(--ar));
+}
+.qw-portalwall__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Each world is clipped to its door's opening and slides the opposite way to the viewer, more than the frame does. */
+.qw-portalwall__world { position: absolute; overflow: hidden; box-shadow: inset 0 0 14px 4px rgb(10 6 4 / 0.55); }
+.qw-portalwall__world img {
+  display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform;
+  transform: translate(calc(var(--px) * var(--d) * -9%), calc(var(--py) * var(--d) * -7%)) scale(1.18);
+}
+[data-motion='reduced'] .qw-portalwall__world img { transform: none; }

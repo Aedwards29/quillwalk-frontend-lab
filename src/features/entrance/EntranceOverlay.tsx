@@ -19,8 +19,7 @@ function travelSrc(): string | undefined {
   if (el.canPlayType('video/webm; codecs="vp9"')) return TRAVEL_WEBM;
   return undefined;
 }
-const WALL_SRC = '/art/portal/bookshelf-2560.webp';
-const WALL_SRC_SMALL = '/art/portal/bookshelf-1280.webp';
+const WALL_SRC = '/art/portal/bookshelf-full.webp';
 /** The wall waits at least this long, so the door never flickers open on a fast connection... */
 const MIN_GATHER_S = 0.5;
 /** ...and never longer than this: the reader is never kept waiting at the shelves. */
@@ -155,7 +154,7 @@ export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: 
       <div ref={hall} className="qw-entrance__hall" aria-hidden="true">
         {/* The landing page's own wall, framed exactly as it is there, so pressing Enter changes nothing on screen. */}
         <img className={`qw-entrance__wall ${videoOn ? 'qw-entrance__wall--gone' : ''}`} src={WALL_SRC}
-          srcSet={`${WALL_SRC_SMALL} 1280w, ${WALL_SRC} 2560w`} sizes="100vw" alt="" />
+          srcSet={`/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, ${WALL_SRC} 3061w`} sizes="100vw" alt="" />
         {!reduced && src && (
           <video ref={video} className={`qw-entrance__video ${videoOn ? 'qw-entrance__video--on' : ''} ${phase === 'choose' ? 'qw-entrance__video--rest' : ''}`}
             src={src} muted playsInline preload="auto" tabIndex={-1} />

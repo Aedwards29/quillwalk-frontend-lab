@@ -64,6 +64,6 @@ export const TIMELESS_NOOK: RoomManifest = {
 export interface RoomChoice { id: string; displayName: string; blurb: string; available: boolean; /** The little door's picture, shown while travelling through the shelves. */ door: string }
 export const ROOM_CHOICES: RoomChoice[] = [
   { id: TIMELESS_NOOK.id, displayName: TIMELESS_NOOK.displayName, blurb: 'Lamplit shelves, a fire and a window onto changing weather.', available: true, door: '/art/portal/door-nook.webp' },
-  { id: 'celestial-observatory', displayName: 'The Celestial Observatory', blurb: 'A library under a dome of stars.', available: false, door: '/art/portal/door-space.webp' },
-  { id: 'wisteria-hollow', displayName: 'Wisteria Hollow', blurb: 'A treehouse reading room in a flowering forest.', available: false, door: '/art/portal/door-garden.webp' },
+  { id: 'celestial-observatory', displayName: 'The Celestial Observatory', blurb: 'A library under a dome of stars.', available: false, door: '/art/portal/win-space.webp' },
+  { id: 'wisteria-hollow', displayName: 'Wisteria Hollow', blurb: 'A treehouse reading room in a flowering forest.', available: false, door: '/art/portal/win-garden.webp' },
 ];
