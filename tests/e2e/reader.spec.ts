@@ -79,6 +79,11 @@ test('reads chapter one in the book: pages, choices at the foot, own action, ret
 
   // Leave and resume from the desk
   await page.getByRole('link', { name: /Return to the nook/ }).click();
+  // Coming back from a book opens the shelf at that book; on a narrow phone it covers the Room menu,
+  // so put it away first, as a reader would.
+  await expect(page.locator('section[data-panel="bookshelf"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('section[data-panel="bookshelf"]')).toHaveCount(0);
   await page.getByRole('navigation', { name: 'Room' }).getByRole('button', { name: 'Desk' }).click();
   await page.getByRole('link', { name: 'Continue reading' }).click();
   await expect(page.getByRole('group', { name: /^Page 1 of/ })).toBeVisible({ timeout: 10000 });

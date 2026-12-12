@@ -26,6 +26,7 @@ import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
+import { LowPowerFrames, isSoftwareRenderer } from './lowPower';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 /** The book nooks between the books (nooks.ts); the books leave each its stretch of shelf. */
@@ -307,15 +308,16 @@ function PointerTarget({ hover, bookUnder, nookUnder, gramHover, curtainPoint, l
  *  small real head movement on top for parallax. Never stretched: the crop keeps the screen's shape. */
 /** Soft reflections for brass, glass and porcelain: a neutral studio room, dimmed and warmed by the
  *  lights, so metals read as metal instead of mirror-black with hot streaks. */
-function Env() {
+function Env({ cheap = false }: { cheap?: boolean }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    // Cheap (software rendering): the unblurred capture, which costs a fraction of the blur passes.
+    const env = pm.fromScene(new RoomEnvironment(), cheap ? 0 : 0.04).texture;
     scene.environment = env;
     scene.environmentIntensity = 0.32;
     return () => { scene.environment = null; env.dispose(); pm.dispose(); };
-  }, [gl, scene]);
+  }, [gl, scene, cheap]);
   return null;
 }
 
@@ -405,6 +407,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [ready]);
+  const lowPower = useMemo(isSoftwareRenderer, []);
   const chairs = useRef<HTMLDivElement>(null);
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
@@ -506,12 +509,13 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
 
   return (
     <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
-      <Canvas flat dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+      <Canvas flat dpr={lowPower ? 1 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
         <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
-        <Env />
+        {lowPower && <LowPowerFrames intro={intro} />}
+        <Env cheap={lowPower} />
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
         <Room />
