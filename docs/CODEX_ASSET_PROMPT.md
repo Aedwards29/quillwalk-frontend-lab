@@ -140,7 +140,7 @@ and write in the ledger why the cheaper rung failed.
   from the brass desk lamp (warm, 2,700 K). The window is the only cool light (moonlight at night,
   daylight by time of day). Everything you make must agree with this.
 - **Palette:** take it from `public/art/nook-master-photoreal.webp`. Sample it; don't invent new colours.
-  The UI palette (Night #151312, Parchment #F6F5F0, Ember #E9A21A) is for UI only. Don't paint it into
+  The UI palette (Night #120E0C, Parchment #F4E8D0, Ember #D4A84B) is for UI only. Don't paint it into
   the room.
 - **Motion:** slow, natural, continuous, loopable. Fire flickers; water ripples; clouds drift; leaves
   stir; dust turns in lamp light. Nothing jumps, nothing pops, the camera never moves.

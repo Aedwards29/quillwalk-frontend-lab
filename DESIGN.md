@@ -2,20 +2,20 @@
 name: Quillwalk
 description: Living novels, published as the Quillwalk Library series, one flat colour per kind of story.
 colors:
-  night: "#151312"
-  ink: "#1F1C1A"
-  parchment: "#F6F5F0"
-  parchment-dim: "#BDB8AE"
-  rule: "#3A3632"
-  caption-ink: "#5E5A53"
-  ember-dim: "#6E6A63"
-  ember: "#E9A21A"
-  gothic: "#8C1D2B"
-  science-fiction: "#0E6E6B"
-  fantasy: "#3E6B26"
-  mystery: "#1E3A6E"
-  romance: "#B83E62"
-  adventure: "#B0431A"
+  night: "#120E0C"
+  ink: "#1E1713"
+  parchment: "#F4E8D0"
+  parchment-dim: "#C4B49A"
+  rule: "#3B2C22"
+  caption-ink: "#65523F"
+  ember-dim: "#6E5A46"
+  ember: "#D4A84B"
+  gothic: "#6E1A2B"
+  science-fiction: "#1F3A52"
+  fantasy: "#1F4A2E"
+  mystery: "#46284A"
+  romance: "#8E1B3A"
+  adventure: "#94401A"
 typography:
   display:
     fontFamily: "Young Serif, Iowan Old Style, Georgia, serif"
@@ -122,11 +122,11 @@ components:
 
 **Creative North Star: "The Quillwalk Library series"**
 
-Every story is a numbered volume in one colour-coded paperback series, and the reader holds it. The system is offset printing, not furniture: colour laid down flat and fully committed, a three-band jacket grammar (genre colour, a jacket-white title band, genre colour again), hairline rules set inside the band edges, and type that sits on the page like ink. Series ink (#151312) is the ground everywhere the reader is between books; the volume in hand lends its genre colour to the page it opens onto; jacket white is the paper you read on.
+Every story is a numbered volume in one colour-coded paperback series, and the reader holds it. The system is offset printing, not furniture: colour laid down flat and fully committed, a three-band jacket grammar (genre colour, a parchment title band, genre colour again), hairline rules set inside the band edges, and type that sits on the page like ink. Series ink (#120E0C) is the ground everywhere the reader is between books; the volume in hand lends its genre colour to the page it opens onto; jacket white is the paper you read on.
 
 Density is low and confident. A screen carries one jacket's worth of information: a title band, one or two actions, the volumes themselves. Ornament comes from the series furniture (volume numbers, the quill colophon, each book's own printed device, the bookplate), never from texture, gradient or glass. Marigold is held back for whatever is live under the reader's hand.
 
-The photographed Timeless Reading Nook is the one place that is not printed. Its carved frames, wood, brass and fire belong to the room picture and keep their depth. What sits inside those frames takes the series: a jacket-white title band, flat ink controls, marigold for the chosen state.
+The photographed Timeless Reading Nook is the one place that is not printed. Its carved frames, wood, brass and fire belong to the room picture and keep their depth. What sits inside those frames takes the series: a parchment title band, flat ink controls, marigold for the chosen state.
 
 **Key Characteristics:**
 - Flat, offset-printed colour; one colour per kind of story.
@@ -145,7 +145,7 @@ A dark-ink series with jacket-white paper, six flat genre colours, and one marig
 - **Jacket White** (parchment): type on ink; the white title band of every jacket; the reading leaf; the primary button on ink.
 
 ### Secondary: the genre colours
-Each kind of story owns one flat colour; white type passes 4.5:1 on all six. A colour appears only in connection with its genre or the volume in hand: the cover bands, the book page field, the reader's spine strip, drop cap, ornament and bookplate rule.
+Each kind of story owns one flat colour; parchment type passes 4.5:1 on all six (Dark Academia theme, 2026-12-12). A colour appears only in connection with its genre or the volume in hand: the cover bands, the book page field, the reader's spine strip, drop cap, ornament and bookplate rule.
 - **Gothic Oxblood** (gothic): Dracula, Frankenstein. Also the series' first colour, so it sets the promise line on the opening page and the hover of the ink button on paper.
 - **Deep Lagoon Teal** (science-fiction): The Time Machine.
 - **Moss Cloth Green** (fantasy): Alice, Oz.
@@ -240,7 +240,7 @@ Flat printed slabs in the series grotesk.
 ### Room menu and top bar
 - **Style:** a row of flat ink slips 2px apart, 46px tall, sentence-case grotesk at weight 650. Hover lifts the ink to #2A2623; the chosen place or the toggled sound takes marigold with ink text.
 - **Top bar:** ink slips divided by a 1px rule line; labels collapse to icons under 480px.
-- **Panel head:** inside the room's frames, a jacket-white title band with the ink title and an ink "close" slip that turns marigold on hover.
+- **Panel head:** inside the room's frames, a parchment title band with the ink title and an ink "close" slip that turns marigold on hover.
 
 ### Inputs / Fields
 - **Style:** white field, 1.5px ink border at 50%, 2px corner, 46px tall (40px inside a leaf), ink text.
