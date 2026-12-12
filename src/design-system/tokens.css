@@ -237,9 +237,9 @@ picture.qw-nookbar__mark { display: block; }
 .qw-roomchoice__soon { flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ember); }
 
 /* The room bar's logo, as the original app header: full wordmark, compact wordmark, then the quill alone. */
-.qw-nooklogo { display: flex; align-items: center; background: var(--color-night); padding: 0.35rem 0.8rem; }
+.qw-nooklogo { display: flex; align-items: center; padding: 0.2rem 0.4rem; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.75)) drop-shadow(0 0 14px rgb(0 0 0 / 0.55)); }
 .qw-nooklogo img { display: block; width: auto; }
 .qw-nooklogo__full img { height: 3.1rem; }
 .qw-nooklogo__compact, .qw-nooklogo__icon { display: none; }
 @media (max-width: 767px) { .qw-nooklogo__full { display: none; } .qw-nooklogo__compact { display: block; } .qw-nooklogo__compact img { height: 2.4rem; } }
-@media (max-width: 479px) { .qw-nooklogo__compact { display: none; } .qw-nooklogo__icon { display: block; } .qw-nooklogo__icon img { height: 2.2rem; } .qw-nooklogo { padding: 0.35rem 0.55rem; } }
+@media (max-width: 479px) { .qw-nooklogo__compact { display: none; } .qw-nooklogo__icon { display: block; } .qw-nooklogo__icon img { height: 2.2rem; } .qw-nooklogo { padding: 0.2rem 0.3rem; } }
