@@ -382,7 +382,7 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
   return null;
 }
 
-export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoaded }: { reduced: boolean; intro?: React.MutableRefObject<IntroPose>; onLoaded?: (progress: number, done: boolean) => void; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
+export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro, onLoaded }: { reduced: boolean; /** Not drawn while the front-on shelf is up. */ paused?: boolean; intro?: React.MutableRefObject<IntroPose>; onLoaded?: (progress: number, done: boolean) => void; onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void; onJournal: () => void; onGiveUp?: () => void }) {
   const look = useRef<Look>({ x: 0, y: 0, zoom: 1 });
   const crop = useRef<Crop>({ x0: 0, y0: 0, x1: PLATE.w, y1: PLATE.h });
   const hover = useRef<THREE.Vector2 | null>(null);
@@ -512,7 +512,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
 
   return (
     <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} data-low-power={lowPower ? 'true' : undefined} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
-      <Canvas flat dpr={lowPower ? 0.5 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+      <Canvas flat dpr={lowPower ? 0.5 : [1, 2]} frameloop={paused ? 'never' : lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
