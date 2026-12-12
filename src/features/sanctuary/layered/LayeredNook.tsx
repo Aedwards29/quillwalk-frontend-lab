@@ -333,7 +333,12 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     let bh = PLATE.h / L.zoom, bw = bh * A;
     if (A > PLATE.w / PLATE.h) { bw = PLATE.w / L.zoom; bh = bw / A; }
     const rx = L.touch ? Math.max(110, (PLATE.w - bw) / 2) : reduced ? 0 : 110;
-    const ry = L.touch ? Math.max(50, (PLATE.h - bh) / 2) : reduced ? 0 : 50;
+    // A screen wider than the painting (an ultrawide, or a short window) sees only a band of the room's
+    // height, so the lean alone can't reach the ceiling or the floor. There the pointer's height steers
+    // the view over the whole height (pointer at the top edge: the cornice), with reduced motion too,
+    // since it moves only as the reader moves the pointer.
+    const slackY = (PLATE.h - bh) / 2;
+    const ry = L.touch ? Math.max(50, slackY) : slackY > 50 ? slackY : reduced ? 0 : 50;
     const tpx = L.x * rx + (toward && !L.touch ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
     const tpy = -L.y * ry + (toward && !L.touch ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
     c.px += (tpx - c.px) * k; c.py += (tpy - c.py) * k;
@@ -355,7 +360,10 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     let ch = PLATE.h / zoom, cw = ch * A;
     if (A > PLATE.w / PLATE.h) { cw = PLATE.w / zoom; ch = cw / A; }
     const ccx = Math.min(PLATE.w - cw / 2, Math.max(cw / 2, PLATE.w / 2 + c.px));
-    const ccy = Math.min(PLATE.h - ch / 2, Math.max(ch / 2, PLATE.h / 2 + c.py));
+    // Keep a little of the painting in reserve above and below when there is height to spare: the head's
+    // small lift (hy) and the relief would otherwise show past the plate's top and bottom edges.
+    const my = Math.min(30, Math.max(0, (PLATE.h - ch) / 2));
+    const ccy = Math.min(PLATE.h - ch / 2 - my, Math.max(ch / 2 + my, PLATE.h / 2 + c.py));
     const cr = { x0: ccx - cw / 2, y0: ccy - ch / 2, x1: ccx + cw / 2, y1: ccy + ch / 2 };
     crop.current = cr;
     const n = 0.05;
@@ -521,8 +529,11 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         padding: '0.3rem 0.7rem', borderRadius: 999, background: 'rgb(15 10 20 / 0.82)', border: '1px solid rgb(212 168 75 / 0.6)', color: '#f4e8d0',
         fontFamily: 'var(--font-display)', fontSize: '0.95rem', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgb(0 0 0 / 0.5)' }} />
       <div ref={chairs} aria-hidden="true" className="qw-armchairs" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
-        <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: '-1vw', bottom: '-1vh', height: '17vh', width: 'auto' }} />
-        <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: '-1vw', bottom: '-1vh', height: '13.5vh', width: 'auto' }} />
+        {/* Trimmed to the arm itself (scripts/clean-armchairs.py), so each sits whole in its corner. The
+            bottom edge is where the painting ends: it stays below the screen's edge as the arms drift. On a very
+            short, wide window they keep a size that still reads as an armchair, up to about a quarter of the height. */}
+        <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: 22, bottom: -10, height: 'max(13.3vh, min(28vh, 4vw))', width: 'auto' }} />
+        <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: 22, bottom: -10, height: 'max(9.8vh, min(21vh, 3vw))', width: 'auto' }} />
       </div>
     </div>
   );
