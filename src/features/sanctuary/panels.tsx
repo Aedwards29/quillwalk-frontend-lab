@@ -13,6 +13,7 @@ import { useLibrary } from '../../state/library';
 import '../book/book.css';
 import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
 import { useNook } from '../../state/nook';
+import { ROOM_CHOICES, TIMELESS_NOOK } from './rooms';
 import { MUSIC, SCENES, sceneById, sceneImage, sceneThumb, type MusicStyle } from './windowScenes';
 
 const pill = 'min-h-11 rounded-[2px] border-[1.5px] px-4 text-sm font-semibold transition-colors aria-pressed:border-ember aria-pressed:bg-ember aria-pressed:text-night border-ember-dim/50 text-parchment hover:border-ember';
@@ -156,6 +157,29 @@ export function GramophonePanel() {
   );
 }
 
+/** Choosing a room. Only the Nook can be chosen at launch; the rest say "Coming soon". */
+export function RoomChooser() {
+  return (
+    <fieldset className="mt-1">
+      <legend className="mb-2 text-sm text-parchment-dim">Room</legend>
+      <ul className="grid gap-2">
+        {ROOM_CHOICES.map((r) => (
+          <li key={r.id}>
+            <button type="button" className={`qw-roomchoice ${pill} flex w-full flex-col items-start py-2 text-left`}
+              aria-pressed={r.id === TIMELESS_NOOK.id} disabled={!r.available} aria-describedby={`room-${r.id}-note`}>
+              <span className="flex w-full items-baseline justify-between gap-2">
+                <span className="font-display text-base font-normal">{r.displayName}</span>
+                {!r.available && <span className="qw-roomchoice__soon">Coming soon</span>}
+              </span>
+              <span id={`room-${r.id}-note`} className="text-xs font-normal opacity-80">{r.blurb}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  );
+}
+
 export function ComfortPanel() {
   const { motion, setMotion } = usePreferences();
   const env = useEnvironment();
@@ -165,6 +189,7 @@ export function ComfortPanel() {
   const [confirming, setConfirming] = useState(false);
   return (
     <div>
+      <RoomChooser />
       <Choice legend="Motion" value={motion}
         options={[['system', 'Follow my device'], ['reduced', 'Reduce motion'], ['full', 'Full motion']] as [MotionPreference, string][]}
         onChange={setMotion} />

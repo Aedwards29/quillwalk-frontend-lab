@@ -9,13 +9,16 @@ interface PreferencesState {
   soundEnabled: boolean;
   /** Set after the first completed or skipped entrance, so returning readers go straight in. */
   hasEntered: boolean;
+  /** The scene chosen while travelling through the shelves. Only the Timeless Nook can be chosen at launch. */
+  roomId: string;
   setMotion(m: MotionPreference): void;
   setSoundEnabled(on: boolean): void;
+  setRoomId(id: string): void;
   markEntered(): void;
   reset(): void;
 }
 
-const defaults = { motion: 'system' as MotionPreference, soundEnabled: false, hasEntered: false };
+const defaults = { motion: 'system' as MotionPreference, soundEnabled: false, hasEntered: false, roomId: 'timeless-nook' };
 
 export const usePreferences = create<PreferencesState>()(
   persist(
@@ -23,11 +26,12 @@ export const usePreferences = create<PreferencesState>()(
       ...defaults,
       setMotion: (motion) => set({ motion }),
       setSoundEnabled: (soundEnabled) => set({ soundEnabled }),
+      setRoomId: (roomId) => set({ roomId }),
       markEntered: () => set({ hasEntered: true }),
       reset: () => set(defaults),
     }),
     // Sound is never switched back on by itself on a later visit (REA_ATMOSPHERE_AUDIO §3.2): it needs a gesture.
-    { name: 'qwlab.preferences', version: 1, partialize: ({ motion, hasEntered }) => ({ motion, hasEntered }) },
+    { name: 'qwlab.preferences', version: 1, partialize: ({ motion, hasEntered, roomId }) => ({ motion, hasEntered, roomId }) },
   ),
 );
 

@@ -17,29 +17,31 @@
     },
     "armchair-left": {
       "frame": "nook-master-photoreal (3840x2160)",
-      "x": 0,
-      "y": 1815,
-      "w": 913,
-      "h": 345,
+      "x": 95,
+      "y": 1890,
+      "w": 818,
+      "h": 270,
       "in_room_shell": {
-        "x": 610,
-        "y": 1815,
-        "w": 927,
-        "h": 345
-      }
+        "x": 706,
+        "y": 1890,
+        "w": 831,
+        "h": 270
+      },
+      "cut": "traced outline + GrabCut band, scripts/clean-armchairs.py (2026-12-12)"
     },
     "armchair-right": {
       "frame": "nook-master-photoreal (3840x2160)",
       "x": 3115,
-      "y": 1891,
-      "w": 725,
-      "h": 269,
+      "y": 1962,
+      "w": 627,
+      "h": 198,
       "in_room_shell": {
         "x": 3774,
-        "y": 1891,
-        "w": 737,
-        "h": 269
-      }
+        "y": 1962,
+        "w": 637,
+        "h": 198
+      },
+      "cut": "traced outline + GrabCut band, scripts/clean-armchairs.py (2026-12-12)"
     }
   }
 }

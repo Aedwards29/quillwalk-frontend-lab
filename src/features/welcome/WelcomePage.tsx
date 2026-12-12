@@ -4,14 +4,15 @@ import { Dialog } from '../../design-system/Dialog';
 import { useSession } from '../../state/session';
 import { usePreferences } from '../../state/preferences';
 import { Wordmark } from '../../design-system/Wordmark';
-import { RoomBackdrop } from '../../design-system/RoomBackdrop';
+import { PortalWall } from '../../design-system/PortalWall';
 import './welcome.css';
 
 type DemoMode = null | 'sign-in' | 'create';
 
 /**
- * The opening page is the library's closed doors (the owner's preference): the wordmark, the promise and
- * the way in stand over them, and "Enter" walks you through those same doors into the nook.
+ * The opening page is the bookshelf wall with its carved double door and the little doors to other worlds.
+ * The wordmark and promise stand above it and the way in below, leaving the door clear; "Enter" travels through
+ * that same door, down the shelves, to the chosen scene.
  */
 export function WelcomePage() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export function WelcomePage() {
   return (
     <>
       {/* The closed doors of the library: the owner's preferred way in. */}
-      <RoomBackdrop art="doors" />
+      <PortalWall />
       <main id="main" className="qw-doorway">
         <div aria-hidden="true" className="qw-doorway__pool" />
         <Wordmark className="qw-doorway__mark" />
@@ -95,7 +96,7 @@ export function WelcomePage() {
             <span>What should the story call you? <span className="text-parchment-dim">(optional)</span></span>
             <input
               name="displayName" maxLength={40} autoComplete="off" spellCheck={false}
-              className="min-h-11 rounded-[2px] border border-[#4A4540] bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/70"
+              className="min-h-11 rounded-[2px] border border-[#4A3A2E] bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/70"
               placeholder="e.g. Mina"
             />
           </label>

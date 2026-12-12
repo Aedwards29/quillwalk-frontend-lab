@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { Wordmark } from '../../design-system/Wordmark';
+import { HeaderLogo } from '../../design-system/Wordmark';
 import { RoomBackdrop } from '../../design-system/RoomBackdrop';
 import { useSession } from '../../state/session';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
@@ -148,7 +148,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
       <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>
         <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
         <header className="qw-nookbar pointer-events-auto">
-          <Wordmark compact className="qw-nookbar__mark" />
+          <HeaderLogo />
           <div className="qw-topbar">
             <button type="button" className="qw-topbar__btn" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
               <IconSound on={soundEnabled} />

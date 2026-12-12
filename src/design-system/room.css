@@ -1,15 +1,17 @@
 .qw-room { position: fixed; inset: 0; overflow: hidden; background: var(--color-night); z-index: 0; }
 .qw-room__art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
 .qw-room--nook .qw-room__art { object-position: 50% 55%; }
+/* The bookshelf wall: framed centred, exactly as the entrance frames it, so Enter changes nothing on screen. */
+.qw-room--portal .qw-room__art { object-position: 50% 50%; }
 
 /* Scrim keeps text legible over busy artwork without crushing the warm mid-tones */
 .qw-room__vignette {
   position: absolute; inset: 0;
   background:
-    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(21 19 18 / 0.55), rgb(21 19 18 / 0.25) 70%, transparent 100%),
-    linear-gradient(180deg, rgb(21 19 18 / 0.35), transparent 30% 70%, rgb(21 19 18 / 0.5));
+    radial-gradient(ellipse 60% 55% at 50% 52%, rgb(18 14 12 / 0.55), rgb(18 14 12 / 0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgb(18 14 12 / 0.35), transparent 30% 70%, rgb(18 14 12 / 0.5));
 }
-.qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(21 19 18 / 0.45), transparent 25% 75%, rgb(21 19 18 / 0.55)); }
+.qw-room--nook .qw-room__vignette { background: linear-gradient(180deg, rgb(18 14 12 / 0.45), transparent 25% 75%, rgb(18 14 12 / 0.55)); }
 .qw-room--dim .qw-room__art { filter: brightness(0.85); }
 /* Book focus: the room recedes so the book and its pages hold all attention */
 .qw-room--focus .qw-room__art { filter: blur(6px) brightness(0.45) saturate(0.8); transform: scale(1.04); }
@@ -25,3 +27,18 @@
 /* The armchairs frame the seated view on landscape screens. On a portrait phone the bottom of the
    screen is the Room menu's, and the chair arms only crowd it, so they step out of view there. */
 @media (max-aspect-ratio: 4/5) { .qw-armchairs { display: none; } }
+
+/* ---- The bookshelf wall with a world inside each little door (PortalWall) ---- */
+.qw-portalwall__frame {
+  --px: 0; --py: 0;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100vw, 100dvh * var(--ar)); height: calc(max(100vw, 100dvh * var(--ar)) / var(--ar));
+}
+.qw-portalwall__art { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Each world is clipped to its door's opening and slides the opposite way to the viewer, more than the frame does. */
+.qw-portalwall__world { position: absolute; overflow: hidden; box-shadow: inset 0 0 14px 4px rgb(10 6 4 / 0.55); }
+.qw-portalwall__world img {
+  display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform;
+  transform: translate(calc(var(--px) * var(--d) * -9%), calc(var(--py) * var(--d) * -7%)) scale(1.18);
+}
+[data-motion='reduced'] .qw-portalwall__world img { transform: none; }

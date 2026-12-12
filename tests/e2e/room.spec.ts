@@ -14,6 +14,8 @@ test('everyone sits in the one room, and an old saved room choice is forgotten',
   });
   await enterNook(page);
   await expect(page.locator('[data-layered-nook]')).toHaveCount(1);
+  // Diagnostic for CI logs: software renderers should get the on-demand (low-power) room.
+  console.log(`[room] low-power drawing: ${await page.locator('[data-layered-nook]').getAttribute('data-low-power') ?? 'off'}`);
   const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}'));
   expect(env.version).toBe(5);
   expect(env.state.room).toBeUndefined();
@@ -86,10 +88,14 @@ test.describe('the journal', () => {
   test('the look-around hint fades once you have looked around', async ({ page }, info) => {
     test.skip(info.project.name.startsWith('phone') || info.project.name.startsWith('tablet'), 'Keyboard check.');
     await enterNook(page);
-    await expect(page.locator('[data-layered-nook][data-ready="true"]')).toHaveCount(1, { timeout: 30000 });
+    // The hint also fades by itself after 12 s, which a slow (software-rendered) room load can outlast,
+    // so check its state at once, press the key, and only then wait for the fade to finish.
     const hint = page.getByText(/scroll to lean in/);
-    await expect(hint).toHaveCSS('opacity', '1');
+    await expect(hint).toHaveClass(/opacity-100/);
     await page.keyboard.press('ArrowLeft');
+    await expect(hint).toHaveClass(/opacity-0/);
+    // While the room's textures and shaders load (seconds, on CI) the page can't run the one-second fade.
+    await expect(page.locator('[data-layered-nook][data-loaded="true"]')).toHaveCount(1, { timeout: 60000 });
     await expect(hint).toHaveCSS('opacity', '0');
   });
 });

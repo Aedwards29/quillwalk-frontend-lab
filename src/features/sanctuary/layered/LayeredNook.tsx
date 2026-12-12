@@ -26,6 +26,7 @@ import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
+import { LowPowerFrames, isSoftwareRenderer } from './lowPower';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 /** The book nooks between the books (nooks.ts); the books leave each its stretch of shelf. */
@@ -98,7 +99,7 @@ void main() {
 }`;
 
 /** The room itself: the plate lifted by its depth map into a relief. */
-function Room() {
+function Room({ coarse = false }: { coarse?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: PLATE_VERT, fragmentShader: PLATE_FRAG, transparent: true,
     uniforms: {
@@ -110,7 +111,9 @@ function Room() {
       uCut: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
     },
   }), []);
-  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, GRID.x, GRID.y), []);
+  // Software rendering: a quarter of the relief's vertices each way (each runs 25 depth reads), which is
+  // most of a frame's cost there. The window cut-out is in texture space, so it stays exact.
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, coarse ? GRID.x / 4 : GRID.x, coarse ? GRID.y / 4 : GRID.y), [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 
@@ -130,7 +133,7 @@ void main() {
 /** The window frame at twice the plate's resolution, its glass cut clean (no rim of painted white
  *  where the bars meet the view). It rides the plate's own relief, on the same grid, so it meets the
  *  plate around it exactly. */
-function WindowFrame() {
+function WindowFrame({ coarse = false }: { coarse?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: PLATE_VERT, fragmentShader: FRAME_FRAG, transparent: true,
     uniforms: {
@@ -142,13 +145,14 @@ function WindowFrame() {
     },
   }), []);
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(1, 1, FRAME_CELLS.i1 - FRAME_CELLS.i0, FRAME_CELLS.j1 - FRAME_CELLS.j0);
+    const q = coarse ? 4 : 1;
+    const g = new THREE.PlaneGeometry(1, 1, Math.ceil((FRAME_CELLS.i1 - FRAME_CELLS.i0) / q), Math.ceil((FRAME_CELLS.j1 - FRAME_CELLS.j0) / q));
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     for (let k = 0; k < uv.count; k++) {
       uv.setXY(k, FRAME_UV.u0 + uv.getX(k) * (FRAME_UV.u1 - FRAME_UV.u0), FRAME_UV.v0 + uv.getY(k) * (FRAME_UV.v1 - FRAME_UV.v0));
     }
     return g;
-  }, []);
+  }, [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 
@@ -307,15 +311,16 @@ function PointerTarget({ hover, bookUnder, nookUnder, gramHover, curtainPoint, l
  *  small real head movement on top for parallax. Never stretched: the crop keeps the screen's shape. */
 /** Soft reflections for brass, glass and porcelain: a neutral studio room, dimmed and warmed by the
  *  lights, so metals read as metal instead of mirror-black with hot streaks. */
-function Env() {
+function Env({ cheap = false }: { cheap?: boolean }) {
   const { gl, scene } = useThree();
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    // Cheap (software rendering): the unblurred capture, which costs a fraction of the blur passes.
+    const env = pm.fromScene(new RoomEnvironment(), cheap ? 0 : 0.04).texture;
     scene.environment = env;
     scene.environmentIntensity = 0.32;
     return () => { scene.environment = null; env.dispose(); pm.dispose(); };
-  }, [gl, scene]);
+  }, [gl, scene, cheap]);
   return null;
 }
 
@@ -333,7 +338,12 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     let bh = PLATE.h / L.zoom, bw = bh * A;
     if (A > PLATE.w / PLATE.h) { bw = PLATE.w / L.zoom; bh = bw / A; }
     const rx = L.touch ? Math.max(110, (PLATE.w - bw) / 2) : reduced ? 0 : 110;
-    const ry = L.touch ? Math.max(50, (PLATE.h - bh) / 2) : reduced ? 0 : 50;
+    // A screen wider than the painting (an ultrawide, or a short window) sees only a band of the room's
+    // height, so the lean alone can't reach the ceiling or the floor. There the pointer's height steers
+    // the view over the whole height (pointer at the top edge: the cornice), with reduced motion too,
+    // since it moves only as the reader moves the pointer.
+    const slackY = (PLATE.h - bh) / 2;
+    const ry = L.touch ? Math.max(50, slackY) : slackY > 50 ? slackY : reduced ? 0 : 50;
     const tpx = L.x * rx + (toward && !L.touch ? (toward[0] - PLATE.w / 2) * 0.22 : 0);
     const tpy = -L.y * ry + (toward && !L.touch ? (toward[1] - PLATE.h / 2) * 0.18 : 0);
     c.px += (tpx - c.px) * k; c.py += (tpy - c.py) * k;
@@ -355,7 +365,10 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     let ch = PLATE.h / zoom, cw = ch * A;
     if (A > PLATE.w / PLATE.h) { cw = PLATE.w / zoom; ch = cw / A; }
     const ccx = Math.min(PLATE.w - cw / 2, Math.max(cw / 2, PLATE.w / 2 + c.px));
-    const ccy = Math.min(PLATE.h - ch / 2, Math.max(ch / 2, PLATE.h / 2 + c.py));
+    // Keep a little of the painting in reserve above and below when there is height to spare: the head's
+    // small lift (hy) and the relief would otherwise show past the plate's top and bottom edges.
+    const my = Math.min(30, Math.max(0, (PLATE.h - ch) / 2));
+    const ccy = Math.min(PLATE.h - ch / 2 - my, Math.max(ch / 2 + my, PLATE.h / 2 + c.py));
     const cr = { x0: ccx - cw / 2, y0: ccy - ch / 2, x1: ccx + cw / 2, y1: ccy + ch / 2 };
     crop.current = cr;
     const n = 0.05;
@@ -397,6 +410,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [ready]);
+  const lowPower = useMemo(isSoftwareRenderer, []);
   const chairs = useRef<HTMLDivElement>(null);
   const ndc = useRef<THREE.Vector2 | null>(null);
   const clicked = useRef(false);
@@ -497,17 +511,18 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
   }, [onOpen, onJournal, reduced, navigate]);
 
   return (
-    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
-      <Canvas flat dpr={[1, 2]} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} data-low-power={lowPower ? 'true' : undefined} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
+      <Canvas flat dpr={lowPower ? 0.5 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
         <pointLight ref={fireLight} position={dir(1980, 760).multiplyScalar(FIREBOX.z - 0.3).toArray()} intensity={2.5} distance={4} color="#ff9040" />
-        <Env />
+        {lowPower && <LowPowerFrames intro={intro} />}
+        <Env cheap={lowPower} />
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
-        <Room />
-        <WindowFrame />
+        <Room coarse={lowPower} />
+        <WindowFrame coarse={lowPower} />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />
         <BookNooks nooks={NOOK_LAYOUT} hover={hover} underRef={nookUnder} still={reduced} />
@@ -521,8 +536,11 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         padding: '0.3rem 0.7rem', borderRadius: 999, background: 'rgb(15 10 20 / 0.82)', border: '1px solid rgb(212 168 75 / 0.6)', color: '#f4e8d0',
         fontFamily: 'var(--font-display)', fontSize: '0.95rem', whiteSpace: 'nowrap', boxShadow: '0 4px 14px rgb(0 0 0 / 0.5)' }} />
       <div ref={chairs} aria-hidden="true" className="qw-armchairs" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', transition: 'transform 0.4s ease-out' }}>
-        <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: '-1vw', bottom: '-1vh', height: '17vh', width: 'auto' }} />
-        <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: '-1vw', bottom: '-1vh', height: '13.5vh', width: 'auto' }} />
+        {/* Trimmed to the arm itself (scripts/clean-armchairs.py), so each sits whole in its corner. The
+            bottom edge is where the painting ends: it stays below the screen's edge as the arms drift. On a very
+            short, wide window they keep a size that still reads as an armchair, up to about a quarter of the height. */}
+        <img src="/art/room/armchair-left.webp" alt="" style={{ position: 'absolute', left: 22, bottom: -10, height: 'max(13.3vh, min(28vh, 4vw))', width: 'auto' }} />
+        <img src="/art/room/armchair-right.webp" alt="" style={{ position: 'absolute', right: 22, bottom: -10, height: 'max(9.8vh, min(21vh, 3vw))', width: 'auto' }} />
       </div>
     </div>
   );
