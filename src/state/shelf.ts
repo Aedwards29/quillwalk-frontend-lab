@@ -18,10 +18,16 @@ interface ShelfState {
   highlight: string | null;
   /** The book pulled out for a closer look (a shelf book's id). */
   pulled: string | null;
+  /** A world or figure the view has drawn in to (front-on), and what the pointer is over there. */
+  focus: { kind: 'world' | 'figure'; id: string } | null;
+  hover: string | null;
+  /** The shelf's books as laid out (set by the room's shelf), for the caption. */
+  books: { id: string; title: string; kind: 'work' | 'upload' | 'filler' }[];
   addUpload(fileName: string): UploadedBook | null;
   setHighlight(id: string | null): void;
   pull(id: string | null): void;
 }
+
 
 export const titleFromFileName = (name: string) => name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 42) || 'Untitled';
 
@@ -31,6 +37,9 @@ export const useShelf = create<ShelfState>()(
       uploads: [],
       highlight: null,
       pulled: null,
+      focus: null,
+      hover: null,
+      books: [],
       addUpload: (fileName) => {
         const { uploads } = get();
         if (uploads.length >= MAX_UPLOADS) return null;
