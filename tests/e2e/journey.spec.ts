@@ -52,6 +52,12 @@ test('entrance finishes on its own and returning readers skip it', async ({ page
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
   // The whole entrance: the room loading behind the doors (seconds, in software) and then the walk.
+  // The way rests at the little doors, where a world is chosen; only the Nook can be chosen.
+  const choose = page.getByRole('region', { name: 'Which world will you enter?' });
+  await expect(choose).toBeVisible({ timeout: 60000 });
+  await expect(choose.getByRole('button', { name: /Celestial Observatory/ })).toBeDisabled();
+  await expect(choose.getByText('Coming soon')).toHaveCount(2);
+  await choose.getByRole('button', { name: /^Continue to/ }).click();
   await expect(page).toHaveURL(/\/nook$/, { timeout: 60000 });
   await page.reload();
   await expect(page).toHaveURL(/\/nook$/);
@@ -66,8 +72,9 @@ test('reduced motion shortens the entrance to a fade', async ({ browser }, info)
   const page = await ctx.newPage();
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  // No doors and no walk: straight to the seat (the bound is loose because CI draws in software).
-  await expect(page.locator('.qw-entrance__leaf')).toHaveCount(0);
+  // No travel video: the choice is shown over the still wall, and Continue goes straight to the seat.
+  await expect(page.locator('video')).toHaveCount(0);
+  await page.getByRole('button', { name: /^Continue to/ }).click();
   await expect(page).toHaveURL(/\/nook$/, { timeout: 8000 });
   await ctx.close();
 });
@@ -79,6 +86,7 @@ test('demo sign-in collects no email or password', async ({ page }) => {
   await expect(dialog.locator('input[type=password], input[type=email]')).toHaveCount(0);
   await dialog.getByLabel(/call you/).fill('Mina');
   await dialog.getByRole('button', { name: /demo reader/ }).click();
+  await expect(page.getByRole('button', { name: /Skip/ })).toBeVisible();
   await page.keyboard.press('s');   // S skips the entrance
   await page.waitForURL('**/nook');
   await page.goto('/');

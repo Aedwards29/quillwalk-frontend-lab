@@ -10,8 +10,9 @@ import './welcome.css';
 type DemoMode = null | 'sign-in' | 'create';
 
 /**
- * The opening page is the library's closed doors (the owner's preference): the wordmark, the promise and
- * the way in stand over them, and "Enter" walks you through those same doors into the nook.
+ * The opening page is the bookshelf wall with its carved double door and the little doors to other worlds.
+ * The wordmark and promise stand above it and the way in below, leaving the door clear; "Enter" travels through
+ * that same door, down the shelves, to the chosen scene.
  */
 export function WelcomePage() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export function WelcomePage() {
   return (
     <>
       {/* The closed doors of the library: the owner's preferred way in. */}
-      <RoomBackdrop art="doors" />
+      <RoomBackdrop art="portal" />
       <main id="main" className="qw-doorway">
         <div aria-hidden="true" className="qw-doorway__pool" />
         <Wordmark className="qw-doorway__mark" />

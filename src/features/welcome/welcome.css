@@ -1,29 +1,29 @@
 /* ---------- The opening page: the library's closed doors ---------- */
 .qw-doorway {
-  position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 0; padding: clamp(4rem, 10vh, 6rem) clamp(1rem, 4vw, 2.75rem) clamp(3rem, 8vh, 5rem); text-align: center; color: var(--color-parchment);
+  position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 0; padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1rem, 4vw, 2.75rem) clamp(1.5rem, 4vh, 2.5rem); text-align: center; color: var(--color-parchment);
 }
 /* A soft pool of shadow behind the words, so they never sit on the doors' carving or their seam. */
 .qw-doorway__pool {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse 60% 56% at 50% 52%, rgb(15 10 8 / 0.8), rgb(15 10 8 / 0.5) 46%, transparent 78%);
+  background: linear-gradient(180deg, rgb(15 10 8 / 0.85), rgb(15 10 8 / 0.45) 30%, transparent 44% 62%, rgb(15 10 8 / 0.88));
 }
-.qw-doorway__mark { display: block; width: min(78vw, 22rem); height: auto; color: var(--color-parchment); filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.6)); }
+.qw-doorway__mark { display: block; width: min(60vw, 15rem); height: auto; color: var(--color-parchment); filter: drop-shadow(0 6px 24px rgb(0 0 0 / 0.6)); }
 .qw-doorway__title {
-  margin: 1.6rem 0 0; max-width: 18ch; font-family: var(--font-display); font-weight: 400;
-  font-size: clamp(2.1rem, min(4.6vw, 6.4vh), 4.4rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance;
+  margin: 0.8rem 0 0; max-width: 24ch; font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.5rem, min(3vw, 4.4vh), 2.6rem); line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance;
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
 }
 /* Young Serif has no italic: the promise takes the warm light of the doorway instead. */
 .qw-doorway__title em { display: block; font-style: normal; color: var(--color-ember); margin-top: 0.1em; }
-.qw-doorway__lede { margin: 1.2rem 0 0; max-width: 40ch; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(244 232 208 / 0.9); text-wrap: pretty; text-shadow: 0 1px 10px rgb(0 0 0 / 0.8); }
-.qw-doorway__actions { margin-top: 2.2rem; width: min(100%, 26rem); display: flex; flex-direction: column; gap: 0.7rem; }
+.qw-doorway__lede { display: none; margin: 0.6rem 0 0; max-width: 40ch; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; color: rgb(244 232 208 / 0.9); text-wrap: pretty; text-shadow: 0 1px 10px rgb(0 0 0 / 0.8); }
+.qw-doorway__actions { margin-top: auto; padding-top: 1.5rem; width: min(100%, 26rem); display: flex; flex-direction: column; gap: 0.7rem; }
 .qw-doorway__primary { min-height: 54px; font-size: 1.08rem; }
 .qw-doorway__pair { display: flex; gap: 0.7rem; }
 .qw-doorway__pair .qw-btn { flex: 1; background: rgb(15 10 8 / 0.55); }
 .qw-doorway__back { margin: 0 0 0.3rem; font-family: var(--font-display); font-size: 1.25rem; }
 .qw-doorway__error { margin: 1rem 0 0; color: var(--color-ember); font-weight: 600; }
-.qw-doorway__how { margin-top: 2.2rem; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 0.95rem; color: var(--color-parchment); text-decoration: underline; text-underline-offset: 0.25em; }
+.qw-doorway__how { margin-top: 0.6rem; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 0.95rem; color: var(--color-parchment); text-decoration: underline; text-underline-offset: 0.25em; }
 .qw-doorway__how:hover { color: var(--color-ember); }
 @media (prefers-reduced-motion: no-preference) {
   .qw-doorway > :not(.qw-doorway__pool) { animation: qw-door-rise 900ms var(--ease-settle) both; }
@@ -54,6 +54,6 @@
   .qw-how__steps { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .qw-doorway__pool { background: radial-gradient(ellipse 95% 62% at 50% 52%, rgb(15 10 8 / 0.78), rgb(15 10 8 / 0.48) 55%, transparent 88%); }
+  .qw-doorway__lede { display: none; }
 }
 .qw-doorway__mark .qw-logo-img { width: 100%; height: auto; }
