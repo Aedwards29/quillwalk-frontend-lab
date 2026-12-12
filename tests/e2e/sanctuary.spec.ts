@@ -104,3 +104,24 @@ test('Comfort no longer offers other rooms', async ({ page }) => {
   const panel = page.getByRole('region', { name: 'Comfort settings' });
   await expect(panel.getByRole('button', { name: /Earlier|3D room|painting/ })).toHaveCount(0);
 });
+
+test('the bookshelf is built into the room: choosing it turns the view square on, a book added can be pulled out, and the menu stays', async ({ page }) => {
+  test.slow();
+  await enterNook(page);
+  await expect(page.locator('[data-layered-nook]')).toHaveCount(1, { timeout: 15000 });
+  await roomMenu(page).getByRole('button', { name: 'Bookshelf' }).click();
+  const region = page.getByRole('region', { name: 'The bookshelf' });
+  await expect(region).toBeVisible();
+  // Adding a book (simulated: only the name is used) lists it, and choosing it pulls it out on the shelf.
+  await page.locator('input[type=file]').setInputFiles({ name: 'My Great Novel.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  const added = region.getByRole('list', { name: 'Books you added' }).getByRole('button');
+  await expect(added).toHaveCount(1);
+  await added.click();
+  const caption = page.locator('.qw-shelfview__caption');
+  await expect(caption).toContainText('My Great Novel');
+  await page.keyboard.press('Escape');
+  await expect(caption).toHaveCount(0);
+  await expect(region).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(region).toBeHidden();
+});

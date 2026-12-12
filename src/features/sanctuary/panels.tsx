@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useSession } from '../../state/session';
 import { FIRE_COLOURS, LAMP_COLOURS, useEnvironment, type FireColour, type LampColour, type TimeOfDay, type Weather } from '../../state/environment';
@@ -13,6 +13,7 @@ import { useLibrary } from '../../state/library';
 import '../book/book.css';
 import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
 import { useNook } from '../../state/nook';
+import { useShelf } from '../../state/shelf';
 import { ROOM_CHOICES, TIMELESS_NOOK } from './rooms';
 import { MUSIC, SCENES, sceneById, sceneImage, sceneThumb, type MusicStyle } from './windowScenes';
 
@@ -217,13 +218,36 @@ export function BookshelfPanel() {
   const [genres, setGenres] = useState<Genre[] | null>(null);
   const [works, setWorks] = useState<WorkSummary[] | null>(null);
   const [genre, setGenre] = useState<GenreId | 'all'>('all');
+  const { uploads, addUpload, setHighlight, pull, pulled } = useShelf();
+  const [added, setAdded] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => { void adapters.catalogue.genres().then(setGenres); }, []);
   useEffect(() => {
     setWorks(null);
     void adapters.catalogue.works(genre === 'all' ? undefined : { genre }).then(setWorks);
   }, [genre]);
+  // Scrolling through the list lights the matching book on the shelf: the first book in view.
+  useEffect(() => {
+    const el = root.current; if (!el) return;
+    const onScroll = (e: Event) => {
+      const sc = e.target;
+      if (!(sc instanceof HTMLElement) || !sc.contains(el)) return;
+      const top = sc.getBoundingClientRect().top + 90;
+      const first = [...el.querySelectorAll<HTMLElement>('[data-shelf-id]')].find((n) => n.getBoundingClientRect().bottom > top);
+      if (first?.dataset.shelfId) setHighlight(first.dataset.shelfId);
+    };
+    document.addEventListener('scroll', onScroll, true);
+    return () => { document.removeEventListener('scroll', onScroll, true); setHighlight(null); };
+  }, [setHighlight]);
+  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; e.target.value = '';
+    if (!f) return;
+    const b = addUpload(f.name);
+    setAdded(b ? `Added \u201c${b.title}\u201d to the far left of the top shelf.` : 'The shelf is full. Remove a book before adding another.');
+  };
   return (
-    <div>
+    <div ref={root}>
       <div role="group" aria-label="Shelves" className="qw-shelf-tabs">
         {[{ id: 'all' as const, label: 'All shelves' }, ...(genres ?? [])].map((g) => (
           <button key={g.id} type="button" aria-pressed={genre === g.id}
@@ -231,10 +255,30 @@ export function BookshelfPanel() {
             onClick={() => setGenre(g.id)}>{g.label}</button>
         ))}
       </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <input ref={fileInput} type="file" accept=".txt,.md,.epub,.pdf,.docx" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
+        <button type="button" className="qw-btn qw-btn--brass" onClick={() => fileInput.current?.click()}>Add a book to the shelf</button>
+        <p className="text-xs text-parchment-dim" role="status">{added ?? 'Simulated: the file stays on this device and is not read.'}</p>
+      </div>
+      {genre === 'all' && uploads.length > 0 && (
+        <ul className="qw-shelf mt-5" aria-label="Books you added">
+          {uploads.map((u) => (
+            <li key={u.id}>
+              <button type="button" className="qw-shelf__book w-full text-left" data-shelf-id={u.id} aria-pressed={pulled === u.id}
+                onClick={() => pull(pulled === u.id ? null : u.id)} onMouseEnter={() => setHighlight(u.id)} onFocus={() => setHighlight(u.id)}>
+                <span aria-hidden="true" className="flex h-[8.6rem] w-full flex-col items-center justify-center border-[1.5px] p-2 text-center font-display text-base leading-tight"
+                  style={{ background: u.cloth, color: u.foil, borderColor: u.foil }}>{u.title}</span>
+                <span className="qw-shelf__meta"><span className="qw-shelf__title">{u.title}</span><span className="qw-shelf__author">{u.author}. Pull it out on the shelf</span></span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
         {(works ?? []).map((w) => (
           <li key={w.id}>
-            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id}>
+            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id} data-shelf-id={w.id}
+              onMouseEnter={() => setHighlight(w.id)} onFocus={() => setHighlight(w.id)}>
               <BookCover work={w} size="sm" />
               <span className="qw-shelf__meta"><span className="qw-shelf__title">{w.title}</span><span className="qw-shelf__author">{w.author}</span></span>
             </Link>

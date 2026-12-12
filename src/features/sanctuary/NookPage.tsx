@@ -67,7 +67,6 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   const [roomFailed, setRoomFailed] = useState(false);
   const [webgl] = useState(hasWebGL);
   const live = webgl && !roomFailed;
-  useEffect(() => { roomLoad.current.wait = live; }, [live]);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
   const [bookOpen, setBookOpen] = useState(false);
   useEffect(() => { setBookOpen(panel === 'journal' && webgl); }, [panel, webgl]);
@@ -133,7 +132,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
         <div ref={roomWrap} className="fixed inset-0 z-0">
           <SceneBoundary onError={() => setRoomFailed(true)}>
             <Suspense fallback={<LayeredPlaceholder />}>
-              <LayeredNook reduced={reduced} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
+              <LayeredNook reduced={reduced} front={panel === 'bookshelf'} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
             </Suspense>
           </SceneBoundary>
         </div>

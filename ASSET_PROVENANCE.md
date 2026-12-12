@@ -15,6 +15,7 @@
 | Quillwalk colophon and lockup (src/design-system/brand.ts, Wordmark.tsx; public/brand/quillwalk-mark.svg, quillwalk-mark-{180,192,512}.png) | Drawn for this project (redraw of the owner's quill mark), wordmark outlined from Young Serif | Quillwalk (owner) | Owner's brand | 2026-12-09 | — | No |
 | Series cover emblems (src/features/book/series.ts) | Drawn for this project, one per volume | Quillwalk Frontend Lab | Proprietary | 2026-12-09 | — | No |
 | Fonts removed 2026-12-09: Playfair Display, Inter | — | — | — | — | Replaced by Young Serif and Schibsted Grotesk | — |
+| public/art/shelf/shelf-plate.webp | Front-on bookshelf illustration (open-book worlds, bronze figures, dragon, doors, ladder), supplied by the owner on 2026-12-12 and resized to 2400 px wide | Quillwalk (owner) | Owner's own | 2026-12-12 | Resized and converted to webp; its worlds, figures and lamps are animated in code (`src/features/sanctuary/shelf`) | Yes (owner's Gemini-generated concept art) |
 
 The owner's five environment concept images have not been received yet. Nothing has been substituted for them.
 
