@@ -1,8 +1,8 @@
 /* ---------- Covers: the Quillwalk Library jacket ---------- */
 .qw-cover {
-  --w: 9rem; --band: #8C1D2B; position: relative; width: var(--w); aspect-ratio: 2 / 3; flex: none;
+  --w: 9rem; --band: #6E1A2B; position: relative; width: var(--w); aspect-ratio: 2 / 3; flex: none;
   display: grid; grid-template-rows: 32% 1fr 30%;
-  background: #F6F5F0; color: #151312; border-radius: 1px 2px 2px 1px; overflow: hidden;
+  background: #F4E8D0; color: #120E0C; border-radius: 1px 2px 2px 1px; overflow: hidden;
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 14px 26px -8px rgb(0 0 0 / 0.55);
   container-type: inline-size; font-family: var(--font-sans); text-align: left;
 }
@@ -11,18 +11,18 @@
 .qw-cover--lg { --w: min(64vw, 17rem); }
 /* A hairline of the spine fold, as on a real paperback. */
 .qw-cover::after { content: ''; position: absolute; inset: 0 auto 0 3.2%; width: 1px; background: rgb(0 0 0 / 0.16); }
-.qw-cover__top, .qw-cover__foot { background: var(--band); color: #fff; position: relative; }
+.qw-cover__top, .qw-cover__foot { background: var(--band); color: var(--color-parchment); position: relative; }
 .qw-cover__top { display: grid; grid-template-columns: 1fr auto; align-content: space-between; padding: 6cqi 7cqi 5cqi 9cqi; }
 .qw-cover__no { font-size: max(10px, 7.5cqi); font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums lining-nums; }
 .qw-cover__colophon { width: 14cqi; height: 14cqi; justify-self: end; }
 .qw-cover__genre { grid-column: 1 / -1; font-size: max(9.5px, 6.4cqi); font-weight: 600; letter-spacing: 0.02em; }
 .qw-cover__band {
   display: flex; flex-direction: column; justify-content: center; gap: 4cqi; padding: 4cqi 8cqi 4cqi 10cqi;
-  border-block: 1.6cqi solid #F6F5F0; box-shadow: inset 0 0.6cqi 0 var(--band), inset 0 -0.6cqi 0 var(--band);
+  border-block: 1.6cqi solid #F4E8D0; box-shadow: inset 0 0.6cqi 0 var(--band), inset 0 -0.6cqi 0 var(--band);
 }
 .qw-cover__title { font-family: var(--font-display); font-size: 11.5cqi; line-height: 1.04; text-wrap: balance; letter-spacing: -0.01em; }
-.qw-cover .qw-cover__author { font-size: max(9.5px, 6.4cqi); font-weight: 600; color: #3A3632; }
-.qw-cover .qw-cover__title { color: #151312; }
+.qw-cover .qw-cover__author { font-size: max(9.5px, 6.4cqi); font-weight: 600; color: #3B2C22; }
+.qw-cover .qw-cover__title { color: #120E0C; }
 .qw-cover__foot { display: flex; align-items: center; justify-content: space-between; padding: 0 7cqi 0 9cqi; }
 .qw-cover__emblem { width: 26cqi; height: 26cqi; }
 .qw-cover__imprint { font-family: var(--font-display); font-size: 7cqi; align-self: end; margin-bottom: 6cqi; opacity: 0.95; }
@@ -46,9 +46,9 @@
 .qw-bookbar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.4rem 0.75rem; background: var(--color-night); }
 .qw-bookbar__meta { margin: 0; padding-right: 0.5rem; font-size: 0.9rem; font-weight: 600; color: var(--color-parchment); font-variant-numeric: tabular-nums lining-nums; }
 /* The book page is the volume's own colour, flat, edge to edge: the jacket opened out. */
-.qw-book { position: relative; z-index: 10; min-height: 100dvh; display: grid; place-items: center; padding: 5rem 1rem 2.5rem; perspective: 1800px; background: var(--band, #8C1D2B); color: #fff; }
-.qw-book__blurb { margin: 0; font-size: 1.15rem; line-height: 1.5; color: #fff; text-wrap: pretty; }
-.qw-book__note { margin: 0.5rem 0 0; font-size: 0.9rem; color: #fff; }
+.qw-book { position: relative; z-index: 10; min-height: 100dvh; display: grid; place-items: center; padding: 5rem 1rem 2.5rem; perspective: 1800px; background: var(--band, #6E1A2B); color: var(--color-parchment); }
+.qw-book__blurb { margin: 0; font-size: 1.15rem; line-height: 1.5; color: var(--color-parchment); text-wrap: pretty; }
+.qw-book__note { margin: 0.5rem 0 0; font-size: 0.9rem; color: var(--color-parchment); }
 .qw-book__opening { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; text-align: center; }
 .qw-book__cover-wrap { position: relative; transform-style: preserve-3d; transform-origin: left center; transition: transform 1.25s cubic-bezier(0.55, 0, 0.2, 1), opacity 0.5s 0.8s; }
 .qw-book__cover-wrap--open { transform: rotateY(-165deg); opacity: 0; }
@@ -58,43 +58,43 @@
 .qw-book__stage--awake { transform: translateY(-8px); }
 .qw-book__stage--awake .qw-cover { box-shadow: 0 1px 0 rgb(0 0 0 / 0.25), 0 26px 40px -10px rgb(0 0 0 / 0.5); }
 /* The cover's own bands match the field, so it carries a hairline of white to stand off it. */
-.qw-book .qw-cover { outline: 2px solid #F6F5F0; }
-.qw-book__inner { position: absolute; inset: 1.5% 2% 1.5% 4%; border-radius: 1px 2px 2px 1px; background: #F6F5F0; box-shadow: inset 6px 0 12px rgb(40 30 20 / 0.2); }
+.qw-book .qw-cover { outline: 2px solid #F4E8D0; }
+.qw-book__inner { position: absolute; inset: 1.5% 2% 1.5% 4%; border-radius: 1px 2px 2px 1px; background: #F4E8D0; box-shadow: inset 6px 0 12px rgb(40 30 20 / 0.2); }
 .qw-page {
   position: relative; width: min(100%, 44rem); min-height: min(78dvh, 40rem);
-  background: #F6F5F0;
-  color: #1F1C1A; box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
+  background: #F4E8D0;
+  color: #1E1713; box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
   padding: clamp(1.5rem, 5vw, 3.25rem); font-family: var(--font-reading); display: flex; flex-direction: column; color-scheme: light;
   transform-origin: left center;
 }
-.qw-page h2 { font-family: var(--font-display); font-weight: 400; color: #151312; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
+.qw-page h2 { font-family: var(--font-display); font-weight: 400; color: #120E0C; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; }
 .qw-page p { line-height: 1.7; font-size: 1.075rem; }
 .qw-page__folio { margin-top: auto; padding-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.qw-page__count { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: #5E5A53; }
+.qw-page__count { font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600; color: #65523F; }
 .qw-page--enter-next { animation: qw-turn-in-next 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
 .qw-page--enter-prev { animation: qw-turn-in-prev 0.55s cubic-bezier(0.3, 0.1, 0.2, 1); }
 @keyframes qw-turn-in-next { from { transform: rotateY(28deg) translateX(3%); opacity: 0.2; } }
 @keyframes qw-turn-in-prev { from { transform: rotateY(-28deg) translateX(-3%); opacity: 0.2; } }
 
 /* Ink buttons on paper */
-.qw-ink-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 46px; padding: 0.55rem 1.15rem; border-radius: 2px; font-family: var(--font-sans); font-weight: 650; font-size: 1rem; border: 1.5px solid #151312; color: #151312; background: transparent; cursor: pointer; }
-.qw-ink-btn:hover { background: rgb(21 19 18 / 0.06); }
+.qw-ink-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 46px; padding: 0.55rem 1.15rem; border-radius: 2px; font-family: var(--font-sans); font-weight: 650; font-size: 1rem; border: 1.5px solid #120E0C; color: #120E0C; background: transparent; cursor: pointer; }
+.qw-ink-btn:hover { background: rgb(18 14 12 / 0.06); }
 .qw-ink-btn:disabled { opacity: 0.4; cursor: default; }
-.qw-ink-btn--primary { background: #151312; color: #F6F5F0; border-color: #151312; }
-.qw-ink-btn--primary:not(:disabled):hover { background: var(--band, #8C1D2B); border-color: var(--band, #8C1D2B); }
-.qw-ink-btn:focus-visible, .qw-choice:has(input:focus-visible) { outline: none; box-shadow: 0 0 0 2px #F6F5F0, 0 0 0 4px #151312; }
+.qw-ink-btn--primary { background: #120E0C; color: #F4E8D0; border-color: #120E0C; }
+.qw-ink-btn--primary:not(:disabled):hover { background: var(--band, #6E1A2B); border-color: var(--band, #6E1A2B); }
+.qw-ink-btn:focus-visible, .qw-choice:has(input:focus-visible) { outline: none; box-shadow: 0 0 0 2px #F4E8D0, 0 0 0 4px #120E0C; }
 
 /* Option cards */
 .qw-fieldset { border: 0; padding: 0; margin: 1.1rem 0 0; }
-.qw-fieldset legend { font-family: var(--font-display); font-size: 1.15rem; color: #151312; margin-bottom: 0.5rem; }
+.qw-fieldset legend { font-family: var(--font-display); font-size: 1.15rem; color: #120E0C; margin-bottom: 0.5rem; }
 .qw-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; }
-.qw-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1.5px solid rgb(21 19 18 / 0.22); border-radius: 2px; cursor: pointer; background: #fff; }
-.qw-choice:has(input:checked) { border-color: #151312; background: color-mix(in srgb, var(--band, #8C1D2B) 7%, #fff); box-shadow: inset 0 0 0 1px #151312; }
-.qw-choice input { margin-top: 0.3rem; accent-color: #151312; }
-.qw-choice small { display: block; color: #5E5A53; font-size: 0.9rem; line-height: 1.4; }
-.qw-input { width: 100%; min-height: 46px; padding: 0.5rem 0.75rem; border-radius: 2px; border: 1.5px solid rgb(21 19 18 / 0.5); background: #fff; color: #1F1C1A; font-size: 1.05rem; }
+.qw-choice { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1.5px solid rgb(18 14 12 / 0.22); border-radius: 2px; cursor: pointer; background: #FBF6EA; }
+.qw-choice:has(input:checked) { border-color: #120E0C; background: color-mix(in srgb, var(--band, #6E1A2B) 7%, #FBF6EA); box-shadow: inset 0 0 0 1px #120E0C; }
+.qw-choice input { margin-top: 0.3rem; accent-color: #120E0C; }
+.qw-choice small { display: block; color: #65523F; font-size: 0.9rem; line-height: 1.4; }
+.qw-input { width: 100%; min-height: 46px; padding: 0.5rem 0.75rem; border-radius: 2px; border: 1.5px solid rgb(18 14 12 / 0.5); background: #FBF6EA; color: #1E1713; font-size: 1.05rem; }
 .qw-portraits { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.qw-portrait { width: 3.25rem; height: 3.25rem; border-radius: 2px; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; color: #fff; }
+.qw-portrait { width: 3.25rem; height: 3.25rem; border-radius: 2px; display: grid; place-items: center; font-family: var(--font-display); font-size: 1.35rem; color: var(--color-parchment); }
 
 [data-motion="reduced"] .qw-page--enter-next, [data-motion="reduced"] .qw-page--enter-prev { animation: none; }
 [data-motion="reduced"] .qw-book__cover-wrap { transition: none; }
@@ -102,8 +102,8 @@
 /* The inside of the board, seen as the cover swings open (instead of the cover printed backwards). */
 .qw-book__cover-wrap .qw-cover { backface-visibility: hidden; }
 .qw-book__cover-wrap::after { content: ''; position: absolute; inset: 0; border-radius: 2px 1px 1px 2px; transform: rotateY(180deg); backface-visibility: hidden;
-  background: var(--band, #8C1D2B); }
+  background: var(--band, #6E1A2B); }
 
 /* Title page furniture */
-.qw-page__byline { margin: 0.4rem 0 0; font-family: var(--font-sans); font-weight: 600; font-size: 1rem; color: #3A3632; }
-.qw-page__colophon { margin-top: 1.25rem; font-family: var(--font-sans); font-size: 0.85rem !important; line-height: 1.5 !important; color: #5E5A53; }
+.qw-page__byline { margin: 0.4rem 0 0; font-family: var(--font-sans); font-weight: 600; font-size: 1rem; color: #3B2C22; }
+.qw-page__colophon { margin-top: 1.25rem; font-family: var(--font-sans); font-size: 0.85rem !important; line-height: 1.5 !important; color: #65523F; }

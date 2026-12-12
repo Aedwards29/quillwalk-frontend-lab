@@ -56,3 +56,14 @@ export const TIMELESS_NOOK: RoomManifest = {
   ],
   trophyAnchors: [[2.72, 1.28, -1.7], [2.72, 1.28, -1.4], [2.72, 1.28, -0.6], [2.72, 1.28, -0.3]],
 };
+
+/**
+ * The rooms a reader can choose. Launch decision (owner, 2026-12-12): the Timeless Reading Nook ships alone and
+ * is mastered first; the other scenes are listed as "Coming soon" and cannot be chosen.
+ */
+export interface RoomChoice { id: string; displayName: string; blurb: string; available: boolean }
+export const ROOM_CHOICES: RoomChoice[] = [
+  { id: TIMELESS_NOOK.id, displayName: TIMELESS_NOOK.displayName, blurb: 'Lamplit shelves, a fire and a window onto changing weather.', available: true },
+  { id: 'celestial-observatory', displayName: 'The Celestial Observatory', blurb: 'A library under a dome of stars.', available: false },
+  { id: 'wisteria-hollow', displayName: 'Wisteria Hollow', blurb: 'A treehouse reading room in a flowering forest.', available: false },
+];

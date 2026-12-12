@@ -1,8 +1,7 @@
 /*
- * Quillwalk design tokens: the Quillwalk Library series (2026-12 redesign, owner-approved change of colours,
- * type and logo). Flat offset-printed colour, one colour per kind of story, a three-band jacket grammar.
- * The token names are the old ones (night, parchment, ember...) so existing utilities keep working; their
- * values are the series': night = series ink, parchment = jacket white, ember = the live-state marigold.
+ * Quillwalk design tokens: the Dark Academia theme (2026-12-12, owner's choice of moody palettes): ink black,
+ * walnut, parchment, antique gold, with oxblood, midnight blue, library green, aubergine, crimson and rust for the
+ * kinds of story. Token names are the old ones (night, parchment, ember...) so existing utilities keep working.
  */
 @import "tailwindcss";
 @import "@fontsource-variable/literata";
@@ -22,29 +21,29 @@
 
 @theme {
   /* Series ink and jacket white */
-  --color-night: #151312;
-  --color-ink: #1F1C1A;
-  --color-ink-panel: #1A1816;
-  --color-parchment: #F6F5F0;
-  --color-parchment-dim: #BDB8AE;
-  --color-rule: #3A3632;
+  --color-night: #120E0C;
+  --color-ink: #1E1713;
+  --color-ink-panel: #191310;
+  --color-parchment: #F4E8D0;
+  --color-parchment-dim: #C4B49A;
+  --color-rule: #3B2C22;
 
   /* The live state: selected, pressed, the needle down. Used for nothing else. */
-  --color-ember: #E9A21A;
-  --color-ember-bright: #F6B93B;
-  --color-ember-dim: #6E6A63;
+  --color-ember: #D4A84B;
+  --color-ember-bright: #E2BD6A;
+  --color-ember-dim: #6E5A46;
 
   /* One colour per kind of story (flat, as printed) */
-  --color-gothic: #8C1D2B;
-  --color-science-fiction: #0E6E6B;
-  --color-fantasy: #3E6B26;
-  --color-mystery: #1E3A6E;
-  --color-romance: #B83E62;
-  --color-adventure: #B0431A;
+  --color-gothic: #6E1A2B;
+  --color-science-fiction: #1F3A52;
+  --color-fantasy: #1F4A2E;
+  --color-mystery: #46284A;
+  --color-romance: #8E1B3A;
+  --color-adventure: #94401A;
 
-  --color-teal: #0E6E6B;
-  --color-teal-bright: #1C8A86;
-  --color-burgundy: #8C1D2B;
+  --color-teal: #1F3A52;
+  --color-teal-bright: #2E5478;
+  --color-burgundy: #6E1A2B;
 
   --font-display: "Young Serif", "Iowan Old Style", Georgia, serif;
   --font-sans: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
@@ -61,7 +60,7 @@
   --focus-ring: 0 0 0 2px var(--color-night), 0 0 0 4px var(--color-ember);
   accent-color: var(--color-ember);
   caret-color: var(--color-ember);
-  scrollbar-color: #4A4540 transparent;
+  scrollbar-color: #4A3A2E transparent;
 }
 
 html { background: var(--color-night); }
@@ -77,7 +76,7 @@ body {
 ::selection { background: var(--color-ember); color: var(--color-night); }
 a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #4A4540; border-radius: 0; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb { background: #4A3A2E; border-radius: 0; border: 3px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.005em; }
@@ -112,7 +111,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing:
 .qw-btn--ember { background: var(--color-parchment); color: var(--color-night); border: 1.5px solid var(--color-parchment); }
 .qw-btn--ember:not(:disabled):hover { background: var(--color-ember); border-color: var(--color-ember); }
 .qw-btn--brass { background: transparent; color: var(--color-parchment); border: 1.5px solid color-mix(in srgb, var(--color-parchment) 55%, transparent); }
-.qw-btn--brass:not(:disabled):hover { border-color: var(--color-parchment); background: rgb(246 245 240 / 0.08); }
+.qw-btn--brass:not(:disabled):hover { border-color: var(--color-parchment); background: rgb(244 232 208 / 0.08); }
 .qw-btn--quiet { background: transparent; color: var(--color-parchment-dim); border: 1.5px solid transparent; font-weight: 550; font-size: 0.95rem; }
 .qw-btn--quiet:not(:disabled):hover { color: var(--color-parchment); }
 /* Ink on paper: for buttons that sit on a page (the journal, the book). */
@@ -121,10 +120,10 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing:
 .qw-on-paper .qw-btn--ember { background: var(--color-night); color: var(--color-parchment); border-color: var(--color-night); }
 .qw-on-paper .qw-btn--ember:not(:disabled):hover { background: var(--color-gothic); border-color: var(--color-gothic); }
 .qw-on-paper .qw-btn--brass { color: var(--color-night); border-color: var(--color-night); }
-.qw-on-paper .qw-btn--brass:not(:disabled):hover { background: rgb(21 19 18 / 0.06); }
-.qw-on-paper .qw-btn--quiet { color: #4A4540; }
+.qw-on-paper .qw-btn--brass:not(:disabled):hover { background: rgb(18 14 12 / 0.06); }
+.qw-on-paper .qw-btn--quiet { color: #4A3A2E; }
 .qw-on-paper .qw-btn--quiet:hover { color: var(--color-night); }
-.qw-on-paper :focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-night); }
+.qw-on-paper :focus-visible { box-shadow: 0 0 0 2px #FBF6EA, 0 0 0 4px var(--color-night); }
 
 /* A hairline rule, as printed between sections. */
 .qw-rule { height: 1px; background: var(--color-rule); }
@@ -142,7 +141,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 400; letter-spacing:
   transition: background-color 160ms var(--ease-settle), color 160ms;
 }
 .qw-topbar__btn + .qw-topbar__btn { box-shadow: inset 1px 0 0 var(--color-rule); }
-.qw-topbar__btn:hover { background: #26221F; }
+.qw-topbar__btn:hover { background: #2A1F18; }
 .qw-topbar__btn[aria-pressed='true'] { background: var(--color-ember); color: var(--color-night); }
 .qw-topbar__btn svg { flex: none; }
 @media (max-width: 479px) { .qw-topbar__btn { padding: 0 0.7rem; } .qw-topbar__btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
@@ -223,3 +222,16 @@ input[type='range'] { accent-color: var(--color-ember); min-height: 44px; cursor
 }
 
 .qw-nook-canvas { touch-action: none; }
+
+/* The original Quillwalk logo (restored 2026-12-12). Raster files from the owner's brand set, sized by their box. */
+.qw-logo-img { display: block; }
+picture.qw-nookbar__mark { display: block; }
+.qw-nookbar__mark .qw-logo-img { height: 100%; width: auto; }
+.qw-quillmark {
+  display: inline-block; background: currentColor;
+  -webkit-mask: url("/brand/quillwalk-icon-on-dark.png") center / contain no-repeat;
+  mask: url("/brand/quillwalk-icon-on-dark.png") center / contain no-repeat;
+}
+/* Rooms not yet open: visibly present, plainly not choosable. */
+.qw-roomchoice:disabled { opacity: 0.8; cursor: not-allowed; border-style: dashed; }
+.qw-roomchoice__soon { flex: none; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ember); }
