@@ -321,3 +321,12 @@ Checks: tsc, unit tests, build and budget, plus a dry run of the script.
 ### 2026-12-10: fal script takes paintings and makes video
 - `--file <field>=<path>` uploads local frames (for example a painting as Veo 3.1's first and last frame), every output file is downloaded (video as well as images), and `--resume <request id>` fetches a finished job without resubmitting.
 - Checks: dry run of a Veo 3.1 Lite loop from `fire.webp`, a resume of the test lamp job, and one upload to fal storage (free). No video has been generated yet.
+
+### 2026-12-12: ultrawide framing, armchair arms, and a faster test run on software rendering
+Owner: "cannot see the top and span to top and the armchair arms have floor and other still on them and they are cutoff."
+- Ultrawide: on a window wider than the painting the pointer's height now steers the view over the room's whole height (cornice to rug), with a 30 px reserve so the painting's edges never show. 16:9 and narrower are unchanged.
+- Armchair arms re-cut from the master by `scripts/clean-armchairs.py` (hand-traced outline, GrabCut on a narrow band), trimmed to the arm. No floor, rug or skirting. Sized and placed whole in each corner. Evidence in `docs/evidence/ultrawide-fix/`.
+- e2e had stopped finishing inside CI's 25 minutes: on a software renderer (SwiftShader) the room drew continuously at about 1 frame a second and starved the page. Now, when `isSoftwareRenderer()` is true (`webgl.ts`), the room draws on demand (`layered/lowPower.ts`: on input at most twice a second, on a changed setting, a frame or two a second during the entrance walk, nothing while a panel is open), at half resolution, with a quarter of the relief's vertices and no environment blur. GPUs are unchanged.
+- CI runs one job per viewport (`check (desktop-1440)` and so on) so the 28 specs x 5 viewports run side by side. Static checks run in the first job.
+- `reader.spec`: on a 360 px phone the shelf (opened when returning from a book) covers the Room menu, so the test closes it first.
+- Local e2e on 4 cores: 137 passed, 3 skipped, 0 failed (17 min before the split). Pinning the run to one core (`taskset -c 0`) reproduces CI's timeouts, and is the way to check changes to this.

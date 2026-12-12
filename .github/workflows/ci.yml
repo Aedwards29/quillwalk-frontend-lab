@@ -7,8 +7,15 @@ permissions:
   contents: read
 jobs:
   check:
+    name: check (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # One job per viewport: the whole suite on one runner no longer fits in the time limit (28 specs x 5
+    # viewports, each loading a WebGL room that CI draws in software). The viewports run side by side.
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop-1440, laptop-1280, tablet-768, phone-390, phone-360]
     # Playwright's own image already has the browser and its system libraries, so CI doesn't depend
     # on apt mirrors (two runs were cancelled while apt hung installing them).
     container: mcr.microsoft.com/playwright:v1.63.0-noble
@@ -17,9 +24,13 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # Static checks run once, in the first job; every job builds, because the e2e server serves dist.
       - run: npx tsc -b
+        if: matrix.project == 'desktop-1440'
       - run: npm test
+        if: matrix.project == 'desktop-1440'
       - run: npm run build
       - run: npm run budget
+        if: matrix.project == 'desktop-1440'
       # Line output names each failure as it happens, so a run cut off by the time limit still says why.
-      - run: npx playwright test --trace off --reporter=line
+      - run: npx playwright test --trace off --reporter=line --project=${{ matrix.project }}

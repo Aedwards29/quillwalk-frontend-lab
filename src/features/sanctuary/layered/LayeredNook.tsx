@@ -99,7 +99,7 @@ void main() {
 }`;
 
 /** The room itself: the plate lifted by its depth map into a relief. */
-function Room() {
+function Room({ coarse = false }: { coarse?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: PLATE_VERT, fragmentShader: PLATE_FRAG, transparent: true,
     uniforms: {
@@ -111,7 +111,9 @@ function Room() {
       uCut: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
     },
   }), []);
-  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, GRID.x, GRID.y), []);
+  // Software rendering: a quarter of the relief's vertices each way (each runs 25 depth reads), which is
+  // most of a frame's cost there. The window cut-out is in texture space, so it stays exact.
+  const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, coarse ? GRID.x / 4 : GRID.x, coarse ? GRID.y / 4 : GRID.y), [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 
@@ -131,7 +133,7 @@ void main() {
 /** The window frame at twice the plate's resolution, its glass cut clean (no rim of painted white
  *  where the bars meet the view). It rides the plate's own relief, on the same grid, so it meets the
  *  plate around it exactly. */
-function WindowFrame() {
+function WindowFrame({ coarse = false }: { coarse?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: PLATE_VERT, fragmentShader: FRAME_FRAG, transparent: true,
     uniforms: {
@@ -143,13 +145,14 @@ function WindowFrame() {
     },
   }), []);
   const geo = useMemo(() => {
-    const g = new THREE.PlaneGeometry(1, 1, FRAME_CELLS.i1 - FRAME_CELLS.i0, FRAME_CELLS.j1 - FRAME_CELLS.j0);
+    const q = coarse ? 4 : 1;
+    const g = new THREE.PlaneGeometry(1, 1, Math.ceil((FRAME_CELLS.i1 - FRAME_CELLS.i0) / q), Math.ceil((FRAME_CELLS.j1 - FRAME_CELLS.j0) / q));
     const uv = g.getAttribute('uv') as THREE.BufferAttribute;
     for (let k = 0; k < uv.count; k++) {
       uv.setXY(k, FRAME_UV.u0 + uv.getX(k) * (FRAME_UV.u1 - FRAME_UV.u0), FRAME_UV.v0 + uv.getY(k) * (FRAME_UV.v1 - FRAME_UV.v0));
     }
     return g;
-  }, []);
+  }, [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
 }
 
@@ -509,7 +512,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
 
   return (
     <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} data-low-power={lowPower ? 'true' : undefined} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
-      <Canvas flat dpr={lowPower ? 1 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
+      <Canvas flat dpr={lowPower ? 0.5 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />
         <directionalLight position={[2.5, 2.2, 0.5]} intensity={1.15} color="#ffc58a" />
@@ -518,8 +521,8 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
         <Env cheap={lowPower} />
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
-        <Room />
-        <WindowFrame />
+        <Room coarse={lowPower} />
+        <WindowFrame coarse={lowPower} />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />
         <BookNooks nooks={NOOK_LAYOUT} hover={hover} underRef={nookUnder} still={reduced} />

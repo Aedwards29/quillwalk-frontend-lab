@@ -5,6 +5,10 @@ export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
+  // CI draws the WebGL room in software on shared cores, several times slower than a laptop: the same
+  // steps need longer (the room's own load alone can take 10 s there). A real hang still fails, just later.
+  timeout: process.env.CI ? 120_000 : 30_000,
+  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
   use: { baseURL: 'http://127.0.0.1:4173', trace: 'off' },
   webServer: { command: 'npm run preview', url: 'http://127.0.0.1:4173', reuseExistingServer: !process.env.CI },
   projects: [
