@@ -11,14 +11,14 @@ export function seriesNumber(workId: string): string {
   return String(i < 0 ? SERIES_ORDER.length + 1 : i + 1).padStart(2, '0');
 }
 
-/** Band colour per kind of story; white type sits on every one at 4.5:1 or better. */
+/** Band colour per kind of story (Dark Academia theme); parchment type sits on every one at 4.5:1 or better. */
 export const GENRE_COLOUR: Record<GenreId, string> = {
-  gothic: '#8C1D2B',
-  'science-fiction': '#0E6E6B',
-  fantasy: '#3E6B26',
-  mystery: '#1E3A6E',
-  romance: '#B83E62',
-  adventure: '#B0431A',
+  gothic: '#6E1A2B',
+  'science-fiction': '#1F3A52',
+  fantasy: '#1F4A2E',
+  mystery: '#46284A',
+  romance: '#8E1B3A',
+  adventure: '#94401A',
 };
 
 export const GENRE_SHORT: Record<GenreId, string> = {

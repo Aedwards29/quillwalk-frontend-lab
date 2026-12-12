@@ -12,7 +12,7 @@ import { BookCover } from './BookCover';
 import './book.css';
 
 const PAGES = ['Title', 'The world', 'Who you are', 'How you read', 'Prologue'] as const;
-const PORTRAIT_TINTS = ['#8C1D2B', '#0E6E6B', '#3E6B26', '#1E3A6E', '#B83E62', '#B0431A'];
+const PORTRAIT_TINTS = ['#6E1A2B', '#1F3A52', '#1F4A2E', '#46284A', '#8E1B3A', '#94401A'];
 
 export function BookPage() {
   const { id = '' } = useParams();
@@ -168,11 +168,11 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
         <div>
           <H>Who you are</H>
           <p className="mt-2">You enter the story as someone new. The famous characters remain themselves.</p>
-          <label className="mt-4 block font-display text-lg text-[#151312]" htmlFor="char-name">Your character&rsquo;s name</label>
+          <label className="mt-4 block font-display text-lg text-[#120E0C]" htmlFor="char-name">Your character&rsquo;s name</label>
           <input id="char-name" className="qw-input mt-1" maxLength={40} autoComplete="off" value={character.name}
             aria-invalid={!!nameError} aria-describedby={nameError ? 'char-name-error' : undefined}
             onChange={(e) => set('name', e.target.value)} />
-          {nameError && <p id="char-name-error" role="alert" className="mt-1 text-[0.95rem] text-[#8C1D2B]">{nameError}</p>}
+          {nameError && <p id="char-name-error" role="alert" className="mt-1 text-[0.95rem] text-[#6E1A2B]">{nameError}</p>}
           <fieldset className="qw-fieldset">
             <legend>Portrait</legend>
             <div className="qw-portraits">
@@ -202,7 +202,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
           <Choices legend="Faithfulness to the original" name="departure" value={prefs.departure} onChange={(v) => setP('departure', v as StoryPrefs['departure'])}
             options={[{ id: 'faithful', label: 'Faithful', detail: 'Stay close to the book’s events.' }, { id: 'balanced', label: 'Balanced', detail: 'Familiar shape, room to wander.' }, { id: 'free', label: 'Free', detail: 'Your choices can change everything.' }]} />
           <div className="qw-fieldset">
-            <label htmlFor="creativity" className="font-display text-lg text-[#151312]">Creativity: {['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}</label>
+            <label htmlFor="creativity" className="font-display text-lg text-[#120E0C]">Creativity: {['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}</label>
             <input id="creativity" type="range" min={0} max={4} step={1} value={prefs.creativity} className="mt-2 w-full accent-[#5a2e22]"
               aria-valuetext={['Restrained', 'Measured', 'Balanced', 'Inventive', 'Wild'][prefs.creativity]}
               onChange={(e) => setP('creativity', Number(e.target.value) as StoryPrefs['creativity'])} />
@@ -219,7 +219,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
       return (
         <div>
           <H>Prologue</H>
-          <p className="mt-2 text-[0.95rem] italic text-[#5E5A53]">{character.name.trim() || 'The Traveller'}, {bg?.label.toLowerCase()}, {loc?.label.toLowerCase()}.</p>
+          <p className="mt-2 text-[0.95rem] italic text-[#65523F]">{character.name.trim() || 'The Traveller'}, {bg?.label.toLowerCase()}, {loc?.label.toLowerCase()}.</p>
           {world.prologue.map((p, i) => <p key={i} className="mt-4">{p}</p>)}
         </div>
       );

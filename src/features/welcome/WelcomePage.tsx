@@ -95,7 +95,7 @@ export function WelcomePage() {
             <span>What should the story call you? <span className="text-parchment-dim">(optional)</span></span>
             <input
               name="displayName" maxLength={40} autoComplete="off" spellCheck={false}
-              className="min-h-11 rounded-[2px] border border-[#4A4540] bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/70"
+              className="min-h-11 rounded-[2px] border border-[#4A3A2E] bg-night px-3 text-base text-parchment placeholder:text-parchment-dim/70"
               placeholder="e.g. Mina"
             />
           </label>
