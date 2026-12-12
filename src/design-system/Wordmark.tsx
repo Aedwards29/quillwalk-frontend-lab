@@ -36,3 +36,26 @@ export function Wordmark({ compact = false, className = '' }: { compact?: boolea
     </picture>
   );
 }
+
+/**
+ * The logo as the original app header shows it: the full wordmark when there is room, the compact wordmark
+ * on narrower screens and the quill alone on the smallest. Sizes are set in `.qw-nooklogo` (tokens.css).
+ */
+export function HeaderLogo({ className = '' }: { className?: string }) {
+  return (
+    <span className={`qw-nooklogo ${className}`} role="img" aria-label="Quillwalk">
+      <picture className="qw-nooklogo__full" aria-hidden>
+        <source type="image/webp" srcSet="/brand/quillwalk-wordmark-on-dark.webp" />
+        <img src="/brand/quillwalk-wordmark-on-dark.png" alt="" width={450} height={176} decoding="async" />
+      </picture>
+      <picture className="qw-nooklogo__compact" aria-hidden>
+        <source type="image/webp" srcSet="/brand/quillwalk-wordmark-compact-on-dark.webp" />
+        <img src="/brand/quillwalk-wordmark-compact-on-dark.png" alt="" width={450} height={176} decoding="async" />
+      </picture>
+      <picture className="qw-nooklogo__icon" aria-hidden>
+        <source type="image/webp" srcSet="/brand/quillwalk-icon-on-dark.webp" />
+        <img src="/brand/quillwalk-icon-on-dark.png" alt="" width={91} height={160} decoding="async" />
+      </picture>
+    </span>
+  );
+}
