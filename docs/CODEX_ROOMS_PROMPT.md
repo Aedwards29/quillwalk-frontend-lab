@@ -1,3 +1,8 @@
+> **PAUSED (owner decision, 2026-12-12). Do not run this prompt.** Quillwalk launches with the Timeless
+> Reading Nook only, and the Nook is to be mastered first. The other rooms appear as "Coming soon" in the
+> room chooser (`ROOM_CHOICES` in `src/features/sanctuary/rooms.ts`). Codex: if you were given this file,
+> stop and build nothing from it. It will be unpaused only by the owner.
+
 # Prompt for GPT Codex: three new reading rooms, built to the standard of the Timeless Reading Nook
 
 Paste everything below the line into Codex, run from `C:\Users\Auson\quillwalk-frontend-lab` on branch
