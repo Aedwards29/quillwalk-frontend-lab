@@ -14,6 +14,8 @@ test('everyone sits in the one room, and an old saved room choice is forgotten',
   });
   await enterNook(page);
   await expect(page.locator('[data-layered-nook]')).toHaveCount(1);
+  // Diagnostic for CI logs: software renderers should get the on-demand (low-power) room.
+  console.log(`[room] low-power drawing: ${await page.locator('[data-layered-nook]').getAttribute('data-low-power') ?? 'off'}`);
   const env = await page.evaluate(() => JSON.parse(localStorage.getItem('qwlab.environment') ?? '{}'));
   expect(env.version).toBe(5);
   expect(env.state.room).toBeUndefined();

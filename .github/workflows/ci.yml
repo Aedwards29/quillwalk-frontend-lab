@@ -21,4 +21,5 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run budget
-      - run: npx playwright test --trace off
+      # Line output names each failure as it happens, so a run cut off by the time limit still says why.
+      - run: npx playwright test --trace off --reporter=line

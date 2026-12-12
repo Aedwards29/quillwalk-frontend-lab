@@ -508,7 +508,7 @@ export default function LayeredNook({ reduced, onOpen, onJournal, intro, onLoade
   }, [onOpen, onJournal, reduced, navigate]);
 
   return (
-    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
+    <div className="qw-layered" data-layered-nook data-ready={ready ? 'true' : 'false'} data-loaded={loaded ? 'true' : 'false'} data-low-power={lowPower ? 'true' : undefined} style={{ position: 'fixed', inset: 0, zIndex: 0, background: '#120a06', touchAction: 'pinch-zoom' }}>
       <Canvas flat dpr={lowPower ? 1 : [1, 2]} frameloop={lowPower ? 'demand' : 'always'} resize={{ offsetSize: true }} camera={{ position: [0, 0, 0], near: 0.05, far: 60 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }} onCreated={() => setReady(true)} aria-hidden="true">
         <ambientLight intensity={0.75} color="#ffd2a6" />

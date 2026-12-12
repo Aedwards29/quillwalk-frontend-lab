@@ -22,7 +22,8 @@ export function isSoftwareRenderer(): boolean {
     const c = document.createElement('canvas');
     const gl = c.getContext('webgl2') ?? c.getContext('webgl');
     const ext = gl?.getExtension('WEBGL_debug_renderer_info');
-    const name = gl && ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    // Browsers that retire the debug extension report the real renderer as RENDERER itself.
+    const name = gl ? `${ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''} ${String(gl.getParameter(gl.RENDERER))}` : '';
     software = /swiftshader|llvmpipe|software|basic render/i.test(name);
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch { software = false; }
