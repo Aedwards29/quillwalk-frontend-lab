@@ -46,7 +46,7 @@ export function PortalWall({ still = false }: { still?: boolean }) {
     <div aria-hidden="true" className="qw-room qw-room--portal qw-portalwall">
       <div ref={root} className="qw-portalwall__frame" style={{ ['--ar' as string]: AR }}>
         <img className="qw-portalwall__art" src="/art/portal/bookshelf-full.webp"
-          srcSet="/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, /art/portal/bookshelf-full.webp 3061w" sizes="100vw" alt="" decoding="async" fetchPriority="high" />
+          srcSet="/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, /art/portal/bookshelf-full.webp 5760w" sizes="100vw" alt="" decoding="async" fetchPriority="high" />
         {WORLDS.map((w) => (
           <span key={w.id} className="qw-portalwall__world" style={{ left: `${w.l}%`, top: `${w.t}%`, width: `${w.w}%`, height: `${w.h}%`, ['--d' as string]: w.depth }}>
             <img src={`/art/portal/win-${w.id}.webp`} alt="" decoding="async" />

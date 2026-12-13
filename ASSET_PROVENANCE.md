@@ -213,3 +213,9 @@ Made with `scripts/fal-generate.mjs` (ADR 0003). The raw outputs and request ids
 
 | Asset | Source | Request ids | Cost |
 |---|---|---|---|
+
+#### Nook asset batch, first wiring (2026-12-13)
+Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and request ids are in its sidecars, `asset-inbox/nook/*/*.json` on the owner's PC; fal spend is in its `docs/ASSET_LEDGER.md`). Generated for this project; provider terms not yet copied into LICENSES.md; Meshy terms for production still unconfirmed.
+- `public/art/portal/bookshelf-{full,1920,1280}.webp`: N-PRT-01 v02, landing wall at 5760x2469 (same framing and door positions).
+- `public/art/portal/travel.{mp4,webm}` (1920x1080) and `travel-4k.{mp4,webm}` (3840x2160): N-TRV-01 v03, Blender-rendered corridor, 10 s, 24 fps, no audio. The code picks 4K only on screens of 2600 device pixels or more.
+- `public/art/window/<place>-<time>.webp` and space scenes: N-RM-05 v01, 1536x2304 (same composition as before; the old masks and thumbs still apply).
