@@ -359,3 +359,7 @@ The review evidence includes registered still comparisons, alpha proofs, Blender
 The room shell still needs fresh depth inference and registered cut-outs. The supplied door images are opaque, and the Nook crop shows only the foreground arm of the chair. Live visual checks are still open for the door alignment, fire brightness, prop lighting and contact, and the 4K shelf book row. The visual inspection covered review sheets and selected detail crops. A complete 100% and 200% pass, Safari, a physical 4K display and a real phone remain untested.
 
 The batch is in review. All revised files are in the asset inbox. Submitted-job cost is estimated at $1.365, all from P1. No Meshy credits were used.
+
+## 2026-12-13 · Optional window loops
+
+Added twelve masked afternoon and night window loops across the six places with time-of-day variants. Each has a six-second, 720 × 1080 MP4 and WebM and a WebP poster. FFprobe, decoded seam measurements and Edge playback checks passed for all 24 encodes. The contact sheet compares five phases across each loop. No paid jobs or app integration were needed. Safari, physical display and phone checks and live window compositing are pending.

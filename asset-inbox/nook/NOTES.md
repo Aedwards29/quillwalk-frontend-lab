@@ -65,3 +65,7 @@ When integrating the room, use the GLB desk as the supporting surface and place 
 - Bind the new book mesh to the atlas entries and review the full spine row at 4K. Clear the painted ladder and rail before adding the P2 layers to the shelf.
 - Menu frame decisions at 2× in Chromium: bookcase — keep, gramophone — keep, window — keep, mantel — keep, blotter — keep. The inspected corners showed continuous edges.
 - Optional afternoon and night window loops were deferred. Full-resolution visual QA for all exports, Safari, a physical 4K display and a real phone remain open.
+
+## 2026-12-13 · Optional window loops
+
+The twelve previously deferred loops are in N-RM-05 v02. Use the matching still or new poster as the static fallback and for reduced motion. The source masks keep the atmosphere outside the animated regions steady. Space views have a single still and fall outside the afternoon and night batch. Check live compositing before rollout.

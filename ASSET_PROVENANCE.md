@@ -319,3 +319,20 @@ Dated version records contain the exact submitted prompts, settings, source file
 | N-LOGO-01 | NumPy contour trace and Chromium | public/brand originals from Quillwalk | Local | [Record](asset-inbox/nook/N-LOGO-01/N-LOGO-01_v01.json) | Quillwalk source assets and project-generated derivatives. |
 | N-SHF-22 | Blender | public/models/room/rolling-ladder.glb and public/art/shelf/shelf-plate.webp | Local | [Record](asset-inbox/nook/N-SHF-22/N-SHF-22_v01.json) | Quillwalk source assets and project-generated derivatives. |
 | N-MNU-01 | Playwright and Microsoft Edge | public/art/room/frames, including frames.json | Local | [Record](asset-inbox/nook/N-MNU-01/N-MNU-01_v01.json) | Quillwalk source assets and project-generated derivatives. |
+
+## 2026-12-13 · Optional window loops
+
+| View | Tool | References | Version record |
+| --- | --- | --- | --- |
+| countryside-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| countryside-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| dragon-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| dragon-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| harbour-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| harbour-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| siege-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| siege-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| snowpeak-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| snowpeak-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| valley-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+| valley-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |

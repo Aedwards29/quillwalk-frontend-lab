@@ -150,7 +150,7 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | N-PRT-02 | Little doors | P1 | IN REVIEW | [Contact sheet](nook/N-PRT-02/N-PRT-02_review.png) |
 | N-RM-03 | Room shell | P1 | IN REVIEW | [Contact sheet](nook/N-RM-03/N-RM-03_review.png) |
 | N-RM-04 | Fire loop | P1 | IN REVIEW | [Contact sheet](nook/N-RM-04/N-RM-04_review.png) |
-| N-RM-05 | Window views | P1 | IN REVIEW | [Contact sheet](nook/N-RM-05/N-RM-05_review.png) |
+| N-RM-05 | Window views and optional loops | P1 and P2 | IN REVIEW | [Still comparisons](nook/N-RM-05/N-RM-05_v01-stills-review.png), [Loop strip](nook/N-RM-05/N-RM-05_review.png) |
 | N-RM-06 | Room props | P1 | IN REVIEW | [Contact sheet](nook/N-RM-06/N-RM-06_review.png) |
 | N-SHF-20 | Shelf lamps | P1 | IN REVIEW | [Contact sheet](nook/N-SHF-20/N-SHF-20_review.png) |
 | N-SHF-21 | Book bindings and mesh | P1 | IN REVIEW | [Contact sheet](nook/N-SHF-21/N-SHF-21_review.png) |

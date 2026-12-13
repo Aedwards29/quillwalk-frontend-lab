@@ -157,3 +157,11 @@ Refinement spend is **$0 and 0 Meshy credits**. Across Phase 1 and P0, the submi
 P1 submitted-job estimate is **$1.365** across 39 Seedream Lite edits. P2 cost **$0**. The cumulative estimate is **about $2.17** and **0 Meshy credits**, leaving approximately **$21.33** of the owner-reported $23.50 balance if there was no other activity. These are estimates, since a billed transaction export was unavailable.
 
 Room depth inference and re-cut registration, live placement and lighting, the 4K book row, and remaining visual and device checks are open. Optional window loops were deferred.
+
+## 2026-12-13 · Optional window loops
+
+| Date | ID | Tool | Request | Cost | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | N-RM-05 v02 | Node.js procedural raster animation and FFmpeg | Local | $0 | Twelve afternoon and night loops for review. |
+
+Cumulative estimated provider spend remains about $2.17, with zero Meshy credits.

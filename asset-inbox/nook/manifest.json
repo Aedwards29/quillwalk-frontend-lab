@@ -284,10 +284,19 @@
       "phase": "P1",
       "status": "IN REVIEW",
       "sidecar": "N-RM-05/N-RM-05_v01.json",
-      "review": "N-RM-05/N-RM-05_review.png",
+      "review": "N-RM-05/N-RM-05_v01-stills-review.png",
       "blockers": [
         "The conservative transfer improves fine detail modestly. The 27 views were compared in a sheet. An exhaustive visual pass at 100% and 200% is pending."
-      ]
+      ],
+      "window_loops": {
+        "version": "02",
+        "phase": "P2",
+        "sidecar": "N-RM-05/N-RM-05_v02.json",
+        "review": "N-RM-05/N-RM-05_review.png",
+        "blockers": [
+          "Live window compositing, Safari, a physical 4K display and a real phone remain untested."
+        ]
+      }
     },
     {
       "id": "N-RM-06",

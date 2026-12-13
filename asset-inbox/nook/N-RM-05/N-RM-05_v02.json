@@ -1,0 +1,543 @@
+{
+  "id": "N-RM-05",
+  "version": "02",
+  "phase": "P2",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "tool": "Node.js procedural raster animation and FFmpeg",
+  "endpoint_or_model": "Local periodic motion",
+  "source_licence": "Quillwalk source assets and project-generated derivatives. See the fal and Seedream terms in LICENSES.md for the source stills.",
+  "prompt": "Animate the afternoon and night stills using the existing water, falling-water and fire masks. Use a six-second periodic phase and keep the camera and landmarks fixed.",
+  "negative": "No generative prompt. No global transform or motion outside the source masks.",
+  "estimated_cost_usd": "0.000",
+  "requests": [],
+  "technical_checks": [
+    "Verified every MP4 and WebM in FFprobe as one video stream, 720 × 1080, 24 fps, 144 decoded frames and six seconds.",
+    "Decoded each export in Edge Chromium and sought to 3 s, 5.96 s and 0 s.",
+    "Compared decoded luma changes at the end-to-start boundary and all adjacent frame pairs at 180 × 270. The largest mean absolute luma change at a seam was 0.2255/255. The MP4 seam was larger than typical adjacent-frame changes, so the per-encode values are recorded for review.",
+    "Generated motion strips at frames 0, 36, 72, 108 and 143 and inspected selected views."
+  ],
+  "blockers": [
+    "Live window compositing, Safari, a physical 4K display and a real phone remain untested."
+  ],
+  "variants": [
+    {
+      "view": "countryside-afternoon",
+      "reference": "N-RM-05_v01-countryside-afternoon.png",
+      "mask": "N-RM-05_v01-countryside-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-countryside-afternoon-poster.webp",
+        "bytes": 162394,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-countryside-afternoon-loop.mp4",
+          "bytes": 562144,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1845,
+          "decoded_luma_max_adjacent": 0.0417
+        },
+        {
+          "file": "N-RM-05_v02-countryside-afternoon-loop.webm",
+          "bytes": 649348,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1711,
+          "decoded_luma_max_adjacent": 0.169
+        }
+      ]
+    },
+    {
+      "view": "countryside-night",
+      "reference": "N-RM-05_v01-countryside-night.png",
+      "mask": "N-RM-05_v01-countryside-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-countryside-night-poster.webp",
+        "bytes": 155588,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-countryside-night-loop.mp4",
+          "bytes": 385074,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0875,
+          "decoded_luma_max_adjacent": 0.0215
+        },
+        {
+          "file": "N-RM-05_v02-countryside-night-loop.webm",
+          "bytes": 579568,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0887,
+          "decoded_luma_max_adjacent": 0.0913
+        }
+      ]
+    },
+    {
+      "view": "dragon-afternoon",
+      "reference": "N-RM-05_v01-dragon-afternoon.png",
+      "mask": "N-RM-05_v01-dragon-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-dragon-afternoon-poster.webp",
+        "bytes": 143700,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-dragon-afternoon-loop.mp4",
+          "bytes": 455063,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1289,
+          "decoded_luma_max_adjacent": 0.0262
+        },
+        {
+          "file": "N-RM-05_v02-dragon-afternoon-loop.webm",
+          "bytes": 572564,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1278,
+          "decoded_luma_max_adjacent": 0.1305
+        }
+      ]
+    },
+    {
+      "view": "dragon-night",
+      "reference": "N-RM-05_v01-dragon-night.png",
+      "mask": "N-RM-05_v01-dragon-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-dragon-night-poster.webp",
+        "bytes": 138636,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-dragon-night-loop.mp4",
+          "bytes": 343930,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0823,
+          "decoded_luma_max_adjacent": 0.0182
+        },
+        {
+          "file": "N-RM-05_v02-dragon-night-loop.webm",
+          "bytes": 532086,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0823,
+          "decoded_luma_max_adjacent": 0.0822
+        }
+      ]
+    },
+    {
+      "view": "harbour-afternoon",
+      "reference": "N-RM-05_v01-harbour-afternoon.png",
+      "mask": "N-RM-05_v01-harbour-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-harbour-afternoon-poster.webp",
+        "bytes": 190210,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-harbour-afternoon-loop.mp4",
+          "bytes": 816894,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.2255,
+          "decoded_luma_max_adjacent": 0.0426
+        },
+        {
+          "file": "N-RM-05_v02-harbour-afternoon-loop.webm",
+          "bytes": 788276,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.224,
+          "decoded_luma_max_adjacent": 0.224
+        }
+      ]
+    },
+    {
+      "view": "harbour-night",
+      "reference": "N-RM-05_v01-harbour-night.png",
+      "mask": "N-RM-05_v01-harbour-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-harbour-night-poster.webp",
+        "bytes": 175470,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-harbour-night-loop.mp4",
+          "bytes": 480691,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1243,
+          "decoded_luma_max_adjacent": 0.0162
+        },
+        {
+          "file": "N-RM-05_v02-harbour-night-loop.webm",
+          "bytes": 663905,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.123,
+          "decoded_luma_max_adjacent": 0.122
+        }
+      ]
+    },
+    {
+      "view": "siege-afternoon",
+      "reference": "N-RM-05_v01-siege-afternoon.png",
+      "mask": "N-RM-05_v01-siege-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-siege-afternoon-poster.webp",
+        "bytes": 144370,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-siege-afternoon-loop.mp4",
+          "bytes": 312050,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0522,
+          "decoded_luma_max_adjacent": 0.0197
+        },
+        {
+          "file": "N-RM-05_v02-siege-afternoon-loop.webm",
+          "bytes": 541859,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.064,
+          "decoded_luma_max_adjacent": 0.0619
+        }
+      ]
+    },
+    {
+      "view": "siege-night",
+      "reference": "N-RM-05_v01-siege-night.png",
+      "mask": "N-RM-05_v01-siege-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-siege-night-poster.webp",
+        "bytes": 149486,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-siege-night-loop.mp4",
+          "bytes": 295935,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0284,
+          "decoded_luma_max_adjacent": 0.0069
+        },
+        {
+          "file": "N-RM-05_v02-siege-night-loop.webm",
+          "bytes": 544808,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0297,
+          "decoded_luma_max_adjacent": 0.0297
+        }
+      ]
+    },
+    {
+      "view": "snowpeak-afternoon",
+      "reference": "N-RM-05_v01-snowpeak-afternoon.png",
+      "mask": "N-RM-05_v01-snowpeak-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-snowpeak-afternoon-poster.webp",
+        "bytes": 174414,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-snowpeak-afternoon-loop.mp4",
+          "bytes": 394938,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1029,
+          "decoded_luma_max_adjacent": 0.0254
+        },
+        {
+          "file": "N-RM-05_v02-snowpeak-afternoon-loop.webm",
+          "bytes": 638293,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0891,
+          "decoded_luma_max_adjacent": 0.0961
+        }
+      ]
+    },
+    {
+      "view": "snowpeak-night",
+      "reference": "N-RM-05_v01-snowpeak-night.png",
+      "mask": "N-RM-05_v01-snowpeak-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-snowpeak-night-poster.webp",
+        "bytes": 181786,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-snowpeak-night-loop.mp4",
+          "bytes": 381191,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0791,
+          "decoded_luma_max_adjacent": 0.02
+        },
+        {
+          "file": "N-RM-05_v02-snowpeak-night-loop.webm",
+          "bytes": 663266,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.0744,
+          "decoded_luma_max_adjacent": 0.0749
+        }
+      ]
+    },
+    {
+      "view": "valley-afternoon",
+      "reference": "N-RM-05_v01-valley-afternoon.png",
+      "mask": "N-RM-05_v01-valley-afternoon-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-valley-afternoon-poster.webp",
+        "bytes": 180250,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-valley-afternoon-loop.mp4",
+          "bytes": 622158,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1719,
+          "decoded_luma_max_adjacent": 0.0416
+        },
+        {
+          "file": "N-RM-05_v02-valley-afternoon-loop.webm",
+          "bytes": 724786,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1622,
+          "decoded_luma_max_adjacent": 0.1639
+        }
+      ]
+    },
+    {
+      "view": "valley-night",
+      "reference": "N-RM-05_v01-valley-night.png",
+      "mask": "N-RM-05_v01-valley-night-mask.png",
+      "poster": {
+        "file": "N-RM-05_v02-valley-night-poster.webp",
+        "bytes": 171454,
+        "pixels": [
+          720,
+          1080
+        ]
+      },
+      "exports": [
+        {
+          "file": "N-RM-05_v02-valley-night-loop.mp4",
+          "bytes": 457029,
+          "codec": "h264",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1192,
+          "decoded_luma_max_adjacent": 0.0306
+        },
+        {
+          "file": "N-RM-05_v02-valley-night-loop.webm",
+          "bytes": 668062,
+          "codec": "vp9",
+          "pixels": [
+            720,
+            1080
+          ],
+          "duration_s": 6,
+          "fps": 24,
+          "frames": 144,
+          "decoded_luma_seam": 0.1111,
+          "decoded_luma_max_adjacent": 0.1121
+        }
+      ]
+    }
+  ],
+  "review": "N-RM-05_review.png",
+  "stills_review": "N-RM-05_v01-stills-review.png"
+}
