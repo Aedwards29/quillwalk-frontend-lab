@@ -1,0 +1,43 @@
+{
+  "id": "N-RM-01",
+  "version": "01",
+  "tool": "Blender 5.3.1 Eevee and FFmpeg",
+  "endpoint_or_model": "Camera-projected proxy geometry and 4096-square baked WebP atlas",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the walnut room continuous from the chair to the left-wall shelf and preserve its opening position and camera scale.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/room/room-shell.webp",
+    "public/art/nook-master-photoreal.webp",
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/layered/scene.ts",
+    "src/features/sanctuary/shelf/view.ts"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "SUPERSEDED IN REVIEW",
+  "size": [
+    {
+      "file": "N-RM-01_v01.glb",
+      "bytes": 873104
+    }
+  ],
+  "fixes": "Earlier local take from the same sources. Provider source cost, when applicable, is recorded once in the selected sidecar.",
+  "self_check": [
+    "See the selected version for visual acceptance and the corresponding review summary."
+  ],
+  "model_details": {
+    "atlas": [
+      4096,
+      4096
+    ],
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp"
+    ]
+  }
+}

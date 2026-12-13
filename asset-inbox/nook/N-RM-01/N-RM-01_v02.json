@@ -1,0 +1,63 @@
+{
+  "id": "N-RM-01",
+  "version": "02",
+  "tool": "Blender 5.3.1 Eevee and FFmpeg",
+  "endpoint_or_model": "Camera-projected proxy geometry and 4096-square baked WebP atlas",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the walnut room continuous from the chair to the left-wall shelf and preserve its opening position and camera scale.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/room/room-shell.webp",
+    "public/art/nook-master-photoreal.webp",
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/layered/scene.ts",
+    "src/features/sanctuary/shelf/view.ts"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-RM-01_v02-cam-shelf.png",
+      "bytes": 853567,
+      "pixels": [
+        960,
+        600
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-01_v02.glb",
+      "bytes": 717636
+    },
+    {
+      "file": "swing.png",
+      "bytes": 2638358,
+      "pixels": [
+        1440,
+        900
+      ],
+      "pixel_type": "RGBA"
+    }
+  ],
+  "fixes": "A Y-up metre-scale mesh replaces the camera-only relief in the proof. Recesses, skirting and cornice use named nodes. The Blender file and atlas are in the ignored parent worktree under blender-work/nook-p0.",
+  "self_check": [
+    "PASS — Both named cameras and required room nodes exist. Chromium loaded the GLB using meshopt and WebP.",
+    "PASS — The nine swing samples plus the 90° shelf frame show a continuous floor, walls and ceiling.",
+    "FAIL — Hidden-area grain still stretches near the ceiling and the painted desk reads flat away from the chair. The fireplace edge and chair match need refinement before production."
+  ],
+  "model_details": {
+    "atlas": [
+      4096,
+      4096
+    ],
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp"
+    ]
+  }
+}

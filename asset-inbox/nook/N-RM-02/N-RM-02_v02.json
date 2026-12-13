@@ -1,0 +1,339 @@
+{
+  "id": "N-RM-02",
+  "version": "02",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Registered alpha masks and Seedream desk-fill edit",
+  "request_or_task_id": "01a26d2a-3946-73c3-9e58-79e2acb083c7",
+  "cost": {
+    "USD_estimate": 0.035,
+    "Meshy_credits": 0
+  },
+  "prompt": "Erase only the entire walnut desk and its contact shadow. Continue the same Persian rug repeating pattern and straight border, and extend the same walnut floorboards and their perspective into the revealed area. Keep crop, frame and all visible rug and wood around the desk fixed. No furniture, lettering, people or new objects.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/room/room-shell.webp",
+    "public/art/nook-master-photoreal.webp",
+    "public/art/room/desk.png",
+    "public/art/room/layers.json"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-RM-02_v02-armchair-left-magenta.png",
+      "bytes": 60304,
+      "pixels": [
+        444,
+        162
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-left-tight.png",
+      "bytes": 60990,
+      "pixels": [
+        444,
+        162
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-left-white.png",
+      "bytes": 60472,
+      "pixels": [
+        444,
+        162
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-left.png",
+      "bytes": 119050,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-right-magenta.png",
+      "bytes": 80333,
+      "pixels": [
+        638,
+        193
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-right-tight.png",
+      "bytes": 81661,
+      "pixels": [
+        638,
+        193
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-right-white.png",
+      "bytes": 80210,
+      "pixels": [
+        638,
+        193
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-armchair-right.png",
+      "bytes": 142148,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-desk-magenta.png",
+      "bytes": 879515,
+      "pixels": [
+        1602,
+        570
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-desk-tight.png",
+      "bytes": 886804,
+      "pixels": [
+        1602,
+        570
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-desk-white.png",
+      "bytes": 879084,
+      "pixels": [
+        1602,
+        570
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-desk.png",
+      "bytes": 991075,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-front-magenta.png",
+      "bytes": 2107304,
+      "pixels": [
+        4998,
+        1075
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-front-tight.png",
+      "bytes": 2166288,
+      "pixels": [
+        4998,
+        1075
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-front-white.png",
+      "bytes": 2105700,
+      "pixels": [
+        4998,
+        1075
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-front.png",
+      "bytes": 2194630,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-ladder-magenta.png",
+      "bytes": 317776,
+      "pixels": [
+        451,
+        984
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-ladder-tight.png",
+      "bytes": 331345,
+      "pixels": [
+        451,
+        984
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-ladder-white.png",
+      "bytes": 317185,
+      "pixels": [
+        451,
+        984
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-ladder.png",
+      "bytes": 417826,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-mantel-things-magenta.png",
+      "bytes": 111036,
+      "pixels": [
+        784,
+        205
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-mantel-things-tight.png",
+      "bytes": 115452,
+      "pixels": [
+        784,
+        205
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-mantel-things-white.png",
+      "bytes": 110054,
+      "pixels": [
+        784,
+        205
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-mantel-things.png",
+      "bytes": 177182,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-review.png",
+      "bytes": 502331,
+      "pixels": [
+        896,
+        1760
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-room-fill.png",
+      "bytes": 14081357,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-sideboard-magenta.png",
+      "bytes": 142351,
+      "pixels": [
+        474,
+        401
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-sideboard-tight.png",
+      "bytes": 145522,
+      "pixels": [
+        474,
+        401
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-sideboard-white.png",
+      "bytes": 141800,
+      "pixels": [
+        474,
+        401
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-sideboard.png",
+      "bytes": 216103,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-velvet-green-magenta.png",
+      "bytes": 208335,
+      "pixels": [
+        209,
+        805
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-velvet-green-tight.png",
+      "bytes": 208694,
+      "pixels": [
+        209,
+        805
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-velvet-green-white.png",
+      "bytes": 208183,
+      "pixels": [
+        209,
+        805
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-02_v02-velvet-green.png",
+      "bytes": 314197,
+      "pixels": [
+        5120,
+        2160
+      ],
+      "pixel_type": "RGBA"
+    }
+  ],
+  "fixes": "Smoothed both leather outlines and corrected one-pixel edge color. The shared fill continues the rug under the desk. The legacy placements for front and ladder and the proposed curtain placement require live alignment.",
+  "self_check": [
+    "PASS — Eight full-canvas layers and tight RGBA crops with white and magenta checks and a registered shared fill.",
+    "PASS — Direct inspection of both armchair previews shows clean leather silhouettes.",
+    "FAIL — The legacy ladder still has dark wall remnants, and the sideboard has a soft floor shadow. Floor alignment at the desk fill perimeter still needs a live test."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_021012_nook-desk-fill\\nook-desk-fill-1.png"
+  ]
+}

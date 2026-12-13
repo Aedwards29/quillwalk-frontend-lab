@@ -1,0 +1,216 @@
+{
+  "frame": [
+    5120,
+    2160
+  ],
+  "layers": [
+    {
+      "name": "hidden_area_fill",
+      "file": "N-RM-02_v02-room-fill.png",
+      "z": 0,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "pivot": [
+        0,
+        0
+      ],
+      "parent": null
+    },
+    {
+      "name": "armchair-left",
+      "file": "N-RM-02_v02-armchair-left.png",
+      "tight_file": "N-RM-02_v02-armchair-left-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 1,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        707,
+        1998,
+        444,
+        162
+      ],
+      "pivot": [
+        929,
+        2160
+      ],
+      "parent": null
+    },
+    {
+      "name": "armchair-right",
+      "file": "N-RM-02_v02-armchair-right.png",
+      "tight_file": "N-RM-02_v02-armchair-right-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 2,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        3774,
+        1967,
+        638,
+        193
+      ],
+      "pivot": [
+        4093,
+        2160
+      ],
+      "parent": null
+    },
+    {
+      "name": "desk",
+      "file": "N-RM-02_v02-desk.png",
+      "tight_file": "N-RM-02_v02-desk-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 3,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        1763,
+        1423,
+        1602,
+        570
+      ],
+      "pivot": [
+        2564,
+        1993
+      ],
+      "parent": null
+    },
+    {
+      "name": "sideboard",
+      "file": "N-RM-02_v02-sideboard.png",
+      "tight_file": "N-RM-02_v02-sideboard-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 4,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        2288,
+        984,
+        474,
+        401
+      ],
+      "pivot": [
+        2525,
+        1385
+      ],
+      "parent": null
+    },
+    {
+      "name": "mantel-things",
+      "file": "N-RM-02_v02-mantel-things.png",
+      "tight_file": "N-RM-02_v02-mantel-things-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 5,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        3664,
+        782,
+        784,
+        205
+      ],
+      "pivot": [
+        4056,
+        987
+      ],
+      "parent": null
+    },
+    {
+      "name": "ladder",
+      "file": "N-RM-02_v02-ladder.png",
+      "tight_file": "N-RM-02_v02-ladder-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 6,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        1197,
+        470,
+        451,
+        984
+      ],
+      "pivot": [
+        1422,
+        1454
+      ],
+      "parent": null
+    },
+    {
+      "name": "front",
+      "file": "N-RM-02_v02-front.png",
+      "tight_file": "N-RM-02_v02-front-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 7,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        122,
+        1085,
+        4998,
+        1075
+      ],
+      "pivot": [
+        2621,
+        2160
+      ],
+      "parent": null
+    },
+    {
+      "name": "velvet-green",
+      "file": "N-RM-02_v02-velvet-green.png",
+      "tight_file": "N-RM-02_v02-velvet-green-tight.png",
+      "fill_file": "N-RM-02_v02-room-fill.png",
+      "z": 8,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "tight_rect": [
+        2657,
+        310,
+        209,
+        805
+      ],
+      "pivot": [
+        2761,
+        1115
+      ],
+      "parent": null
+    }
+  ]
+}
