@@ -1,0 +1,83 @@
+{
+  "id": "N-RM-01",
+  "version": "03",
+  "tool": "Blender 5.3.1 Eevee, NumPy and FFmpeg",
+  "endpoint_or_model": "Room geometry with baked ceiling infill, real desk volume and a projected fireplace insert",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the walnut room continuous from the chair to the left-wall shelf and preserve its opening position and camera scale.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/room/room-shell.webp",
+    "public/art/nook-master-photoreal.webp",
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/layered/scene.ts",
+    "src/features/sanctuary/shelf/view.ts",
+    "asset-inbox/nook/N-RM-02/N-RM-02_v02-room-fill.png"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-RM-01_v03-cam-shelf.png",
+      "bytes": 865485,
+      "pixels": [
+        960,
+        600
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-01_v03-review.png",
+      "bytes": 2206514,
+      "pixels": [
+        1440,
+        1350
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-01_v03-swing.png",
+      "bytes": 2598309,
+      "pixels": [
+        1440,
+        900
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-RM-01_v03.glb",
+      "bytes": 1423804
+    }
+  ],
+  "fixes": "Removed the painted desk from the floor bake. Modeled its top and pedestals, restored the fireplace edge and added coffer geometry above the shelf. Blender render-profile QA reported no errors. The archive has the 4096 room atlas, supplemental source texture and Blender master.",
+  "self_check": [
+    "PASS — Nine 10-degree swing samples, square-on shelf view, two named cameras and all specified surface nodes.",
+    "PASS — Edge Chromium loaded and rendered the WebP-textured meshopt model. The room remains continuous in the sampled sweep.",
+    "REVIEW — The desktop projection approaches the registered plate. The fireplace, painted coffer transition and shelf junction still need a live fit check."
+  ],
+  "model_details": {
+    "atlas": [
+      4096,
+      4096
+    ],
+    "source_projection": [
+      4096,
+      1728
+    ],
+    "extensions": [
+      "EXT_meshopt_compression",
+      "EXT_texture_webp"
+    ],
+    "checked_cameras": [
+      "cam_chair",
+      "cam_shelf"
+    ],
+    "triangles_at_chair": 3146
+  },
+  "previous_version": "N-RM-01/N-RM-01_v02.json"
+}

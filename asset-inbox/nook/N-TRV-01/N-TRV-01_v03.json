@@ -1,0 +1,135 @@
+{
+  "id": "N-TRV-01",
+  "version": "03",
+  "tool": "Blender 5.3.1 Eevee, NumPy and FFmpeg",
+  "endpoint_or_model": "Native 4K corridor with photographed spine inlays, curved molding and fluted brass fixtures",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Dolly through the carved walnut doors into a lamplit corridor, past straight shelves, and settle on small arched doors.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/portal/bookshelf-full.webp",
+    "asset-inbox/nook/N-PRT-01/N-PRT-01_v02.png",
+    "public/art/portal/travel.mp4",
+    "public/art/nook-master-photoreal.webp",
+    "public/art/room/spines/spine-01.webp through spine-08.webp, ornament bands only"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-TRV-01_v03-1080.mp4",
+      "bytes": 5068871,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "codec": "h264",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v03-1080.webm",
+      "bytes": 4529325,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v03-detail-200.png",
+      "bytes": 462467,
+      "pixels": [
+        2320,
+        880
+      ],
+      "pixel_type": "RGB"
+    },
+    {
+      "file": "N-TRV-01_v03-review.png",
+      "bytes": 1347229,
+      "pixels": [
+        1280,
+        720
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-TRV-01_v03.mp4",
+      "bytes": 13604995,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "codec": "h264",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v03.webm",
+      "bytes": 12235361,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v03_first.webp",
+      "bytes": 815554,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-01_v03_last.webp",
+      "bytes": 444362,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-01_v03_match.png",
+      "bytes": 10265455,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "pixel_type": "RGB"
+    }
+  ],
+  "fixes": "Replaced flat spines with cropped Quillwalk leather swatches, modeled fluted sconces and overhead ribs, and added fixed walnut floorboard joints. Opening master again uses the centered N-PRT-01 v02 crop. The raw native PNGs and Blender file are in the original worktree under blender-work/nook-refine.",
+  "self_check": [
+    "PASS — Native 4K and 1080p sibling videos at 24 fps and 10 seconds, in both codecs.",
+    "PASS — The first-frame master matches the same centered crop of the selected landing wall.",
+    "REVIEW — The revised corridor has photographic grain and real geometry. The doors and repeated spine motifs still look more stylized than the existing cinematic reference."
+  ],
+  "previous_version": "N-TRV-01/N-TRV-01_v02.json"
+}
