@@ -126,4 +126,4 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | N-SHF-04 | Detective rig | IN REVIEW | N-SHF-04_review.png |
 | N-RM-04 | Procedural fire | IN REVIEW | N-RM-04_review.png |
 | N-TRV-01 | Three-second travel prototype | IN REVIEW | N-TRV-01_review.png |
-| N-PRT-01 | Landing wall upscale | BLOCKED | Dry run only. Awaiting fal.ai balance. |
+| N-PRT-01 | Landing wall upscale | IN REVIEW | N-PRT-01_review.png |

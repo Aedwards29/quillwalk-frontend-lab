@@ -38,3 +38,10 @@ Every sound in the app is synthesised in the browser with the Web Audio API by t
 - Blender 5.3.1 — GPL-3.0-or-later. Used to render the Phase 1 travel prototype.
 - FFmpeg 9.1 full build — GPL build with libx264 enabled. Used to encode and inspect Phase 1 previews.
 - NumPy 2.3.4 — BSD-3-Clause. Used to generate the armchair, detective and fire trials.
+
+## fal.ai landing wall trial
+
+Generated for Quillwalk from its landing-wall artwork using Clarity Upscaler. The endpoint lists commercial use. fal terms govern customer input and output, and do not guarantee originality or clearance of third-party rights. See section 6 and the supplemental API terms for the applicable output provisions. Reviewed 2026-12-13.
+
+- [fal Terms of Service](https://fal.ai/legal/terms-of-service)
+- [fal Clarity Upscaler](https://fal.ai/models/fal-ai/clarity-upscaler)

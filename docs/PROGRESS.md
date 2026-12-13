@@ -338,3 +338,7 @@ Created the local asset branch from PR 19 and merged the PR 15 inbox. Captured t
 ## 2026-12-13 · Nook asset Phase 1 trials
 
 Produced local previews for the left armchair, detective, fire and three seconds of Blender travel. Recorded visual failures and measured file sizes in the inbox. All five video encodes played in Edge Chromium. The connected Meshy account showed 1,558 credits. Fal Clarity was dry-run only because the billing endpoint returned HTTP 403. The wall preview and Phase 1 approval remain pending.
+
+## 2026-12-13 · Landing wall trial
+
+Completed the approved 2× fal Clarity test and encoded the 5760 × 2469 PNG and WebP sizes. The door and seven sampled openings registered, with visibly sharper surfaces. Fine carvings and spine marks differ in the close-up. The comparison and overlay are in the inbox. Reviewed the 100% and 200% crops and recorded an estimated $0.48 charge. Phase 1 is at the owner review gate.

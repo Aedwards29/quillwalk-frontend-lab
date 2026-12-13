@@ -1,0 +1,69 @@
+{
+  "tool": "fal.ai and FFmpeg",
+  "endpoint_or_model": "fal-ai/clarity-upscaler",
+  "request_or_task_id": "01a26d04-167a-7400-adc0-5a990b8cd2e8",
+  "cost": {
+    "Meshy_credits": 0,
+    "USD_estimate": 0.48,
+    "basis": "6120 × 2624 returned at $0.03 per output megapixel; invoice unverified"
+  },
+  "date": "2026-12-13",
+  "prompt": "Keep the exact shelf and door positions. Sharpen walnut grain, leather texture and carving without adding objects or text.",
+  "negative": "No separate negative prompt. Prompt explicitly forbids added objects and text.",
+  "references": [
+    "public/art/portal/bookshelf-full.webp"
+  ],
+  "source_licence": "Quillwalk reference art; output generated for the project. fal terms and model listing are recorded in LICENSES.md.",
+  "model_settings": {
+    "upscale_factor": 2,
+    "resemblance": 0.9,
+    "creativity": 0.05
+  },
+  "raw_master": "Ignored fal-jobs/20261213_012832_nook-wall-test/nook-wall-test-1.png, 6120 × 2624, 22,950,155 bytes",
+  "size": [
+    {
+      "pixels": "1536x1079",
+      "bytes": 2350413,
+      "file": "N-PRT-01_review.png"
+    },
+    {
+      "pixels": "1280x549",
+      "bytes": 157970,
+      "file": "N-PRT-01_v01-1280.webp"
+    },
+    {
+      "pixels": "1920x823",
+      "bytes": 291748,
+      "file": "N-PRT-01_v01-1920.webp"
+    },
+    {
+      "pixels": "2040x570",
+      "bytes": 553044,
+      "file": "N-PRT-01_v01-detail-200.png"
+    },
+    {
+      "pixels": "1152x494",
+      "bytes": 835428,
+      "file": "N-PRT-01_v01-overlay.png"
+    },
+    {
+      "pixels": "5760x2469",
+      "bytes": 18571101,
+      "file": "N-PRT-01_v01.png"
+    },
+    {
+      "pixels": "5760x2469",
+      "bytes": 1425806,
+      "file": "N-PRT-01_v01.webp"
+    }
+  ],
+  "fixes": "Downsampled the output to the exact 5760 × 2469 delivery frame. Encoded quality-86 WebPs at full width, 1920 and 1280. Compared the same crop on both sides.",
+  "status": "IN REVIEW — Phase 1 trial",
+  "self_check": [
+    "PASS — 5760 × 2469 lossless PNG and quality-86 WebP, plus both responsive siblings.",
+    "PASS — All eight sampled landmarks matched at zero whole-pixel shift in the 1536 × 658 registration check. Resampled full-image SSIM 0.9526.",
+    "PASS — Door carvings and leather spines read more sharply in the 100% comparisons.",
+    "FAIL — At 200%, fine brass and carving shapes diverge, and sharpened pre-existing pseudo-lettering is more conspicuous.",
+    "PENDING — Real 4K display and final texture decision. No second take submitted."
+  ]
+}

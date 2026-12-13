@@ -63,3 +63,13 @@ This branch has spent **$0 and 0 credits**. Project caps are **$25 and 800 credi
 | 2026-12-13 | fal.ai | Clarity Upscaler | N-PRT-01 | $0 | — | Dry run. Estimated $0.48 at 2× before a separate texture edit. |
 
 The connected Meshy account returned **1,558 credits**. The fal.ai billing endpoint returned **HTTP 403** with the project credential. The browser host was unavailable. Phase 1 spend is **$0 and 0 credits**. The upscale has no request ID because it was never submitted.
+
+### Landing wall test
+
+The owner reported **$23.50** in fal.ai credits before submission. Meshy showed **1,558 credits** on the connected account.
+
+| Date | Tool | Model or endpoint | ID | Estimated cost | Request ID | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | fal.ai | Clarity Upscaler | N-PRT-01 | $0.48 | 01a26d04-167a-7400-adc0-5a990b8cd2e8 | Kept for Phase 1 review. Registration passed, preservation of fine detail failed. |
+
+Phase 1 submitted total is approximately **$0.48 and 0 Meshy credits**. The fal invoice was not consulted. The post-job balance is estimated at **$23.02**, assuming no other account activity. The asset batch remains at the owner review gate.
