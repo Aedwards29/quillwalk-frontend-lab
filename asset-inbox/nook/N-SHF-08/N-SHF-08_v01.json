@@ -1,0 +1,159 @@
+{
+  "id": "N-SHF-08",
+  "version": "01",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Shared-canvas straight-alpha layers and parented joint transforms",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the original dragon pose and animate separate pieces about their physical joints.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "SUPERSEDED IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-08_v01-body.png",
+      "bytes": 90996,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-embers.png",
+      "bytes": 3274,
+      "pixels": [
+        512,
+        64
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-eye_glow.png",
+      "bytes": 30563,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-head.png",
+      "bytes": 55353,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-jaw.png",
+      "bytes": 36030,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-poster.png",
+      "bytes": 106565,
+      "pixels": [
+        444,
+        244
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-review.png",
+      "bytes": 281359,
+      "pixels": [
+        1776,
+        244
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-smoke_puff.png",
+      "bytes": 31620,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-tail_1.png",
+      "bytes": 56888,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-tail_2.png",
+      "bytes": 50971,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-tail_3.png",
+      "bytes": 51165,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-wing_far.png",
+      "bytes": 51679,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01-wing_near.png",
+      "bytes": 64093,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v01_rig.webm",
+      "bytes": 330335,
+      "pixels": [
+        444,
+        244
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Earlier local take from the same sources. Provider source cost, when applicable, is recorded once in the selected sidecar.",
+  "self_check": [
+    "See the selected version for visual acceptance and the corresponding review summary."
+  ]
+}

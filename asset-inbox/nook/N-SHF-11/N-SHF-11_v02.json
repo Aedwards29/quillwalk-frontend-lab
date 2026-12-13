@@ -1,0 +1,166 @@
+{
+  "id": "N-SHF-11",
+  "version": "02",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Seedream clean-view edit with hand-traced depth planes",
+  "request_or_task_id": "01a26d23-b93d-7413-8a8f-1326b6cf848f",
+  "cost": {
+    "USD_estimate": 0.035,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. White castle on a cliff with a waterfall into mist. Preserve castle, waterfall, tree placement and perspective. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-11_v02-book_frame.png",
+      "bytes": 81589,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-clean-view.png",
+      "bytes": 279432,
+      "pixels": [
+        312,
+        364
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-far.png",
+      "bytes": 44194,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-foreground_edge.png",
+      "bytes": 33954,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-mid.png",
+      "bytes": 94904,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-near.png",
+      "bytes": 56027,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-poster.png",
+      "bytes": 278132,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-review.png",
+      "bytes": 522086,
+      "pixels": [
+        1520,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02-sky_back.png",
+      "bytes": 268702,
+      "pixels": [
+        380,
+        424
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-11_v02_parallax.webm",
+      "bytes": 296916,
+      "pixels": [
+        380,
+        424
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-11_v01-motion-poster.webp",
+      "bytes": 26090,
+      "pixels": [
+        312,
+        364
+      ]
+    },
+    {
+      "file": "N-SHF-11_v01-motion.mp4",
+      "bytes": 67261,
+      "pixels": [
+        312,
+        364
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-11_v01-motion.webm",
+      "bytes": 114899,
+      "pixels": [
+        312,
+        364
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Five depth planes, anchored frame edges, a separately cut book frame and 12 px parallax ranges. The generated fill keeps its own reference file.",
+  "self_check": [
+    "PASS — Shared local frame, original shelf placement, explicit parallax factors, still, and six-second VP9 parallax preview.",
+    "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production.",
+    "PASS — A six-second procedural motion loop is supplied in MP4 and WebM with frame-zero poster."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_020306_p0-world-falls\\p0-world-falls-1.png"
+  ]
+}

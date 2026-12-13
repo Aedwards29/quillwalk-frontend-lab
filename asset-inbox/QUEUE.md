@@ -118,12 +118,28 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | 9 | W-LYR-05 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 | 9 | W-MSK-01 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 
-### Timeless Reading Nook master prompt · Phase 1 trials
+### Timeless Reading Nook master prompt · P0 review
 
 | ID | Asset | Status | Review evidence |
 | --- | --- | --- | --- |
-| N-RM-02 | Left armchair cut-out | IN REVIEW | N-RM-02_review.png |
-| N-SHF-04 | Detective rig | IN REVIEW | N-SHF-04_review.png |
-| N-RM-04 | Procedural fire | IN REVIEW | N-RM-04_review.png |
-| N-TRV-01 | Three-second travel prototype | IN REVIEW | N-TRV-01_review.png |
-| N-PRT-01 | Landing wall upscale | IN REVIEW | N-PRT-01_review.png |
+| N-PRT-01 | Landing wall | IN REVIEW | [Contact sheet](nook/N-PRT-01/N-PRT-01_review.png) |
+| N-TRV-01 | Entrance travel | IN REVIEW | [Contact sheet](nook/N-TRV-01/N-TRV-01_review.png) |
+| N-RM-01 | Room geometry | IN REVIEW | [Contact sheet](nook/N-RM-01/N-RM-01_review.png) |
+| N-RM-02 | Room cut-outs | IN REVIEW | [Contact sheet](nook/N-RM-02/N-RM-02_review.png) |
+| N-SHF-00 | Empty shelf plate | IN REVIEW | [Contact sheet](nook/N-SHF-00/N-SHF-00_review.png) |
+| N-SHF-01 | Shelf lady | IN REVIEW | [Contact sheet](nook/N-SHF-01/N-SHF-01_review.png) |
+| N-SHF-02 | Shelf hiker | IN REVIEW | [Contact sheet](nook/N-SHF-02/N-SHF-02_review.png) |
+| N-SHF-03 | Shelf hooded | IN REVIEW | [Contact sheet](nook/N-SHF-03/N-SHF-03_review.png) |
+| N-SHF-04 | Shelf detective | IN REVIEW | [Contact sheet](nook/N-SHF-04/N-SHF-04_review.png) |
+| N-SHF-05 | Shelf boy | IN REVIEW | [Contact sheet](nook/N-SHF-05/N-SHF-05_review.png) |
+| N-SHF-06 | Shelf walker | IN REVIEW | [Contact sheet](nook/N-SHF-06/N-SHF-06_review.png) |
+| N-SHF-07 | Shelf climbers | IN REVIEW | [Contact sheet](nook/N-SHF-07/N-SHF-07_review.png) |
+| N-SHF-08 | Shelf dragon | IN REVIEW | [Contact sheet](nook/N-SHF-08/N-SHF-08_review.png) |
+| N-SHF-10 | Shelf world galaxy | IN REVIEW | [Contact sheet](nook/N-SHF-10/N-SHF-10_review.png) |
+| N-SHF-11 | Shelf world falls | IN REVIEW | [Contact sheet](nook/N-SHF-11/N-SHF-11_review.png) |
+| N-SHF-12 | Shelf world door | IN REVIEW | [Contact sheet](nook/N-SHF-12/N-SHF-12_review.png) |
+| N-SHF-13 | Shelf world sea | IN REVIEW | [Contact sheet](nook/N-SHF-13/N-SHF-13_review.png) |
+| N-SHF-14 | Shelf world snow | IN REVIEW | [Contact sheet](nook/N-SHF-14/N-SHF-14_review.png) |
+| N-SHF-15 | Shelf world moon | IN REVIEW | [Contact sheet](nook/N-SHF-15/N-SHF-15_review.png) |
+| N-SHF-16 | Shelf world garden | IN REVIEW | [Contact sheet](nook/N-SHF-16/N-SHF-16_review.png) |
+| N-RM-04 | Procedural fire Phase 1 trial | IN REVIEW | [Contact sheet](nook/N-RM-04/N-RM-04_review.png) |

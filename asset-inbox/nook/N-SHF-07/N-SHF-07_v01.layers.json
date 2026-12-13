@@ -1,0 +1,102 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "shelf_rect": [
+    1544,
+    756,
+    124,
+    340
+  ],
+  "layers": [
+    {
+      "name": "rope",
+      "parent": null,
+      "z": 0,
+      "file": "N-SHF-07_v01-rope.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        1629.56,
+        766.2
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -3,
+        "max": 3
+      },
+      "period_s": 6
+    },
+    {
+      "name": "climber_1",
+      "parent": "rope",
+      "z": 1,
+      "file": "N-SHF-07_v01-climber_1.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        1619.64,
+        800.2
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "climber_2",
+      "parent": "rope",
+      "z": 2,
+      "file": "N-SHF-07_v01-climber_2.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        1602.28,
+        898.8
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "climber_3",
+      "parent": "rope",
+      "z": 3,
+      "file": "N-SHF-07_v01-climber_3.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        1588.64,
+        1028.0
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    }
+  ]
+}

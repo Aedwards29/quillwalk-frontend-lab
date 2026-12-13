@@ -73,3 +73,22 @@ The owner reported **$23.50** in fal.ai credits before submission. Meshy showed 
 | 2026-12-13 | fal.ai | Clarity Upscaler | N-PRT-01 | $0.48 | 01a26d04-167a-7400-adc0-5a990b8cd2e8 | Kept for Phase 1 review. Registration passed, preservation of fine detail failed. |
 
 Phase 1 submitted total is approximately **$0.48 and 0 Meshy credits**. The fal invoice was not consulted. The post-job balance is estimated at **$23.02**, assuming no other account activity. The asset batch remains at the owner review gate.
+
+## P0 · first batch
+
+Each Seedream edit was dry-run before submission. Actual invoices were not consulted. The roomy projection, travel render, cut-out cleanup, wall detail transfer, rig and parallax work used local tools.
+
+| Date | Tool | Model or endpoint | ID | Estimated USD | Request ID | Outcome |
+| --- | --- | --- | --- | ---: | --- | --- |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-00 | 0.035 | 01a26d1e-6f10-7d10-8ae6-203deb3f28ea | Used selectively. Local board and ladder fixes. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-RM-02 | 0.035 | 01a26d2a-3946-73c3-9e58-79e2acb083c7 | Used for the floor and rug behind the desk. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-10 | 0.035 | 01a26d22-dcdf-70a1-82c0-a8fe61f27f43 | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-11 | 0.035 | 01a26d23-b93d-7413-8a8f-1326b6cf848f | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-12 | 0.035 | 01a26d24-6aa1-7cd3-894f-d7209e57c566 | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-13 | 0.035 | 01a26d25-153e-7472-8c6d-0b3db698a3ab | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-14 | 0.035 | 01a26d25-cf86-7be2-85c9-60674497c610 | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-15 | 0.035 | 01a26d26-9067-7a23-8fde-22f2ddfe00ed | Kept as clean view and fill reference. |
+| 2026-12-13 | fal.ai | Seedream 5.0 Lite Edit | N-SHF-16 | 0.035 | 01a26d27-39cb-7fb2-b8b6-661367506658 | Kept as clean view and fill reference. |
+| 2026-12-13 | Blender, NumPy and FFmpeg | Local render, bake and composites | N-PRT-01, N-TRV-01, N-RM-01–02, N-SHF-00–08, N-SHF-10–16 | 0 | — | Candidates in review. |
+
+P0 provider estimate is **$0.315 and 0 Meshy credits**. Phase 1 plus P0 total is approximately **$0.80 and 0 credits**. Estimated remaining fal.ai credit is **$22.70**, assuming no other activity after the owner-reported balance. Production detail fixes and P1 remain pending review.

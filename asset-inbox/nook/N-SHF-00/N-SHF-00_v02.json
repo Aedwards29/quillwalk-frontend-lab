@@ -1,0 +1,57 @@
+{
+  "id": "N-SHF-00",
+  "version": "02",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Seedream edit with local registration-preserving composites",
+  "request_or_task_id": "01a26d1e-6f10-7d10-8ae6-203deb3f28ea",
+  "cost": {
+    "USD_estimate": 0.035,
+    "Meshy_credits": 0
+  },
+  "prompt": "Edit only the contents of this exact straight-on Edwardian walnut bookcase. Keep its crop, stiles, shelf boards, horizontal rail, leaning ladder and lamp brackets pixel registered. Remove the seven open picture books and all bronze people, climbers and dragon. Remove the glowing bulbs and their halos while preserving the metal brackets. Clear the top-row runs from x 4.8 to 11.8%, 35.4 to 50.9%, 56.6 to 64.6%, and 67.25 to 72.6%, and the bottom-row runs from x 4.5 to 8.9% and 25.25 to 33%. Fill removed objects with continuous dark walnut shelf backs and boards, with believable shadows. Preserve books outside the specified runs. No new lettering or objects.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-00_v02-review.png",
+      "bytes": 2304960,
+      "pixels": [
+        1200,
+        1028
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-00_v02.png",
+      "bytes": 8170745,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-00_v02.webp",
+      "bytes": 601304,
+      "pixels": [
+        4000,
+        1714
+      ]
+    }
+  ],
+  "fixes": "Limited the edit to the registered openings and patched the residual snowy board and climber rope locally.",
+  "self_check": [
+    "PASS — 4000 × 1714 PNG and q86 WebP from the same canvas.",
+    "FAIL — Dark patches interrupt the boards near the climbers and a colored remnant remains behind the ladder. Edge cleanup is required before production."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_015719_nook-empty-shelf\\nook-empty-shelf-1.png"
+  ]
+}

@@ -11,3 +11,24 @@ The REA research, scene-pack and room-rebuild files under /mnt/project-files wer
 The inbox contains four local prototypes and contact sheets. The registered shell filled the floor and rug behind the leather arm, but the contour needs smoothing. The detective has separate pivots and layers, but shelf slivers and joint overlaps still affect the resting pose. The fire needs more natural detail and an occlusion mask for the grate. The travel model holds straight shelf edges through the dolly, but foreground geometry obscures parts of frame zero and the corridor falls short of the reference finish. The Blender file and 72 PNG master frames are under the parent worktree at blender-work/nook-phase1/.
 
 Both travel formats, both fire formats, and the detective WebM played in Edge Chromium. Physical phone, physical 4K, Safari, visual two-copy fire playback, and live room integration are unverified. The landing wall upscale is now in review. The central door and seven opening landmarks registered at the comparison resolution, and the result improves wood and leather sharpness. Some brass and carving shapes changed at 200%, and existing pseudo-lettering became more prominent. Use the contact sheet and overlay to decide whether the trial is worth refining. The raw master is in the ignored fal-jobs directory named in the sidecar.
+
+## P0 review
+
+The manifest records 20 P0 candidates, their review sheets, versioned sidecars and remaining acceptance failures. The work is in the inbox for owner review.
+
+- **Landing wall.** The second take adds restrained surface detail to the original framing. It retains the sharpness-versus-fidelity tradeoff for review.
+- **Travel.** There are 10-second 4K and 1080p editions in both codecs. The opening frame matches the centered crop of the wall candidate. The corridor still looks visibly computer-rendered next to the original. The full native PNG sequence and Blender file are under the original worktree at `blender-work/nook-p0/`.
+- **Room swing.** The seven enclosure surfaces and recesses stay in view during the nine swing samples and the square-on proof. The ceiling grain stretches at the shelf end and the fireplace edge needs a better projection. The painted desk reads flat as the camera turns. Keep the shelf recess at the existing scene coordinates. Claude would need to wire both camera poses and remove the relief-specific room hide before testing integration.
+- **Cut-outs.** The armchairs and desk are isolated, with a registered desk-free rug plate and white and magenta checks. The legacy ladder retains wall fragments, and the sideboard retains a soft contact shadow. The curtain artwork was a material texture. Its cut-out is a proposed layer placement for review.
+- **Bookshelf.** The cleared wooden plate removes most of the duplicate art. Local repair still shows a board seam near the rope and a colored remnant under the rolling ladder. The eight rigs have joint metadata, but some retain source edge fragments or open at moving joints. The seven worlds keep their original shelf placements. The second parallax pass anchors the frame edges, but interior depth seams remain visible at stronger displacements.
+- **Checks.** The room GLB decoded and rendered in Edge Chromium with 64 visible triangles at the chair pose and both named cameras. The preview videos were checked in the same browser. There was no physical 4K, phone or Safari test. The REA research and external reference packs are still unavailable in this workspace.
+
+The versions with two takes need an owner decision before another attempt. The brief calls for approval before a move to paid video or another cost rung. P1 remains at its review gate.
+
+[Asset manifest](manifest.json) · [Figure strips](P0-figure-rigs.png) · [World strips](P0-book-worlds.png)
+
+### Technical results
+
+All 38 P0 video files tried in Edge Chromium decoded and could seek to their middle and end. Four travel encodes are 24 fps with no audio and begin on keyframes. The native 4K MP4 and WebM measure 13.40 MB and 10.36 MB. The 1080p pair measures 4.78 MB and 3.71 MB. At the opening, the unencoded frame equals the centered landing crop. The decoded MP4 averages a 2.92-level RGB difference on a 960 × 540 comparison.
+
+The room topology check passed after increasing clearance between the floor and rug. The checker flagged the contained preview shelf and rug and the −0.615 m floor height relative to the chair-camera origin. The preview shelf is separate from the export. The room and travel require art review at physical display size. Full visual inspection of all individual masks at 200% remains pending.

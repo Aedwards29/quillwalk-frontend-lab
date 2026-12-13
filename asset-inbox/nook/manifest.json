@@ -1,0 +1,243 @@
+{
+  "scene": "Timeless Reading Nook",
+  "phase": "P0",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "assets": [
+    {
+      "id": "N-PRT-01",
+      "title": "Landing wall",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-PRT-01/N-PRT-01_v02.json",
+      "review": "N-PRT-01/N-PRT-01_review.png",
+      "blockers": []
+    },
+    {
+      "id": "N-TRV-01",
+      "title": "Entrance travel",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-TRV-01/N-TRV-01_v02.json",
+      "review": "N-TRV-01/N-TRV-01_review.png",
+      "blockers": [
+        "FAIL — The corridor is still visibly CG beside the original, particularly the lamps, spines and plain floor. Production finish is pending."
+      ]
+    },
+    {
+      "id": "N-RM-01",
+      "title": "Room geometry",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-01/N-RM-01_v02.json",
+      "review": "N-RM-01/N-RM-01_review.png",
+      "blockers": [
+        "FAIL — Hidden-area grain still stretches near the ceiling and the painted desk reads flat away from the chair. The fireplace edge and chair match need refinement before production."
+      ]
+    },
+    {
+      "id": "N-RM-02",
+      "title": "Room cut-outs",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-02/N-RM-02_v02.json",
+      "review": "N-RM-02/N-RM-02_review.png",
+      "layers": "N-RM-02/N-RM-02_v02.layers.json",
+      "blockers": [
+        "FAIL — The legacy ladder still has dark wall remnants, and the sideboard has a soft floor shadow. Floor alignment at the desk fill perimeter still needs a live test."
+      ]
+    },
+    {
+      "id": "N-SHF-00",
+      "title": "Empty shelf plate",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-00/N-SHF-00_v02.json",
+      "review": "N-SHF-00/N-SHF-00_review.png",
+      "blockers": [
+        "FAIL — Dark patches interrupt the boards near the climbers and a colored remnant remains behind the ladder. Edge cleanup is required before production."
+      ]
+    },
+    {
+      "id": "N-SHF-01",
+      "title": "Shelf lady",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-01/N-SHF-01_v01.json",
+      "review": "N-SHF-01/N-SHF-01_review.png",
+      "layers": "N-SHF-01/N-SHF-01_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-02",
+      "title": "Shelf hiker",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-02/N-SHF-02_v01.json",
+      "review": "N-SHF-02/N-SHF-02_review.png",
+      "layers": "N-SHF-02/N-SHF-02_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-03",
+      "title": "Shelf hooded",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-03/N-SHF-03_v01.json",
+      "review": "N-SHF-03/N-SHF-03_review.png",
+      "layers": "N-SHF-03/N-SHF-03_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-04",
+      "title": "Shelf detective",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-04/N-SHF-04_v02.json",
+      "review": "N-SHF-04/N-SHF-04_review.png",
+      "layers": "N-SHF-04/N-SHF-04_v02.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-05",
+      "title": "Shelf boy",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-05/N-SHF-05_v01.json",
+      "review": "N-SHF-05/N-SHF-05_review.png",
+      "layers": "N-SHF-05/N-SHF-05_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-06",
+      "title": "Shelf walker",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-06/N-SHF-06_v01.json",
+      "review": "N-SHF-06/N-SHF-06_review.png",
+      "layers": "N-SHF-06/N-SHF-06_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-07",
+      "title": "Shelf climbers",
+      "version": "01",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-07/N-SHF-07_v01.json",
+      "review": "N-SHF-07/N-SHF-07_review.png",
+      "layers": "N-SHF-07/N-SHF-07_v01.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+      ]
+    },
+    {
+      "id": "N-SHF-08",
+      "title": "Shelf dragon",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-08/N-SHF-08_v02.json",
+      "review": "N-SHF-08/N-SHF-08_review.png",
+      "layers": "N-SHF-08/N-SHF-08_v02.layers.json",
+      "blockers": [
+        "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%.",
+        "FAIL — Trimmed head and wing reduce background carryover, but the jaw silhouette and base still need repainting. The separate embers sheet is supplied."
+      ]
+    },
+    {
+      "id": "N-SHF-10",
+      "title": "Shelf world galaxy",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-10/N-SHF-10_v02.json",
+      "review": "N-SHF-10/N-SHF-10_review.png",
+      "layers": "N-SHF-10/N-SHF-10_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-11",
+      "title": "Shelf world falls",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-11/N-SHF-11_v02.json",
+      "review": "N-SHF-11/N-SHF-11_review.png",
+      "layers": "N-SHF-11/N-SHF-11_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-12",
+      "title": "Shelf world door",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-12/N-SHF-12_v02.json",
+      "review": "N-SHF-12/N-SHF-12_review.png",
+      "layers": "N-SHF-12/N-SHF-12_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-13",
+      "title": "Shelf world sea",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-13/N-SHF-13_v02.json",
+      "review": "N-SHF-13/N-SHF-13_review.png",
+      "layers": "N-SHF-13/N-SHF-13_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-14",
+      "title": "Shelf world snow",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-14/N-SHF-14_v02.json",
+      "review": "N-SHF-14/N-SHF-14_review.png",
+      "layers": "N-SHF-14/N-SHF-14_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-15",
+      "title": "Shelf world moon",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-15/N-SHF-15_v02.json",
+      "review": "N-SHF-15/N-SHF-15_review.png",
+      "layers": "N-SHF-15/N-SHF-15_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    },
+    {
+      "id": "N-SHF-16",
+      "title": "Shelf world garden",
+      "version": "02",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-16/N-SHF-16_v02.json",
+      "review": "N-SHF-16/N-SHF-16_review.png",
+      "layers": "N-SHF-16/N-SHF-16_v02.layers.json",
+      "blockers": [
+        "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production."
+      ]
+    }
+  ]
+}

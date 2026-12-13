@@ -45,3 +45,9 @@ Generated for Quillwalk from its landing-wall artwork using Clarity Upscaler. Th
 
 - [fal Terms of Service](https://fal.ai/legal/terms-of-service)
 - [fal Clarity Upscaler](https://fal.ai/models/fal-ai/clarity-upscaler)
+
+## P0 inbox trials
+
+The Seedream 5.0 Lite Edit outputs for the desk fill, cleared shelf and seven miniature views were made for Quillwalk using project artwork as references. The fal terms linked above and the model-specific conditions apply. No Meshy outputs were produced in this batch. Production use under the owner’s Meshy plan remains unconfirmed.
+
+- [fal Seedream 5.0 Lite Edit model terms](https://fal.ai/models/bytedance/seedream/v5/lite/edit)

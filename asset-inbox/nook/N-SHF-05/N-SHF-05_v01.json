@@ -1,0 +1,115 @@
+{
+  "id": "N-SHF-05",
+  "version": "01",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Shared-canvas straight-alpha layers and parented joint transforms",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the original boy pose and animate separate pieces about their physical joints.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-05_v01-base.png",
+      "bytes": 33525,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-book_or_prop.png",
+      "bytes": 39104,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-head.png",
+      "bytes": 44819,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-left_arm.png",
+      "bytes": 45307,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-poster.png",
+      "bytes": 52620,
+      "pixels": [
+        148,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-review.png",
+      "bytes": 114084,
+      "pixels": [
+        592,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-right_arm.png",
+      "bytes": 47026,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01-torso.png",
+      "bytes": 88900,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-05_v01_rig.webm",
+      "bytes": 110987,
+      "pixels": [
+        148,
+        344
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Traced the source in the 4000 × 1714 shelf frame and generated the pose strip from the rig metadata. Dedicated behind-limb paintings remain pending.",
+  "self_check": [
+    "PASS — Shared-canvas RGBA layers, pivots, parent links, six-second rig preview and resting poster.",
+    "FAIL — The first-pass masks and joint fills need hand cleanup before integration. Fine source edges and the resting pose do not match consistently at 100%."
+  ]
+}

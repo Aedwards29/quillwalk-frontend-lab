@@ -1,0 +1,155 @@
+{
+  "id": "N-SHF-10",
+  "version": "01",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Seedream clean-view edit with hand-traced depth planes",
+  "request_or_task_id": "01a26d22-dcdf-70a1-82c0-a8fe61f27f43",
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. Deep indigo spiral of gold-white stars. Preserve spiral placement, silhouette and light. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "SUPERSEDED IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-10_v01-book_frame.png",
+      "bytes": 87994,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-clean-view.png",
+      "bytes": 226395,
+      "pixels": [
+        318,
+        296
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-far.png",
+      "bytes": 20653,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-foreground_edge.png",
+      "bytes": 18607,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-mid.png",
+      "bytes": 41769,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-motion-poster.webp",
+      "bytes": 17696,
+      "pixels": [
+        318,
+        296
+      ]
+    },
+    {
+      "file": "N-SHF-10_v01-motion.mp4",
+      "bytes": 48156,
+      "pixels": [
+        318,
+        296
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-10_v01-motion.webm",
+      "bytes": 73986,
+      "pixels": [
+        318,
+        296
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-10_v01-near.png",
+      "bytes": 19741,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-poster.png",
+      "bytes": 239416,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01-sky_back.png",
+      "bytes": 197442,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v01_parallax.webm",
+      "bytes": 179169,
+      "pixels": [
+        450,
+        344
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Earlier local take from the same sources. Provider source cost, when applicable, is recorded once in the selected sidecar.",
+  "self_check": [
+    "See the selected version for visual acceptance and the corresponding review summary."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_020209_p0-world-galaxy\\p0-world-galaxy-1.png"
+  ]
+}

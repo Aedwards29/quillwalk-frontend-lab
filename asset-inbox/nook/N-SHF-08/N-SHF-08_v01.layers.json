@@ -1,0 +1,242 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "shelf_rect": [
+    2116,
+    1256,
+    444,
+    244
+  ],
+  "layers": [
+    {
+      "name": "tail_3",
+      "parent": "tail_2",
+      "z": 0,
+      "file": "N-SHF-08_v01-tail_3.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2471.2,
+        1456.08
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -4,
+        "max": 4
+      },
+      "period_s": 6
+    },
+    {
+      "name": "tail_2",
+      "parent": "tail_1",
+      "z": 1,
+      "file": "N-SHF-08_v01-tail_2.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2449.0,
+        1439.0
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -4,
+        "max": 4
+      },
+      "period_s": 6
+    },
+    {
+      "name": "tail_1",
+      "parent": "body",
+      "z": 2,
+      "file": "N-SHF-08_v01-tail_1.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2395.72,
+        1436.56
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -4,
+        "max": 4
+      },
+      "period_s": 6
+    },
+    {
+      "name": "wing_far",
+      "parent": "body",
+      "z": 3,
+      "file": "N-SHF-08_v01-wing_far.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2355.76,
+        1351.16
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "body",
+      "parent": null,
+      "z": 4,
+      "file": "N-SHF-08_v01-body.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2355.76,
+        1431.68
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -4,
+        "max": 4
+      },
+      "period_s": 6
+    },
+    {
+      "name": "wing_near",
+      "parent": "body",
+      "z": 5,
+      "file": "N-SHF-08_v01-wing_near.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2355.76,
+        1373.12
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "head",
+      "parent": "body",
+      "z": 6,
+      "file": "N-SHF-08_v01-head.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2293.6,
+        1360.92
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -4,
+        "max": 4
+      },
+      "period_s": 6
+    },
+    {
+      "name": "jaw",
+      "parent": "head",
+      "z": 7,
+      "file": "N-SHF-08_v01-jaw.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2253.64,
+        1363.36
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -3,
+        "max": 3
+      },
+      "period_s": 6
+    },
+    {
+      "name": "eye_glow",
+      "parent": "head",
+      "z": 8,
+      "file": "N-SHF-08_v01-eye_glow.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2224.78,
+        1345.06
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": 0,
+        "max": 0
+      },
+      "period_s": 6
+    },
+    {
+      "name": "smoke_puff",
+      "parent": "head",
+      "z": 9,
+      "file": "N-SHF-08_v01-smoke_puff.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2173.72,
+        1363.36
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": 0,
+        "max": 0
+      },
+      "period_s": 6
+    }
+  ],
+  "embers": {
+    "file": "N-SHF-08_v01-embers.png",
+    "frames": 8,
+    "frame_size": [
+      64,
+      64
+    ]
+  }
+}

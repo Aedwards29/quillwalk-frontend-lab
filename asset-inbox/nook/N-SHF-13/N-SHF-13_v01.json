@@ -1,0 +1,155 @@
+{
+  "id": "N-SHF-13",
+  "version": "01",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Seedream clean-view edit with hand-traced depth planes",
+  "request_or_task_id": "01a26d25-153e-7472-8c6d-0b3db698a3ab",
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. Teal sea under the waves, shafts of light, distant silhouettes and drifting kelp. Preserve waterline, subjects and perspective. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "SUPERSEDED IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-13_v01-book_frame.png",
+      "bytes": 57039,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-clean-view.png",
+      "bytes": 293392,
+      "pixels": [
+        368,
+        334
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-far.png",
+      "bytes": 43153,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-foreground_edge.png",
+      "bytes": 42440,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-mid.png",
+      "bytes": 39720,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-motion-poster.webp",
+      "bytes": 24838,
+      "pixels": [
+        368,
+        334
+      ]
+    },
+    {
+      "file": "N-SHF-13_v01-motion.mp4",
+      "bytes": 77691,
+      "pixels": [
+        368,
+        334
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-13_v01-motion.webm",
+      "bytes": 109902,
+      "pixels": [
+        368,
+        334
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-13_v01-near.png",
+      "bytes": 63367,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-poster.png",
+      "bytes": 271436,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01-sky_back.png",
+      "bytes": 278557,
+      "pixels": [
+        424,
+        376
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-13_v01_parallax.webm",
+      "bytes": 246589,
+      "pixels": [
+        424,
+        376
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Earlier local take from the same sources. Provider source cost, when applicable, is recorded once in the selected sidecar.",
+  "self_check": [
+    "See the selected version for visual acceptance and the corresponding review summary."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_020435_p0-world-sea\\p0-world-sea-1.png"
+  ]
+}

@@ -213,3 +213,30 @@ Made with `scripts/fal-generate.mjs` (ADR 0003). The raw outputs and request ids
 
 | Asset | Source | Request ids | Cost |
 |---|---|---|---|
+
+## Timeless Reading Nook · P0 review assets
+
+These assets are inbox candidates. Each sidecar records its sources, full prompt, tool, dates and acceptance checks.
+
+| Inbox candidate | Local method or endpoint | Request ID | Sidecar |
+| --- | --- | --- | --- |
+| N-PRT-01 02 | High-frequency residual transfer from the Phase 1 Clarity result | — (local) | [Record](asset-inbox/nook/N-PRT-01/N-PRT-01_v02.json) |
+| N-TRV-01 02 | 4K geometry render and registered opening composite | — (local) | [Record](asset-inbox/nook/N-TRV-01/N-TRV-01_v02.json) |
+| N-RM-01 02 | Camera-projected proxy geometry and 4096-square baked WebP atlas | — (local) | [Record](asset-inbox/nook/N-RM-01/N-RM-01_v02.json) |
+| N-RM-02 02 | Registered alpha masks and Seedream desk-fill edit | 01a26d2a-3946-73c3-9e58-79e2acb083c7 | [Record](asset-inbox/nook/N-RM-02/N-RM-02_v02.json) |
+| N-SHF-00 02 | Seedream edit with local registration-preserving composites | 01a26d1e-6f10-7d10-8ae6-203deb3f28ea | [Record](asset-inbox/nook/N-SHF-00/N-SHF-00_v02.json) |
+| N-SHF-01 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-01/N-SHF-01_v01.json) |
+| N-SHF-02 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-02/N-SHF-02_v01.json) |
+| N-SHF-03 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-03/N-SHF-03_v01.json) |
+| N-SHF-04 02 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-04/N-SHF-04_v02.json) |
+| N-SHF-05 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-05/N-SHF-05_v01.json) |
+| N-SHF-06 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-06/N-SHF-06_v01.json) |
+| N-SHF-07 01 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-07/N-SHF-07_v01.json) |
+| N-SHF-08 02 | Shared-canvas straight-alpha layers and parented joint transforms | — (local) | [Record](asset-inbox/nook/N-SHF-08/N-SHF-08_v02.json) |
+| N-SHF-10 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d22-dcdf-70a1-82c0-a8fe61f27f43 | [Record](asset-inbox/nook/N-SHF-10/N-SHF-10_v02.json) |
+| N-SHF-11 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d23-b93d-7413-8a8f-1326b6cf848f | [Record](asset-inbox/nook/N-SHF-11/N-SHF-11_v02.json) |
+| N-SHF-12 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d24-6aa1-7cd3-894f-d7209e57c566 | [Record](asset-inbox/nook/N-SHF-12/N-SHF-12_v02.json) |
+| N-SHF-13 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d25-153e-7472-8c6d-0b3db698a3ab | [Record](asset-inbox/nook/N-SHF-13/N-SHF-13_v02.json) |
+| N-SHF-14 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d25-cf86-7be2-85c9-60674497c610 | [Record](asset-inbox/nook/N-SHF-14/N-SHF-14_v02.json) |
+| N-SHF-15 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d26-9067-7a23-8fde-22f2ddfe00ed | [Record](asset-inbox/nook/N-SHF-15/N-SHF-15_v02.json) |
+| N-SHF-16 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d27-39cb-7fb2-b8b6-661367506658 | [Record](asset-inbox/nook/N-SHF-16/N-SHF-16_v02.json) |

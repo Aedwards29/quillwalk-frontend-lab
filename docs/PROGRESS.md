@@ -342,3 +342,7 @@ Produced local previews for the left armchair, detective, fire and three seconds
 ## 2026-12-13 · Landing wall trial
 
 Completed the approved 2× fal Clarity test and encoded the 5760 × 2469 PNG and WebP sizes. The door and seven sampled openings registered, with visibly sharper surfaces. Fine carvings and spine marks differ in the close-up. The comparison and overlay are in the inbox. Reviewed the 100% and 200% crops and recorded an estimated $0.48 charge. Phase 1 is at the owner review gate.
+
+## 2026-12-13 · P0 work and review
+
+Revised the landing wall, rendered a 10-second native 4K entrance, and built a meshopt room with chair and shelf cameras. Prepared eight room cut-outs, the empty shelf, eight figure rigs and seven layered worlds. The inbox manifest lists remaining appearance failures and test evidence. Typecheck, 12 unit tests, production build and bundle budget passed. Playback and model loading were checked in Edge Chromium. Physical devices, Safari and integration into the live room remain unverified. Waiting for the P0 review decision.

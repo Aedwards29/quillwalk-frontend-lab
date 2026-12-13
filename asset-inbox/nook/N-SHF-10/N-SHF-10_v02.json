@@ -1,0 +1,166 @@
+{
+  "id": "N-SHF-10",
+  "version": "02",
+  "tool": "NumPy, FFmpeg and fal.ai",
+  "endpoint_or_model": "Seedream clean-view edit with hand-traced depth planes",
+  "request_or_task_id": "01a26d22-dcdf-70a1-82c0-a8fe61f27f43",
+  "cost": {
+    "USD_estimate": 0.035,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. Deep indigo spiral of gold-white stars. Preserve spiral placement, silhouette and light. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-10_v02-book_frame.png",
+      "bytes": 87994,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-clean-view.png",
+      "bytes": 226395,
+      "pixels": [
+        318,
+        296
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-far.png",
+      "bytes": 20653,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-foreground_edge.png",
+      "bytes": 18607,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-mid.png",
+      "bytes": 41769,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-near.png",
+      "bytes": 19741,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-poster.png",
+      "bytes": 239416,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-review.png",
+      "bytes": 422509,
+      "pixels": [
+        1800,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02-sky_back.png",
+      "bytes": 197442,
+      "pixels": [
+        450,
+        344
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-10_v02_parallax.webm",
+      "bytes": 198975,
+      "pixels": [
+        450,
+        344
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-10_v01-motion-poster.webp",
+      "bytes": 17696,
+      "pixels": [
+        318,
+        296
+      ]
+    },
+    {
+      "file": "N-SHF-10_v01-motion.mp4",
+      "bytes": 48156,
+      "pixels": [
+        318,
+        296
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-10_v01-motion.webm",
+      "bytes": 73986,
+      "pixels": [
+        318,
+        296
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Five depth planes, anchored frame edges, a separately cut book frame and 12 px parallax ranges. The generated fill keeps its own reference file.",
+  "self_check": [
+    "PASS — Shared local frame, original shelf placement, explicit parallax factors, still, and six-second VP9 parallax preview.",
+    "FAIL — Strong pointer displacement exposes some mask and texture seams inside the view. Needs refined depth edges and hidden paintings before production.",
+    "PASS — A six-second procedural motion loop is supplied in MP4 and WebM with frame-zero poster."
+  ],
+  "ignored_provider_master": [
+    "fal-jobs\\20261213_020209_p0-world-galaxy\\p0-world-galaxy-1.png"
+  ]
+}
