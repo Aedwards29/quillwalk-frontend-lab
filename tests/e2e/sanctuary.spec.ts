@@ -115,7 +115,8 @@ test('the bookshelf faces you, a book added shows on it and can be pulled out, a
   await expect(page.locator('[data-shelf-view][data-ready="true"]')).toHaveCount(1, { timeout: 30000 });
   // The menu keeps its place on the right and the shelf stands to its left.
   const menu = await region.boundingBox();
-  const stage = await page.locator('[data-shelf-view] canvas').boundingBox();
+  // The shelf layer fills the screen over the room; the free space it stands in is .qw-shelfview__stage (flat fallback: the canvas itself).
+  const stage = await page.locator('[data-shelf-view] .qw-shelfview__stage').first().boundingBox();
   if (page.viewportSize()!.width >= 640) expect(stage!.x + stage!.width).toBeLessThanOrEqual(menu!.x + 1);
   else expect(stage!.y + stage!.height).toBeLessThanOrEqual(menu!.y + 1);
   // Adding a book (simulated: only the name is used) lists it, and choosing it pulls it out on the shelf.

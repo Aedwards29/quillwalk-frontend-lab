@@ -8,6 +8,7 @@ import { useThree } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { useEnvironment } from '../../../state/environment';
 import { useNook } from '../../../state/nook';
+import { shelfRig } from '../shelf/shelfRig';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 
 export { isSoftwareRenderer } from '../webgl';
@@ -40,8 +41,12 @@ export function LowPowerFrames({ intro }: { intro?: React.MutableRefObject<Intro
       raf = requestAnimationFrame(walk);
     };
     raf = requestAnimationFrame(walk);
+    // Turning to the bookshelf (and back) moves the room's camera: redraw while that is under way.
+    let seen = shelfRig.appear;
+    const shelfWatch = window.setInterval(() => { if (shelfRig.appear !== seen) { seen = shelfRig.appear; kick(); } }, 300);
     kick();
     return () => {
+      clearInterval(shelfWatch);
       events.forEach((e) => window.removeEventListener(e, onEvent));
       unEnv(); cancelAnimationFrame(raf); clearTimeout(later);
     };
