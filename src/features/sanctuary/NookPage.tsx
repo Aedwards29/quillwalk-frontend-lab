@@ -15,6 +15,7 @@ import { EntranceOverlay, type IntroPose, type RoomLoad } from '../entrance/Entr
 import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const LayeredNook = lazy(() => import('./layered/LayeredNook'));
+const ShelfView = lazy(() => import('./shelf/ShelfView'));
 /** While the room's code loads: the room's own plate, so nothing from another room flashes up. */
 function LayeredPlaceholder() {
   return <img src="/art/room/room-shell-2560.webp" alt="" aria-hidden="true" className="fixed inset-0 h-full w-full object-cover" />;
@@ -67,6 +68,12 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   const [roomFailed, setRoomFailed] = useState(false);
   const [webgl] = useState(hasWebGL);
   const live = webgl && !roomFailed;
+  // The front-on shelf: mounted the first time the bookshelf opens, and gone again once the view has swung back.
+  const [shelfMounted, setShelfMounted] = useState(false);
+  const shelfOpen = live && panel === 'bookshelf';
+  useEffect(() => { if (shelfOpen) setShelfMounted(true); }, [shelfOpen]);
+  const shelfUp = shelfMounted;
+  useEffect(() => { roomLoad.current.wait = live; }, [live]);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
   const [bookOpen, setBookOpen] = useState(false);
   useEffect(() => { setBookOpen(panel === 'journal' && webgl); }, [panel, webgl]);
@@ -132,12 +139,18 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
         <div ref={roomWrap} className="fixed inset-0 z-0">
           <SceneBoundary onError={() => setRoomFailed(true)}>
             <Suspense fallback={<LayeredPlaceholder />}>
-              <LayeredNook reduced={reduced} front={panel === 'bookshelf'} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
+              <LayeredNook reduced={reduced} paused={shelfUp} intro={intro} onLoaded={(p, done) => { roomLoad.current.progress = p; roomLoad.current.done = done; }} onOpen={(id) => focus(id)} onJournal={() => focus('journal')} />
             </Suspense>
           </SceneBoundary>
         </div>
       ) : (
         <RoomBackdrop art="nook" />
+      )}
+
+      {live && shelfMounted && (
+        <SceneBoundary onError={() => setShelfMounted(false)}>
+          <Suspense fallback={null}><ShelfView open={shelfOpen} reduced={reduced} onGone={() => setShelfMounted(false)} /></Suspense>
+        </SceneBoundary>
       )}
 
       {entering && (
