@@ -93,6 +93,13 @@ Priority: **P0** fixes a named complaint, **P1** needed for launch quality, **P2
 *Tool:* fal Seedream edit using each current file as the reference ("same scene, higher detail"), cheapest rung.
 *Accept:* aspect and alpha silhouette identical to the current files; composited on the wall they fill the door exactly with no halo; each is clearly distinguishable at 120 px high.
 
+**N-PRT-03 (P0, added 2026-12-13): The landing wall's seven little-door worlds, animated and detailed.**
+*Use:* `PortalWall.tsx` shows `win-{space,castle,ocean,street,garden,roses,moon}` inside the open little doors of the landing wall (openings in `WORLDS` there, as percentages of the wall). The owner says they look flat, like a picture stuck in the background. Today they are 768-wide stills with a CSS drift and a weather overlay.
+*Deliver per world:* (a) a **6 s seamless motion loop** (MP4 + WebM, no audio, 540x810 or the opening's aspect at 2x, ~0.4 MB each) with real motion inside the scene (stars turning and a drifting ship, a waterfall and aurora over the castle, light shafts and fish in the ocean, rain and a flickering gas lamp in the street, a fountain and petals, drifting mist and a flying bat under the moon), and a poster WebP; and (b) **3-4 RGBA depth layers** per world with hidden areas painted in, so the code can shift them for true parallax as the pointer moves; plus the door leaf as its own layer so it can swing slightly. Keep each door's opening shape and glow.
+*Look:* far more detail than now: finer painting at 2x, a clear foreground, midground and distance, warm light spilling out of the door edge.
+*Tool:* RAEA or Blender first for loops that are mostly particles and camera drift; Veo 3.1 Lite 720p first/last frame from the current picture only where a scene needs life a layer can't give. Log cost.
+*Accept:* loops seamlessly (two-copy test); at 100 % on a 1600 px wide landing page the world reads as a lit miniature, not a backdrop; no text, no people.
+
 ### The room (the Nook)
 
 **N-RM-01 (P0): The whole room stays whole during the shelf swing.**

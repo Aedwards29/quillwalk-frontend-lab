@@ -9,15 +9,14 @@ export interface IntroPose { walk: number; stand: number; active: boolean }
 /** The room's loading, reported by the room: the shelves stay shut (the wall waits) until it's done. */
 export interface RoomLoad { progress: number; done: boolean; wait: boolean }
 
-/** 1080p for most screens; the 4K cut (about 13 MB) only where the screen really shows that many pixels. */
-const wantsFourK = () => typeof window !== 'undefined' && window.innerWidth * (window.devicePixelRatio || 1) >= 2600;
-const travelFile = (ext: 'mp4' | 'webm') => `/art/portal/travel${wantsFourK() ? '-4k' : ''}.${ext}`;
+const TRAVEL_MP4 = '/art/portal/travel.mp4';
+const TRAVEL_WEBM = '/art/portal/travel.webm';
 /** The first format this browser plays (some open-source builds have no H.264), or none. */
 function travelSrc(): string | undefined {
   if (typeof document === 'undefined') return undefined;
   const el = document.createElement('video');
-  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return travelFile('mp4');
-  if (el.canPlayType('video/webm; codecs="vp9"')) return travelFile('webm');
+  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return TRAVEL_MP4;
+  if (el.canPlayType('video/webm; codecs="vp9"')) return TRAVEL_WEBM;
   return undefined;
 }
 const WALL_SRC = '/art/portal/bookshelf-full.webp';
