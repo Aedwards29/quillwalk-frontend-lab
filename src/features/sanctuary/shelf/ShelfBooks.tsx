@@ -8,7 +8,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { RUNS, px, type Rect } from './layout';
-import { WALL, shelfView } from './view';
 
 export interface ShelfBook {
   id: string; title: string; author: string; cloth: string; foil: string;
@@ -155,12 +154,11 @@ export function RunBacks() {
   );
 }
 
-const DEPTH = 1.0, FRONT = 0.1;
-const tmp = new THREE.Vector3();
+const DEPTH = 1.0, FRONT = 0.1, INSPECT_Z = 5.2;
 const ease = (x: number) => x * x * (3 - 2 * x);
 
-export function Book({ b, pulled, highlighted, still, front, onPick, onHover }: {
-  b: ShelfBook; front: boolean; pulled: boolean; highlighted: boolean; still: boolean;
+export function Book({ b, pulled, highlighted, still, onPick, onHover }: {
+  b: ShelfBook; pulled: boolean; highlighted: boolean; still: boolean;
   onPick: (id: string) => void; onHover: (b: ShelfBook | null) => void;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -193,12 +191,10 @@ export function Book({ b, pulled, highlighted, still, front, onPick, onHover }: 
     const t = clock.elapsedTime;
     const p1 = ease(Math.min(k.current / 0.4, 1)), p2 = ease(Math.max(0, (k.current - 0.4) / 0.6));
     const slide = p1 * DEPTH * 0.85 + nudge.current * DEPTH * (0.28 + (still ? 0 : 0.04 * Math.sin(t * 3)));
-    // Held up to look at: in the room, a little in front of the camera, whatever the shelf's turn and scale.
-    const dI = shelfView.dist;
-    const world = tmp.set(camera.position.x - dI, camera.position.y, camera.position.z);
-    const into = g.parent ? g.parent.worldToLocal(world) : world;
-    const s = Math.min((0.62 * dI * shelfView.stageTanH) / (h * WALL.sy), 6);
-    g.position.set(home.x + (into.x - home.x) * p2, home.y + (into.y - home.y) * p2, home.z + slide + (into.z - (home.z + slide)) * p2);
+    const tanH = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2));
+    const visH = 2 * Math.max(1, camera.position.z - INSPECT_Z) * tanH;
+    const s = Math.min(0.62 * visH / h, 4);
+    g.position.set(home.x + (0 - home.x) * p2, home.y + (0.1 - home.y) * p2, home.z + slide + (INSPECT_Z - (home.z + slide)) * p2);
     g.rotation.set(0.08 * p2, -Math.PI / 2 * p2 + (still ? 0 : Math.sin(t * 0.8) * 0.07 * p2), 0);
     g.scale.setScalar(1 + (s - 1) * p2);
     if (glow.current) {
@@ -211,8 +207,8 @@ export function Book({ b, pulled, highlighted, still, front, onPick, onHover }: 
   return (
     <group ref={group} position={home.toArray()}>
       <mesh material={mats}
-        onPointerOver={front ? (e) => { e.stopPropagation(); onHover(b); } : undefined} onPointerOut={front ? () => onHover(null) : undefined}
-        onClick={front ? (e) => { e.stopPropagation(); onPick(b.id); } : undefined}>
+        onPointerOver={(e) => { e.stopPropagation(); onHover(b); }} onPointerOut={() => onHover(null)}
+        onClick={(e) => { e.stopPropagation(); onPick(b.id); }}>
         <boxGeometry args={[w, h, DEPTH]} />
       </mesh>
       {b.kind !== 'filler' && (

@@ -336,3 +336,9 @@ Dated version records contain the exact submitted prompts, settings, source file
 | snowpeak-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
 | valley-afternoon | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
 | valley-night | Node.js procedural raster animation and FFmpeg | N-RM-05 v01 still and corresponding channel mask | [Record](asset-inbox/nook/N-RM-05/N-RM-05_v02.json) |
+
+#### Nook asset batch, first wiring (2026-12-13)
+Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and request ids are in its sidecars, `asset-inbox/nook/*/*.json` on the owner's PC; fal spend is in its `docs/ASSET_LEDGER.md`). Generated for this project; provider terms not yet copied into LICENSES.md; Meshy terms for production still unconfirmed.
+- `public/art/portal/bookshelf-{full,1920,1280}.webp`: N-PRT-01 v02, landing wall at 5760x2469 (same framing and door positions).
+- `public/art/portal/travel.{mp4,webm}`: reverted to the owner's original cinematic travel video (1920x1080). The Blender corridor (N-TRV-01 v03, 4K) was tried and rejected by the owner as "a poor 3D room"; it stays on the owner's PC.
+- `public/art/window/<place>-<time>.webp` and space scenes: N-RM-05 v01, 1536x2304 (same composition as before; the old masks and thumbs still apply).

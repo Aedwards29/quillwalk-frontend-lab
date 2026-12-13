@@ -78,6 +78,12 @@ Priority: **P0** fixes a named complaint, **P1** needed for launch quality, **P2
 *Tool:* (1) RAEA or Blender: build the corridor from layered plates plus simple geometry and render the camera move at true 4K (free, razor sharp, exactly controllable, and it guarantees frame 0 matches the wall). (2) If that can't look rich enough: fal Veo 3.1 Lite first/last frame at 1080p using `N-PRT-01` and a corridor end frame as the two frames, then a video upscaler to 4K. Dry-run and ledger first.
 *Accept:* measured 3840×2160 and 1080p siblings play in Chromium; no blocking, banding in the dark gradients, flicker, warping shelves, or morphing books; edges of books stay straight; frame 0 matches `N-PRT-01` (provide a 50 % blend of the two as `_match.png`); last frame has the little doors centred and sharp; ≥ 8 Mbit/s equivalent quality at 1080p (judge by eye at 100 % zoom on a frame grab, not by bitrate).
 
+**N-TRV-02 (P0, replaces N-TRV-01; owner decision 2026-12-13): 4K upscale of the ORIGINAL travel video.**
+The owner rejected the Blender corridor (N-TRV-01 v03) as "a poor 3D room". Keep the original cinematic video exactly (same shots, timing, colour), but sharper. Source: `public/art/portal/travel.mp4` on branch `claude/project-thread-5lsv85` (1920x1080, 10 s, 24 fps). Do **not** re-generate or re-render it.
+*Deliver:* `N-TRV-02_v01.mp4` and `.webm` at **3840x2160** (24 fps, 10 s, no audio, keyframe at 0, mp4 ≤ 20 MB) and a 1920x1080 sibling `-1080` (≤ 8 MB) from the same upscale, plus `_first.webp` and `_last.webp` stills.
+*Tool:* a fal **video upscaler** (check fal's current model list; pick the cheapest that adds real detail without waxy smoothing or flicker); run it once on the full clip, dry-run first, ledger the cost. Fall back to a frame-wise fal image upscale (Seedream/Real-ESRGAN class) plus ffmpeg temporal smoothing only if the video upscaler flickers. Stop and ask if the estimate is over $5.
+*Accept:* frame 0 matches the landing wall's crop; no flicker, no melted spines, no new text; side by side with the original at 100 % on a frame grab, wood grain, book spines and door carving are visibly sharper; the doors are in view by 4.8 s as in the original.
+
 **N-PRT-01 (P0): Landing bookshelf wall, sharp.**
 *Use:* `/` landing and the first frame of `/enter` (`PortalWall.tsx`, `RoomBackdrop.tsx`; `srcset` 1280, 1920, 3061 wide). A carved double door at centre, seven little open doors to other worlds in the bookshelf wall.
 *Files:* `asset-inbox/nook/N-PRT-01/` → becomes `public/art/portal/bookshelf-full.webp` (+ `-1920`, `-1280`). Current is 3061×1312 (soft).
@@ -92,6 +98,13 @@ Priority: **P0** fixes a named complaint, **P1** needed for launch quality, **P2
 *Look:* each is a tiny painted view into that world, warm glow spilling out of the door edge. No text.
 *Tool:* fal Seedream edit using each current file as the reference ("same scene, higher detail"), cheapest rung.
 *Accept:* aspect and alpha silhouette identical to the current files; composited on the wall they fill the door exactly with no halo; each is clearly distinguishable at 120 px high.
+
+**N-PRT-03 (P0, added 2026-12-13): The landing wall's seven little-door worlds, animated and detailed.**
+*Use:* `PortalWall.tsx` shows `win-{space,castle,ocean,street,garden,roses,moon}` inside the open little doors of the landing wall (openings in `WORLDS` there, as percentages of the wall). The owner says they look flat, like a picture stuck in the background. Today they are 768-wide stills with a CSS drift and a weather overlay.
+*Deliver per world:* (a) a **6 s seamless motion loop** (MP4 + WebM, no audio, 540x810 or the opening's aspect at 2x, ~0.4 MB each) with real motion inside the scene (stars turning and a drifting ship, a waterfall and aurora over the castle, light shafts and fish in the ocean, rain and a flickering gas lamp in the street, a fountain and petals, drifting mist and a flying bat under the moon), and a poster WebP; and (b) **3-4 RGBA depth layers** per world with hidden areas painted in, so the code can shift them for true parallax as the pointer moves; plus the door leaf as its own layer so it can swing slightly. Keep each door's opening shape and glow.
+*Look:* far more detail than now: finer painting at 2x, a clear foreground, midground and distance, warm light spilling out of the door edge.
+*Tool:* RAEA or Blender first for loops that are mostly particles and camera drift; Veo 3.1 Lite 720p first/last frame from the current picture only where a scene needs life a layer can't give. Log cost.
+*Accept:* loops seamlessly (two-copy test); at 100 % on a 1600 px wide landing page the world reads as a lit miniature, not a backdrop; no text, no people.
 
 ### The room (the Nook)
 
