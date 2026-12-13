@@ -1,0 +1,146 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "layers": [
+    {
+      "name": "base",
+      "file": "N-SHF-04_v01-base.png",
+      "z": 0,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        764.17,
+        1086.26
+      ],
+      "parent": null,
+      "range": {
+        "degrees": [
+          0,
+          0
+        ]
+      },
+      "period_s": 6
+    },
+    {
+      "name": "torso",
+      "file": "N-SHF-04_v01-torso.png",
+      "z": 1,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        783.75,
+        920.77
+      ],
+      "parent": "base",
+      "range": {
+        "scale_percent": [
+          -0.6,
+          0.6
+        ]
+      },
+      "period_s": 6
+    },
+    {
+      "name": "head",
+      "file": "N-SHF-04_v01-head.png",
+      "z": 2,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        782.08,
+        810.32
+      ],
+      "parent": "torso",
+      "range": {
+        "degrees": [
+          -3,
+          3
+        ]
+      },
+      "period_s": 6
+    },
+    {
+      "name": "right_arm",
+      "file": "N-SHF-04_v01-right_arm.png",
+      "z": 3,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        757.08,
+        826.99
+      ],
+      "parent": "torso",
+      "range": {
+        "degrees": [
+          -5,
+          5
+        ]
+      },
+      "period_s": 6
+    },
+    {
+      "name": "left_arm",
+      "file": "N-SHF-04_v01-left_arm.png",
+      "z": 4,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        820.42,
+        820.32
+      ],
+      "parent": "torso",
+      "range": {
+        "degrees": [
+          -5,
+          5
+        ]
+      },
+      "period_s": 6
+    },
+    {
+      "name": "book_or_prop",
+      "file": "N-SHF-04_v01-book_or_prop.png",
+      "z": 5,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        738.75,
+        834.49
+      ],
+      "parent": "right_arm",
+      "range": {
+        "degrees": [
+          0,
+          0
+        ]
+      },
+      "period_s": 6
+    }
+  ]
+}

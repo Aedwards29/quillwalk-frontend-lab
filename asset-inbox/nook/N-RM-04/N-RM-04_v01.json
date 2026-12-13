@@ -1,0 +1,76 @@
+{
+  "source_licence": "Quillwalk reference assets. Prototype produced for the project.",
+  "endpoint_or_model": "Periodic flame and ember simulation",
+  "negative": "No new people, lettering, logos or elements outside the brief.",
+  "references": [
+    "public/art/room/fire.webp",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "size": [
+    {
+      "bytes": 85,
+      "file": "fire.rect.json"
+    },
+    {
+      "bytes": 377251,
+      "file": "N-RM-04_review.png",
+      "pixels": [
+        810,
+        632
+      ]
+    },
+    {
+      "bytes": 26886,
+      "file": "N-RM-04_v01-poster.webp",
+      "pixels": [
+        1080,
+        1262
+      ]
+    },
+    {
+      "bytes": 406517,
+      "file": "N-RM-04_v01-screen-check.png",
+      "pixels": [
+        796,
+        472
+      ]
+    },
+    {
+      "file": "N-RM-04_v01.mp4",
+      "fps": "24/1",
+      "pixels": [
+        1080,
+        1262
+      ],
+      "bytes": 1397600,
+      "duration_s": 6.0,
+      "codec": "h264"
+    },
+    {
+      "file": "N-RM-04_v01.webm",
+      "fps": "24/1",
+      "pixels": [
+        1080,
+        1262
+      ],
+      "bytes": 909112,
+      "duration_s": 6.0,
+      "codec": "vp9"
+    }
+  ],
+  "tool": "NumPy and FFmpeg",
+  "prompt": "Animate a warm log fire on black with a fixed camera.",
+  "self_check": [
+    "PASS: Both codecs, six-second period, poster, screen-blend check. The upper 100 decoded rows are RGB 0 in both encodes. Closing-frame mean RGB delta is 2.14/255, comparable to adjacent frames.",
+    "FAIL: The flames look too smooth and overlap the original grate in the screen composite.",
+    "PENDING: Visual dual-copy seam check."
+  ],
+  "request_or_task_id": null,
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "cost": {
+    "USD": 0,
+    "Meshy_credits": 0
+  },
+  "fixes": "Retained the existing grate texture and recorded the mapped firebox rectangle."
+}

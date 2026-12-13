@@ -1,0 +1,80 @@
+{
+  "source_licence": "Quillwalk reference assets. Prototype produced for the project.",
+  "endpoint_or_model": "Native 1080p rendered corridor",
+  "negative": "No new people, lettering, logos or elements outside the brief.",
+  "references": [
+    "public/art/portal/bookshelf-full.webp",
+    "public/art/portal/travel.mp4"
+  ],
+  "size": [
+    {
+      "bytes": 261050,
+      "file": "N-TRV-01_first.webp",
+      "pixels": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "bytes": 89296,
+      "file": "N-TRV-01_last.webp",
+      "pixels": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "bytes": 2864540,
+      "file": "N-TRV-01_match.png",
+      "pixels": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "bytes": 1096466,
+      "file": "N-TRV-01_review.png",
+      "pixels": [
+        1280,
+        720
+      ]
+    },
+    {
+      "file": "N-TRV-01_v01-1080.mp4",
+      "fps": "24/1",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "bytes": 4614117,
+      "duration_s": 3.0,
+      "codec": "h264"
+    },
+    {
+      "file": "N-TRV-01_v01-1080.webm",
+      "fps": "24/1",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "bytes": 2966119,
+      "duration_s": 3.0,
+      "codec": "vp9"
+    }
+  ],
+  "tool": "Blender 5.3.1 Eevee and FFmpeg",
+  "prompt": "Open the carved doors and dolly through a walnut library corridor toward three small doors.",
+  "self_check": [
+    "PASS: Three-second native 1080p prototype in both codecs. Straight shelves and centered doors.",
+    "FAIL: Opening occlusion, insufficient material detail, and shadow-buffer warnings.",
+    "PENDING: Full-duration 4K master."
+  ],
+  "request_or_task_id": null,
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "cost": {
+    "USD": 0,
+    "Meshy_credits": 0
+  },
+  "fixes": "Used hinged door plates and real shelf geometry. Master and frames are in the parent worktree under blender-work/nook-phase1."
+}

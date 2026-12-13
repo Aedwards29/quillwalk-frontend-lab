@@ -334,3 +334,7 @@ Owner: "cannot see the top and span to top and the armchair arms have floor and 
 ## 2026-12-13 · Nook asset baseline
 
 Created the local asset branch from PR 19 and merged the PR 15 inbox. Captured the landing, five travel frames, three chair viewports and the bookshelf transition on port 4181 with Edge Chromium. Inventoried 164 files and estimated the initial costs per asset. Typecheck, 12 unit tests, production build and bundle budget passed. Physical 4K, physical phone and Safari checks were outside this baseline. Phase 1 is pending owner approval and balance checks.
+
+## 2026-12-13 · Nook asset Phase 1 trials
+
+Produced local previews for the left armchair, detective, fire and three seconds of Blender travel. Recorded visual failures and measured file sizes in the inbox. All five video encodes played in Edge Chromium. The connected Meshy account showed 1,558 credits. Fal Clarity was dry-run only because the billing endpoint returned HTTP 403. The wall preview and Phase 1 approval remain pending.

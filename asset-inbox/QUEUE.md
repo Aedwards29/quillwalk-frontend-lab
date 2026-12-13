@@ -117,3 +117,13 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | 9 | W-LYR-04 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 | 9 | W-LYR-05 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 | 9 | W-MSK-01 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
+
+### Timeless Reading Nook master prompt · Phase 1 trials
+
+| ID | Asset | Status | Review evidence |
+| --- | --- | --- | --- |
+| N-RM-02 | Left armchair cut-out | IN REVIEW | N-RM-02_review.png |
+| N-SHF-04 | Detective rig | IN REVIEW | N-SHF-04_review.png |
+| N-RM-04 | Procedural fire | IN REVIEW | N-RM-04_review.png |
+| N-TRV-01 | Three-second travel prototype | IN REVIEW | N-TRV-01_review.png |
+| N-PRT-01 | Landing wall upscale | BLOCKED | Dry run only. Awaiting fal.ai balance. |

@@ -51,3 +51,15 @@ Phase 0 baseline on local branch `codex/nook-assets`. Estimates below cover one 
 | 2026-12-13 | Playwright and ffprobe | Local baseline | Phase 0 | $0 / 0 credits | — | Screen captures and inventory |
 
 This branch has spent **$0 and 0 credits**. Project caps are **$25 and 800 credits**. The prior branch's ledger reports **$0.73 and 0 credits** across earlier jobs. If those count against the current caps, **$24.27 and 800 credits** remain under the caps. These are project figures. Current provider balances are unverified. Check both before submitting any job, and obtain approval before reaching $18.75 or 600 credits, exceeding $5 on one job, or moving to a higher rung.
+
+## 2026-12-13 · Phase 1 trials
+
+| Date | Tool | Model or endpoint | ID | Cost | Request or task ID | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | NumPy and FFmpeg | Straight-alpha mask | N-RM-02 | $0 | — | Trial. Refine leather contour. |
+| 2026-12-13 | NumPy and FFmpeg | Parented masks | N-SHF-04 | $0 | — | Trial. Remove shelf slivers and fill joints. |
+| 2026-12-13 | NumPy and FFmpeg | Procedural flame and embers | N-RM-04 | $0 | — | Trial. Refine flame detail and mask the grate. |
+| 2026-12-13 | Blender and FFmpeg | Eevee camera move | N-TRV-01 | $0 | — | Trial. Detail and opening match fail. |
+| 2026-12-13 | fal.ai | Clarity Upscaler | N-PRT-01 | $0 | — | Dry run. Estimated $0.48 at 2× before a separate texture edit. |
+
+The connected Meshy account returned **1,558 credits**. The fal.ai billing endpoint returned **HTTP 403** with the project credential. The browser host was unavailable. Phase 1 spend is **$0 and 0 credits**. The upscale has no request ID because it was never submitted.

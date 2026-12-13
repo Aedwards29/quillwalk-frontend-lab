@@ -1,0 +1,77 @@
+{
+  "source_licence": "Quillwalk reference assets. Prototype produced for the project.",
+  "endpoint_or_model": "Traced straight-alpha mask",
+  "negative": "No new people, lettering, logos or elements outside the brief.",
+  "references": [
+    "public/art/nook-master-photoreal.webp",
+    "public/art/room/room-shell.webp"
+  ],
+  "size": [
+    {
+      "bytes": 476148,
+      "file": "N-RM-02_review.png",
+      "pixels": [
+        1636,
+        432
+      ]
+    },
+    {
+      "bytes": 12164493,
+      "file": "N-RM-02_v01-armchair-left-fill.png",
+      "pixels": [
+        5120,
+        2160
+      ]
+    },
+    {
+      "bytes": 77602,
+      "file": "N-RM-02_v01-armchair-left-tight.png",
+      "pixels": [
+        439,
+        162
+      ]
+    },
+    {
+      "bytes": 51778,
+      "file": "N-RM-02_v01-magenta.png",
+      "pixels": [
+        439,
+        162
+      ]
+    },
+    {
+      "bytes": 51953,
+      "file": "N-RM-02_v01-white.png",
+      "pixels": [
+        439,
+        162
+      ]
+    },
+    {
+      "bytes": 817,
+      "file": "N-RM-02_v01.layers.json"
+    },
+    {
+      "bytes": 140598,
+      "file": "N-RM-02_v01.png",
+      "pixels": [
+        5120,
+        2160
+      ]
+    }
+  ],
+  "tool": "NumPy and FFmpeg",
+  "prompt": "Isolate the left leather arm and cushion with no blanket or room edges.",
+  "self_check": [
+    "PASS: Full canvas, tight crop, and both alpha checks.",
+    "FAIL: Polygon facets remain in the leather contour at high magnification."
+  ],
+  "request_or_task_id": null,
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "cost": {
+    "USD": 0,
+    "Meshy_credits": 0
+  },
+  "fixes": "Used the registered existing floor and rug fill."
+}

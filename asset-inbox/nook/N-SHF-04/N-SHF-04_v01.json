@@ -1,0 +1,104 @@
+{
+  "source_licence": "Quillwalk reference assets. Prototype produced for the project.",
+  "endpoint_or_model": "Parented 2D transforms",
+  "negative": "No new people, lettering, logos or elements outside the brief.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts"
+  ],
+  "size": [
+    {
+      "bytes": 74757,
+      "file": "N-SHF-04_review.png",
+      "pixels": [
+        672,
+        370
+      ]
+    },
+    {
+      "file": "N-SHF-04_rig.webm",
+      "fps": "24/1",
+      "pixels": [
+        168,
+        370
+      ],
+      "bytes": 89860,
+      "duration_s": 6.0,
+      "codec": "vp9"
+    },
+    {
+      "bytes": 88465,
+      "file": "N-SHF-04_v01-base.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 88958,
+      "file": "N-SHF-04_v01-book_or_prop.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 89322,
+      "file": "N-SHF-04_v01-head.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 89495,
+      "file": "N-SHF-04_v01-left_arm.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 29981,
+      "file": "N-SHF-04_v01-poster.png",
+      "pixels": [
+        168,
+        370
+      ]
+    },
+    {
+      "bytes": 88929,
+      "file": "N-SHF-04_v01-right_arm.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 91081,
+      "file": "N-SHF-04_v01-torso.png",
+      "pixels": [
+        4000,
+        1714
+      ]
+    },
+    {
+      "bytes": 2331,
+      "file": "N-SHF-04_v01.layers.json"
+    }
+  ],
+  "tool": "NumPy and FFmpeg",
+  "prompt": "Animate the bronze detective with independent head, arm and torso pivots.",
+  "self_check": [
+    "PASS: Six layers and six-second playback.",
+    "FAIL: The resting pose retains slivers of the shelf and needs better joint fills."
+  ],
+  "request_or_task_id": null,
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "cost": {
+    "USD": 0,
+    "Meshy_credits": 0
+  },
+  "fixes": "Traced six alpha layers and animated them about the joints."
+}

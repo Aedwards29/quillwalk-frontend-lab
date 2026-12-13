@@ -32,3 +32,9 @@ Used offline to compute `public/art/room/room-shell-depth.png`. Model: Depth Any
 
 ## Sound and music
 Every sound in the app is synthesised in the browser with the Web Audio API by this project's own code (`src/features/audio/`): room tone, weather, fire, page turns, the sounds outside the window and the music, which is composed as it plays. No recordings, samples or third-party compositions are used, so there is nothing to license.
+
+## Nook asset production tools
+
+- Blender 5.3.1 — GPL-3.0-or-later. Used to render the Phase 1 travel prototype.
+- FFmpeg 9.1 full build — GPL build with libx264 enabled. Used to encode and inspect Phase 1 previews.
+- NumPy 2.3.4 — BSD-3-Clause. Used to generate the armchair, detective and fire trials.

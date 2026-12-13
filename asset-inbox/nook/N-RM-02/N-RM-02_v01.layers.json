@@ -1,0 +1,55 @@
+{
+  "frame": [
+    5120,
+    2160
+  ],
+  "layers": [
+    {
+      "name": "filled_room_shell",
+      "file": "N-RM-02_v01-armchair-left-fill.png",
+      "z": 0,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "pivot": [
+        0,
+        0
+      ],
+      "parent": null
+    },
+    {
+      "name": "armchair_left",
+      "file": "N-RM-02_v01.png",
+      "z": 1,
+      "rect": [
+        0,
+        0,
+        5120,
+        2160
+      ],
+      "pivot": [
+        707,
+        1998
+      ],
+      "parent": null
+    }
+  ],
+  "tight_crop": {
+    "file": "N-RM-02_v01-armchair-left-tight.png",
+    "rect": [
+      707,
+      1998,
+      446,
+      162
+    ],
+    "source_rect": [
+      96,
+      1998,
+      535,
+      2160
+    ]
+  }
+}
