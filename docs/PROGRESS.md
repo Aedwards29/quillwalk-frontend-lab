@@ -330,3 +330,7 @@ Owner: "cannot see the top and span to top and the armchair arms have floor and 
 - CI runs one job per viewport (`check (desktop-1440)` and so on) so the 28 specs x 5 viewports run side by side. Static checks run in the first job.
 - `reader.spec`: on a 360 px phone the shelf (opened when returning from a book) covers the Room menu, so the test closes it first.
 - Local e2e on 4 cores: 137 passed, 3 skipped, 0 failed (17 min before the split). Pinning the run to one core (`taskset -c 0`) reproduces CI's timeouts, and is the way to check changes to this.
+
+## 2026-12-13 · Nook asset baseline
+
+Created the local asset branch from PR 19 and merged the PR 15 inbox. Captured the landing, five travel frames, three chair viewports and the bookshelf transition on port 4181 with Edge Chromium. Inventoried 164 files and estimated the initial costs per asset. Typecheck, 12 unit tests, production build and bundle budget passed. Physical 4K, physical phone and Safari checks were outside this baseline. Phase 1 is pending owner approval and balance checks.
