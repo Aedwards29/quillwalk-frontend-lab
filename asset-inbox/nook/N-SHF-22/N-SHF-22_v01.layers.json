@@ -1,0 +1,41 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "camera": "cam_shelf",
+  "layers": [
+    {
+      "name": "rail",
+      "file": "N-SHF-22_v01-rail.png",
+      "z": 0,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2000,
+        54
+      ],
+      "parent": null
+    },
+    {
+      "name": "ladder",
+      "file": "N-SHF-22_v01-ladder.png",
+      "z": 1,
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        3497,
+        54
+      ],
+      "parent": null
+    }
+  ]
+}

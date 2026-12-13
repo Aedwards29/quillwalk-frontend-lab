@@ -1,0 +1,108 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "layers": [
+    {
+      "name": "lamp_1",
+      "file": "N-SHF-20_v01-body-1.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        36,
+        380
+      ],
+      "z": 1,
+      "parent": null
+    },
+    {
+      "name": "lamp_2",
+      "file": "N-SHF-20_v01-body-2.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        1344,
+        380
+      ],
+      "z": 2,
+      "parent": null
+    },
+    {
+      "name": "lamp_3",
+      "file": "N-SHF-20_v01-body-3.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        2656,
+        380
+      ],
+      "z": 3,
+      "parent": null
+    },
+    {
+      "name": "lamp_4",
+      "file": "N-SHF-20_v01-body-4.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        3964,
+        380
+      ],
+      "z": 4,
+      "parent": null
+    }
+  ],
+  "glow": {
+    "file": "N-SHF-20_v01-glow.png",
+    "blend": "add",
+    "positions": [
+      [
+        36,
+        380
+      ],
+      [
+        1344,
+        380
+      ],
+      [
+        2656,
+        380
+      ],
+      [
+        3964,
+        380
+      ]
+    ],
+    "radius": 140
+  },
+  "loop": {
+    "file": "N-SHF-20_v01-loop.png",
+    "frames": 8,
+    "grid": [
+      4,
+      2
+    ],
+    "frame_size": [
+      512,
+      512
+    ],
+    "period_s": 4
+  }
+}

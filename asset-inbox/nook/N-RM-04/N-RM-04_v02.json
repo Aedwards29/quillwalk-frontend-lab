@@ -1,0 +1,91 @@
+{
+  "id": "N-RM-04",
+  "version": "02",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "NumPy procedural animation and FFmpeg",
+  "endpoint_or_model": "NumPy procedural animation and FFmpeg",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/room/fire.webp and public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Used a periodic flow, embers and a grate holdout from the existing firebox. Encoded MP4 and WebM, with a screen-blend comparison and two copies 3 s out of phase.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Used a periodic flow, embers and a grate holdout from the existing firebox. Encoded MP4 and WebM, with a screen-blend comparison and two copies 3 s out of phase.",
+  "technical_checks": [
+    "Chromium decoded both 1080 × 1262, 24 fps, six-second exports and the dual-copy comparison. FFmpeg measured a maximum RGB channel value of 0 across the top 100 rows of both decoded exports. In the source animation, average red-channel pixel change across the loop boundary was 1.566/255, within the 1.549–1.592 range of sampled adjacent frames. FFprobe found only a video stream in each encode."
+  ],
+  "blockers": [
+    "Check the brightness of the screen blend in the live scene."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-RM-04_review.png",
+      "bytes": 635586,
+      "pixels": [
+        1592,
+        472
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-04_v02-dual-copy.mp4",
+      "bytes": 296782,
+      "pixels": [
+        600,
+        350
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "codec": "h264"
+    },
+    {
+      "file": "N-RM-04_v02-poster.webp",
+      "bytes": 31642,
+      "pixels": [
+        1080,
+        1262
+      ]
+    },
+    {
+      "file": "N-RM-04_v02-screen-check.png",
+      "bytes": 635586,
+      "pixels": [
+        1592,
+        472
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-04_v02.mp4",
+      "bytes": 1684870,
+      "pixels": [
+        1080,
+        1262
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "codec": "h264"
+    },
+    {
+      "file": "N-RM-04_v02.webm",
+      "bytes": 1366708,
+      "pixels": [
+        1080,
+        1262
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "codec": "vp9"
+    },
+    {
+      "file": "fire.rect.json",
+      "bytes": 85
+    }
+  ]
+}

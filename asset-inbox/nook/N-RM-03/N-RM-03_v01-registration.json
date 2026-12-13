@@ -1,0 +1,23 @@
+{
+  "reference": [
+    5120,
+    2160
+  ],
+  "master": [
+    7680,
+    3240
+  ],
+  "mapping": {
+    "scale": [
+      1.5,
+      1.5
+    ],
+    "offset": [
+      0,
+      0
+    ]
+  },
+  "depth": "Existing 16-bit registered map resampled without geometric edits",
+  "room_layers": "../N-RM-02/N-RM-02_v03.layers.json",
+  "selection": "Retain the same source-coordinate masks and scale them uniformly"
+}

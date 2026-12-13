@@ -54,3 +54,14 @@ The unencoded opening frame equals the selected centered wall crop. Decoded H.26
 When integrating the room, use the GLB desk as the supporting surface and place the runtime props at the current desk coordinates. Review the change in camera projection with the renderer’s live framing.
 
 [Recorded asset checks](manifest.json) · [Shelf reassembly comparison](N-SHF-00/N-SHF-00_v03-composite-check.png)
+## 2026-12-13 · P1 and P2 handoff
+
+- The manifest links each contact sheet and measured version record. The existing P0 review issues still apply.
+- Match the eight portal candidates to the original caller's masking and placement. The original WebPs decoded as opaque. Review the Nook's cropped chair arm and fireplace at picker size.
+- For the shell, run a fresh 16-bit depth inference, re-register the cut-outs and verify the areas behind the fire, window and desk before substituting the original shell.
+- Use the existing firebox rectangle and screen blend with the six-second fire. Check the composite brightness in the room.
+- Keep the original prop entry points, recheck the five revised meshes at runtime scale, and validate the fire-side lighting and surface contact.
+- Drive the lamp texture from the indexed eight frames. Inspect the cut-out bracket edges in the live shelf.
+- Bind the new book mesh to the atlas entries and review the full spine row at 4K. Clear the painted ladder and rail before adding the P2 layers to the shelf.
+- Menu frame decisions at 2× in Chromium: bookcase — keep, gramophone — keep, window — keep, mantel — keep, blotter — keep. The inspected corners showed continuous edges.
+- Optional afternoon and night window loops were deferred. Full-resolution visual QA for all exports, Safari, a physical 4K display and a real phone remain open.

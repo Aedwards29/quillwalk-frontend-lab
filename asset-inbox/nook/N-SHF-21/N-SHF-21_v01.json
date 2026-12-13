@@ -1,0 +1,225 @@
+{
+  "id": "N-SHF-21",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "Seedream Lite, Blender, NumPy and glTF Transform",
+  "endpoint_or_model": "bytedance/seedream/v5/lite/edit",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/room/spines/spine-01.webp and shelf layout coordinates"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives. See the fal and Seedream terms in LICENSES.md.",
+  "requests": [
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ffb-559a-7932-95da-2557401f1e64",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Tileable orthographic antique bookbinding leather, deep muted oxblood. Fine irregular hand-worn natural leather grain. Soft warm light, even brightness across the sample. Fill the entire face edge to edge, no book outline, frame, gilding, symbols, lettering, words, highlights or seams.",
+      "references": [
+        "public/art/room/spines/spine-01.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": "auto_2K",
+        "seed": 610937231
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ffc-163b-7f03-a6dd-649076cb9796",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Tileable orthographic antique bookbinding leather, dark library green. Fine irregular hand-worn natural leather grain. Soft warm light, even brightness across the sample. Fill the entire face edge to edge, no book outline, frame, gilding, symbols, lettering, words, highlights or seams.",
+      "references": [
+        "public/art/room/spines/spine-01.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": "auto_2K",
+        "seed": 2053592383
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ffc-c394-7851-a874-f94680952a08",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Tileable orthographic antique bookbinding leather, midnight blue. Fine irregular hand-worn natural leather grain. Soft warm light, even brightness across the sample. Fill the entire face edge to edge, no book outline, frame, gilding, symbols, lettering, words, highlights or seams.",
+      "references": [
+        "public/art/room/spines/spine-01.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": "auto_2K",
+        "seed": 160532775
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ffd-9915-7872-a730-0d73393f1d85",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Tileable orthographic antique bookbinding leather, muted black aubergine. Fine irregular hand-worn natural leather grain. Soft warm light, even brightness across the sample. Fill the entire face edge to edge, no book outline, frame, gilding, symbols, lettering, words, highlights or seams.",
+      "references": [
+        "public/art/room/spines/spine-01.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": "auto_2K",
+        "seed": 1945550246
+      }
+    }
+  ],
+  "prompt": "Full submitted prompts are recorded in requests.",
+  "negative": "Exclusions were embedded in each submitted prompt.",
+  "fixes": "Made four leather families with gold tooling and 16 bindings across four indexed atlas pages. Verified the mesh, dimensions and separate nodes in Chromium.",
+  "technical_checks": [
+    "Chromium mesh bounds are 0.2 × 0.28 × 0.04 m within floating-point rounding. Cover, spine, pages and hinge nodes load independently."
+  ],
+  "blockers": [
+    "Atlas binding and the full row of spines need a 4K shelf check. Several bindings share tooling motifs."
+  ],
+  "estimated_cost_usd": "0.140",
+  "size": [
+    {
+      "file": "N-SHF-21_review.png",
+      "bytes": 2011307,
+      "pixels": [
+        1152,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-1.png",
+      "bytes": 19693743,
+      "pixels": [
+        4608,
+        3072
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-1.webp",
+      "bytes": 1621262,
+      "pixels": [
+        4608,
+        3072
+      ]
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-2.png",
+      "bytes": 19946514,
+      "pixels": [
+        4608,
+        3072
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-2.webp",
+      "bytes": 2154748,
+      "pixels": [
+        4608,
+        3072
+      ]
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-3.png",
+      "bytes": 20344507,
+      "pixels": [
+        4608,
+        3072
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-3.webp",
+      "bytes": 1862430,
+      "pixels": [
+        4608,
+        3072
+      ]
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-4.png",
+      "bytes": 20391817,
+      "pixels": [
+        4608,
+        3072
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-21_v01-atlas-4.webp",
+      "bytes": 1981286,
+      "pixels": [
+        4608,
+        3072
+      ]
+    },
+    {
+      "file": "N-SHF-21_v01-atlas.json",
+      "bytes": 5633
+    },
+    {
+      "file": "N-SHF-21_v01-book-check.png",
+      "bytes": 11265,
+      "pixels": [
+        960,
+        600
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "N-SHF-21_v01-book.glb",
+      "bytes": 23256,
+      "bounds_m": [
+        0.20000000251457095,
+        0.2800000011920929,
+        0.03999999910593033
+      ],
+      "origin_m": [
+        2.3283064365386963e-10,
+        0.14000000059604645,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "cover",
+        "back_hinge",
+        "back_cover",
+        "front_hinge",
+        "front_cover",
+        "pages",
+        "page_band",
+        "page_band001",
+        "page_band002",
+        "page_band003",
+        "page_band004",
+        "page_band005",
+        "page_band006",
+        "page_band007",
+        "page_band008",
+        "page_band009",
+        "spine"
+      ]
+    }
+  ]
+}

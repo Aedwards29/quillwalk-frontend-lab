@@ -142,4 +142,18 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | N-SHF-14 | Shelf world snow | IN REVIEW | [Contact sheet](nook/N-SHF-14/N-SHF-14_review.png) |
 | N-SHF-15 | Shelf world moon | IN REVIEW | [Contact sheet](nook/N-SHF-15/N-SHF-15_review.png) |
 | N-SHF-16 | Shelf world garden | IN REVIEW | [Contact sheet](nook/N-SHF-16/N-SHF-16_review.png) |
-| N-RM-04 | Procedural fire Phase 1 trial | IN REVIEW | [Contact sheet](nook/N-RM-04/N-RM-04_review.png) |
+
+## 2026-12-13 · P1 and P2
+
+| ID | Asset | Phase | Status | Review evidence |
+| --- | --- | --- | --- | --- |
+| N-PRT-02 | Little doors | P1 | IN REVIEW | [Contact sheet](nook/N-PRT-02/N-PRT-02_review.png) |
+| N-RM-03 | Room shell | P1 | IN REVIEW | [Contact sheet](nook/N-RM-03/N-RM-03_review.png) |
+| N-RM-04 | Fire loop | P1 | IN REVIEW | [Contact sheet](nook/N-RM-04/N-RM-04_review.png) |
+| N-RM-05 | Window views | P1 | IN REVIEW | [Contact sheet](nook/N-RM-05/N-RM-05_review.png) |
+| N-RM-06 | Room props | P1 | IN REVIEW | [Contact sheet](nook/N-RM-06/N-RM-06_review.png) |
+| N-SHF-20 | Shelf lamps | P1 | IN REVIEW | [Contact sheet](nook/N-SHF-20/N-SHF-20_review.png) |
+| N-SHF-21 | Book bindings and mesh | P1 | IN REVIEW | [Contact sheet](nook/N-SHF-21/N-SHF-21_review.png) |
+| N-LOGO-01 | Quillwalk vector brand | P1 | IN REVIEW | [Contact sheet](nook/N-LOGO-01/N-LOGO-01_review.png) |
+| N-SHF-22 | Rolling ladder and rail | P2 | IN REVIEW | [Contact sheet](nook/N-SHF-22/N-SHF-22_review.png) |
+| N-MNU-01 | Menu frame QA | P2 | IN REVIEW | [Contact sheet](nook/N-MNU-01/N-MNU-01_review.png) |

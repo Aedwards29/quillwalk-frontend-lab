@@ -1,0 +1,1495 @@
+{
+  "id": "N-RM-05",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "Seedream Lite, NumPy and FFmpeg",
+  "endpoint_or_model": "bytedance/seedream/v5/lite/edit",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/window and scripts/make-window-scenes.py"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives. See the fal and Seedream terms in LICENSES.md.",
+  "requests": [
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fdb-301d-7f20-b952-9d7d58174e25",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/countryside-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 310458040
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fdc-08c9-7963-8ee3-00e6e9d14355",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/countryside-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1068622449
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fdc-ebd0-78f1-83dd-3ab1f2386574",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/countryside-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1222221237
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fdd-b3c2-7521-aed0-cc4a44728f9c",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/countryside-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1149720308
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fde-798b-79a2-a403-0a08f9924663",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/harbour-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1962300161
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fdf-8060-7420-a311-fbe3b495c243",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/harbour-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 879007033
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe0-57e9-7191-b641-ccc6576a5940",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/harbour-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 508005937
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe1-3a8d-7a90-9661-a20d7f15b03c",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/harbour-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1257738609
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe2-1059-7dd2-9d38-c094c9119b53",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/snowpeak-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1014938056
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe3-01a2-7df0-87c8-a8da94d24e1e",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/snowpeak-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 672265498
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe3-e940-7353-9ac8-3855c328aaa5",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/snowpeak-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 791135359
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe4-b734-74c3-9f17-8ec58e6ca584",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/snowpeak-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1262420972
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe5-cfae-7391-90e4-cade3aec2ed2",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/valley-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 117924142
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe6-8ee4-78c3-a539-cd893544cd55",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/valley-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 423959375
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe7-604b-71e2-ae61-de9907e5d4ed",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/valley-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1711269160
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe8-2cd6-7720-8f52-121bbed3314a",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/valley-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 373294602
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe9-016b-7f51-92fb-ee32e1362042",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/dragon-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1160875269
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fe9-f4cf-7772-9f9c-85d77387d462",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/dragon-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 742397977
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fea-b737-77e0-b5f6-bd8cf561583c",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/dragon-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1674046138
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26feb-83e7-76a3-9ea7-ae0e343664b7",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/dragon-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 103971297
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fec-4d30-76b2-8858-594abe746f2a",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/siege-morning.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 733661780
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fed-17cb-7792-bc2e-6f0601b9274d",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/siege-afternoon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1415587679
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fed-d9f0-7493-b3c2-5203dd196264",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/siege-sunset.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1001641126
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fee-f959-76e2-ae69-72231ef612a0",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/siege-night.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 188702995
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ff0-0f88-7350-831d-7a2b114b2bb4",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/moonbase.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1696706382
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ff0-e701-71a1-934a-7073e764e72a",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/spacebattle.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1365052562
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26ff1-a00d-7921-be34-fbd56766338d",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase the fine detail in this existing painterly photoreal window view. Lock the camera, crop, horizon, perspective, silhouettes, color and time of day to the reference. Preserve every landmark at its original position. No framing elements, lettering, new subjects, faces or marks.",
+      "references": [
+        "public/art/window/departure.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1314362351
+      }
+    }
+  ],
+  "prompt": "Full submitted prompts are recorded in requests.",
+  "negative": "Exclusions were embedded in each submitted prompt.",
+  "fixes": "Registered fine detail to the source time-of-day crops. Ported the existing polygon and mask channel operations to NumPy. Kept the original horizon, silhouettes and time-of-day colour.",
+  "technical_checks": [
+    "27 views at 1536 × 2304 with matched PNG and WebP files, one regenerated channel mask per view, and nine place thumbnails."
+  ],
+  "blockers": [
+    "The conservative transfer improves fine detail modestly. The 27 views were compared in a sheet. An exhaustive visual pass at 100% and 200% is pending."
+  ],
+  "estimated_cost_usd": "0.945",
+  "size": [
+    {
+      "file": "N-RM-05_review.png",
+      "bytes": 4176902,
+      "pixels": [
+        1080,
+        1620
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-afternoon-mask.png",
+      "bytes": 27488,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-afternoon-thumb.png",
+      "bytes": 53408,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-afternoon-thumb.webp",
+      "bytes": 8096,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-countryside-afternoon.png",
+      "bytes": 5847868,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-afternoon.webp",
+      "bytes": 463030,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-countryside-morning-mask.png",
+      "bytes": 27650,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-morning.png",
+      "bytes": 5738178,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-morning.webp",
+      "bytes": 429374,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-countryside-night-mask.png",
+      "bytes": 19130,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-night.png",
+      "bytes": 5704893,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-night.webp",
+      "bytes": 452714,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-countryside-sunset-mask.png",
+      "bytes": 23441,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-sunset.png",
+      "bytes": 6224412,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-countryside-sunset.webp",
+      "bytes": 486702,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-departure-mask.png",
+      "bytes": 1258,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-departure-thumb.png",
+      "bytes": 50356,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-departure-thumb.webp",
+      "bytes": 6174,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-departure.png",
+      "bytes": 5962977,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-departure.webp",
+      "bytes": 468092,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-dragon-afternoon-mask.png",
+      "bytes": 24502,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-afternoon-thumb.png",
+      "bytes": 50826,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-afternoon-thumb.webp",
+      "bytes": 7324,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-dragon-afternoon.png",
+      "bytes": 5585034,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-afternoon.webp",
+      "bytes": 421740,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-dragon-morning-mask.png",
+      "bytes": 29987,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-morning.png",
+      "bytes": 5851847,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-morning.webp",
+      "bytes": 415898,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-dragon-night-mask.png",
+      "bytes": 17918,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-night.png",
+      "bytes": 5361988,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-night.webp",
+      "bytes": 390770,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-dragon-sunset-mask.png",
+      "bytes": 24393,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-sunset.png",
+      "bytes": 5905184,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-dragon-sunset.webp",
+      "bytes": 434144,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-harbour-afternoon-mask.png",
+      "bytes": 35573,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-afternoon-thumb.png",
+      "bytes": 53278,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-afternoon-thumb.webp",
+      "bytes": 8016,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-harbour-afternoon.png",
+      "bytes": 6113321,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-afternoon.webp",
+      "bytes": 544354,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-harbour-morning-mask.png",
+      "bytes": 34923,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-morning.png",
+      "bytes": 5862899,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-morning.webp",
+      "bytes": 464846,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-harbour-night-mask.png",
+      "bytes": 27899,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-night.png",
+      "bytes": 5741203,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-night.webp",
+      "bytes": 509664,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-harbour-sunset-mask.png",
+      "bytes": 32763,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-sunset.png",
+      "bytes": 6445105,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-harbour-sunset.webp",
+      "bytes": 557738,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-moonbase-mask.png",
+      "bytes": 2060,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-moonbase-thumb.png",
+      "bytes": 45222,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-moonbase-thumb.webp",
+      "bytes": 6694,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-moonbase.png",
+      "bytes": 5062000,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-moonbase.webp",
+      "bytes": 525342,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-siege-afternoon-mask.png",
+      "bytes": 11063,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-afternoon-thumb.png",
+      "bytes": 50596,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-afternoon-thumb.webp",
+      "bytes": 7040,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-siege-afternoon.png",
+      "bytes": 5566507,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-afternoon.webp",
+      "bytes": 434904,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-siege-morning-mask.png",
+      "bytes": 16577,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-morning.png",
+      "bytes": 5791073,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-morning.webp",
+      "bytes": 459764,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-siege-night-mask.png",
+      "bytes": 7623,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-night.png",
+      "bytes": 5531676,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-night.webp",
+      "bytes": 419146,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-siege-sunset-mask.png",
+      "bytes": 12543,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-sunset.png",
+      "bytes": 6272676,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-siege-sunset.webp",
+      "bytes": 465130,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-afternoon-mask.png",
+      "bytes": 15170,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-afternoon-thumb.png",
+      "bytes": 52494,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-afternoon-thumb.webp",
+      "bytes": 7948,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-afternoon.png",
+      "bytes": 5540253,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-afternoon.webp",
+      "bytes": 499698,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-morning-mask.png",
+      "bytes": 14885,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-morning.png",
+      "bytes": 5999862,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-morning.webp",
+      "bytes": 472798,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-night-mask.png",
+      "bytes": 14670,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-night.png",
+      "bytes": 6028286,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-night.webp",
+      "bytes": 522152,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-sunset-mask.png",
+      "bytes": 14911,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-sunset.png",
+      "bytes": 6190501,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-snowpeak-sunset.webp",
+      "bytes": 542740,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-spacebattle-mask.png",
+      "bytes": 1258,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-spacebattle-thumb.png",
+      "bytes": 57686,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-spacebattle-thumb.webp",
+      "bytes": 9084,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-spacebattle.png",
+      "bytes": 6130699,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-spacebattle.webp",
+      "bytes": 561196,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-valley-afternoon-mask.png",
+      "bytes": 25363,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-afternoon-thumb.png",
+      "bytes": 51736,
+      "pixels": [
+        120,
+        180
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-afternoon-thumb.webp",
+      "bytes": 7874,
+      "pixels": [
+        120,
+        180
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-valley-afternoon.png",
+      "bytes": 5827022,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-afternoon.webp",
+      "bytes": 538536,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-valley-morning-mask.png",
+      "bytes": 26350,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-morning.png",
+      "bytes": 6144046,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-morning.webp",
+      "bytes": 524090,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-valley-night-mask.png",
+      "bytes": 20484,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-night.png",
+      "bytes": 6049571,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-night.webp",
+      "bytes": 541206,
+      "pixels": [
+        1536,
+        2304
+      ]
+    },
+    {
+      "file": "N-RM-05_v01-valley-sunset-mask.png",
+      "bytes": 24435,
+      "pixels": [
+        256,
+        384
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-sunset.png",
+      "bytes": 6327695,
+      "pixels": [
+        1536,
+        2304
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-05_v01-valley-sunset.webp",
+      "bytes": 561222,
+      "pixels": [
+        1536,
+        2304
+      ]
+    }
+  ]
+}

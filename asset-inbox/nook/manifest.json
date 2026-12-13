@@ -1,6 +1,6 @@
 {
   "scene": "Timeless Reading Nook",
-  "phase": "P0",
+  "phase": "P0–P2",
   "date": "2026-12-13",
   "status": "IN REVIEW",
   "assets": [
@@ -236,6 +236,129 @@
       "layers": "N-SHF-16/N-SHF-16_v03.layers.json",
       "blockers": [
         "REVIEW — Frame edges are quieter at the full pointer displacement. Some interior masks still reveal composite seams at the strongest positions."
+      ]
+    },
+    {
+      "id": "N-PRT-02",
+      "title": "Little doors",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-PRT-02/N-PRT-02_v01.json",
+      "review": "N-PRT-02/N-PRT-02_review.png",
+      "blockers": [
+        "The Nook crop shows the hearth and foreground chair arm. The full armchair is outside the crop.",
+        "Live wall alignment and the 120 px read still need a visual pass.",
+        "The supplied originals do not contain arched alpha. The arched-alpha requirement still needs wall geometry confirmation."
+      ]
+    },
+    {
+      "id": "N-RM-03",
+      "title": "Room shell",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-03/N-RM-03_v01.json",
+      "review": "N-RM-03/N-RM-03_review.png",
+      "blockers": [
+        "Detail gain is modest. Fresh Depth Anything inference and re-cut registration against the new shell are open.",
+        "The window, fire and desk regions still need the cleaned plates integrated and checked."
+      ]
+    },
+    {
+      "id": "N-RM-04",
+      "title": "Fire loop",
+      "version": "02",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-04/N-RM-04_v02.json",
+      "review": "N-RM-04/N-RM-04_review.png",
+      "blockers": [
+        "Check the brightness of the screen blend in the live scene."
+      ]
+    },
+    {
+      "id": "N-RM-05",
+      "title": "Window views",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-05/N-RM-05_v01.json",
+      "review": "N-RM-05/N-RM-05_review.png",
+      "blockers": [
+        "The conservative transfer improves fine detail modestly. The 27 views were compared in a sheet. An exhaustive visual pass at 100% and 200% is pending."
+      ]
+    },
+    {
+      "id": "N-RM-06",
+      "title": "Room props",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-RM-06/N-RM-06_v01.json",
+      "review": "N-RM-06/N-RM-06_review.png",
+      "blockers": [
+        "Review the armillary contact near the edge of its surface and check final lighting in the live room."
+      ]
+    },
+    {
+      "id": "N-SHF-20",
+      "title": "Shelf lamps",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-20/N-SHF-20_v01.json",
+      "review": "N-SHF-20/N-SHF-20_review.png",
+      "blockers": [
+        "Inspect the mounting bracket edges for wall-coloured pixels in the live composite."
+      ]
+    },
+    {
+      "id": "N-SHF-21",
+      "title": "Book bindings and mesh",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-21/N-SHF-21_v01.json",
+      "review": "N-SHF-21/N-SHF-21_review.png",
+      "blockers": [
+        "Atlas binding and the full row of spines need a 4K shelf check. Several bindings share tooling motifs."
+      ]
+    },
+    {
+      "id": "N-LOGO-01",
+      "title": "Quillwalk vector brand",
+      "version": "01",
+      "phase": "P1",
+      "status": "IN REVIEW",
+      "sidecar": "N-LOGO-01/N-LOGO-01_v01.json",
+      "review": "N-LOGO-01/N-LOGO-01_review.png",
+      "blockers": [
+        "Chromium verified. Safari remains untested."
+      ]
+    },
+    {
+      "id": "N-SHF-22",
+      "title": "Rolling ladder and rail",
+      "version": "01",
+      "phase": "P2",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-22/N-SHF-22_v01.json",
+      "review": "N-SHF-22/N-SHF-22_review.png",
+      "blockers": [
+        "The P0 shelf still has the painted ladder and rail. Clear those before layering these assets."
+      ]
+    },
+    {
+      "id": "N-MNU-01",
+      "title": "Menu frame QA",
+      "version": "01",
+      "phase": "P2",
+      "status": "IN REVIEW",
+      "sidecar": "N-MNU-01/N-MNU-01_v01.json",
+      "review": "N-MNU-01/N-MNU-01_review.png",
+      "blockers": [
+        "Physical 4K menu rendering remains untested."
       ]
     }
   ],

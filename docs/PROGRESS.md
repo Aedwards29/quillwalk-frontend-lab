@@ -350,3 +350,12 @@ Revised the landing wall, rendered a 10-second native 4K entrance, and built a m
 ## 2026-12-13 · P0 refinement
 
 Reused the existing Nook artwork to refine 19 candidates in the owner-approved pass. Rebuilt the travel lighting and surfaces, added real desk geometry and coffer detail, and removed ladder and sideboard background remnants. Repaired the shelf boards, added joint underpainting and cleaned the parallax transitions. Typecheck, 12 unit tests, production build and bundle budget passed. Review and media evidence are in the inbox. No provider jobs were submitted during this pass.
+## 2026-12-13 · P1 assets and P2 polish
+
+The P1 pass produced eight portal door images, an unchanged-composition room shell upscale, the revised fireplace loop, 27 window views, five smaller GLB props, four shelf lamp layers, 16 book bindings and a book mesh, and a trace of the original Quillwalk logo. P2 added separate ladder and rail layers and rendered the five existing 9-slice menu frames for inspection. Optional window loops were deferred.
+
+The review evidence includes registered still comparisons, alpha proofs, Blender prop checks and a two-copy fireplace loop. Chromium loaded and rendered six GLBs and decoded all three fireplace videos. Both delivery encodes measured RGB 0 in the top 100 rows. TypeScript, 12 unit tests, the production build and bundle budgets passed.
+
+The room shell still needs fresh depth inference and registered cut-outs. The supplied door images are opaque, and the Nook crop shows only the foreground arm of the chair. Live visual checks are still open for the door alignment, fire brightness, prop lighting and contact, and the 4K shelf book row. The visual inspection covered review sheets and selected detail crops. A complete 100% and 200% pass, Safari, a physical 4K display and a real phone remain untested.
+
+The batch is in review. All revised files are in the asset inbox. Submitted-job cost is estimated at $1.365, all from P1. No Meshy credits were used.

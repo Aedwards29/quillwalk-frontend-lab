@@ -1,0 +1,236 @@
+{
+  "id": "N-SHF-20",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "NumPy and FFmpeg",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/shelf/shelf-plate.webp and shelf layout coordinates"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Traced the four lamp bodies, including the glass and mounts. Exported a soft glow and eight frames at a four-second cadence.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Traced the four lamp bodies, including the glass and mounts. Exported a soft glow and eight frames at a four-second cadence.",
+  "technical_checks": [],
+  "blockers": [
+    "Inspect the mounting bracket edges for wall-coloured pixels in the live composite."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-SHF-20_review.png",
+      "bytes": 437663,
+      "pixels": [
+        744,
+        565
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-1-magenta.png",
+      "bytes": 31998,
+      "pixels": [
+        104,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-1-tight.png",
+      "bytes": 32119,
+      "pixels": [
+        104,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-1-white.png",
+      "bytes": 31866,
+      "pixels": [
+        104,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-1.png",
+      "bytes": 69619,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-2-magenta.png",
+      "bytes": 31997,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-2-tight.png",
+      "bytes": 32250,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-2-white.png",
+      "bytes": 31884,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-2.png",
+      "bytes": 69770,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-3-magenta.png",
+      "bytes": 31773,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-3-tight.png",
+      "bytes": 31890,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-3-white.png",
+      "bytes": 31688,
+      "pixels": [
+        106,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-3.png",
+      "bytes": 69179,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-4-magenta.png",
+      "bytes": 25522,
+      "pixels": [
+        74,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-4-tight.png",
+      "bytes": 25540,
+      "pixels": [
+        74,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-4-white.png",
+      "bytes": 25504,
+      "pixels": [
+        74,
+        248
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-body-4.png",
+      "bytes": 62124,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-glow.png",
+      "bytes": 27929,
+      "pixels": [
+        512,
+        512
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-loop.png",
+      "bytes": 235538,
+      "pixels": [
+        2048,
+        1024
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-poster.png",
+      "bytes": 31725,
+      "pixels": [
+        512,
+        512
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-20_v01-poster.webp",
+      "bytes": 12926,
+      "pixels": [
+        512,
+        512
+      ]
+    },
+    {
+      "file": "N-SHF-20_v01.layers.json",
+      "bytes": 1582
+    }
+  ]
+}

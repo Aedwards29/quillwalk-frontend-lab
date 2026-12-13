@@ -102,3 +102,58 @@ P0 provider estimate is **$0.315 and 0 Meshy credits**. Phase 1 plus P0 total is
 | 2026-12-13 | NumPy and FFmpeg | Board repairs, joint insets and rigid parallax | N-SHF-00–08, N-SHF-10–16 | $0 | Revised candidates in review. |
 
 Refinement spend is **$0 and 0 Meshy credits**. Across Phase 1 and P0, the submitted-job estimate remains **about $0.80 and 0 Meshy credits**.
+
+## 2026-12-13 · P1 and P2
+
+| Date | ID | Tool or endpoint | Request | Estimated charge | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd4-965e-7121-a49b-b85badd6abbb | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd5-7906-7e90-b9ff-fee604aeb716 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd6-4018-7e23-8084-a2449415380b | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd7-2e0b-7ac1-a6c2-3b7fe1c949b8 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd7-f71a-7421-b55e-3f5603f45a25 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd8-dac5-7543-b578-26b4def46fda | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fd9-94c2-7200-bb19-2df44e5dcfa7 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-PRT-02 | bytedance/seedream/v5/lite/edit | 01a26fda-6382-7693-9bf1-e9e9daef3179 | $0.035 | Rejected as final image. Room master crop substituted. |
+| 2026-12-13 | N-RM-03 | NumPy and FFmpeg | Local | $0 | Review candidate |
+| 2026-12-13 | N-RM-04 | NumPy procedural animation and FFmpeg | Local | $0 | Review candidate |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fdb-301d-7f20-b952-9d7d58174e25 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fdc-08c9-7963-8ee3-00e6e9d14355 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fdc-ebd0-78f1-83dd-3ab1f2386574 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fdd-b3c2-7521-aed0-cc4a44728f9c | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fde-798b-79a2-a403-0a08f9924663 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fdf-8060-7420-a311-fbe3b495c243 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe0-57e9-7191-b641-ccc6576a5940 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe1-3a8d-7a90-9661-a20d7f15b03c | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe2-1059-7dd2-9d38-c094c9119b53 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe3-01a2-7df0-87c8-a8da94d24e1e | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe3-e940-7353-9ac8-3855c328aaa5 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe4-b734-74c3-9f17-8ec58e6ca584 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe5-cfae-7391-90e4-cade3aec2ed2 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe6-8ee4-78c3-a539-cd893544cd55 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe7-604b-71e2-ae61-de9907e5d4ed | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe8-2cd6-7720-8f52-121bbed3314a | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe9-016b-7f51-92fb-ee32e1362042 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fe9-f4cf-7772-9f9c-85d77387d462 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fea-b737-77e0-b5f6-bd8cf561583c | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26feb-83e7-76a3-9ea7-ae0e343664b7 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fec-4d30-76b2-8858-594abe746f2a | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fed-17cb-7792-bc2e-6f0601b9274d | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fed-d9f0-7493-b3c2-5203dd196264 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26fee-f959-76e2-ae69-72231ef612a0 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26ff0-0f88-7350-831d-7a2b114b2bb4 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26ff0-e701-71a1-934a-7073e764e72a | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-05 | bytedance/seedream/v5/lite/edit | 01a26ff1-a00d-7921-be34-fbd56766338d | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-RM-06 | Blender, glTF Transform and Three.js | Local | $0 | Review candidate |
+| 2026-12-13 | N-SHF-20 | NumPy and FFmpeg | Local | $0 | Review candidate |
+| 2026-12-13 | N-SHF-21 | bytedance/seedream/v5/lite/edit | 01a26ffb-559a-7932-95da-2557401f1e64 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-SHF-21 | bytedance/seedream/v5/lite/edit | 01a26ffc-163b-7f03-a6dd-649076cb9796 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-SHF-21 | bytedance/seedream/v5/lite/edit | 01a26ffc-c394-7851-a874-f94680952a08 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-SHF-21 | bytedance/seedream/v5/lite/edit | 01a26ffd-9915-7872-a730-0d73393f1d85 | $0.035 | Used for source-registered detail or leather texture. |
+| 2026-12-13 | N-LOGO-01 | NumPy contour trace and Chromium | Local | $0 | Review candidate |
+| 2026-12-13 | N-SHF-22 | Blender | Local | $0 | Review candidate |
+| 2026-12-13 | N-MNU-01 | Playwright and Microsoft Edge | Local | $0 | Review candidate |
+
+P1 submitted-job estimate is **$1.365** across 39 Seedream Lite edits. P2 cost **$0**. The cumulative estimate is **about $2.17** and **0 Meshy credits**, leaving approximately **$21.33** of the owner-reported $23.50 balance if there was no other activity. These are estimates, since a billed transaction export was unavailable.
+
+Room depth inference and re-cut registration, live placement and lighting, the 4K book row, and remaining visual and device checks are open. Optional window loops were deferred.

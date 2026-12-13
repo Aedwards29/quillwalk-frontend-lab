@@ -1,0 +1,228 @@
+{
+  "id": "N-RM-06",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "Blender, glTF Transform and Three.js",
+  "endpoint_or_model": "Blender, glTF Transform and Three.js",
+  "status": "IN REVIEW",
+  "references": [
+    "public/models/room/*.glb and the room master"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Reviewed all nine props in Blender. Re-exported the five above their size limits with meshopt and WebP textures. Retained the other four originals. Tested all five exports in Chromium.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Reviewed all nine props in Blender. Re-exported the five above their size limits with meshopt and WebP textures. Retained the other four originals. Tested all five exports in Chromium.",
+  "technical_checks": [
+    "Blender camera checks cover all nine props. Chromium decoded and rendered the five revised props through MeshoptDecoder."
+  ],
+  "blockers": [
+    "Review the armillary contact near the edge of its surface and check final lighting in the live room."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-RM-06_review.png",
+      "bytes": 1739093,
+      "pixels": [
+        1245,
+        780
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-06_v01-armillary.glb",
+      "bytes": 301480,
+      "bounds_m": [
+        0.12588965818965292,
+        0.23000000789761543,
+        0.10803584013179623
+      ],
+      "origin_m": [
+        0,
+        0.11500000022351742,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "armillary_pivot",
+        "orb",
+        "rings",
+        "stand"
+      ]
+    },
+    {
+      "file": "N-RM-06_v01-audit.json",
+      "bytes": 3848
+    },
+    {
+      "file": "N-RM-06_v01-book-stack.glb",
+      "bytes": 282644,
+      "bounds_m": [
+        0.12448013573884964,
+        0.06500000112724313,
+        0.08363004587543443
+      ],
+      "origin_m": [
+        0,
+        0.032499998807907104,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "book-stack_pivot",
+        "Mesh_0001"
+      ]
+    },
+    {
+      "file": "N-RM-06_v01-desk-lamp.glb",
+      "bytes": 134048,
+      "bounds_m": [
+        0.15093415898890683,
+        0.28999999165534973,
+        0.15061555548244954
+      ],
+      "origin_m": [
+        0,
+        0.14499999582767487,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "desk-lamp_pivot",
+        "Mesh_0"
+      ]
+    },
+    {
+      "file": "N-RM-06_v01-hourglass.glb",
+      "bytes": 245112,
+      "bounds_m": [
+        0.061254306854583884,
+        0.11999999731779099,
+        0.06150333743907499
+      ],
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "hourglass_pivot",
+        "frame",
+        "glass"
+      ]
+    },
+    {
+      "file": "N-RM-06_v01-inkwell-quill.glb",
+      "bytes": 179680,
+      "bounds_m": [
+        0.09537340185536536,
+        0.15000000596046448,
+        0.07057558280529896
+      ],
+      "origin_m": [
+        0,
+        0.07500000298023224,
+        0
+      ],
+      "nodes": [
+        "Scene",
+        "inkwell-quill_pivot",
+        "Mesh_0002"
+      ]
+    },
+    {
+      "file": "checks/armillary.png",
+      "bytes": 783014,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/book-stack.png",
+      "bytes": 799767,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/desk-lamp.png",
+      "bytes": 923915,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/fire-grate.png",
+      "bytes": 1008962,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/gramophone.png",
+      "bytes": 852425,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/hourglass.png",
+      "bytes": 726353,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/inkwell-quill.png",
+      "bytes": 718946,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/rolling-ladder.png",
+      "bytes": 958382,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "checks/teacup.png",
+      "bytes": 796791,
+      "pixels": [
+        1000,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    }
+  ]
+}

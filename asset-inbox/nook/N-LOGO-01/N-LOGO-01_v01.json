@@ -1,0 +1,174 @@
+{
+  "id": "N-LOGO-01",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "NumPy contour trace and Chromium",
+  "endpoint_or_model": "NumPy contour trace and Chromium",
+  "status": "IN REVIEW",
+  "references": [
+    "public/brand originals from Quillwalk"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Traced the existing quill and wordmark into paths. Exported overlays, antique gold and dark ink SVGs, PNG sizes and the favicon.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Traced the existing quill and wordmark into paths. Exported overlays, antique gold and dark ink SVGs, PNG sizes and the favicon.",
+  "technical_checks": [],
+  "blockers": [
+    "Chromium verified. Safari remains untested."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-LOGO-01_review.png",
+      "bytes": 139293,
+      "pixels": [
+        1200,
+        700
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "N-LOGO-01_v01-favicon.ico",
+      "bytes": 1040
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark-1024.png",
+      "bytes": 52533,
+      "pixels": [
+        1024,
+        1024
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark-16.png",
+      "bytes": 333,
+      "pixels": [
+        16,
+        16
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark-192.png",
+      "bytes": 5324,
+      "pixels": [
+        192,
+        192
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark-32.png",
+      "bytes": 669,
+      "pixels": [
+        32,
+        32
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark-512.png",
+      "bytes": 20016,
+      "pixels": [
+        512,
+        512
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-dark.svg",
+      "bytes": 19600
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light-1024.png",
+      "bytes": 51843,
+      "pixels": [
+        1024,
+        1024
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light-16.png",
+      "bytes": 329,
+      "pixels": [
+        16,
+        16
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light-192.png",
+      "bytes": 5328,
+      "pixels": [
+        192,
+        192
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light-32.png",
+      "bytes": 690,
+      "pixels": [
+        32,
+        32
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light-512.png",
+      "bytes": 19713,
+      "pixels": [
+        512,
+        512
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-icon-on-light.svg",
+      "bytes": 19600
+    },
+    {
+      "file": "N-LOGO-01_v01-wordmark-on-dark-1600.png",
+      "bytes": 69597,
+      "pixels": [
+        1600,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-wordmark-on-dark.svg",
+      "bytes": 71507
+    },
+    {
+      "file": "N-LOGO-01_v01-wordmark-on-light-1600.png",
+      "bytes": 69415,
+      "pixels": [
+        1600,
+        626
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-LOGO-01_v01-wordmark-on-light.svg",
+      "bytes": 71507
+    }
+  ]
+}

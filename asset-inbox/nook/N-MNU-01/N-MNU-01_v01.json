@@ -1,0 +1,56 @@
+{
+  "id": "N-MNU-01",
+  "version": "01",
+  "phase": "P2",
+  "date": "2026-12-13",
+  "tool": "Playwright and Microsoft Edge",
+  "endpoint_or_model": "Playwright and Microsoft Edge",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/room/frames, including frames.json"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Rendered the original five frames with their declared insets in Chromium at 1× and 2×. Recorded the existing art and layout for review.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Rendered the original five frames with their declared insets in Chromium at 1× and 2×. Recorded the existing art and layout for review.",
+  "technical_checks": [
+    "Reviewed the live CSS 9-slice preview using the original frame insets. The review sheet and 2× screenshot are included."
+  ],
+  "blockers": [
+    "Physical 4K menu rendering remains untested."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-MNU-01_review.png",
+      "bytes": 534910,
+      "pixels": [
+        1200,
+        1050
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "N-MNU-01_v01-200pct.png",
+      "bytes": 1778968,
+      "pixels": [
+        2400,
+        2100
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "N-MNU-01_v01-corners.png",
+      "bytes": 288736,
+      "pixels": [
+        800,
+        320
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    }
+  ]
+}

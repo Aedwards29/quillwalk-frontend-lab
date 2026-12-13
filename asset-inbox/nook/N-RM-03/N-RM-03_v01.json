@@ -1,0 +1,85 @@
+{
+  "id": "N-RM-03",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "NumPy and FFmpeg",
+  "status": "IN REVIEW",
+  "references": [
+    "public/art/room/room-shell.webp, room-shell-depth.png and N-RM-02 v03"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Resampled the existing shell and applied a gentle luma detail pass with the original framing. Resampled the existing 16-bit depth map to the same grid.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Resampled the existing shell and applied a gentle luma detail pass with the original framing. Resampled the existing 16-bit depth map to the same grid.",
+  "technical_checks": [
+    "The 7680 × 3240 master, two runtime resolution siblings and 16-bit depth candidate share the original composition."
+  ],
+  "blockers": [
+    "Detail gain is modest. Fresh Depth Anything inference and re-cut registration against the new shell are open.",
+    "The window, fire and desk regions still need the cleaned plates integrated and checked."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-RM-03_review.png",
+      "bytes": 1657137,
+      "pixels": [
+        1184,
+        980
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-RM-03_v01-2560.webp",
+      "bytes": 497488,
+      "pixels": [
+        2560,
+        1080
+      ]
+    },
+    {
+      "file": "N-RM-03_v01-5120.webp",
+      "bytes": 1226016,
+      "pixels": [
+        5120,
+        2160
+      ]
+    },
+    {
+      "file": "N-RM-03_v01-depth.png",
+      "bytes": 9347621,
+      "pixels": [
+        7680,
+        3240
+      ],
+      "bit_depth": 16,
+      "png_color_type": 0
+    },
+    {
+      "file": "N-RM-03_v01-registration.json",
+      "bytes": 424
+    },
+    {
+      "file": "N-RM-03_v01.png",
+      "bytes": 23976018,
+      "pixels": [
+        7680,
+        3240
+      ],
+      "bit_depth": 8,
+      "png_color_type": 2
+    },
+    {
+      "file": "N-RM-03_v01.webp",
+      "bytes": 1906700,
+      "pixels": [
+        7680,
+        3240
+      ]
+    }
+  ]
+}

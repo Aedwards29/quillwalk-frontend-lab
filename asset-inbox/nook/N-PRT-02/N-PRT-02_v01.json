@@ -1,0 +1,503 @@
+{
+  "id": "N-PRT-02",
+  "version": "01",
+  "phase": "P1",
+  "date": "2026-12-13",
+  "tool": "Seedream Lite, NumPy and FFmpeg",
+  "endpoint_or_model": "bytedance/seedream/v5/lite/edit",
+  "status": "IN REVIEW",
+  "references": [
+    "Existing portal door WebPs and public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives. See the fal and Seedream terms in LICENSES.md.",
+  "requests": [
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd4-965e-7121-a49b-b85badd6abbb",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-castle.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1853070263
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd5-7906-7e90-b9ff-fee604aeb716",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-garden.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 2036893974
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd6-4018-7e23-8084-a2449415380b",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-moon.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1400943546
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd7-2e0b-7ac1-a6c2-3b7fe1c949b8",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-ocean.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1785247705
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd7-f71a-7421-b55e-3f5603f45a25",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-roses.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1667902961
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd8-dac5-7543-b578-26b4def46fda",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-space.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 2069420094
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fd9-94c2-7200-bb19-2df44e5dcfa7",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Used for source-registered detail or leather texture.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays.",
+      "references": [
+        "public/art/portal/win-street.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 106253905
+      }
+    },
+    {
+      "date": "2026-12-13",
+      "endpoint": "bytedance/seedream/v5/lite/edit",
+      "request_id": "01a26fda-6382-7693-9bf1-e9e9daef3179",
+      "estimated_cost_usd": 0.035,
+      "status": "completed",
+      "outcome": "Rejected as final image. Room master crop substituted.",
+      "prompt": "Increase authentic surface detail in this existing miniature view. Match the reference crop, composition, arch, silhouettes and colors exactly. Preserve the warm edge lighting. Do not add any furniture or subjects, faces, text, marks, borders or decorative overlays. Keep the warm lamplit reading armchair and fireplace identifiable through the opening.",
+      "references": [
+        "public/art/portal/door-nook.webp"
+      ],
+      "settings": {
+        "format": "png",
+        "image_size": {
+          "width": 1536,
+          "height": 2304
+        },
+        "seed": 1087260856
+      }
+    }
+  ],
+  "prompt": "Full submitted prompts are recorded in requests.",
+  "negative": "Exclusions were embedded in each submitted prompt.",
+  "fixes": "Transferred small-scale detail into source coordinates. Replaced the Nook result with a registered-format crop of the room master after the generated detail pass failed to show the hearth and chair clearly.",
+  "technical_checks": [
+    "All eight outputs are 768 × 1152. FFprobe found the eight original WebPs are opaque, so the deliveries preserve the original rectangular pixel silhouette."
+  ],
+  "blockers": [
+    "The Nook crop shows the hearth and foreground chair arm. The full armchair is outside the crop.",
+    "Live wall alignment and the 120 px read still need a visual pass.",
+    "The supplied originals do not contain arched alpha. The arched-alpha requirement still needs wall geometry confirmation."
+  ],
+  "estimated_cost_usd": "0.280",
+  "size": [
+    {
+      "file": "N-PRT-02_review.png",
+      "bytes": 806656,
+      "pixels": [
+        960,
+        720
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-door-nook-magenta.png",
+      "bytes": 1662423,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-door-nook-white.png",
+      "bytes": 1662423,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-door-nook.png",
+      "bytes": 1662423,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-door-nook.webp",
+      "bytes": 200826,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-castle-magenta.png",
+      "bytes": 1268676,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-castle-white.png",
+      "bytes": 1268676,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-castle.png",
+      "bytes": 1268676,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-castle.webp",
+      "bytes": 78668,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-garden-magenta.png",
+      "bytes": 1574614,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-garden-white.png",
+      "bytes": 1574614,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-garden.png",
+      "bytes": 1574614,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-garden.webp",
+      "bytes": 126996,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-moon-magenta.png",
+      "bytes": 1202255,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-moon-white.png",
+      "bytes": 1202255,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-moon.png",
+      "bytes": 1202255,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-moon.webp",
+      "bytes": 77324,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-ocean-magenta.png",
+      "bytes": 1104376,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-ocean-white.png",
+      "bytes": 1104376,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-ocean.png",
+      "bytes": 1104376,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-ocean.webp",
+      "bytes": 61844,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-roses-magenta.png",
+      "bytes": 1406575,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-roses-white.png",
+      "bytes": 1406575,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-roses.png",
+      "bytes": 1406575,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-roses.webp",
+      "bytes": 105408,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-space-magenta.png",
+      "bytes": 1147511,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-space-white.png",
+      "bytes": 1147511,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-space.png",
+      "bytes": 1147511,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-space.webp",
+      "bytes": 57800,
+      "pixels": [
+        768,
+        1152
+      ]
+    },
+    {
+      "file": "N-PRT-02_v01-win-street-magenta.png",
+      "bytes": 1178004,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-street-white.png",
+      "bytes": 1178004,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-street.png",
+      "bytes": 1178004,
+      "pixels": [
+        768,
+        1152
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-02_v01-win-street.webp",
+      "bytes": 66490,
+      "pixels": [
+        768,
+        1152
+      ]
+    }
+  ]
+}

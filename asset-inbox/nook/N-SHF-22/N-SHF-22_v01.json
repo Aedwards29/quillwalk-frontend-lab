@@ -1,0 +1,118 @@
+{
+  "id": "N-SHF-22",
+  "version": "01",
+  "phase": "P2",
+  "date": "2026-12-13",
+  "tool": "Blender",
+  "endpoint_or_model": "Blender",
+  "status": "IN REVIEW",
+  "references": [
+    "public/models/room/rolling-ladder.glb and public/art/shelf/shelf-plate.webp"
+  ],
+  "source_licence": "Quillwalk source assets and project-generated derivatives.",
+  "requests": [],
+  "prompt": "Rendered the ladder and a separate brass rail square to the shelf at 4000 × 1714. White and magenta composites show the extracted layers.",
+  "negative": "No generative negative prompt.",
+  "fixes": "Rendered the ladder and a separate brass rail square to the shelf at 4000 × 1714. White and magenta composites show the extracted layers.",
+  "technical_checks": [],
+  "blockers": [
+    "The P0 shelf still has the painted ladder and rail. Clear those before layering these assets."
+  ],
+  "estimated_cost_usd": "0.000",
+  "size": [
+    {
+      "file": "N-SHF-22_review.png",
+      "bytes": 1330878,
+      "pixels": [
+        1200,
+        1542
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-ladder-magenta.png",
+      "bytes": 337159,
+      "pixels": [
+        510,
+        1681
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-ladder-tight.png",
+      "bytes": 491216,
+      "pixels": [
+        510,
+        1681
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-ladder-white.png",
+      "bytes": 340121,
+      "pixels": [
+        510,
+        1681
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-ladder.png",
+      "bytes": 2597087,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-rail-magenta.png",
+      "bytes": 59266,
+      "pixels": [
+        3994,
+        40
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-rail-tight.png",
+      "bytes": 75585,
+      "pixels": [
+        3994,
+        40
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-rail-white.png",
+      "bytes": 59212,
+      "pixels": [
+        3994,
+        40
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01-rail.png",
+      "bytes": 1539118,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "bit_depth": 8,
+      "png_color_type": 6
+    },
+    {
+      "file": "N-SHF-22_v01.layers.json",
+      "bytes": 596
+    }
+  ]
+}
