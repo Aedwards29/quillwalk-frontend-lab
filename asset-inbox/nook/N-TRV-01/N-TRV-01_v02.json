@@ -1,0 +1,124 @@
+{
+  "id": "N-TRV-01",
+  "version": "02",
+  "tool": "Blender 5.3.1 Eevee, NumPy and FFmpeg",
+  "endpoint_or_model": "4K geometry render and registered opening composite",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Dolly through the carved walnut doors into a lamplit corridor, past straight shelves, and settle on small arched doors.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/portal/bookshelf-full.webp",
+    "asset-inbox/nook/N-PRT-01/N-PRT-01_v02.png",
+    "public/art/portal/travel.mp4",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-TRV-01_v02-1080.mp4",
+      "bytes": 4776624,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v02-1080.webm",
+      "bytes": 3711205,
+      "pixels": [
+        1920,
+        1080
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v02-review.png",
+      "bytes": 1268461,
+      "pixels": [
+        1280,
+        720
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-TRV-01_v02.mp4",
+      "bytes": 13399292,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "codec": "h264",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v02.webm",
+      "bytes": 10358036,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "codec": "vp9",
+      "pixel_type": "yuv420p",
+      "fps": "24/1",
+      "duration_s": 10,
+      "audio": false,
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-TRV-01_v02_first.webp",
+      "bytes": 815554,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-01_v02_last.webp",
+      "bytes": 224970,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-01_v02_match.png",
+      "bytes": 10265455,
+      "pixels": [
+        3840,
+        2160
+      ],
+      "pixel_type": "RGB"
+    }
+  ],
+  "fixes": "Rebuilt the second take with wood and leather materials, arched door moulding and dust. The first frame is a centered crop of the approved-layout wall candidate. Masters are in the ignored parent worktree under blender-work/nook-p0/travel-4k and travel-4k-matched.",
+  "self_check": [
+    "PASS — Native 3840 × 2160 and 1920 × 1080 siblings at 24 fps, 10 seconds, with keyframe starts and no audio.",
+    "PASS — The opening master is the centered wall crop. The matching overlay and the first/last stills are supplied.",
+    "FAIL — The corridor is still visibly CG beside the original, particularly the lamps, spines and plain floor. Production finish is pending."
+  ]
+}

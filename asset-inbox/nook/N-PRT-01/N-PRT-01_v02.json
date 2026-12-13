@@ -1,0 +1,80 @@
+{
+  "id": "N-PRT-01",
+  "version": "02",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "High-frequency residual transfer from the Phase 1 Clarity result",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Preserve the original wall and door layout. Transfer fine walnut and metal detail, suppressing sharpening over spine lettering.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/portal/bookshelf-full.webp",
+    "asset-inbox/nook/N-PRT-01/N-PRT-01_v01.png",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-PRT-01_v02-1280.webp",
+      "bytes": 159518,
+      "pixels": [
+        1280,
+        549
+      ]
+    },
+    {
+      "file": "N-PRT-01_v02-1920.webp",
+      "bytes": 289436,
+      "pixels": [
+        1920,
+        823
+      ]
+    },
+    {
+      "file": "N-PRT-01_v02-overlay.png",
+      "bytes": 1075846,
+      "pixels": [
+        1152,
+        494
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-PRT-01_v02-review.png",
+      "bytes": 1857019,
+      "pixels": [
+        1536,
+        729
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-PRT-01_v02.png",
+      "bytes": 18456593,
+      "pixels": [
+        5760,
+        2469
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-PRT-01_v02.webp",
+      "bytes": 1129906,
+      "pixels": [
+        5760,
+        2469
+      ]
+    }
+  ],
+  "fixes": "Transferred bounded detail on top of the registered source. The full-strength model output is retained as take 1.",
+  "self_check": [
+    "PASS — 5760 × 2469 PNG and q86 WebPs at full width, 1920, and 1280.",
+    "PASS — Coarse framing preserves source placement. The 50% comparison is alongside the encoded master.",
+    "REVIEW — The more conservative second take trades some sharpness for preservation of the original decoration. Physical 4K untested."
+  ]
+}
