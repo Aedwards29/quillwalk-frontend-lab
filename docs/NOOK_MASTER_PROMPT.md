@@ -177,6 +177,17 @@ The bookshelf is a plate (`public/art/shelf/shelf-plate.webp`, 2400×1028, drawn
 
 **N-SHF-22 (P2): Ladder.** The rolling ladder as its own RGBA layer plus rail, for the shelf face (`ladder.webp` exists for the room; this one is for square-on). Tool: Blender render of `rolling-ladder.glb` from the shelf camera.
 
+**N-SHF-30 (P0, added 2026-12-13): The in-room bookshelf, made for the room, not stretched.**
+*Why:* the owner wants choosing Bookshelf to just **pan the camera inside the room to face the shelf front-on**, books pulling out as before, with the room never hidden. PR 19 tried this by pasting the 2.33:1 shelf picture onto the room's bookcase opening and it looked stretched and soft, so it was reverted. The shelf art must be made to the opening's real shape.
+*The opening:* in the room's scene units the bookcase front is the plane X = -1, **3.1 wide (z -1.3 to -4.4) by 1.23 high**, an aspect of **2.52:1**. Seen square-on from 2.5 m the whole shelf fits the screen (`SHELF_DIST` in the old `LayeredNook.tsx`, commit b1372bf).
+*Deliver:*
+1. **`N-SHF-30_v01.png/.webp`: the shelf plate re-made at 2.52:1, 6048x2400** (and 3024x1200 and 1512x600 WebP siblings), generated from the current shelf picture (`public/art/shelf/shelf-plate.webp`, and your empty plate N-SHF-00): same style, same seven worlds, figures, dragon, ladder, lamps and bookcase woodwork, but **re-composed** to 2.52:1 (extend the shelving left and right, add the wall-lamp brackets and side pilasters), never squeezed or stretched. Sharp enough at 4K that book spines read.
+2. The same plate **empty** (`N-SHF-30_v01-empty`): shelves, back panel, brackets, ladder rail only, with the worlds, figures, dragon and the book runs cleared, plus the matching figure/world/dragon layers and `layers.json` re-registered to the new frame (build on N-SHF-01..16; re-cut, don't stretch).
+3. A `layout.json` of the new frame's pixel rectangles: each world's `rect` and `view`, each figure, each lamp, and the **book runs** (shelf stretches where 3D books stand), measured on the new image.
+4. **Book geometry for pulling out:** a single `book.glb` (cover, spine, pages as separate nodes, 0.18 x 0.27 x 0.04 m) and a 16-cover atlas (see N-SHF-21), so a run of books can be real 3D and slide out and turn to show the cover.
+*Tool:* fal image edit with the current plate as the reference (Seedream edit, then Nano Banana 2 if composition breaks; ask before Nano Banana Pro); Meshy image-to-image only if you have credits to spare (max 1536x864 per image, so tile and blend); Blender/OpenCV for registration, cutting and tiling. Log costs.
+*Accept:* aspect exactly 2.52:1; at 100 % on a 3840 px wide screen the spines and carving are sharp; nothing is squeezed (circles stay round, figures keep their proportions against the old plate overlay at the same height); the empty plate plus layers composite back to the full plate with no seams; no text.
+
 ### Menus and brand
 
 **N-MNU-01 (P2): Menu frames QA only.** Review the five menu frames (`public/art/room/frames/{window,bookcase,mantel,gramophone,blotter}.webp` and their `-top/-bottom/-left/-right/-full` PNGs, `frames.json`). Each menu is framed as its object. If blurry at 4K or the corners show seams, redo that frame at 2× with the same geometry (`scripts/defringe-frames.py`); otherwise write "keep" in `NOTES.md`. Accept: the 9-slice corners tile without visible seams at 200 %.
