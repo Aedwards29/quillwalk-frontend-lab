@@ -21,6 +21,31 @@ import { FIGURE_FRAG, PLANE_VERT, WORLD_FRAG } from './shaders';
 import './shelf.css';
 
 const PLATE_URL = '/art/shelf/shelf-plate.webp';
+/** Depth of the plate (scripts/make-shelf-depth.py, 8-bit, white = nearest) lifts it into a relief. The
+ *  nearest parts (shelf fronts, the ladder) sit at z = 0, the back of each compartment RECESS behind. */
+const DEPTH_URL = '/art/shelf/shelf-depth.png';
+const RECESS = 1.5;
+const RELIEF_VERT = /* glsl */ `
+uniform sampler2D uDepth; uniform float uRecess; varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec3 p = position; p.z = -(1.0 - texture2D(uDepth, uv).r) * uRecess;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const RELIEF_FRAG = /* glsl */ `
+uniform sampler2D uMap; varying vec2 vUv;
+void main() { gl_FragColor = texture2D(uMap, vUv); }`;
+
+function ShelfRelief({ plate, onClick, still }: { plate: THREE.Texture; onClick: () => void; still: boolean }) {
+  const depth = useTexture(DEPTH_URL);
+  const mat = useMemo(() => {
+    depth.colorSpace = THREE.NoColorSpace;
+    return new THREE.ShaderMaterial({ vertexShader: RELIEF_VERT, fragmentShader: RELIEF_FRAG, toneMapped: false,
+      uniforms: { uMap: { value: plate }, uDepth: { value: depth }, uRecess: { value: RECESS } } });
+  }, [plate, depth]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(PW, PH, still ? 150 : 400, still ? 64 : 171), [still]);
+  return <mesh geometry={geo} material={mat} position={[0, 0, -0.01]} onClick={onClick} />;
+}
 const PW = SHELF.w / 100, PH = SHELF.h / 100;
 const FOV = 32, TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const KIND_INDEX: Record<string, number> = { galaxy: 0, falls: 1, sea: 2, snow: 3, moon: 4, garden: 5, door: 6 };
@@ -167,10 +192,7 @@ function Scene({ books, pulled, highlight, focus, flourish, still, open, par, on
     <>
       <Rig focus={focus} par={par} open={open} still={still} onAppear={onAppear} onGone={onGone} group={group} />
       <group ref={group}>
-        <mesh onClick={clear}>
-          <planeGeometry args={[PW, PH]} />
-          <meshBasicMaterial map={plate} toneMapped={false} />
-        </mesh>
+        <ShelfRelief plate={plate} onClick={clear} still={still} />
         <RunBacks />
         {WORLDS.map((w) => (
           <WorldPiece key={w.id} w={w} plate={plate} par={par} still={still} hot={!!highlight && w.work === highlight}

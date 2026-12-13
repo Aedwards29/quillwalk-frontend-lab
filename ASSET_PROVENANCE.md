@@ -219,3 +219,6 @@ Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and
 - `public/art/portal/bookshelf-{full,1920,1280}.webp`: N-PRT-01 v02, landing wall at 5760x2469 (same framing and door positions).
 - `public/art/portal/travel.{mp4,webm}`: reverted to the owner's original cinematic travel video (1920x1080). The Blender corridor (N-TRV-01 v03, 4K) was tried and rejected by the owner as "a poor 3D room"; it stays on the owner's PC.
 - `public/art/window/<place>-<time>.webp` and space scenes: N-RM-05 v01, 1536x2304 (same composition as before; the old masks and thumbs still apply).
+
+#### Shelf depth (2026-12-13)
+- `public/art/shelf/shelf-depth.png`: 8-bit depth of `shelf-plate.webp` (white = nearest), 1200x514. Depth Anything V2 Small (Apache-2.0, ONNX from github.com/fabio-sim/Depth-Anything-ONNX v2.0.0) run by `scripts/make-shelf-depth.py`: whole-plate pass plus three fitted, feathered windows, light blur. Relative depth, not metric; the plate is a flat front view, so only a relief is needed. Re-run the script when the N-SHF-30 plate replaces `shelf-plate.webp`.
