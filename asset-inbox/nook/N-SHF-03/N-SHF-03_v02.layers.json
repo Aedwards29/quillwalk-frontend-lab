@@ -1,0 +1,168 @@
+{
+  "frame": [
+    4000,
+    1714
+  ],
+  "shelf_rect": [
+    396,
+    784,
+    204,
+    220
+  ],
+  "layers": [
+    {
+      "name": "joint_fill",
+      "parent": null,
+      "z": 0,
+      "file": "N-SHF-03_v02-joint_fill.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        498.0,
+        894.0
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": 0,
+        "max": 0
+      },
+      "period_s": 6
+    },
+    {
+      "name": "base",
+      "parent": null,
+      "z": 1,
+      "file": "N-SHF-03_v02-base.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        498.0,
+        984.2
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": 0,
+        "max": 0
+      },
+      "period_s": 6
+    },
+    {
+      "name": "torso",
+      "parent": "base",
+      "z": 2,
+      "file": "N-SHF-03_v02-torso.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        498.0,
+        938.0
+      ],
+      "range": {
+        "unit": "scale_percent",
+        "min": -0.58,
+        "max": 0.58
+      },
+      "period_s": 6
+    },
+    {
+      "name": "head",
+      "parent": "torso",
+      "z": 3,
+      "file": "N-SHF-03_v02-head.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        495.96,
+        858.8
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -3,
+        "max": 3
+      },
+      "period_s": 6
+    },
+    {
+      "name": "left_arm",
+      "parent": "torso",
+      "z": 4,
+      "file": "N-SHF-03_v02-left_arm.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        461.28,
+        878.6
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "right_arm",
+      "parent": "torso",
+      "z": 5,
+      "file": "N-SHF-03_v02-right_arm.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        534.72,
+        876.4
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": -5,
+        "max": 5
+      },
+      "period_s": 6
+    },
+    {
+      "name": "book_or_prop",
+      "parent": "right_arm",
+      "z": 6,
+      "file": "N-SHF-03_v02-book_or_prop.png",
+      "rect": [
+        0,
+        0,
+        4000,
+        1714
+      ],
+      "pivot": [
+        514.32,
+        909.4
+      ],
+      "range": {
+        "unit": "degrees",
+        "min": 0,
+        "max": 0
+      },
+      "period_s": 6
+    }
+  ]
+}

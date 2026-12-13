@@ -32,3 +32,25 @@ The versions with two takes need an owner decision before another attempt. The b
 All 38 P0 video files tried in Edge Chromium decoded and could seek to their middle and end. Four travel encodes are 24 fps with no audio and begin on keyframes. The native 4K MP4 and WebM measure 13.40 MB and 10.36 MB. The 1080p pair measures 4.78 MB and 3.71 MB. At the opening, the unencoded frame equals the centered landing crop. The decoded MP4 averages a 2.92-level RGB difference on a 960 × 540 comparison.
 
 The room topology check passed after increasing clearance between the floor and rug. The checker flagged the contained preview shelf and rug and the −0.615 m floor height relative to the chair-camera origin. The preview shelf is separate from the export. The room and travel require art review at physical display size. Full visual inspection of all individual masks at 200% remains pending.
+
+## P0 refinement review
+
+- The travel render has cropped Quillwalk spine ornaments, brass sconces, overhead ribs and walnut floorboard joints. The opening still uses the selected landing wall. The corridor is richer, though the end doors and repeating spines still read as stylized.
+- The room has a modeled desk over the desk-free floor bake. The corner between the mantel and the wall holds together in the chair render. The ceiling above the shelf uses local wood infill and modeled coffer trim. The topology check passed without geometry errors. Contained trim and the camera-relative floor height were retained deliberately.
+- The ladder cut-out has open gaps between its rungs. The sideboard’s floor shadow was removed. The latest front layer stacks the registered desk and arms while the existing runtime props supply the ornaments.
+- The shelf plate restores the board through the old rope opening and the real wooden rung in front of the garden recess. Small local repair marks remain.
+- Figure rigs have inset support behind moving joints and the climbers have a continuous fitted rope. The worlds now move on rigid planes with better matched hidden colors and a feathered stationary book rim. Some extreme-motion seams still show.
+
+The full travel sequence, source texture crops, Blender scenes and intermediate renders are in the ignored parent worktree under `blender-work/nook-refine/`. Integration, physical displays, phone hardware and Safari remain unverified.
+
+[Refined room swing](N-RM-01/N-RM-01_v03-swing.png) · [Refined figure proofs](P0-refined-figure-rigs.png) · [Refined world proofs](P0-refined-book-worlds.png)
+
+### Refinement verification
+
+Edge Chromium loaded the 1.42 MB room GLB and rendered 3,146 triangles at the chair pose. It played and sought all 57 inbox videos tested, including the 19 revised travel, figure and parallax previews. The four refined travel encodes run for 10 seconds at 24 fps without audio and start on keyframes. The 4K files are 13.60 MB and 12.24 MB. The 1080p files are 5.07 MB and 4.53 MB.
+
+The unencoded opening frame equals the selected centered wall crop. Decoded H.264 averaged a 2.54-level RGB difference at 960 × 540. For the fifteen revised rig and parallax clips, the raw closing step stayed comparable to adjacent frames. The closer group composite shows where the now-stationary balcony and plinth sit. A blurred remainder under the climber rope and some joint and depth-mask edges still need close art review.
+
+When integrating the room, use the GLB desk as the supporting surface and place the runtime props at the current desk coordinates. Review the change in camera projection with the renderer’s live framing.
+
+[Recorded asset checks](manifest.json) · [Shelf reassembly comparison](N-SHF-00/N-SHF-00_v03-composite-check.png)

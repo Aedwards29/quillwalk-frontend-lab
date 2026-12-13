@@ -1,0 +1,125 @@
+{
+  "id": "N-SHF-01",
+  "version": "02",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Refined shared-canvas rig with hidden joint support",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the original lady pose and animate separate pieces about their physical joints.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-01_v02-base.png",
+      "bytes": 33658,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-book_or_prop.png",
+      "bytes": 35609,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-head.png",
+      "bytes": 39211,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-joint_fill.png",
+      "bytes": 89344,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-left_arm.png",
+      "bytes": 44738,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-poster.png",
+      "bytes": 52687,
+      "pixels": [
+        220,
+        288
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-review.png",
+      "bytes": 210896,
+      "pixels": [
+        880,
+        288
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-right_arm.png",
+      "bytes": 36573,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02-torso.png",
+      "bytes": 88935,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-01_v02_rig.webm",
+      "bytes": 45012,
+      "pixels": [
+        220,
+        288
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Tightened shadowed boundaries and added an inset support layer beneath moving joints. The climbers use a continuous fitted rope and separate cut-out figures. The existing shelf coordinates and rig periods are preserved.",
+  "self_check": [
+    "PASS — Full shelf-frame RGBA layers, valid parent links, six-second browser-playable proof and resting poster.",
+    "REVIEW — Refined source masks remove several hard silhouettes and gaps. Some seams remain at the extreme poses and require a live compositing check."
+  ],
+  "previous_version": "N-SHF-01/N-SHF-01_v01.json"
+}

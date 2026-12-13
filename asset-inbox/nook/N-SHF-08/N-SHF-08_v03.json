@@ -1,0 +1,170 @@
+{
+  "id": "N-SHF-08",
+  "version": "03",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Refined shared-canvas rig with hidden joint support",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Keep the original dragon pose and animate separate pieces about their physical joints.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-08_v03-body.png",
+      "bytes": 86913,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-embers.png",
+      "bytes": 3274,
+      "pixels": [
+        512,
+        64
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-eye_glow.png",
+      "bytes": 30548,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-head.png",
+      "bytes": 50690,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-jaw.png",
+      "bytes": 34085,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-joint_fill.png",
+      "bytes": 135481,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-poster.png",
+      "bytes": 92097,
+      "pixels": [
+        444,
+        244
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-review.png",
+      "bytes": 364497,
+      "pixels": [
+        1776,
+        244
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-smoke_puff.png",
+      "bytes": 31661,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-tail_1.png",
+      "bytes": 54618,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-tail_2.png",
+      "bytes": 47465,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-tail_3.png",
+      "bytes": 46722,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-wing_far.png",
+      "bytes": 48667,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03-wing_near.png",
+      "bytes": 58754,
+      "pixels": [
+        4000,
+        1714
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-08_v03_rig.webm",
+      "bytes": 121706,
+      "pixels": [
+        444,
+        244
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Tightened shadowed boundaries and added an inset support layer beneath moving joints. The climbers use a continuous fitted rope and separate cut-out figures. The existing shelf coordinates and rig periods are preserved.",
+  "self_check": [
+    "PASS — Full shelf-frame RGBA layers, valid parent links, six-second browser-playable proof and resting poster.",
+    "REVIEW — Refined source masks remove several hard silhouettes and gaps. Some seams remain at the extreme poses and require a live compositing check."
+  ],
+  "previous_version": "N-SHF-08/N-SHF-08_v02.json"
+}

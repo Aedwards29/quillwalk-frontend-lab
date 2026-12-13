@@ -1,0 +1,143 @@
+{
+  "id": "N-SHF-12",
+  "version": "03",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Rigid subpixel parallax and locally conditioned hidden-area fill",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. An arched little door with a warmly lit library beyond. Preserve passage framing, camera and light placement. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-12_v03-arch-alpha.png",
+      "bytes": 2154,
+      "pixels": [
+        154,
+        346
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-book_frame.png",
+      "bytes": 130433,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-clean-view.png",
+      "bytes": 132339,
+      "pixels": [
+        154,
+        346
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-far.png",
+      "bytes": 33022,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-foreground_edge.png",
+      "bytes": 36993,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-hidden-fill.png",
+      "bytes": 70848,
+      "pixels": [
+        154,
+        346
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-mid.png",
+      "bytes": 22103,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-near.png",
+      "bytes": 30552,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-poster.png",
+      "bytes": 207948,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-review.png",
+      "bytes": 403239,
+      "pixels": [
+        1216,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03-sky_back.png",
+      "bytes": 76973,
+      "pixels": [
+        304,
+        416
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-12_v03_parallax.webm",
+      "bytes": 202700,
+      "pixels": [
+        304,
+        416
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Removed pixel-coordinate stretching from the previous parallax harness. Five depth planes are moved rigidly using premultiplied subpixel sampling, hidden pixels blend against the registered source boundary, and the stationary frame rims are feathered. Previous procedural motion loops remain compatible.",
+  "self_check": [
+    "PASS — Five depth planes, fixed book frame, poster and six-second browser-playable parallax. The original shelf coordinates are preserved.",
+    "REVIEW — Frame edges are quieter at the full pointer displacement. Some interior masks still reveal composite seams at the strongest positions."
+  ],
+  "previous_version": "N-SHF-12/N-SHF-12_v02.json"
+}

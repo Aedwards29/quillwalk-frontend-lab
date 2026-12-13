@@ -346,3 +346,7 @@ Completed the approved 2× fal Clarity test and encoded the 5760 × 2469 PNG and
 ## 2026-12-13 · P0 work and review
 
 Revised the landing wall, rendered a 10-second native 4K entrance, and built a meshopt room with chair and shelf cameras. Prepared eight room cut-outs, the empty shelf, eight figure rigs and seven layered worlds. The inbox manifest lists remaining appearance failures and test evidence. Typecheck, 12 unit tests, production build and bundle budget passed. Playback and model loading were checked in Edge Chromium. Physical devices, Safari and integration into the live room remain unverified. Waiting for the P0 review decision.
+
+## 2026-12-13 · P0 refinement
+
+Reused the existing Nook artwork to refine 19 candidates in the owner-approved pass. Rebuilt the travel lighting and surfaces, added real desk geometry and coffer detail, and removed ladder and sideboard background remnants. Repaired the shelf boards, added joint underpainting and cleaned the parallax transitions. Typecheck, 12 unit tests, production build and bundle budget passed. Review and media evidence are in the inbox. No provider jobs were submitted during this pass.

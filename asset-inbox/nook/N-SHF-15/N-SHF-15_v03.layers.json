@@ -1,0 +1,151 @@
+{
+  "frame": [
+    442,
+    412
+  ],
+  "shelf_origin": [
+    2690,
+    1172
+  ],
+  "view_rect": [
+    56,
+    24,
+    352,
+    358
+  ],
+  "arch": 0,
+  "layers": [
+    {
+      "name": "sky_back",
+      "file": "N-SHF-15_v03-sky_back.png",
+      "z": 0,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 0.2,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    },
+    {
+      "name": "far",
+      "file": "N-SHF-15_v03-far.png",
+      "z": 1,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 0.35,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    },
+    {
+      "name": "mid",
+      "file": "N-SHF-15_v03-mid.png",
+      "z": 2,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 0.55,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    },
+    {
+      "name": "near",
+      "file": "N-SHF-15_v03-near.png",
+      "z": 3,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 0.78,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    },
+    {
+      "name": "foreground_edge",
+      "file": "N-SHF-15_v03-foreground_edge.png",
+      "z": 4,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 1.0,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    },
+    {
+      "name": "book_frame",
+      "file": "N-SHF-15_v03-book_frame.png",
+      "z": 5,
+      "rect": [
+        0,
+        0,
+        442,
+        412
+      ],
+      "pivot": [
+        221.0,
+        206.0
+      ],
+      "parent": null,
+      "parallax_factor": 0,
+      "range": [
+        -12,
+        12
+      ],
+      "period_s": 6
+    }
+  ]
+}

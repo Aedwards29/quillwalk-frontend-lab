@@ -240,3 +240,29 @@ These assets are inbox candidates. Each sidecar records its sources, full prompt
 | N-SHF-14 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d25-cf86-7be2-85c9-60674497c610 | [Record](asset-inbox/nook/N-SHF-14/N-SHF-14_v02.json) |
 | N-SHF-15 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d26-9067-7a23-8fde-22f2ddfe00ed | [Record](asset-inbox/nook/N-SHF-15/N-SHF-15_v02.json) |
 | N-SHF-16 02 | Seedream clean-view edit with hand-traced depth planes | 01a26d27-39cb-7fb2-b8b6-661367506658 | [Record](asset-inbox/nook/N-SHF-16/N-SHF-16_v02.json) |
+
+## Timeless Reading Nook · P0 refinement
+
+The refined inbox candidates reuse the same project art and earlier paid reference images. The previous version links in each sidecar preserve provider provenance. No new provider calls were made.
+
+| Candidate | Method | Sidecar |
+| --- | --- | --- |
+| N-TRV-01 03 | Native 4K corridor with photographed spine inlays, curved molding and fluted brass fixtures | [Record](asset-inbox/nook/N-TRV-01/N-TRV-01_v03.json) |
+| N-RM-01 03 | Room geometry with baked ceiling infill, real desk volume and a projected fireplace insert | [Record](asset-inbox/nook/N-RM-01/N-RM-01_v03.json) |
+| N-RM-02 03 | Individual ladder stile and rung masks, sideboard foot mask and registered foreground composition | [Record](asset-inbox/nook/N-RM-02/N-RM-02_v03.json) |
+| N-SHF-00 03 | Original shelf board reconstruction and local boundary-conditioned rope removal | [Record](asset-inbox/nook/N-SHF-00/N-SHF-00_v03.json) |
+| N-SHF-01 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-01/N-SHF-01_v02.json) |
+| N-SHF-02 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-02/N-SHF-02_v02.json) |
+| N-SHF-03 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-03/N-SHF-03_v02.json) |
+| N-SHF-04 03 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-04/N-SHF-04_v03.json) |
+| N-SHF-05 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-05/N-SHF-05_v02.json) |
+| N-SHF-06 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-06/N-SHF-06_v02.json) |
+| N-SHF-07 02 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-07/N-SHF-07_v02.json) |
+| N-SHF-08 03 | Refined shared-canvas rig with hidden joint support | [Record](asset-inbox/nook/N-SHF-08/N-SHF-08_v03.json) |
+| N-SHF-10 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-10/N-SHF-10_v03.json) |
+| N-SHF-11 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-11/N-SHF-11_v03.json) |
+| N-SHF-12 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-12/N-SHF-12_v03.json) |
+| N-SHF-13 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-13/N-SHF-13_v03.json) |
+| N-SHF-14 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-14/N-SHF-14_v03.json) |
+| N-SHF-15 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-15/N-SHF-15_v03.json) |
+| N-SHF-16 03 | Rigid subpixel parallax and locally conditioned hidden-area fill | [Record](asset-inbox/nook/N-SHF-16/N-SHF-16_v03.json) |

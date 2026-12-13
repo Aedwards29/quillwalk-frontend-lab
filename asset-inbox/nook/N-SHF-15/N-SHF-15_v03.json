@@ -1,0 +1,172 @@
+{
+  "id": "N-SHF-15",
+  "version": "03",
+  "tool": "NumPy and FFmpeg",
+  "endpoint_or_model": "Rigid subpixel parallax and locally conditioned hidden-area fill",
+  "request_or_task_id": null,
+  "cost": {
+    "USD_estimate": 0,
+    "Meshy_credits": 0
+  },
+  "prompt": "Create a clean, high-detail miniature painting from the reference view. Gothic castle under a large moon and drifting cloud. Preserve architecture, foreground trees and moon placement. Match this painterly photoreal Edwardian library miniature. Fill the same rectangular canvas. No border, book frame, lettering, logos or identifiable faces.",
+  "negative": "No faces, new lettering, branding or content from outside the source Nook.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "src/features/sanctuary/shelf/layout.ts",
+    "public/art/nook-master-photoreal.webp"
+  ],
+  "source_licence": "Quillwalk project reference art. fal-generated reference material, where listed, was generated for the project under the terms in LICENSES.md.",
+  "date": "2026-12-13",
+  "status": "IN REVIEW",
+  "size": [
+    {
+      "file": "N-SHF-15_v03-book_frame.png",
+      "bytes": 82071,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-clean-view.png",
+      "bytes": 282760,
+      "pixels": [
+        352,
+        358
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-far.png",
+      "bytes": 23820,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-foreground_edge.png",
+      "bytes": 41488,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-hidden-fill.png",
+      "bytes": 163759,
+      "pixels": [
+        352,
+        358
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-mid.png",
+      "bytes": 70861,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-near.png",
+      "bytes": 63604,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-poster.png",
+      "bytes": 262593,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-review.png",
+      "bytes": 668349,
+      "pixels": [
+        1768,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03-sky_back.png",
+      "bytes": 169243,
+      "pixels": [
+        442,
+        412
+      ],
+      "pixel_type": "RGBA"
+    },
+    {
+      "file": "N-SHF-15_v03_parallax.webm",
+      "bytes": 261395,
+      "pixels": [
+        442,
+        412
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-15_v02-motion-poster.webp",
+      "bytes": 20584,
+      "pixels": [
+        352,
+        358
+      ]
+    },
+    {
+      "file": "N-SHF-15_v02-motion.mp4",
+      "bytes": 49563,
+      "pixels": [
+        352,
+        358
+      ],
+      "codec": "h264",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    },
+    {
+      "file": "N-SHF-15_v02-motion.webm",
+      "bytes": 78413,
+      "pixels": [
+        352,
+        358
+      ],
+      "codec": "vp9",
+      "fps": "24/1",
+      "duration_s": 6,
+      "audio": false,
+      "pixel_type": "yuv420p",
+      "starts_on_keyframe": true,
+      "browser": "Edge Chromium"
+    }
+  ],
+  "fixes": "Removed pixel-coordinate stretching from the previous parallax harness. Five depth planes are moved rigidly using premultiplied subpixel sampling, hidden pixels blend against the registered source boundary, and the stationary frame rims are feathered. Previous procedural motion loops remain compatible.",
+  "self_check": [
+    "PASS — Five depth planes, fixed book frame, poster and six-second browser-playable parallax. The original shelf coordinates are preserved.",
+    "REVIEW — Frame edges are quieter at the full pointer displacement. Some interior masks still reveal composite seams at the strongest positions."
+  ],
+  "previous_version": "N-SHF-15/N-SHF-15_v02.json"
+}

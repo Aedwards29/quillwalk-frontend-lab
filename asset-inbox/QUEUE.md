@@ -118,7 +118,7 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | 9 | W-LYR-05 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 | 9 | W-MSK-01 | wisteria | C3 | 1536x1024 | PAUSED | launch is the nook only; other scenes paused 2026-12-12 |
 
-### Timeless Reading Nook master prompt · P0 review
+### Timeless Reading Nook master prompt · P0 refinement review
 
 | ID | Asset | Status | Review evidence |
 | --- | --- | --- | --- |

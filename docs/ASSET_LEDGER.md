@@ -92,3 +92,13 @@ Each Seedream edit was dry-run before submission. Actual invoices were not consu
 | 2026-12-13 | Blender, NumPy and FFmpeg | Local render, bake and composites | N-PRT-01, N-TRV-01, N-RM-01–02, N-SHF-00–08, N-SHF-10–16 | 0 | — | Candidates in review. |
 
 P0 provider estimate is **$0.315 and 0 Meshy credits**. Phase 1 plus P0 total is approximately **$0.80 and 0 credits**. Estimated remaining fal.ai credit is **$22.70**, assuming no other activity after the owner-reported balance. Production detail fixes and P1 remain pending review.
+
+## 2026-12-13 · P0 refinement
+
+| Date | Tool | Work | Asset IDs | Actual cost | Outcome |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | Blender, NumPy and FFmpeg | Photographic leather, modeled lamp details, native 4K render | N-TRV-01 | $0 | Revised candidate and registered opening. |
+| 2026-12-13 | Blender, NumPy and FFmpeg | Revised room geometry and clean alpha masks | N-RM-01, N-RM-02 | $0 | Revised geometry and cut-outs in review. |
+| 2026-12-13 | NumPy and FFmpeg | Board repairs, joint insets and rigid parallax | N-SHF-00–08, N-SHF-10–16 | $0 | Revised candidates in review. |
+
+Refinement spend is **$0 and 0 Meshy credits**. Across Phase 1 and P0, the submitted-job estimate remains **about $0.80 and 0 Meshy credits**.
