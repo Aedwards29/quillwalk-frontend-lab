@@ -6,7 +6,18 @@ import { GENRE_COLOUR } from '../book/series';
 import { getFillerSpineTexture, getPagesTexture, getWorkTextures } from '../v3/proceduralBooks';
 import { PORTAL_ALCOVES } from './PortalBookNooks';
 
-const FILLERS = ['#3C2218', '#1F3325', '#1C2C3F', '#4E1D27', '#35233E', '#57361C', '#2B1B12'];
+const FILLERS = [
+  '#5A1A26', // Oxblood morocco
+  '#1C4231', // Forest green
+  '#1A3352', // Prussian navy
+  '#7A4A1F', // Ochre calfskin
+  '#42224F', // Royal plum
+  '#6E2E1E', // Burnt terracotta
+  '#2F464B', // Slate teal
+  '#5E3C24', // Chestnut walnut
+  '#4E1624', // Deep claret
+  '#2E3B26', // Moss cloth
+];
 
 interface BookSlot {
   id: string;

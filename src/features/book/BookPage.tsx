@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import type { StoryPrefs, WorkSummary } from '../../adapters/contracts';
 import { adapters } from '../../adapters';
+import { getStoreEdition } from '../../fixtures/storeCatalogue';
 import { worldFor, type Option } from '../../fixtures/worlds';
 import { DEFAULT_PREFS, useLibrary, type CharacterDraft } from '../../state/library';
 import { useSession } from '../../state/session';
@@ -26,7 +27,7 @@ export function BookPage() {
   const [work, setWork] = useState<WorkSummary | null | undefined>(undefined);
   const location = useLocation();
   const locState = (location.state as { fromShelf?: string; returnTo?: string } | null);
-  const returnTo = locState?.returnTo ?? '/v1/nook';
+  const returnTo = locState?.returnTo ?? '/';
   // Opened on the 3D shelf already: the cover has been inspected there, so go straight to the pages.
   const fromShelf = locState?.fromShelf === id;
   const [phase, setPhase] = useState<'cover' | 'opening' | 'pages'>(fromShelf ? 'pages' : 'cover');
@@ -53,7 +54,9 @@ export function BookPage() {
     return () => window.removeEventListener('pointermove', onMove);
   }, [reduced, phase]);
 
-  useEffect(() => { void adapters.catalogue.work(id).then(setWork); }, [id]);
+  useEffect(() => {
+    void adapters.catalogue.work(id).then((found) => setWork(found ?? getStoreEdition(id) ?? null));
+  }, [id]);
   const world = useMemo(() => (work ? worldFor(work.id, work.genre) : null), [work]);
 
   useEffect(() => {

@@ -40,10 +40,83 @@ function StandingModel({ url, height }: { url: string; height: number }) {
   return <primitive object={obj} />;
 }
 
-/** Our real Cycles-baked Blender room shell + rug + chandelier */
-function BakedRoomShell({ onBackgroundClick }: { onBackgroundClick: () => void }) {
+/** Our real Blender PBR room shell + rug + chandelier + animated pleated velvet curtains */
+function BakedRoomShell({
+  reduced,
+  onBackgroundClick,
+  onToggleCurtains,
+  onHover,
+}: {
+  reduced: boolean;
+  onBackgroundClick: () => void;
+  onToggleCurtains: () => void;
+  onHover: (label: string | null) => void;
+}) {
   const { scene } = useGLTF('/models/v1/nook-room.glb');
-  return <primitive object={scene} onClick={onBackgroundClick} />;
+  const curtainL = useRef<THREE.Object3D | null>(null);
+  const curtainR = useRef<THREE.Object3D | null>(null);
+  const closedProg = useRef(0);
+
+  useEffect(() => {
+    curtainL.current = scene.getObjectByName('CurtainLeft') ?? null;
+    curtainR.current = scene.getObjectByName('CurtainRight') ?? null;
+    for (const c of [curtainL.current, curtainR.current]) {
+      c?.traverse((n) => {
+        if ((n as THREE.Mesh).isMesh) {
+          const mat = (n as THREE.Mesh).material as THREE.MeshStandardMaterial;
+          if (mat) {
+            mat.side = THREE.DoubleSide;
+            mat.roughness = 0.88;
+            mat.needsUpdate = true;
+          }
+        }
+      });
+    }
+  }, [scene]);
+
+  useFrame((state, dt) => {
+    const wantClosed = useEnvironment.getState().curtains === 'closed' ? 1 : 0;
+    const speed = reduced ? 24 : 4.2;
+    closedProg.current += (wantClosed - closedProg.current) * Math.min(1, dt * speed);
+    const p = closedProg.current;
+    // Scale X from 1.0 (open, gathered on sides) to 2.92 (pleated drapes overlap seamlessly from top to floor!)
+    const sx = 1.0 + p * 1.92;
+    // Subtle breeze breath when open
+    const sway = !reduced && p < 0.2 ? Math.sin(state.clock.elapsedTime * 1.1) * 0.012 : 0;
+    if (curtainL.current) curtainL.current.scale.set(sx + sway, 1, 1 + p * 0.08);
+    if (curtainR.current) curtainR.current.scale.set(sx - sway, 1, 1 + p * 0.08);
+  });
+
+  return (
+    <primitive
+      object={scene}
+      onPointerOver={(e: { stopPropagation: () => void; object: THREE.Object3D }) => {
+        const name = e.object?.name ?? '';
+        if (name === 'CurtainLeft' || name === 'CurtainRight') {
+          e.stopPropagation();
+          const closed = useEnvironment.getState().curtains === 'closed';
+          onHover(closed ? 'Velvet curtains · Click to draw open' : 'Velvet curtains · Click to draw shut');
+          document.body.style.cursor = 'pointer';
+        }
+      }}
+      onPointerOut={(e: { object: THREE.Object3D }) => {
+        const name = e.object?.name ?? '';
+        if (name === 'CurtainLeft' || name === 'CurtainRight') {
+          onHover(null);
+          document.body.style.cursor = '';
+        }
+      }}
+      onClick={(e: { stopPropagation: () => void; object: THREE.Object3D }) => {
+        const name = e.object?.name ?? '';
+        if (name === 'CurtainLeft' || name === 'CurtainRight') {
+          e.stopPropagation();
+          onToggleCurtains();
+          return;
+        }
+        onBackgroundClick();
+      }}
+    />
+  );
 }
 
 /** Real interactive 3D props placed flush on Blender's exact geometric surfaces */
@@ -131,7 +204,7 @@ function InteractiveRoomProps({
       gramRef.current.rotation.y = 0.25 + (soundOn && !reduced ? Math.sin(t * 0.9) * 0.04 : 0);
     }
     if (ladderRef.current && !reduced) {
-      ladderRef.current.position.z = 0.72 + Math.sin(t * 0.12) * 0.12;
+      ladderRef.current.position.z = -1.16 + Math.sin(t * 0.15) * 0.05;
     }
 
     // Dynamic Desk Lamp light
@@ -249,33 +322,215 @@ function InteractiveRoomProps({
         </group>
       </group>
 
-      {/* Fireplace Grate + Volumetric Flames + Embers */}
+      {/* Fireplace Grate + Charred Logs + Glowing Embers + Volumetric Flames */}
       <group position={[3.32, 0.10, -0.85]} rotation={[0, -Math.PI / 2, 0]} {...hoverProps('The hearth & mantelpiece', () => onOpen('mantel'))}>
         <StandingModel url="/models/room/fire-grate.glb" height={0.28} />
-        <mesh ref={flameMesh} position={[0, 0.34, 0]} material={flameMat}>
-          <planeGeometry args={[0.58, 0.62, 8, 12]} />
+        {/* Charred oak logs & glowing coal bed */}
+        <mesh position={[0, 0.15, 0.02]} rotation={[0.1, 0.25, Math.PI / 2 - 0.15]}>
+          <cylinderGeometry args={[0.048, 0.056, 0.56, 10]} />
+          <meshStandardMaterial color="#24150E" roughness={0.95} />
         </mesh>
-        <mesh position={[0, 0.32, 0]} rotation={[0, Math.PI / 3, 0]} material={flameMat}>
-          <planeGeometry args={[0.48, 0.56, 8, 12]} />
+        <mesh position={[-0.04, 0.19, -0.04]} rotation={[-0.2, -0.4, Math.PI / 2 + 0.18]}>
+          <cylinderGeometry args={[0.04, 0.048, 0.52, 10]} />
+          <meshStandardMaterial color="#1E110B" roughness={0.95} />
         </mesh>
-        <pointLight ref={fireLight} position={[0, 0.38, 0.45]} intensity={4.2} distance={6.5} color="#ff7a24" />
-        {!reduced && <Sparkles count={22} scale={[0.45, 0.65, 0.35]} position={[0, 0.36, 0]} size={1.6} speed={0.8} color="#FFAA44" />}
+        <mesh position={[0, 0.09, -0.05]} scale={[0.84, 0.22, 0.56]}>
+          <sphereGeometry args={[0.20, 12, 8]} />
+          <meshBasicMaterial color="#C8380C" toneMapped={false} />
+        </mesh>
+        <mesh ref={flameMesh} position={[0, 0.38, 0]} material={flameMat}>
+          <planeGeometry args={[0.62, 0.68, 8, 12]} />
+        </mesh>
+        <mesh position={[0, 0.35, 0]} rotation={[0, Math.PI / 3, 0]} material={flameMat}>
+          <planeGeometry args={[0.52, 0.60, 8, 12]} />
+        </mesh>
+        <mesh position={[0, 0.34, 0]} rotation={[0, -Math.PI / 3, 0]} material={flameMat}>
+          <planeGeometry args={[0.48, 0.54, 8, 12]} />
+        </mesh>
+        <pointLight ref={fireLight} position={[0, 0.42, 0.52]} intensity={4.8} distance={7.2} color="#ff7a24" />
+        {!reduced && <Sparkles count={28} scale={[0.5, 0.72, 0.38]} position={[0, 0.4, 0]} size={1.9} speed={0.9} color="#FFAE48" />}
       </group>
     </group>
   );
 }
 
-/** Real exterior world standing behind the open Gothic window mullions */
-function GothicWindowExterior({ onOpen, onHover }: { onOpen: () => void; onHover: (l: string | null) => void }) {
-  const env = useEnvironment();
-  const url = sceneImage(env.scene, env.time);
-  const tex = useMemo(() => {
-    const t = new THREE.TextureLoader().load(url);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }, [url]);
+/** Live animated exterior world behind the open Gothic window mullions (changes instantly on scene/hour/weather!) */
+function GothicWindowExterior({
+  reduced,
+  onOpen,
+  onHover,
+}: {
+  reduced: boolean;
+  onOpen: () => void;
+  onHover: (l: string | null) => void;
+}) {
+  const sceneId = useEnvironment((s) => s.scene);
+  const time = useEnvironment((s) => s.time);
+  const weather = useEnvironment((s) => s.weather);
+  const animateAtmos = useEnvironment((s) => s.animateAtmosphere);
+  const lightning = useEnvironment((s) => s.lightning);
 
-  const dim = env.weather === 'storm' ? '#707C94' : env.weather === 'rain' ? '#95A4BA' : env.time === 'night' ? '#8C9AC0' : '#FFFFFF';
+  const url = sceneImage(sceneId, time);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const imgReady = useRef(false);
+
+  const { canvas, tex } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 768;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return { canvas: c, tex: t };
+  }, []);
+
+  // Load new painting whenever destination OR time of day changes
+  useEffect(() => {
+    let alive = true;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (!alive) return;
+      imgRef.current = img;
+      imgReady.current = true;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        tex.needsUpdate = true;
+      }
+    };
+    img.src = url;
+    return () => { alive = false; };
+  }, [url, canvas, tex]);
+
+  // Pre-seeded weather particles for rain, snow, clouds, embers, and stars
+  const drops = useMemo(
+    () =>
+      Array.from({ length: 72 }, (_, i) => ({
+        x: ((i * 73) % 512),
+        y: ((i * 131) % 768),
+        speed: 320 + (i % 5) * 75,
+        len: 18 + (i % 4) * 9,
+        size: 1.6 + (i % 3) * 1.1,
+        phase: i * 0.7,
+      })),
+    [],
+  );
+
+  const frameAccum = useRef(0);
+  const flashRef = useRef(0);
+
+  useFrame((state, dt) => {
+    if (!imgReady.current || !imgRef.current) return;
+    frameAccum.current += dt;
+    // Update canvas at ~24 fps for silky animation with negligible CPU overhead
+    if (frameAccum.current < 1 / 24) return;
+    const step = frameAccum.current;
+    frameAccum.current = 0;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    const t = state.clock.elapsedTime;
+    const live = animateAtmos && !reduced;
+    const isSpace = sceneId === 'moonbase' || sceneId === 'departure' || sceneId === 'spacebattle';
+
+    // 1. Subtle breathing pan of the painted backdrop so the horizon feels genuinely alive
+    const driftX = live ? Math.sin(t * 0.16) * 10 : 0;
+    const driftY = live ? Math.cos(t * 0.12) * 5 : 0;
+    ctx.drawImage(imgRef.current, -14 + driftX, -8 + driftY, W + 28, H + 16);
+
+    // 2. Time / weather atmospheric tint
+    if (!isSpace) {
+      if (weather === 'storm') {
+        ctx.fillStyle = 'rgba(18, 26, 44, 0.34)';
+        ctx.fillRect(0, 0, W, H);
+      } else if (weather === 'rain' || weather === 'cloudy') {
+        ctx.fillStyle = 'rgba(28, 38, 56, 0.22)';
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    // 3. Drifting cloud / valley mist wisps across the upper half
+    if (!isSpace && live) {
+      for (let i = 0; i < 4; i++) {
+        const cx = ((t * (12 + i * 5) + i * 165) % (W + 240)) - 120;
+        const cy = 95 + i * 58;
+        const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 115);
+        grad.addColorStop(0, weather === 'storm' ? 'rgba(160, 178, 205, 0.22)' : 'rgba(255, 245, 224, 0.16)');
+        grad.addColorStop(1, 'rgba(255, 245, 224, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - 120, cy - 60, 240, 120);
+      }
+    }
+
+    // 4. Water / horizon shimmer ribbons on sunlit earth worlds
+    if (!isSpace && live && (sceneId === 'countryside' || sceneId === 'harbour' || sceneId === 'valley')) {
+      ctx.fillStyle = time === 'night' ? 'rgba(170, 205, 255, 0.12)' : 'rgba(255, 232, 176, 0.14)';
+      for (let i = 0; i < 6; i++) {
+        const sx = 60 + ((i * 83 + Math.sin(t * 0.9 + i) * 26) % (W - 120));
+        const sy = H * 0.64 + i * 32;
+        ctx.fillRect(sx, sy, 36 + Math.sin(t * 2.1 + i) * 14, 2.5);
+      }
+    }
+
+    // 5. Siege & Dragon fire embers OR Space twinkling stars
+    if (live && (sceneId === 'siege' || sceneId === 'dragon')) {
+      for (let i = 0; i < 24; i++) {
+        const d = drops[i]!;
+        const ey = H - ((d.y + t * 55) % (H * 0.85));
+        const ex = (d.x + Math.sin(t * 1.8 + d.phase) * 22 + W) % W;
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 165, 65, 0.85)' : 'rgba(255, 224, 130, 0.78)';
+        ctx.beginPath();
+        ctx.arc(ex, ey, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (live && isSpace) {
+      for (let i = 0; i < 36; i++) {
+        const d = drops[i]!;
+        const alpha = 0.25 + 0.75 * Math.abs(Math.sin(t * 1.4 + d.phase));
+        ctx.fillStyle = `rgba(225, 240, 255, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.size * 0.85, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 6. Live Rain Streaks, Falling Snowflakes & Soft Distant Lightning
+    if (!isSpace && live && (weather === 'rain' || weather === 'storm')) {
+      ctx.strokeStyle = 'rgba(210, 228, 252, 0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (const d of drops) {
+        const ry = (d.y + t * d.speed) % (H + 40) - 20;
+        const rx = (d.x - t * (d.speed * 0.22) + W * 20) % W;
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 6, ry + d.len);
+      }
+      ctx.stroke();
+
+      if (weather === 'storm' && lightning) {
+        if (Math.sin(t * 0.9) > 0.985) flashRef.current = 0.55;
+        flashRef.current = Math.max(0, flashRef.current - step * 1.4);
+        if (flashRef.current > 0.01) {
+          ctx.fillStyle = `rgba(220, 236, 255, ${flashRef.current.toFixed(2)})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+    } else if (!isSpace && live && weather === 'snow') {
+      ctx.fillStyle = 'rgba(245, 250, 255, 0.82)';
+      for (const d of drops) {
+        const sy = (d.y + t * (d.speed * 0.16)) % (H + 20) - 10;
+        const sx = (d.x + Math.sin(t * 0.9 + d.phase) * 28 + W) % W;
+        ctx.beginPath();
+        ctx.arc(sx, sy, d.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    tex.needsUpdate = true;
+  });
 
   return (
     <group
@@ -283,18 +538,11 @@ function GothicWindowExterior({ onOpen, onHover }: { onOpen: () => void; onHover
       onPointerOut={() => { onHover(null); document.body.style.cursor = ''; }}
       onClick={(e) => { e.stopPropagation(); onOpen(); }}
     >
-      {/* Distant parallax sky/world plane 2.2m behind the window mullions */}
-      <mesh position={[1.05, 1.80, -5.2]}>
-        <planeGeometry args={[3.6, 4.4]} />
-        <meshBasicMaterial map={tex} color={dim} toneMapped={false} />
+      {/* Live animated exterior sky/world plane standing behind the real 3D Gothic window mullions */}
+      <mesh position={[1.05, 1.80, -4.8]}>
+        <planeGeometry args={[3.4, 4.2]} />
+        <meshBasicMaterial map={tex} toneMapped={false} />
       </mesh>
-      {/* Drawn velvet curtain blocker inside window recess when closed */}
-      {env.curtains === 'closed' && (
-        <mesh position={[1.05, 1.75, -2.86]}>
-          <planeGeometry args={[1.55, 2.35]} />
-          <meshStandardMaterial color="#123020" roughness={0.9} />
-        </mesh>
-      )}
     </group>
   );
 }
@@ -390,8 +638,16 @@ export function BakedNookScene({
         <SmoothCameraRig spot={spot} reduced={reduced} />
 
         <Suspense fallback={null}>
-          <BakedRoomShell onBackgroundClick={onClearPull} />
-          <GothicWindowExterior onOpen={() => onOpen('window')} onHover={onHover} />
+          <BakedRoomShell
+            reduced={reduced}
+            onBackgroundClick={onClearPull}
+            onToggleCurtains={() => {
+              const cur = useEnvironment.getState();
+              cur.setCurtains(cur.curtains === 'closed' ? 'open' : 'closed');
+            }}
+            onHover={onHover}
+          />
+          <GothicWindowExterior reduced={reduced} onOpen={() => onOpen('window')} onHover={onHover} />
           <InteractiveRoomProps reduced={reduced} onOpen={onOpen} onJournal={onJournal} onHover={onHover} />
           <PortalBookNooks
             shelvesY={roomGeo.bookcase.shelvesY}

@@ -1,70 +1,103 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import type { Genre, GenreId, WorkSummary } from '../../adapters/contracts';
-import { adapters } from '../../adapters';
 import { HeaderLogo } from '../../design-system/Wordmark';
 import { IconSound } from '../../design-system/icons';
+import { STORE_EDITIONS, getStoreEdition } from '../../fixtures/storeCatalogue';
 import { useSession } from '../../state/session';
-import { usePreferences, prefersReducedMotion } from '../../state/preferences';
+import { usePreferences } from '../../state/preferences';
 import { useLibrary } from '../../state/library';
 import { useShelf } from '../../state/shelf';
 import { useAudioMix } from '../../state/audio';
+import { useBookStore } from '../../state/store';
 import { audio } from '../audio/audioController';
-import { BookCover } from '../book/BookCover';
-import { GENRE_COLOUR, GENRE_SHORT, seriesNumber } from '../book/series';
-import { hasWebGL } from '../sanctuary/webgl';
+import { ReadingHourShelf, editionToShelfItem, uploadToShelfItem, type ShelfBookItem } from './ReadingHourShelf';
+import { OtiumLibrarySection } from './OtiumLibrarySection';
+import { BookshopStoreSection } from './BookshopStoreSection';
 import './bookshop.css';
-
-const BookshopShelf3D = lazy(() => import('./BookshopShelf3D').then((m) => ({ default: m.BookshopShelf3D })));
 
 export function EditorialBookshopPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { reader, enterAsGuest } = useSession();
-  const { motion, soundEnabled, setSoundEnabled } = usePreferences();
+  const { soundEnabled, setSoundEnabled } = usePreferences();
   const { volumes, master, muted } = useAudioMix();
-  const reduced = prefersReducedMotion(motion);
   const stories = useLibrary((s) => s.stories);
   const { uploads, addUpload } = useShelf();
+  const {
+    ownedIds,
+    cartIds,
+    setCartOpen,
+    recentlyShelvedId,
+    clearRecentlyShelved,
+    toast,
+    clearToast,
+  } = useBookStore();
 
-  const [works, setWorks] = useState<WorkSummary[]>([]);
-  const [genres, setGenres] = useState<Genre[]>([]);
-  const [activeGenre, setActiveGenre] = useState<GenreId | 'all'>('all');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [uploadNote, setUploadNote] = useState<string | null>(null);
-  const [webgl] = useState(hasWebGL);
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [lighting, setLighting] = useState<'day' | 'evening'>('day');
+  const [activeId, setActiveId] = useState<string | null>('dracula');
 
   useEffect(() => {
-    document.title = 'Quillwalk · The Editorial 3D Bookshop';
-    void adapters.catalogue.works().then(setWorks);
-    void adapters.catalogue.genres().then(setGenres);
+    document.title = 'Quillwalk · Living Library & Bookshop';
   }, []);
 
-  // Returning from a book pulls that volume cleanly forward
+  // Returning from a book turns that volume forward cleanly
   useEffect(() => {
     const ret = (location.state as { returnBook?: string } | null)?.returnBook;
     if (ret) {
-      setSelectedId(ret);
-      navigate('/v3', { replace: true, state: null });
+      setActiveId(ret);
+      navigate(location.pathname, { replace: true, state: null });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filtered = useMemo(
-    () => (activeGenre === 'all' ? works : works.filter((w) => w.genre === activeGenre)),
-    [works, activeGenre],
+  // Newly purchased book immediately turns forward on the 3D Reading Shelf
+  useEffect(() => {
+    if (!recentlyShelvedId) return;
+    setActiveId(recentlyShelvedId);
+    const t = window.setTimeout(() => clearRecentlyShelved(), 4500);
+    return () => window.clearTimeout(t);
+  }, [recentlyShelvedId, clearRecentlyShelved]);
+
+  // Auto-dismiss celebratory toast after 4.5s
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => clearToast(), 4500);
+    return () => window.clearTimeout(t);
+  }, [toast, clearToast]);
+
+  const ownedEditions = useMemo(
+    () =>
+      ownedIds
+        .map((id) => getStoreEdition(id))
+        .filter((e): e is NonNullable<typeof e> => Boolean(e)),
+    [ownedIds],
   );
 
-  const activeWork = useMemo(
-    () => works.find((w) => w.id === (selectedId ?? hoveredId)) ?? works[0] ?? null,
-    [works, selectedId, hoveredId],
+  const shelfBooks: ShelfBookItem[] = useMemo(
+    () => [...ownedEditions.map(editionToShelfItem), ...uploads.map(uploadToShelfItem)],
+    [ownedEditions, uploads],
   );
 
-  const openBook = async (workId: string, express = false) => {
+  const openEdition = async (editionId: string) => {
     if (!reader) await enterAsGuest();
-    navigate(`/book/${workId}`, { state: { returnTo: '/v3', fromShelf: express ? undefined : undefined } });
+    navigate(`/book/${editionId}`, { state: { returnTo: location.pathname } });
+  };
+
+  const handleOpenShelfBook = (book: ShelfBookItem) => {
+    if (book.isUpload) {
+      setActiveId(book.id);
+      return;
+    }
+    void openEdition(book.id);
+  };
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleShelvedJump = (id: string) => {
+    setActiveId(id);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const toggleSound = async () => {
@@ -77,163 +110,141 @@ export function EditorialBookshopPage() {
     }
   };
 
-  const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
-    e.target.value = '';
-    if (!f) return;
-    const added = addUpload(f.name);
-    setUploadNote(added ? `Bound “${added.title}” as a custom linen edition.` : 'Shelf limit reached.');
-  };
-
-  const latestStory = stories[0];
-
   return (
-    <div className="qw-v3">
-      <header className="qw-v3__header">
-        <div className="qw-v3__header-inner">
-          <HeaderLogo />
-          <div className="qw-v3__header-actions">
-            {latestStory && (
-              <Link to={`/read/${latestStory.id}`} state={{ returnTo: '/v3' }} className="qw-v3__resume">
-                Resume reading →
-              </Link>
-            )}
-            <button type="button" className="qw-v3__icon-btn" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
+    <div className={`qw-v3-page qw-v3-page--${lighting}`} id="main">
+      {/* FLOATING EDITORIAL HEADER */}
+      <header className="qw-v3-nav">
+        <div className="qw-v3-nav__inner">
+          <Link to="/" className="qw-v3-nav__brand" aria-label="Quillwalk home">
+            <HeaderLogo />
+          </Link>
+
+          <nav className="qw-v3-nav__pills" aria-label="Primary sections">
+            <button type="button" className="qw-v3-nav__link" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+              Reading Table
+            </button>
+            <button type="button" className="qw-v3-nav__link" onClick={() => scrollTo('my-library')}>
+              My Library ({shelfBooks.length})
+            </button>
+            <button type="button" className="qw-v3-nav__link" onClick={() => scrollTo('bookshop-store')}>
+              Bookshop ({STORE_EDITIONS.length})
+            </button>
+            <Link to="/v1/nook" className="qw-v3-nav__link qw-v3-nav__link--nook">
+              3D Nook
+            </Link>
+          </nav>
+
+          <div className="qw-v3-nav__tools">
+            {/* Daylight / Evening Library Lighting Toggle (inspired by Motion's Reading Hour) */}
+            <button
+              type="button"
+              className="qw-mode-toggle"
+              onClick={() => setLighting((m) => (m === 'day' ? 'evening' : 'day'))}
+              aria-label={`Switch to ${lighting === 'day' ? 'candlelit evening' : 'sunlit daylight'} room`}
+              title={lighting === 'day' ? 'Switch to Candlelit Evening' : 'Switch to Sunlit Daylight'}
+            >
+              <span className={`qw-mode-toggle__opt ${lighting === 'day' ? 'is-on' : ''}`}>☀ Day</span>
+              <span className={`qw-mode-toggle__opt ${lighting === 'evening' ? 'is-on' : ''}`}>☾ Night</span>
+            </button>
+
+            <button
+              type="button"
+              className="qw-v3-icon-btn"
+              onClick={() => void toggleSound()}
+              aria-pressed={soundEnabled}
+              title={soundEnabled ? 'Mute study ambience' : 'Play study ambience'}
+            >
               <IconSound on={soundEnabled} />
-              <span>{soundEnabled ? 'Hearth on' : 'Hearth ambience'}</span>
+              <span className="qw-v3-icon-btn__lbl">{soundEnabled ? 'Sound on' : 'Ambience'}</span>
+            </button>
+
+            <button
+              type="button"
+              className="qw-v3-bag-btn"
+              onClick={() => setCartOpen(true)}
+              aria-label={`Open bookshop bag (${cartIds.length} items)`}
+            >
+              <span>Bag</span>
+              <span className={`qw-v3-bag-btn__count ${cartIds.length > 0 ? 'has-items' : ''}`}>
+                {cartIds.length}
+              </span>
             </button>
           </div>
         </div>
       </header>
 
-      <main id="main">
-        {/* Hero: Editorial Threshold + Studio-Lit 3D Interactive Bookshelf */}
-        <section className="qw-v3__hero">
-          <div className="qw-v3__hero-intro">
-            <p className="qw-v3__eyebrow">The Quillwalk Library · Clothbound Living Editions</p>
-            <h1 className="qw-v3__headline">
-              Audiobooks you hear. Comics you see. <em>Living novels you live.</em>
-            </h1>
-            <p className="qw-v3__sub">
-              Pull any volume from the walnut shelf to inspect the edition in 3D, step inside as a character of your own making, and choose where every chapter turns.
-            </p>
+      {/* LIVE TOAST NOTIFICATION */}
+      {toast && (
+        <div className="qw-v3-toast" role="status" aria-live="polite">
+          <span>{toast}</span>
+          <button type="button" onClick={clearToast} aria-label="Dismiss notification">×</button>
+        </div>
+      )}
 
-            {/* Genre Curation Rail */}
-            <div className="qw-v3__genres" role="group" aria-label="Curate by genre">
-              <button type="button" className="qw-v3__genre-btn" aria-pressed={activeGenre === 'all'} onClick={() => setActiveGenre('all')}>
-                All editions ({works.length})
-              </button>
-              {genres.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  className="qw-v3__genre-btn"
-                  aria-pressed={activeGenre === g.id}
-                  onClick={() => setActiveGenre(g.id)}
-                >
-                  <span className="qw-v3__swatch" style={{ background: GENRE_COLOUR[g.id] }} aria-hidden="true" />
-                  {g.label}
-                </button>
-              ))}
+      {/* 1. HERO: "THE READING HOUR" INTERACTIVE 3D BOOKSHELF */}
+      <ReadingHourShelf
+        books={shelfBooks}
+        activeId={activeId}
+        lighting={lighting}
+        onSelect={setActiveId}
+        onOpenBook={handleOpenShelfBook}
+        onScrollToStore={() => scrollTo('bookshop-store')}
+      />
+
+      {/* 2. PERSONAL LIBRARY: CONTINUE READING OPEN SPREAD + OTIUM RECESSED WALNUT SHELF */}
+      <OtiumLibrarySection
+        ownedEditions={ownedEditions}
+        uploads={uploads}
+        stories={stories}
+        onAddUpload={addUpload}
+        onSelectHero={(id) => {
+          setActiveId(id);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenEdition={(id) => void openEdition(id)}
+        onJumpStore={() => scrollTo('bookshop-store')}
+      />
+
+      {/* 3. BOOKSHOP STORE: COLLECTOR SPOTLIGHT, FILTERS, CATALOGUE & INSTANT SHELVING */}
+      <BookshopStoreSection
+        onOpenEdition={(id) => void openEdition(id)}
+        onShelvedJump={handleShelvedJump}
+      />
+
+      {/* 4. ROADMAP / INTERACTIVE PREVIEW: THE 3D READING NOOK */}
+      <section className="qw-nook-teaser" aria-labelledby="nook-teaser-title">
+        <div className="qw-v3-container">
+          <div className="qw-nook-teaser__card">
+            <div className="qw-nook-teaser__media">
+              <img src="/art/variations/v1-render-check.jpg" alt="Inside the 3D Reading Nook" />
             </div>
-          </div>
-
-          {/* 3D Bookshelf Stage + Live Edition Inspector */}
-          <div className="qw-v3__stage-grid">
-            <div className="qw-v3__stage-box">
-              {webgl && works.length > 0 ? (
-                <Suspense fallback={<div className="qw-v3__loading">Arranging the walnut shelf…</div>}>
-                  <BookshopShelf3D
-                    works={works}
-                    selectedId={selectedId}
-                    hoveredId={hoveredId}
-                    activeGenre={activeGenre}
-                    reduced={reduced}
-                    onHover={setHoveredId}
-                    onSelect={setSelectedId}
-                  />
-                </Suspense>
-              ) : (
-                <div className="qw-v3__loading">Interactive 3D shelf requires WebGL — browse the complete index below.</div>
-              )}
-            </div>
-
-            {activeWork && (
-              <aside className="qw-v3__inspector" style={{ ['--band' as string]: GENRE_COLOUR[activeWork.genre] }}>
-                <div className="qw-v3__inspector-top">
-                  <span className="qw-v3__inspector-no">No. {seriesNumber(activeWork.id)}</span>
-                  <span className="qw-v3__inspector-genre">{GENRE_SHORT[activeWork.genre]} · {activeWork.year}</span>
-                </div>
-                <h2 className="qw-v3__inspector-title">{activeWork.title}</h2>
-                <p className="qw-v3__inspector-author">After {activeWork.author}</p>
-                <p className="qw-v3__inspector-blurb">{activeWork.blurb}</p>
-
-                <div className="qw-v3__inspector-actions">
-                  <button type="button" className="qw-btn qw-btn--ember w-full" onClick={() => void openBook(activeWork.id)}>
-                    Open this edition
-                  </button>
-                  <button
-                    type="button"
-                    className="qw-btn qw-btn--brass w-full"
-                    onClick={() => setSelectedId(selectedId === activeWork.id ? null : activeWork.id)}
-                  >
-                    {selectedId === activeWork.id ? 'Return volume to shelf' : 'Pull off shelf to inspect'}
-                  </button>
-                </div>
-
-                <div className="qw-v3__byob">
-                  <input ref={fileInput} type="file" accept=".txt,.md,.epub,.pdf,.docx" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
-                  <button type="button" className="qw-v3__byob-btn" onClick={() => fileInput.current?.click()}>
-                    + Bring your own book (EPUB / PDF / TXT)
-                  </button>
-                  <p className="qw-v3__byob-note">{uploadNote ?? 'Simulated: binds a personal cloth volume locally.'}</p>
-                  {uploads.length > 0 && (
-                    <div className="qw-v3__uploads">
-                      {uploads.map((u) => (
-                        <span key={u.id} className="qw-v3__upload-chip" style={{ borderColor: u.foil }}>{u.title}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </aside>
-            )}
-          </div>
-        </section>
-
-        {/* Below-the-fold: Tactile Complete Editions Catalogue */}
-        <section className="qw-v3__catalogue" aria-labelledby="v3-cat-title">
-          <div className="qw-v3__catalogue-inner">
-            <div className="qw-v3__cat-head">
-              <div>
-                <p className="qw-v3__eyebrow">Complete First Series</p>
-                <h2 id="v3-cat-title" className="qw-v3__cat-title">Every volume, open to your choices.</h2>
+            <div className="qw-nook-teaser__body">
+              <p className="qw-v3-kicker">COMING SOON · INTERACTIVE 3D SANCTUARY PREVIEW</p>
+              <h2 id="nook-teaser-title" className="qw-v3-h2">
+                Step inside the <em>3D Reading Nook.</em>
+              </h2>
+              <p className="qw-nook-teaser__copy">
+                Explore our upgraded three-dimensional Edwardian study—complete with smoothly closing pleated velvet curtains, live animated weather and worlds outside the Gothic window, carved Cotswold limestone hearth, raised-hub collector spines, and five illuminated miniature book-nook worlds.
+              </p>
+              <div className="qw-nook-teaser__btns">
+                <Link to="/v1/nook" className="qw-v3-gold-btn">
+                  Enter Upgraded 3D Nook →
+                </Link>
+                <Link to="/v2/nook" className="qw-v3-outline-btn">
+                  Explore 2.5D Illustrated Study
+                </Link>
               </div>
-              <p className="qw-v3__cat-note">Click any edition to step straight into its title page and Ex libris bookplate.</p>
             </div>
-
-            <ul className="qw-v3__grid">
-              {filtered.map((w) => (
-                <li key={w.id} className="qw-v3__card">
-                  <button
-                    type="button"
-                    className="qw-v3__card-btn"
-                    onMouseEnter={() => setHoveredId(w.id)}
-                    onClick={() => void openBook(w.id)}
-                    aria-label={`Open ${w.title} by ${w.author}`}
-                  >
-                    <BookCover work={w} size="md" />
-                    <div className="qw-v3__card-meta">
-                      <span className="qw-v3__card-no">No. {seriesNumber(w.id)} · {GENRE_SHORT[w.genre]}</span>
-                      <strong>{w.title}</strong>
-                      <small>{w.author} · {w.year}</small>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
+
+      <footer className="qw-v3-footer">
+        <div className="qw-v3-container qw-v3-footer__inner">
+          <span>Quillwalk · Living Novels, Personal Library &amp; Collector Bookshop</span>
+          <span>Demo storefront · Purchases and uploaded books stay private on your device.</span>
+        </div>
+      </footer>
     </div>
   );
 }

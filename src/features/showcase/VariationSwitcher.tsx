@@ -3,31 +3,34 @@ import { Link, useLocation } from 'react-router';
 import './showcase.css';
 
 const VARIATIONS = [
-  { id: 'v1', short: 'V1 · 3D Nook', label: 'Variation 1: Cycles-Baked 3D Nook', to: '/v1/nook', home: '/v1' },
-  { id: 'v2', short: 'V2 · 2.5D Diorama', label: 'Variation 2: Living Illustrated Diorama', to: '/v2/nook', home: '/v2' },
-  { id: 'v3', short: 'V3 · 3D Bookshop', label: 'Variation 3: Editorial 3D Bookshop', to: '/v3', home: '/v3' },
+  { id: 'v3', short: 'Flagship · Bookshop', label: 'Flagship: Reading Shelf, Library & Bookshop', to: '/', home: '/' },
+  { id: 'v1', short: '3D Nook · Upgraded', label: '3D Nook: Curtains, Animated Window & Stone Hearth', to: '/v1/nook', home: '/v1/nook' },
+  { id: 'v2', short: '2.5D · Diorama', label: '2.5D Study: Living Illustrated Diorama', to: '/v2/nook', home: '/v2/nook' },
 ] as const;
 
 /**
- * Discreet floating variation switcher so the reviewer can jump effortlessly between
- * all three complete builds (or back to the comparison gallery) while keeping their session.
+ * Discreet floating switcher so you can jump effortlessly between the Flagship Bookshop,
+ * the Upgraded 3D Nook, and the 2.5D Diorama while keeping your library & session.
  */
 export function VariationSwitcher() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
-  // Hide on the top-level Showcase Gallery itself and inside the full-focus Reader.
-  if (pathname === '/' || pathname.startsWith('/read/')) return null;
+  // Hide inside the full-focus Reader and on /showcase.
+  if (pathname === '/showcase' || pathname.startsWith('/read/')) return null;
 
-  const current = VARIATIONS.find((v) => pathname.startsWith(`/${v.id}`));
+  const current =
+    pathname === '/' || pathname.startsWith('/v3')
+      ? VARIATIONS[0]
+      : VARIATIONS.find((v) => pathname.startsWith(`/${v.id}`));
 
   return (
-    <aside className="qw-switcher" aria-label="Frontend architecture variations">
+    <aside className="qw-switcher" aria-label="Quillwalk views">
       {open ? (
         <div className="qw-switcher__panel">
           <div className="qw-switcher__head">
-            <span className="qw-switcher__eyebrow">Quillwalk Concepts</span>
-            <button type="button" className="qw-switcher__close" onClick={() => setOpen(false)} aria-label="Collapse variation switcher">
+            <span className="qw-switcher__eyebrow">Quillwalk Views</span>
+            <button type="button" className="qw-switcher__close" onClick={() => setOpen(false)} aria-label="Collapse switcher">
               ×
             </button>
           </div>
@@ -40,23 +43,18 @@ export function VariationSwitcher() {
                     <strong>{v.short}</strong>
                     <span>{v.label.split(': ')[1]}</span>
                   </Link>
-                  {v.to !== v.home && (
-                    <Link to={v.to} onClick={() => setOpen(false)} className="qw-switcher__jump" title={`Jump straight into ${v.short}`}>
-                      Enter →
-                    </Link>
-                  )}
                 </div>
               );
             })}
-            <Link to="/" onClick={() => setOpen(false)} className="qw-switcher__gallery">
-              ← Compare all 3 variations
+            <Link to="/showcase" onClick={() => setOpen(false)} className="qw-switcher__gallery">
+              ← Compare all variations
             </Link>
           </nav>
         </div>
       ) : (
         <button type="button" className="qw-switcher__pill" onClick={() => setOpen(true)}>
           <span className="qw-switcher__dot" aria-hidden="true" />
-          <span>{current ? current.short : 'Switch variation'}</span>
+          <span>{current ? current.short : 'Switch view'}</span>
           <span className="qw-switcher__chev" aria-hidden="true">▴</span>
         </button>
       )}

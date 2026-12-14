@@ -21,6 +21,8 @@ from mathutils import Vector, Euler
 ROOT = "/home/antigravity/quillwalk-frontend-lab"
 TEX_WALNUT = os.path.join(ROOT, "public/art/variations/walnut-wood.jpg")
 TEX_RUG = os.path.join(ROOT, "public/art/variations/persian-rug.jpg")
+TEX_STONE = os.path.join(ROOT, "public/art/variations/carved-stone.jpg")
+TEX_BRICK = os.path.join(ROOT, "public/art/variations/hearth-brick.jpg")
 OUT_GLB = os.path.join(ROOT, "public/models/v1/nook-room.glb")
 OUT_CHECK_SEAT = os.path.join(ROOT, "public/art/variations/v1-render-check.jpg")
 OUT_CHECK_SHELF = os.path.join(ROOT, "public/art/variations/v1-shelf-check.jpg")
@@ -120,15 +122,40 @@ def make_rug_mat():
     return m
 
 
+def make_textured_mat(name, img, roughness=0.78, scale=1.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = 0.02
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale, scale)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.extension = "REPEAT"
+    nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return m
+
+
+img_stone = bpy.data.images.load(TEX_STONE)
+img_brick = bpy.data.images.load(TEX_BRICK)
+
 MAT_WALNUT = make_wood_mat("WalnutMain", tint=(0.68, 0.48, 0.35), roughness=0.45, scale=0.8)
 MAT_WALNUT_DARK = make_wood_mat("WalnutDark", tint=(0.45, 0.30, 0.20), roughness=0.42, scale=0.9)
 MAT_WALNUT_TRIM = make_wood_mat("WalnutTrim", tint=(0.78, 0.56, 0.38), roughness=0.38, scale=1.2)
 MAT_FLOOR = make_wood_mat("OakFloor", tint=(0.52, 0.36, 0.24), roughness=0.35, scale=0.6)
-MAT_STONE = make_solid_mat("Limestone", (0.64, 0.58, 0.49), roughness=0.78, bump_str=0.14, noise_scale=24.0)
-MAT_BRICK = make_solid_mat("FireboxBrick", (0.14, 0.08, 0.06), roughness=0.92, bump_str=0.22, noise_scale=35.0)
+MAT_STONE = make_textured_mat("Limestone", img_stone, roughness=0.82, scale=1.6)
+MAT_BRICK = make_textured_mat("FireboxBrick", img_brick, roughness=0.94, scale=2.2)
 MAT_BRASS = make_solid_mat("AntiqueBrass", (0.76, 0.58, 0.26), roughness=0.32, metallic=0.88, bump_str=0.02)
 MAT_LEATHER_GREEN = make_solid_mat("DeskLeather", (0.025, 0.095, 0.052), roughness=0.58, bump_str=0.06, noise_scale=60.0)
-MAT_VELVET = make_solid_mat("VelvetGreen", (0.03, 0.13, 0.08), roughness=0.88, bump_str=0.05, noise_scale=45.0)
+MAT_VELVET = make_solid_mat("VelvetGreen", (0.024, 0.145, 0.088), roughness=0.90, bump_str=0.05, noise_scale=45.0)
 MAT_ARMCHAIR = make_solid_mat("LeatherOxblood", (0.24, 0.09, 0.07), roughness=0.44, bump_str=0.08, noise_scale=38.0)
 MAT_SHADE = make_solid_mat("LampShade", (0.95, 0.78, 0.48), roughness=0.6, emission=(1.0, 0.74, 0.38), emission_strength=2.8)
 MAT_RUG = make_rug_mat()
@@ -293,25 +320,25 @@ add_cyl("CurtainFinialR", (2.12, 2.80, 2.98), 0.035, 0.05, MAT_BRASS, rot=(0, ma
 
 
 def build_curtain(name, x_outer, side):
-    """Pleated velvet drape mesh with tieback gather."""
+    """Pleated velvet drape anchored at outer rod edge (x_outer) in col_dynamic so scaling X glides it smoothly shut."""
     bm = bmesh.new()
-    nx, nz = 20, 22
+    nx, nz = 24, 24
     w_top = 0.42
     z_top, z_bot = 2.96, 0.04
     verts_grid = []
     for iz in range(nz + 1):
         fz = iz / nz  # 0 at top, 1 at floor
         z = z_top + (z_bot - z_top) * fz
-        # Tieback cinch around fz = 0.62
-        tie = math.exp(-((fz - 0.62) / 0.14) ** 2)
-        width = w_top * (1.0 - 0.36 * tie) * (1.0 + 0.18 * max(0, fz - 0.62))
+        # Subtle graceful sweep so folds stay lush when both open and drawn shut
+        tie = math.exp(-((fz - 0.62) / 0.16) ** 2)
+        width = w_top * (1.0 - 0.16 * tie) * (1.0 + 0.10 * max(0, fz - 0.62))
         row = []
         for ix in range(nx + 1):
             fx = ix / nx
-            x = x_outer + side * fx * width
-            fold = math.sin(fx * math.pi * 5.0 + fz * 0.6) * (0.045 - 0.015 * tie)
-            y = 2.80 - 0.05 - fold - 0.03 * fz
-            row.append(bm.verts.new((x, y, z)))
+            lx = side * fx * width
+            fold = math.sin(fx * math.pi * 6.0 + fz * 0.45) * (0.048 - 0.01 * tie)
+            ly = -0.05 - fold - 0.025 * fz
+            row.append(bm.verts.new((lx, ly, z)))
         verts_grid.append(row)
     for iz in range(nz):
         for ix in range(nx):
@@ -326,15 +353,16 @@ def build_curtain(name, x_outer, side):
     bm.to_mesh(mesh)
     bm.free()
     obj = bpy.data.objects.new(name, mesh)
+    obj.location = Vector((x_outer, 2.80, 0.0))
     obj.data.materials.append(MAT_VELVET)
     for poly in obj.data.polygons:
         poly.use_smooth = True
-    col_static.objects.link(obj)
+    col_dynamic.objects.link(obj)
     return obj
 
 
-build_curtain("CurtainLeft", 0.05, 1.0)
-build_curtain("CurtainRight", 2.05, -1.0)
+build_curtain("CurtainLeft", 0.04, 1.0)
+build_curtain("CurtainRight", 2.06, -1.0)
 
 # Back-wall brass twin sconce above sideboard
 add_cyl("SconceBackPlate", (-0.35, 2.95, 1.85), 0.06, 0.02, MAT_BRASS, rot=(math.pi / 2, 0, 0))
@@ -342,28 +370,34 @@ for sx in (-0.47, -0.23):
     add_cyl(f"SconceShade_{sx}", (sx, 2.84, 1.94), 0.048, 0.11, MAT_SHADE)
 
 # ===========================================================================
-# 3. RIGHT WALL (X = +3.2) & GRAND LIMESTONE FIREPLACE / MANTELPIECE
+# 3. RIGHT WALL (X = +3.2) & GRAND CARVED COTSWOLD LIMESTONE FIREPLACE
 # ===========================================================================
 # Firebox opening at Y = 0.85 (width 0.96 -> Y 0.37..1.33, height 0.86 -> Z 0.08..0.94)
 add_box("RightWallFront", (3.25, -1.12, 1.8), (0.16, 2.98, 3.65), MAT_WALNUT, bevel=0.0)
 add_box("RightWallRear", (3.25, 2.18, 1.8), (0.16, 1.72, 3.65), MAT_WALNUT, bevel=0.0)
 add_box("RightWallOverFire", (3.25, 0.85, 2.28), (0.16, 1.02, 2.68), MAT_WALNUT, bevel=0.0)
-# Deep brick firebox behind right wall
+# Deep soot-aged brick firebox behind right wall
 add_box("FireboxBack", (3.72, 0.85, 0.54), (0.10, 1.06, 0.96), MAT_BRICK, bevel=0.0)
 add_box("FireboxSideL", (3.46, 1.36, 0.54), (0.52, 0.08, 0.96), MAT_BRICK, bevel=0.0)
 add_box("FireboxSideR", (3.46, 0.34, 0.54), (0.52, 0.08, 0.96), MAT_BRICK, bevel=0.0)
 add_box("FireboxTop", (3.46, 0.85, 0.98), (0.54, 1.08, 0.10), MAT_BRICK, bevel=0.0)
 add_box("FireboxFloor", (3.44, 0.85, 0.05), (0.62, 1.12, 0.10), MAT_BRICK, bevel=0.0)
 
-# Carved Limestone Surround + Hearth Slab + Walnut Mantel Shelf (Z = 1.44)
-add_box("HearthSlab", (3.00, 0.85, 0.03), (0.68, 1.86, 0.06), MAT_STONE, bevel=0.008)
-add_box("FireSurroundL", (3.10, 1.48, 0.72), (0.24, 0.30, 1.34), MAT_STONE, bevel=0.012)
-add_box("FireSurroundR", (3.10, 0.22, 0.72), (0.24, 0.30, 1.34), MAT_STONE, bevel=0.012)
-add_box("FireLintel", (3.10, 0.85, 1.16), (0.24, 1.56, 0.44), MAT_STONE, bevel=0.012)
-add_box("CorbelL", (2.94, 1.48, 1.24), (0.14, 0.18, 0.26), MAT_STONE, bevel=0.01)
-add_box("CorbelR", (2.94, 0.22, 1.24), (0.14, 0.18, 0.26), MAT_STONE, bevel=0.01)
-add_box("MantelShelf", (2.98, 0.85, 1.42), (0.44, 1.92, 0.075), MAT_WALNUT_TRIM, bevel=0.01)
-add_box("MantelFrieze", (3.06, 0.85, 1.35), (0.30, 1.76, 0.07), MAT_WALNUT, bevel=0.008)
+# Carved Limestone Surround + Molded Pilasters + Keystone + Hearth Slab + Walnut Mantel Shelf
+add_box("HearthSlab", (2.98, 0.85, 0.035), (0.72, 1.92, 0.07), MAT_STONE, bevel=0.01)
+add_box("HearthTrim", (2.63, 0.85, 0.045), (0.04, 1.90, 0.055), MAT_BRASS, bevel=0.005)
+add_box("FireSurroundL", (3.09, 1.48, 0.72), (0.26, 0.30, 1.34), MAT_STONE, bevel=0.014)
+add_box("FireSurroundR", (3.09, 0.22, 0.72), (0.26, 0.30, 1.34), MAT_STONE, bevel=0.014)
+# Carved recessed stone pilasters & plinth bases
+add_box("FirePlinthL", (3.03, 1.48, 0.14), (0.32, 0.36, 0.16), MAT_STONE, bevel=0.01)
+add_box("FirePlinthR", (3.03, 0.22, 0.14), (0.32, 0.36, 0.16), MAT_STONE, bevel=0.01)
+add_box("FireLintel", (3.09, 0.85, 1.16), (0.26, 1.56, 0.44), MAT_STONE, bevel=0.014)
+add_box("FireKeystone", (2.94, 0.85, 1.16), (0.08, 0.24, 0.30), MAT_STONE, bevel=0.012)
+add_box("FireCrestBrass", (2.89, 0.85, 1.16), (0.02, 0.12, 0.14), MAT_BRASS, bevel=0.004)
+add_box("CorbelL", (2.93, 1.48, 1.24), (0.16, 0.20, 0.26), MAT_STONE, bevel=0.012)
+add_box("CorbelR", (2.93, 0.22, 1.24), (0.16, 0.20, 0.26), MAT_STONE, bevel=0.012)
+add_box("MantelShelf", (2.97, 0.85, 1.42), (0.46, 1.96, 0.08), MAT_WALNUT_TRIM, bevel=0.012)
+add_box("MantelFrieze", (3.05, 0.85, 1.35), (0.32, 1.80, 0.075), MAT_WALNUT, bevel=0.008)
 
 # Wainscoting & Overmantel Framed Map/Plaque
 add_wainscot_panel("Overmantel", 3.17, 0.85, 2.38, 1.50, 1.35, axis="X_POS")

@@ -55,18 +55,19 @@ export function App() {
       <VariationSwitcher />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<ShowcaseGallery />} />
+          <Route path="/" element={<EditorialBookshopPage />} />
+          <Route path="/v3" element={<EditorialBookshopPage />} />
+          <Route path="/showcase" element={<ShowcaseGallery />} />
           <Route
             path="/v1"
-            element={<CleanDoorwayLanding nookPath="/v1/nook" badge="Variation 1 · Cycles-Baked 3D Nook" />}
+            element={<CleanDoorwayLanding nookPath="/v1/nook" badge="3D Reading Nook · Upgraded Edition" />}
           />
           <Route path="/v1/nook" element={<BakedNookPage />} />
           <Route
             path="/v2"
-            element={<CleanDoorwayLanding nookPath="/v2/nook" badge="Variation 2 · Living Illustrated Diorama" />}
+            element={<CleanDoorwayLanding nookPath="/v2/nook" badge="Living Illustrated Diorama" />}
           />
           <Route path="/v2/nook" element={<DioramaNookPage />} />
-          <Route path="/v3" element={<EditorialBookshopPage />} />
           <Route path="/book/:id" element={<BookPage />} />
           <Route path="/read/:storyId" element={<ReaderPage />} />
           {/* Legacy routes preserved for side-by-side comparison */}

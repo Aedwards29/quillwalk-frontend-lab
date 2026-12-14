@@ -1,6 +1,7 @@
 import type { Choice, NarrativeChunk, Passage, StoryAdapter, StoryPrefs } from '../contracts';
 import { CHAPTER_ONE } from '../../fixtures/chapterOne';
 import { WORKS } from '../../fixtures/catalogue';
+import { getStoreEdition } from '../../fixtures/storeCatalogue';
 import { worldFor } from '../../fixtures/worlds';
 
 /**
@@ -28,7 +29,7 @@ export function createMockStory({ latencyMs = 250, streamMs = 380, storage = glo
   const save = (id: string, s: StoredStory) => storage.setItem(key(id), JSON.stringify(s));
 
   const context = (s: StoredStory) => {
-    const work = WORKS.find((w) => w.id === s.workId);
+    const work = WORKS.find((w) => w.id === s.workId) ?? getStoreEdition(s.workId);
     const world = worldFor(s.workId, work?.genre ?? 'gothic');
     return {
       name: s.character.name || 'The Traveller',
