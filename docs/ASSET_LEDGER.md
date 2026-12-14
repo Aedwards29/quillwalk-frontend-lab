@@ -174,3 +174,7 @@ Cumulative estimated provider spend remains about $2.17, with zero Meshy credits
 | N-PRT-03 | NumPy raster layers and procedural motion, FFmpeg encoding | Local | $0 | Seven world packages in review. |
 
 The review batch adds an estimated **$0.29** and **0 Meshy credits**. Cumulative provider spending is estimated at **$2.46** based on submitted jobs. Billing transactions were unavailable. The landing alignment and live door checks remain open.
+
+## 2026-12-14 · Nook Round 3
+
+Seedream Lite request `01a2766b-3257-7ad1-b776-9e996cc02a3d` was rejected because the image URL field was sent as a string. Expected charge $0. The corrected array request `01a27674-3560-7cd0-a273-42b39d0b77c9` completed at an estimated **$0.035**. The local rendering and registration required no Meshy credits.

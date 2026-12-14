@@ -367,3 +367,7 @@ Added twelve masked afternoon and night window loops across the six places with 
 ## 2026-12-14 · Nook Round 2
 
 Merged the updated source brief, then submitted the original 10-second travel clip once to fal and generated the seven landing worlds locally. All 18 delivery encodes passed FFprobe and Edge playback checks. The travel retains the source timing and has sharper contours in selected areas, but the current landing crop does not align at frame zero. The little-door packages include posters, three depth layers apiece, hinged leaf layers, parallax and two-copy proofs. Live integration, Safari, and physical 4K and phone checks remain open.
+
+## 2026-12-14 · Nook Round 3
+
+Produced a 6048 × 2400 candidate for the actual 2.52:1 bookshelf opening. Added walnut pilasters while preserving the original picture proportions, then encoded a master and two WebP siblings. The new layout, empty candidate, existing layer mappings and scaled book are in N-SHF-30. The rail-only cleanup, new layer cuts, seam-free reassembly and live review remain open.

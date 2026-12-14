@@ -400,6 +400,21 @@
         "Static landing mock-up and parallax proofs were checked. Live compositing, reduced-motion integration and full-size frame-by-frame visual QA remain open.",
         "Safari, a physical 4K display, and a real phone remain untested."
       ]
+    },
+    {
+      "id": "N-SHF-30",
+      "title": "In-room bookshelf picture",
+      "version": "01",
+      "phase": "P0",
+      "status": "IN REVIEW",
+      "sidecar": "N-SHF-30/N-SHF-30_v01.json",
+      "review": "N-SHF-30/N-SHF-30_review.png",
+      "blockers": [
+        "The detail pass preserves the source art and cannot reconstruct every soft spine. Check the picture in the live room before removing blur.",
+        "The empty candidate inherits the painted rolling ladder from N-SHF-00. A rail-only fill and a seam-free final composite still need work.",
+        "Existing figure and world rasters are referenced at their re-registered positions. New cuts and live rig playback are pending.",
+        "Physical 4K, real phone, Safari and camera-swing integration remain untested."
+      ]
     }
   ],
   "review_round": 2

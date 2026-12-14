@@ -1,0 +1,2341 @@
+{
+  "canvas": [
+    6048,
+    2400
+  ],
+  "rect_format": "left, top, width, height",
+  "pivot_space": "absolute frame pixels",
+  "base": "N-SHF-30_v01-empty.webp",
+  "note": "Uses the existing approved-coordinate rasters at their new uniform-scale placement. Review live joints and occlusion before shipping.",
+  "rigs": [
+    {
+      "id": "N-SHF-01",
+      "source_rig": "../N-SHF-01/N-SHF-01_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-01/N-SHF-01_v02-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3256,
+            644
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-01/N-SHF-01_v02-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3256,
+            813
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-01/N-SHF-01_v02-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3256,
+            680
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-01/N-SHF-01_v02-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3201,
+            543
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-01/N-SHF-01_v02-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3179,
+            580
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-01/N-SHF-01_v02-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3216,
+            567
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-01/N-SHF-01_v02-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3262,
+            596
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-02",
+      "source_rig": "../N-SHF-02/N-SHF-02_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-02/N-SHF-02_v02-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4497,
+            661
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-02/N-SHF-02_v02-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4497,
+            809
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-02/N-SHF-02_v02-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4497,
+            716
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-02/N-SHF-02_v02-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4483,
+            576
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-02/N-SHF-02_v02-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4436,
+            598
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-02/N-SHF-02_v02-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4490,
+            594
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-02/N-SHF-02_v02-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            4551,
+            613
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-03",
+      "source_rig": "../N-SHF-03/N-SHF-03_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-03/N-SHF-03_v02-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            920,
+            1252
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-03/N-SHF-03_v02-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            920,
+            1378
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-03/N-SHF-03_v02-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            920,
+            1313
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-03/N-SHF-03_v02-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            917,
+            1203
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-03/N-SHF-03_v02-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            868,
+            1230
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-03/N-SHF-03_v02-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            971,
+            1227
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-03/N-SHF-03_v02-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            942,
+            1273
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-04",
+      "source_rig": "../N-SHF-04/N-SHF-04_v03.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-04/N-SHF-04_v03-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1317,
+            1280
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-04/N-SHF-04_v03-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1317,
+            1484
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-04/N-SHF-04_v03-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1317,
+            1320
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-04/N-SHF-04_v03-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1317,
+            1145
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-04/N-SHF-04_v03-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1293,
+            1190
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-04/N-SHF-04_v03-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1358,
+            1190
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-04/N-SHF-04_v03-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            1262,
+            1190
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-05",
+      "source_rig": "../N-SHF-05/N-SHF-05_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-05/N-SHF-05_v02-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3665,
+            1467
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-05/N-SHF-05_v02-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3665,
+            1675
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-05/N-SHF-05_v02-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3665,
+            1487
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-05/N-SHF-05_v02-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3663,
+            1337
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-05/N-SHF-05_v02-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3624,
+            1376
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-05/N-SHF-05_v02-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3709,
+            1381
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-05/N-SHF-05_v02-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3665,
+            1453
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-06",
+      "source_rig": "../N-SHF-06/N-SHF-06_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-06/N-SHF-06_v02-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2878,
+            2120
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "base",
+          "parent": null,
+          "z": 1,
+          "file": "../N-SHF-06/N-SHF-06_v02-base.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2878,
+            2218
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "torso",
+          "parent": "base",
+          "z": 2,
+          "file": "../N-SHF-06/N-SHF-06_v02-torso.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2878,
+            2120
+          ],
+          "range": {
+            "unit": "scale_percent",
+            "min": -0.58,
+            "max": 0.58
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "torso",
+          "z": 3,
+          "file": "../N-SHF-06/N-SHF-06_v02-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2879,
+            2044
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "left_arm",
+          "parent": "torso",
+          "z": 4,
+          "file": "../N-SHF-06/N-SHF-06_v02-left_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2857,
+            2065
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "right_arm",
+          "parent": "torso",
+          "z": 5,
+          "file": "../N-SHF-06/N-SHF-06_v02-right_arm.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2894,
+            2059
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "book_or_prop",
+          "parent": "right_arm",
+          "z": 6,
+          "file": "../N-SHF-06/N-SHF-06_v02-book_or_prop.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2904,
+            2077
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-07",
+      "source_rig": "../N-SHF-07/N-SHF-07_v02.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "rope",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-07/N-SHF-07_v02-rope.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2515,
+            1078
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "climber_1",
+          "parent": "rope",
+          "z": 1,
+          "file": "../N-SHF-07/N-SHF-07_v02-climber_1.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2506,
+            1116
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "climber_2",
+          "parent": "rope",
+          "z": 2,
+          "file": "../N-SHF-07/N-SHF-07_v02-climber_2.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2479,
+            1239
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "climber_3",
+          "parent": "rope",
+          "z": 3,
+          "file": "../N-SHF-07/N-SHF-07_v02-climber_3.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            2447,
+            1430
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-08",
+      "source_rig": "../N-SHF-08/N-SHF-08_v03.layers.json",
+      "source_frame": [
+        4000,
+        1714
+      ],
+      "layers": [
+        {
+          "name": "joint_fill",
+          "parent": null,
+          "z": 0,
+          "file": "../N-SHF-08/N-SHF-08_v03-joint_fill.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3497,
+            1930
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "tail_3",
+          "parent": "tail_2",
+          "z": 1,
+          "file": "../N-SHF-08/N-SHF-08_v03-tail_3.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3684,
+            2039
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -4,
+            "max": 4
+          },
+          "period_s": 6
+        },
+        {
+          "name": "tail_2",
+          "parent": "tail_1",
+          "z": 2,
+          "file": "../N-SHF-08/N-SHF-08_v03-tail_2.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3652,
+            2015
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -4,
+            "max": 4
+          },
+          "period_s": 6
+        },
+        {
+          "name": "tail_1",
+          "parent": "body",
+          "z": 3,
+          "file": "../N-SHF-08/N-SHF-08_v03-tail_1.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3578,
+            2012
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -4,
+            "max": 4
+          },
+          "period_s": 6
+        },
+        {
+          "name": "wing_far",
+          "parent": "body",
+          "z": 4,
+          "file": "../N-SHF-08/N-SHF-08_v03-wing_far.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3522,
+            1892
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "body",
+          "parent": null,
+          "z": 5,
+          "file": "../N-SHF-08/N-SHF-08_v03-body.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3522,
+            2005
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -4,
+            "max": 4
+          },
+          "period_s": 6
+        },
+        {
+          "name": "wing_near",
+          "parent": "body",
+          "z": 6,
+          "file": "../N-SHF-08/N-SHF-08_v03-wing_near.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3522,
+            1923
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -5,
+            "max": 5
+          },
+          "period_s": 6
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "z": 7,
+          "file": "../N-SHF-08/N-SHF-08_v03-head.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3435,
+            1906
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -4,
+            "max": 4
+          },
+          "period_s": 6
+        },
+        {
+          "name": "jaw",
+          "parent": "head",
+          "z": 8,
+          "file": "../N-SHF-08/N-SHF-08_v03-jaw.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3379,
+            1909
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": -3,
+            "max": 3
+          },
+          "period_s": 6
+        },
+        {
+          "name": "eye_glow",
+          "parent": "head",
+          "z": 9,
+          "file": "../N-SHF-08/N-SHF-08_v03-eye_glow.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3374,
+            1886
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        },
+        {
+          "name": "smoke_puff",
+          "parent": "head",
+          "z": 10,
+          "file": "../N-SHF-08/N-SHF-08_v03-smoke_puff.png",
+          "rect": [
+            222,
+            0,
+            5603,
+            2400
+          ],
+          "pivot": [
+            3319,
+            1912
+          ],
+          "range": {
+            "unit": "degrees",
+            "min": 0,
+            "max": 0
+          },
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-10",
+      "source_rig": "../N-SHF-10/N-SHF-10_v03.layers.json",
+      "source_frame": [
+        450,
+        344
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-10/N-SHF-10_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-10/N-SHF-10_v03-far.png",
+          "z": 1,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-10/N-SHF-10_v03-mid.png",
+          "z": 2,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-10/N-SHF-10_v03-near.png",
+          "z": 3,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-10/N-SHF-10_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-10/N-SHF-10_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            889,
+            358,
+            630,
+            482
+          ],
+          "pivot": [
+            1204,
+            599
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-11",
+      "source_rig": "../N-SHF-11/N-SHF-11_v03.layers.json",
+      "source_frame": [
+        380,
+        424
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-11/N-SHF-11_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-11/N-SHF-11_v03-far.png",
+          "z": 1,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-11/N-SHF-11_v03-mid.png",
+          "z": 2,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-11/N-SHF-11_v03-near.png",
+          "z": 3,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-11/N-SHF-11_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-11/N-SHF-11_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            1539,
+            941,
+            532,
+            594
+          ],
+          "pivot": [
+            1805,
+            1238
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-12",
+      "source_rig": "../N-SHF-12/N-SHF-12_v03.layers.json",
+      "source_frame": [
+        304,
+        416
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-12/N-SHF-12_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-12/N-SHF-12_v03-far.png",
+          "z": 1,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-12/N-SHF-12_v03-mid.png",
+          "z": 2,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-12/N-SHF-12_v03-near.png",
+          "z": 3,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-12/N-SHF-12_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-12/N-SHF-12_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            2813,
+            952,
+            426,
+            583
+          ],
+          "pivot": [
+            3026,
+            1243
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-13",
+      "source_rig": "../N-SHF-13/N-SHF-13_v03.layers.json",
+      "source_frame": [
+        424,
+        376
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-13/N-SHF-13_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-13/N-SHF-13_v03-far.png",
+          "z": 1,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-13/N-SHF-13_v03-mid.png",
+          "z": 2,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-13/N-SHF-13_v03-near.png",
+          "z": 3,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-13/N-SHF-13_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-13/N-SHF-13_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            4307,
+            1008,
+            594,
+            527
+          ],
+          "pivot": [
+            4604,
+            1271
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-14",
+      "source_rig": "../N-SHF-14/N-SHF-14_v03.layers.json",
+      "source_frame": [
+        536,
+        418
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-14/N-SHF-14_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-14/N-SHF-14_v03-far.png",
+          "z": 1,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-14/N-SHF-14_v03-mid.png",
+          "z": 2,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-14/N-SHF-14_v03-near.png",
+          "z": 3,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-14/N-SHF-14_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-14/N-SHF-14_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            721,
+            1633,
+            750,
+            585
+          ],
+          "pivot": [
+            1096,
+            1925
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-15",
+      "source_rig": "../N-SHF-15/N-SHF-15_v03.layers.json",
+      "source_frame": [
+        442,
+        412
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-15/N-SHF-15_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-15/N-SHF-15_v03-far.png",
+          "z": 1,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-15/N-SHF-15_v03-mid.png",
+          "z": 2,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-15/N-SHF-15_v03-near.png",
+          "z": 3,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-15/N-SHF-15_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-15/N-SHF-15_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            3990,
+            1641,
+            619,
+            577
+          ],
+          "pivot": [
+            4300,
+            1930
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    },
+    {
+      "id": "N-SHF-16",
+      "source_rig": "../N-SHF-16/N-SHF-16_v03.layers.json",
+      "source_frame": [
+        310,
+        368
+      ],
+      "layers": [
+        {
+          "name": "sky_back",
+          "file": "../N-SHF-16/N-SHF-16_v03-sky_back.png",
+          "z": 0,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 0.2,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "far",
+          "file": "../N-SHF-16/N-SHF-16_v03-far.png",
+          "z": 1,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 0.35,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "mid",
+          "file": "../N-SHF-16/N-SHF-16_v03-mid.png",
+          "z": 2,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 0.55,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "near",
+          "file": "../N-SHF-16/N-SHF-16_v03-near.png",
+          "z": 3,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 0.78,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "foreground_edge",
+          "file": "../N-SHF-16/N-SHF-16_v03-foreground_edge.png",
+          "z": 4,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 1,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        },
+        {
+          "name": "book_frame",
+          "file": "../N-SHF-16/N-SHF-16_v03-book_frame.png",
+          "z": 5,
+          "rect": [
+            5027,
+            1675,
+            434,
+            515
+          ],
+          "pivot": [
+            5244,
+            1932
+          ],
+          "parent": null,
+          "parallax_factor": 0,
+          "range": [
+            -12,
+            12
+          ],
+          "period_s": 6
+        }
+      ]
+    }
+  ],
+  "atlas": "../N-SHF-21/N-SHF-21_v01-atlas.json"
+}

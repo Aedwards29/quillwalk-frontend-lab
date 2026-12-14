@@ -355,3 +355,9 @@ Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and
 | N-PRT-03 garden | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-garden.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
 | N-PRT-03 roses | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-roses.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
 | N-PRT-03 moon | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-moon.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+
+## 2026-12-14 · Nook Round 3
+
+| ID | Source | Tool and request | Record |
+| --- | --- | --- | --- |
+| N-SHF-30 | Current shelf plate and N-SHF-00 v03 | Seedream Lite, NumPy and FFmpeg, request 01a27674-3560-7cd0-a273-42b39d0b77c9 | [Source, full prompt and licence](asset-inbox/nook/N-SHF-30/N-SHF-30_v01.json) |

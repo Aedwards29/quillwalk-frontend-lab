@@ -75,3 +75,7 @@ The twelve previously deferred loops are in N-RM-05 v02. Use the matching still 
 Use N-TRV-02 for review in place of the rejected Blender corridor. The current center-cover landing wall and frame zero have a visible scale difference. Use the overlay to check the transition before substituting the video.
 
 N-PRT-03 uses the existing seven opening rectangles. The world layers share a 540 × 810 canvas. Door leaves have their own crop and a hinge pivot in the metadata. The street leaf was sourced from the second street vignette on the same wall. Check placement and reduced-motion poster behavior in the live page.
+
+## 2026-12-14 · Nook Round 3
+
+Use `N-SHF-30/N-SHF-30_v01.webp` for the in-room shelf picture with the exact 2.52:1 opening. The plate retains its original proportions and adds pilasters at the sides. See `layout.json` for the new coordinates. The empty and layer candidates still need rail-only cleanup, fresh cut-outs and a live seam check.

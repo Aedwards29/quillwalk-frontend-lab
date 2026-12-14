@@ -1,0 +1,138 @@
+{
+  "id": "N-SHF-30",
+  "title": "In-room bookshelf picture",
+  "version": "01",
+  "phase": "P0",
+  "status": "IN REVIEW",
+  "date": "2026-12-14",
+  "tool": "Seedream Lite Edit, NumPy and FFmpeg",
+  "endpoint_or_model": "bytedance/seedream/v5/lite/edit",
+  "request_or_task_id": "01a27674-3560-7cd0-a273-42b39d0b77c9",
+  "estimated_cost_usd": 0.035,
+  "requests": [
+    {
+      "id": "01a2766b-3257-7ad1-b776-9e996cc02a3d",
+      "status": "rejected at input validation",
+      "expected_cost_usd": 0
+    },
+    {
+      "id": "01a27674-3560-7cd0-a273-42b39d0b77c9",
+      "status": "completed",
+      "expected_cost_usd": 0.035
+    }
+  ],
+  "prompt": "Same straight-on dark Edwardian shelf illustration. Preserve all seven book worlds, bronze figures, dragon, four wall lamps, rolling ladder, shelf board lines and exact poses. Extend the left and right edges only with narrow carved dark walnut side pilasters and continued shelf trim; keep the existing image centered at its original proportions. Keep circles round. Sharpen leather seams and fine walnut grain. No new lettering, objects, people or books.",
+  "negative": "No new lettering, people or objects. Preserve the original scene proportions and placement.",
+  "source_licence": "Quillwalk source assets and project-generated derivatives. See fal and Seedream terms in LICENSES.md.",
+  "references": [
+    "public/art/shelf/shelf-plate.webp",
+    "../N-SHF-00/N-SHF-00_v03.png",
+    "../N-SHF-21/N-SHF-21_v01-atlas.json"
+  ],
+  "fixes": "Kept the source centre at a uniform scale, added narrow carved walnut pilasters at both sides, and restricted Seedream detail to matching existing edges. Exported the empty candidate with the same registration.",
+  "checks": [
+    "Measured the 6048 × 2400 master and its half- and quarter-size siblings. The centre retains the source aspect ratio to within pixel rounding.",
+    "Compared the old art, full candidate and empty candidate on a contact sheet. Added a native-scale comparison crop.",
+    "Mapped seven world positions and views, eight figures, four lamps and six runs. The book mesh uses the existing cover, spine and pages with a 0.18 × 0.27 × 0.04 m target scale."
+  ],
+  "blockers": [
+    "The detail pass preserves the source art and cannot reconstruct every soft spine. Check the picture in the live room before removing blur.",
+    "The empty candidate inherits the painted rolling ladder from N-SHF-00. A rail-only fill and a seam-free final composite still need work.",
+    "Existing figure and world rasters are referenced at their re-registered positions. New cuts and live rig playback are pending.",
+    "Physical 4K, real phone, Safari and camera-swing integration remain untested."
+  ],
+  "size": [
+    {
+      "file": "book.glb",
+      "bytes": 23332
+    },
+    {
+      "file": "N-SHF-30_review.png",
+      "bytes": 1979812,
+      "pixels": [
+        1008,
+        1200
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-1512.webp",
+      "bytes": 249618,
+      "pixels": [
+        1512,
+        600
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-3024.webp",
+      "bytes": 724250,
+      "pixels": [
+        3024,
+        1200
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-detail.png",
+      "bytes": 353261,
+      "pixels": [
+        1120,
+        342
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-empty-1512.webp",
+      "bytes": 162110,
+      "pixels": [
+        1512,
+        600
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-empty-3024.webp",
+      "bytes": 480338,
+      "pixels": [
+        3024,
+        1200
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-empty.png",
+      "bytes": 13932332,
+      "pixels": [
+        6048,
+        2400
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-empty.webp",
+      "bytes": 1081000,
+      "pixels": [
+        6048,
+        2400
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01-spines-detail.png",
+      "bytes": 583684,
+      "pixels": [
+        1120,
+        380
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01.png",
+      "bytes": 17226894,
+      "pixels": [
+        6048,
+        2400
+      ]
+    },
+    {
+      "file": "N-SHF-30_v01.webp",
+      "bytes": 1531658,
+      "pixels": [
+        6048,
+        2400
+      ]
+    }
+  ]
+}

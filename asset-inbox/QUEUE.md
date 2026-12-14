@@ -164,3 +164,9 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | --- | --- | --- |
 | N-TRV-02 | IN REVIEW | [Source comparison](nook/N-TRV-02/N-TRV-02_review.png), [landing crop overlay](nook/N-TRV-02/N-TRV-02_v01_match.png) |
 | N-PRT-03 | IN REVIEW | [Motion strips](nook/N-PRT-03/N-PRT-03_review.png), [two-copy test](nook/N-PRT-03/N-PRT-03_v01-two-copy.mp4), [wall mock-up](nook/N-PRT-03/N-PRT-03_v01-wall-1600.png) |
+
+## 2026-12-14 · Nook Round 3
+
+| ID | Status | Review |
+| --- | --- | --- |
+| N-SHF-30 | IN REVIEW | [Shelf contact sheet](nook/N-SHF-30/N-SHF-30_review.png), [native detail](nook/N-SHF-30/N-SHF-30_v01-detail.png) |
