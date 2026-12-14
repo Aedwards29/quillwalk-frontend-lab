@@ -17,12 +17,13 @@
       "id": "N-TRV-01",
       "title": "Entrance travel",
       "version": "03",
-      "status": "IN REVIEW",
+      "status": "REJECTED",
       "sidecar": "N-TRV-01/N-TRV-01_v03.json",
       "review": "N-TRV-01/N-TRV-01_review.png",
       "blockers": [
         "REVIEW — The revised corridor has photographic grain and real geometry. The doors and repeated spine motifs still look more stylized than the existing cinematic reference."
-      ]
+      ],
+      "replaced_by": "N-TRV-02"
     },
     {
       "id": "N-RM-01",
@@ -368,6 +369,36 @@
       "review": "N-MNU-01/N-MNU-01_review.png",
       "blockers": [
         "Physical 4K menu rendering remains untested."
+      ]
+    },
+    {
+      "id": "N-TRV-02",
+      "title": "Original travel 4K upscale",
+      "version": "01",
+      "phase": "P0",
+      "status": "IN REVIEW",
+      "sidecar": "N-TRV-02/N-TRV-02_v01.json",
+      "review": "N-TRV-02/N-TRV-02_review.png",
+      "blockers": [
+        "Frame zero and the current landing wall are visibly misaligned at the live center-cover crop. The 50% overlay documents the mismatch.",
+        "The upscale sharpens some contours and smooths some grain. It does not recover missing fine detail across the whole original.",
+        "The original corridor timing is preserved. The little side doors are visible at 4.8 s, with the end door still down the corridor.",
+        "Safari, a physical 4K display, and a real phone remain untested."
+      ]
+    },
+    {
+      "id": "N-PRT-03",
+      "title": "Animated little-door worlds",
+      "version": "01",
+      "phase": "P0",
+      "status": "IN REVIEW",
+      "sidecar": "N-PRT-03/N-PRT-03_v01.json",
+      "review": "N-PRT-03/N-PRT-03_review.png",
+      "blockers": [
+        "The street leaf comes from the second street vignette on the same landing wall. Its hinge and placement need a live alignment check.",
+        "Hidden paint is locally extrapolated beneath the cut-outs. Motion outside the tested ±12 px range needs further review.",
+        "Static landing mock-up and parallax proofs were checked. Live compositing, reduced-motion integration and full-size frame-by-frame visual QA remain open.",
+        "Safari, a physical 4K display, and a real phone remain untested."
       ]
     }
   ],

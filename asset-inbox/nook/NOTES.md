@@ -69,3 +69,9 @@ When integrating the room, use the GLB desk as the supporting surface and place 
 ## 2026-12-13 · Optional window loops
 
 The twelve previously deferred loops are in N-RM-05 v02. Use the matching still or new poster as the static fallback and for reduced motion. The source masks keep the atmosphere outside the animated regions steady. Space views have a single still and fall outside the afternoon and night batch. Check live compositing before rollout.
+
+## 2026-12-14 · Nook Round 2
+
+Use N-TRV-02 for review in place of the rejected Blender corridor. The current center-cover landing wall and frame zero have a visible scale difference. Use the overlay to check the transition before substituting the video.
+
+N-PRT-03 uses the existing seven opening rectangles. The world layers share a 540 × 810 canvas. Door leaves have their own crop and a hinge pivot in the metadata. The street leaf was sourced from the second street vignette on the same wall. Check placement and reduced-motion poster behavior in the live page.

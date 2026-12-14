@@ -1,0 +1,202 @@
+{
+  "id": "N-TRV-02",
+  "title": "Original travel 4K upscale",
+  "version": "01",
+  "date": "2026-12-14",
+  "phase": "P0",
+  "status": "IN REVIEW",
+  "tool": "fal ByteDance Video Upscaler and FFmpeg",
+  "references": [
+    "public/art/portal/travel.mp4 on claude/project-thread-5lsv85"
+  ],
+  "review": "N-TRV-02_review.png",
+  "blockers": [
+    "Frame zero and the current landing wall are visibly misaligned at the live center-cover crop. The 50% overlay documents the mismatch.",
+    "The upscale sharpens some contours and smooths some grain. It does not recover missing fine detail across the whole original.",
+    "The original corridor timing is preserved. The little side doors are visible at 4.8 s, with the end door still down the corridor.",
+    "Safari, a physical 4K display, and a real phone remain untested."
+  ],
+  "endpoint_or_model": "fal-ai/bytedance-upscaler/upscale/video",
+  "request_or_task_id": "01a2711f-9b55-7260-9dd8-e4fd441d8422",
+  "settings": {
+    "target_resolution": "4k",
+    "target_fps": 24,
+    "enhancement_preset": "general",
+    "enhancement_tier": "standard",
+    "fidelity": "high",
+    "bit_depth": 8
+  },
+  "source_git_blob": "b6fec0b2aff8d31514f193fa300dfc0bf71f221a",
+  "source_licence": "Quillwalk original, upscaled for the project under the fal Terms of Service. See LICENSES.md.",
+  "dry_run": true,
+  "request_date": "2026-12-13",
+  "estimated_cost_usd": 0.288,
+  "price_reference": "https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video",
+  "prompt": "No text prompt. Submitted the unchanged original clip with 4K, 24 fps, standard tier and high fidelity.",
+  "negative": "No generated corridor, camera change, reframing, interpolation or soundtrack requested.",
+  "fixes": "Encoded the single 4K output to H.264 and VP9, plus matching 1080p siblings. Retained original color signaling.",
+  "technical_checks": [
+    "All four files decoded in Chromium and passed size, duration, 24 fps, silent stream and zero-time keyframe checks.",
+    "All 240 frames compared to the matching source frames via FFmpeg SSIM at 960 × 540, with an aggregate score of 0.984171.",
+    "Frame comparisons provided at 0, 2.4, 4.8 and 9.958 s. Separate native 4K detail crop and 50% landing overlay."
+  ],
+  "exports": [
+    {
+      "id": "N-TRV-02",
+      "file": "N-TRV-02_v01-1080.mp4",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "duration_s": 10,
+      "fps": 24,
+      "frames": 240,
+      "codec": "h264",
+      "bytes": 5449212,
+      "first_frame_keyframe": true,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-TRV-02",
+      "file": "N-TRV-02_v01-1080.webm",
+      "pixels": [
+        1920,
+        1080
+      ],
+      "duration_s": 10,
+      "fps": 24,
+      "frames": 240,
+      "codec": "vp9",
+      "bytes": 6155107,
+      "first_frame_keyframe": true,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-TRV-02",
+      "file": "N-TRV-02_v01.mp4",
+      "pixels": [
+        3840,
+        2160
+      ],
+      "duration_s": 10,
+      "fps": 24,
+      "frames": 240,
+      "codec": "h264",
+      "bytes": 14601600,
+      "first_frame_keyframe": true,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-TRV-02",
+      "file": "N-TRV-02_v01.webm",
+      "pixels": [
+        3840,
+        2160
+      ],
+      "duration_s": 10,
+      "fps": 24,
+      "frames": 240,
+      "codec": "vp9",
+      "bytes": 25192472,
+      "first_frame_keyframe": true,
+      "chromium_decode_and_seek": true
+    }
+  ],
+  "size": [
+    {
+      "file": "N-TRV-02_review.png",
+      "bytes": 2166178,
+      "pixels": [
+        1200,
+        1352
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01-0.png",
+      "bytes": 645798,
+      "pixels": [
+        1200,
+        338
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01-1080.mp4",
+      "bytes": 5449212
+    },
+    {
+      "file": "N-TRV-02_v01-1080.webm",
+      "bytes": 6155107
+    },
+    {
+      "file": "N-TRV-02_v01-2.4.png",
+      "bytes": 507642,
+      "pixels": [
+        1200,
+        338
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01-4.8.png",
+      "bytes": 553465,
+      "pixels": [
+        1200,
+        338
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01-9.958333.png",
+      "bytes": 459836,
+      "pixels": [
+        1200,
+        338
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01-detail.png",
+      "bytes": 255846,
+      "pixels": [
+        1100,
+        400
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-TRV-02_v01.mp4",
+      "bytes": 14601600
+    },
+    {
+      "file": "N-TRV-02_v01.webm",
+      "bytes": 25192472
+    },
+    {
+      "file": "N-TRV-02_v01_first.webp",
+      "bytes": 565708,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-02_v01_last.webp",
+      "bytes": 219320,
+      "pixels": [
+        3840,
+        2160
+      ]
+    },
+    {
+      "file": "N-TRV-02_v01_match.png",
+      "bytes": 580420,
+      "pixels": [
+        1290,
+        242
+      ],
+      "png_color_type": 2
+    }
+  ]
+}

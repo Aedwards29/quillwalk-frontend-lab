@@ -1,0 +1,1156 @@
+{
+  "id": "N-PRT-03",
+  "title": "Animated little-door worlds",
+  "version": "01",
+  "date": "2026-12-14",
+  "phase": "P0",
+  "status": "IN REVIEW",
+  "tool": "NumPy raster layers and procedural motion, FFmpeg encoding",
+  "references": [
+    "public/art/portal/win-space.webp",
+    "public/art/portal/win-castle.webp",
+    "public/art/portal/win-ocean.webp",
+    "public/art/portal/win-street.webp",
+    "public/art/portal/win-garden.webp",
+    "public/art/portal/win-roses.webp",
+    "public/art/portal/win-moon.webp",
+    "public/art/portal/bookshelf-full.webp"
+  ],
+  "review": "N-PRT-03_review.png",
+  "blockers": [
+    "The street leaf comes from the second street vignette on the same landing wall. Its hinge and placement need a live alignment check.",
+    "Hidden paint is locally extrapolated beneath the cut-outs. Motion outside the tested ±12 px range needs further review.",
+    "Static landing mock-up and parallax proofs were checked. Live compositing, reduced-motion integration and full-size frame-by-frame visual QA remain open.",
+    "Safari, a physical 4K display, and a real phone remain untested."
+  ],
+  "endpoint_or_model": "Local raster separation, fill and periodic effects",
+  "request_or_task_id": null,
+  "estimated_cost_usd": 0,
+  "source_licence": "Quillwalk source artwork and local derivatives.",
+  "prompt": "Keep the camera, palette, opening positions and door edge light. Trace foreground and midground silhouettes and reconstruct concealed paint. Animate stars and ship, castle aurora and waterfall, underwater shafts and fish, street rain and lamp, garden fountain and petals, rose petals, and moon mist and bat.",
+  "negative": "No generative prompts. Keep the world views free of added people and lettering.",
+  "fixes": "Refined the ship and fish masks after the first motion strip, added a separate bat silhouette, and retouched a figure-like shape in the street.",
+  "technical_checks": [
+    "Seven pairs of silent 540 × 810 exports, 144 frames at 24 fps, decoded and sought in Chromium.",
+    "Each world has a poster, three full-frame RGBA depth layers and a separate hinged leaf with wall coordinates.",
+    "After retuning H.264, the maximum absolute mean luma change across any loop boundary was 0.490/255 for MP4 and 0.726/255 for WebM at 120 × 180. Wrap and adjacent-frame measurements are recorded per encode.",
+    "Compared motion strips, white and magenta layers, a 1600 px mock-up and parallax at ±12 px. The dual-copy MP4 offsets each pair by three seconds."
+  ],
+  "worlds": [
+    {
+      "world": "space",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        18.35,
+        17.15,
+        7.25,
+        21
+      ],
+      "reference": "public/art/portal/win-space.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-space-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-space-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-space-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-space-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          366,
+          156,
+          113,
+          277
+        ],
+        "pivot_px": [
+          102,
+          142
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    },
+    {
+      "world": "castle",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        74.85,
+        16.7,
+        8.4,
+        21.5
+      ],
+      "reference": "public/art/portal/win-castle.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-castle-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-castle-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-castle-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-castle-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          2164,
+          154,
+          115,
+          277
+        ],
+        "pivot_px": [
+          4,
+          146
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    },
+    {
+      "world": "ocean",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        7.75,
+        44,
+        6.15,
+        24
+      ],
+      "reference": "public/art/portal/win-ocean.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-ocean-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-ocean-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-ocean-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-ocean-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          122,
+          490,
+          87,
+          279
+        ],
+        "pivot_px": [
+          78,
+          130
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    },
+    {
+      "world": "street",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        24.75,
+        44.3,
+        6.5,
+        24
+      ],
+      "reference": "public/art/portal/win-street.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-street-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-street-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-street-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-street-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          286,
+          808,
+          79,
+          267
+        ],
+        "pivot_px": [
+          72,
+          120
+        ],
+        "reference_note": "Crop from the second street scene on the same wall."
+      }
+    },
+    {
+      "world": "garden",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        69.25,
+        44.1,
+        7.1,
+        23.6
+      ],
+      "reference": "public/art/portal/win-garden.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-garden-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-garden-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-garden-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-garden-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          1984,
+          482,
+          61,
+          289
+        ],
+        "pivot_px": [
+          4,
+          140
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    },
+    {
+      "world": "roses",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        24.5,
+        73.3,
+        6.75,
+        21.8
+      ],
+      "reference": "public/art/portal/win-roses.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-roses-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-roses-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-roses-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-roses-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          534,
+          812,
+          103,
+          267
+        ],
+        "pivot_px": [
+          98,
+          122
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    },
+    {
+      "world": "moon",
+      "canvas": [
+        540,
+        810
+      ],
+      "opening_percent_xywh": [
+        79.75,
+        72.9,
+        6.75,
+        22.5
+      ],
+      "reference": "public/art/portal/win-moon.webp",
+      "layers": [
+        {
+          "file": "N-PRT-03_v01-moon-distance.png",
+          "z": 0,
+          "parallax": 0.2
+        },
+        {
+          "file": "N-PRT-03_v01-moon-midground.png",
+          "z": 1,
+          "parallax": 0.55
+        },
+        {
+          "file": "N-PRT-03_v01-moon-foreground.png",
+          "z": 2,
+          "parallax": 1
+        }
+      ],
+      "leaf": {
+        "file": "N-PRT-03_v01-moon-door-leaf.png",
+        "reference_canvas": [
+          2600,
+          1114
+        ],
+        "rect_xywh": [
+          2232,
+          816,
+          103,
+          261
+        ],
+        "pivot_px": [
+          4,
+          122
+        ],
+        "reference_note": "Cropped from the corresponding wall opening."
+      }
+    }
+  ],
+  "exports": [
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-castle-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 151402,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.3053,
+      "max_mean_luma_adjacent": 0.1176,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-castle-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 95915,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.6302,
+      "max_mean_luma_adjacent": 0.5514,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-garden-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 155717,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.2121,
+      "max_mean_luma_adjacent": 0.1078,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-garden-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 152384,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.6522,
+      "max_mean_luma_adjacent": 0.5592,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-moon-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 138986,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.3114,
+      "max_mean_luma_adjacent": 0.155,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-moon-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 93437,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.6319,
+      "max_mean_luma_adjacent": 0.5548,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-ocean-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 287436,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.4895,
+      "max_mean_luma_adjacent": 0.2289,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-ocean-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 115490,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.7258,
+      "max_mean_luma_adjacent": 0.7041,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-roses-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 131893,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.2139,
+      "max_mean_luma_adjacent": 0.1071,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-roses-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 129204,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.6488,
+      "max_mean_luma_adjacent": 0.5509,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-space-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 123593,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.2375,
+      "max_mean_luma_adjacent": 0.4651,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-space-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 95199,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.591,
+      "max_mean_luma_adjacent": 0.5241,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-street-loop.mp4",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "h264",
+      "bytes": 217182,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.3428,
+      "max_mean_luma_adjacent": 0.2455,
+      "chromium_decode_and_seek": true
+    },
+    {
+      "id": "N-PRT-03",
+      "file": "N-PRT-03_v01-street-loop.webm",
+      "pixels": [
+        540,
+        810
+      ],
+      "duration_s": 6,
+      "fps": 24,
+      "frames": 144,
+      "codec": "vp9",
+      "bytes": 133865,
+      "first_frame_keyframe": true,
+      "mean_luma_wrap": 0.7125,
+      "max_mean_luma_adjacent": 0.6466,
+      "chromium_decode_and_seek": true
+    }
+  ],
+  "size": [
+    {
+      "file": "N-PRT-03_review.png",
+      "bytes": 1471059,
+      "pixels": [
+        1080,
+        1890
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-castle-distance.png",
+      "bytes": 354613,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-castle-door-leaf.png",
+      "bytes": 44316,
+      "pixels": [
+        115,
+        277
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-castle-door-magenta.png",
+      "bytes": 35863,
+      "pixels": [
+        115,
+        277
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-castle-door-white.png",
+      "bytes": 35867,
+      "pixels": [
+        115,
+        277
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-castle-foreground.png",
+      "bytes": 656791,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-castle-loop.mp4",
+      "bytes": 151402
+    },
+    {
+      "file": "N-PRT-03_v01-castle-loop.webm",
+      "bytes": 95915
+    },
+    {
+      "file": "N-PRT-03_v01-castle-midground.png",
+      "bytes": 584109,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-castle-poster.webp",
+      "bytes": 45170,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-garden-distance.png",
+      "bytes": 142907,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-garden-door-leaf.png",
+      "bytes": 30250,
+      "pixels": [
+        61,
+        289
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-garden-door-magenta.png",
+      "bytes": 23026,
+      "pixels": [
+        61,
+        289
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-garden-door-white.png",
+      "bytes": 22988,
+      "pixels": [
+        61,
+        289
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-garden-foreground.png",
+      "bytes": 775515,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-garden-loop.mp4",
+      "bytes": 155717
+    },
+    {
+      "file": "N-PRT-03_v01-garden-loop.webm",
+      "bytes": 152384
+    },
+    {
+      "file": "N-PRT-03_v01-garden-midground.png",
+      "bytes": 642222,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-garden-poster.webp",
+      "bytes": 65402,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-layer-alpha.png",
+      "bytes": 612371,
+      "pixels": [
+        720,
+        1890
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-moon-distance.png",
+      "bytes": 324944,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-moon-door-leaf.png",
+      "bytes": 38367,
+      "pixels": [
+        103,
+        261
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-moon-door-magenta.png",
+      "bytes": 31862,
+      "pixels": [
+        103,
+        261
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-moon-door-white.png",
+      "bytes": 31820,
+      "pixels": [
+        103,
+        261
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-moon-foreground.png",
+      "bytes": 598686,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-moon-loop.mp4",
+      "bytes": 138986
+    },
+    {
+      "file": "N-PRT-03_v01-moon-loop.webm",
+      "bytes": 93437
+    },
+    {
+      "file": "N-PRT-03_v01-moon-midground.png",
+      "bytes": 471903,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-moon-poster.webp",
+      "bytes": 38888,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-distance.png",
+      "bytes": 345546,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-door-leaf.png",
+      "bytes": 30745,
+      "pixels": [
+        87,
+        279
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-door-magenta.png",
+      "bytes": 24106,
+      "pixels": [
+        87,
+        279
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-door-white.png",
+      "bytes": 24067,
+      "pixels": [
+        87,
+        279
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-foreground.png",
+      "bytes": 552040,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-loop.mp4",
+      "bytes": 287436
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-loop.webm",
+      "bytes": 115490
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-midground.png",
+      "bytes": 444190,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-ocean-poster.webp",
+      "bytes": 33706,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-parallax.png",
+      "bytes": 716644,
+      "pixels": [
+        540,
+        1890
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-roses-distance.png",
+      "bytes": 281105,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-roses-door-leaf.png",
+      "bytes": 40476,
+      "pixels": [
+        103,
+        267
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-roses-door-magenta.png",
+      "bytes": 31678,
+      "pixels": [
+        103,
+        267
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-roses-door-white.png",
+      "bytes": 31687,
+      "pixels": [
+        103,
+        267
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-roses-foreground.png",
+      "bytes": 769409,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-roses-loop.mp4",
+      "bytes": 131893
+    },
+    {
+      "file": "N-PRT-03_v01-roses-loop.webm",
+      "bytes": 129204
+    },
+    {
+      "file": "N-PRT-03_v01-roses-midground.png",
+      "bytes": 614222,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-roses-poster.webp",
+      "bytes": 63020,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-space-distance.png",
+      "bytes": 202039,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-space-door-leaf.png",
+      "bytes": 41076,
+      "pixels": [
+        113,
+        277
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-space-door-magenta.png",
+      "bytes": 31474,
+      "pixels": [
+        113,
+        277
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-space-door-white.png",
+      "bytes": 31534,
+      "pixels": [
+        113,
+        277
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-space-foreground.png",
+      "bytes": 599519,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-space-loop.mp4",
+      "bytes": 123593
+    },
+    {
+      "file": "N-PRT-03_v01-space-loop.webm",
+      "bytes": 95199
+    },
+    {
+      "file": "N-PRT-03_v01-space-midground.png",
+      "bytes": 496755,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-space-poster.webp",
+      "bytes": 39456,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-street-distance.png",
+      "bytes": 101064,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-street-door-leaf.png",
+      "bytes": 20677,
+      "pixels": [
+        79,
+        267
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-street-door-magenta.png",
+      "bytes": 16003,
+      "pixels": [
+        79,
+        267
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-street-door-white.png",
+      "bytes": 16013,
+      "pixels": [
+        79,
+        267
+      ],
+      "png_color_type": 2
+    },
+    {
+      "file": "N-PRT-03_v01-street-foreground.png",
+      "bytes": 553215,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-street-loop.mp4",
+      "bytes": 217182
+    },
+    {
+      "file": "N-PRT-03_v01-street-loop.webm",
+      "bytes": 133865
+    },
+    {
+      "file": "N-PRT-03_v01-street-midground.png",
+      "bytes": 275104,
+      "pixels": [
+        540,
+        810
+      ],
+      "png_color_type": 6
+    },
+    {
+      "file": "N-PRT-03_v01-street-poster.webp",
+      "bytes": 36996,
+      "pixels": [
+        540,
+        810
+      ]
+    },
+    {
+      "file": "N-PRT-03_v01-two-copy.mp4",
+      "bytes": 304967
+    },
+    {
+      "file": "N-PRT-03_v01-wall-1600.png",
+      "bytes": 1682086,
+      "pixels": [
+        1600,
+        686
+      ],
+      "png_color_type": 2
+    }
+  ]
+}

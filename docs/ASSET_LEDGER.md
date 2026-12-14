@@ -165,3 +165,12 @@ Room depth inference and re-cut registration, live placement and lighting, the 4
 | 2026-12-13 | N-RM-05 v02 | Node.js procedural raster animation and FFmpeg | Local | $0 | Twelve afternoon and night loops for review. |
 
 Cumulative estimated provider spend remains about $2.17, with zero Meshy credits.
+
+## 2026-12-14 · Nook Round 2
+
+| ID | Tool or endpoint | Request ID | Estimated charge | Result |
+| --- | --- | --- | --- | --- |
+| N-TRV-02 | fal-ai/bytedance-upscaler/upscale/video | 01a2711f-9b55-7260-9dd8-e4fd441d8422 | $0.288 | Single completed standard-tier 4K pass. Kept for review. |
+| N-PRT-03 | NumPy raster layers and procedural motion, FFmpeg encoding | Local | $0 | Seven world packages in review. |
+
+The review batch adds an estimated **$0.29** and **0 Meshy credits**. Cumulative provider spending is estimated at **$2.46** based on submitted jobs. Billing transactions were unavailable. The landing alignment and live door checks remain open.

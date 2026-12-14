@@ -51,3 +51,7 @@ Generated for Quillwalk from its landing-wall artwork using Clarity Upscaler. Th
 The Seedream 5.0 Lite Edit outputs for the desk fill, cleared shelf and seven miniature views were made for Quillwalk using project artwork as references. The fal terms linked above and the model-specific conditions apply. No Meshy outputs were produced in this batch. Production use under the owner’s Meshy plan remains unconfirmed.
 
 - [fal Seedream 5.0 Lite Edit model terms](https://fal.ai/models/bytedance/seedream/v5/lite/edit)
+
+## 2026-12-14 · Nook Round 2
+
+The original Quillwalk travel video was processed for the project with the commercial-use ByteDance video upscaler on fal. The customer retains its rights in the original upload, and fal’s terms govern processing and output. Fal does not warrant that an output is original or clear of third-party rights. See the [fal terms](https://fal.ai/legal/terms-of-service) and the [endpoint terms and pricing](https://fal.ai/models/fal-ai/bytedance-upscaler/upscale/video). The seven world layers and loops were generated locally from Quillwalk assets using the existing NumPy and FFmpeg tools.

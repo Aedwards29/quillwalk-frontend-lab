@@ -123,7 +123,7 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | ID | Asset | Status | Review evidence |
 | --- | --- | --- | --- |
 | N-PRT-01 | Landing wall | IN REVIEW | [Contact sheet](nook/N-PRT-01/N-PRT-01_review.png) |
-| N-TRV-01 | Entrance travel | IN REVIEW | [Contact sheet](nook/N-TRV-01/N-TRV-01_review.png) |
+| N-TRV-01 | Entrance travel | REJECTED | [Contact sheet](nook/N-TRV-01/N-TRV-01_review.png) |
 | N-RM-01 | Room geometry | IN REVIEW | [Contact sheet](nook/N-RM-01/N-RM-01_review.png) |
 | N-RM-02 | Room cut-outs | IN REVIEW | [Contact sheet](nook/N-RM-02/N-RM-02_review.png) |
 | N-SHF-00 | Empty shelf plate | IN REVIEW | [Contact sheet](nook/N-SHF-00/N-SHF-00_review.png) |
@@ -157,3 +157,10 @@ The image runs may change only `NEEDED` or `REDO` to `IN REVIEW`, and only for t
 | N-LOGO-01 | Quillwalk vector brand | P1 | IN REVIEW | [Contact sheet](nook/N-LOGO-01/N-LOGO-01_review.png) |
 | N-SHF-22 | Rolling ladder and rail | P2 | IN REVIEW | [Contact sheet](nook/N-SHF-22/N-SHF-22_review.png) |
 | N-MNU-01 | Menu frame QA | P2 | IN REVIEW | [Contact sheet](nook/N-MNU-01/N-MNU-01_review.png) |
+
+## 2026-12-14 · Nook Round 2
+
+| ID | Status | Review |
+| --- | --- | --- |
+| N-TRV-02 | IN REVIEW | [Source comparison](nook/N-TRV-02/N-TRV-02_review.png), [landing crop overlay](nook/N-TRV-02/N-TRV-02_v01_match.png) |
+| N-PRT-03 | IN REVIEW | [Motion strips](nook/N-PRT-03/N-PRT-03_review.png), [two-copy test](nook/N-PRT-03/N-PRT-03_v01-two-copy.mp4), [wall mock-up](nook/N-PRT-03/N-PRT-03_v01-wall-1600.png) |

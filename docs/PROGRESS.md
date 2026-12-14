@@ -363,3 +363,7 @@ The batch is in review. All revised files are in the asset inbox. Submitted-job 
 ## 2026-12-13 · Optional window loops
 
 Added twelve masked afternoon and night window loops across the six places with time-of-day variants. Each has a six-second, 720 × 1080 MP4 and WebM and a WebP poster. FFprobe, decoded seam measurements and Edge playback checks passed for all 24 encodes. The contact sheet compares five phases across each loop. No paid jobs or app integration were needed. Safari, physical display and phone checks and live window compositing are pending.
+
+## 2026-12-14 · Nook Round 2
+
+Merged the updated source brief, then submitted the original 10-second travel clip once to fal and generated the seven landing worlds locally. All 18 delivery encodes passed FFprobe and Edge playback checks. The travel retains the source timing and has sharper contours in selected areas, but the current landing crop does not align at frame zero. The little-door packages include posters, three depth layers apiece, hinged leaf layers, parallax and two-copy proofs. Live integration, Safari, and physical 4K and phone checks remain open.

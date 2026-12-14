@@ -342,3 +342,16 @@ Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and
 - `public/art/portal/bookshelf-{full,1920,1280}.webp`: N-PRT-01 v02, landing wall at 5760x2469 (same framing and door positions).
 - `public/art/portal/travel.{mp4,webm}`: reverted to the owner's original cinematic travel video (1920x1080). The Blender corridor (N-TRV-01 v03, 4K) was tried and rejected by the owner as "a poor 3D room"; it stays on the owner's PC.
 - `public/art/window/<place>-<time>.webp` and space scenes: N-RM-05 v01, 1536x2304 (same composition as before; the old masks and thumbs still apply).
+
+## 2026-12-14 · Nook Round 2
+
+| Asset | Tool and reference | Request | Licence and full record |
+| --- | --- | --- | --- |
+| N-TRV-02 | fal ByteDance Video Upscaler and FFmpeg from the original `public/art/portal/travel.mp4` | 01a2711f-9b55-7260-9dd8-e4fd441d8422 | fal terms and [technical record](asset-inbox/nook/N-TRV-02/N-TRV-02_v01.json) |
+| N-PRT-03 space | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-space.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 castle | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-castle.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 ocean | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-ocean.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 street | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-street.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 garden | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-garden.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 roses | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-roses.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
+| N-PRT-03 moon | NumPy raster layers and procedural motion, FFmpeg encoding from `public/art/portal/win-moon.webp` and the current wall | Local | Quillwalk. [Technical record](asset-inbox/nook/N-PRT-03/N-PRT-03_v01.json) |
