@@ -25,12 +25,22 @@ export const CHAPTER_ONE: Beat[] = [
     ],
   },
   {
-    paragraphs: (c, chosen) => [
-      ...echo(chosen),
-      'Nobody admits to anything, which is its own kind of answer. A clerk by the door looks too hard at his ledger; an old woman by the fire smiles as if she has been expecting you.',
-      `The letter, when you finally read it, is short. It asks ${c.name} to come to a house you have walked past a hundred times and never once seen lit.`,
-      'Outside, the weather is turning. Somewhere a clock clears its throat.',
-    ],
+    paragraphs: (c, chosen) => {
+      const lower = (chosen ?? '').toLowerCase();
+      const reaction = lower.includes('break') || lower.includes('seal') || lower.includes('read')
+        ? 'The dark wax parts cleanly beneath your thumb. Inside, the paper smells faintly of cedar smoke and rain, the ink still sharp as fresh-cut slate.'
+        : lower.includes('pocket') || lower.includes('coat') || lower.includes('leave')
+          ? 'You slip the sealed envelope into your coat and step out beneath the gaslight. Only around the corner, where the lane falls quiet, do you break the wax.'
+          : lower.includes('ask') || lower.includes('room')
+            ? 'Nobody admits to anything, which is its own kind of answer. A clerk by the door looks too hard at his ledger; an old woman by the fire smiles as if she has been expecting you.'
+            : 'The room barely stirs, yet you feel the weight of quiet attention from the hearth as you turn the dark-sealed letter over in your hands.';
+      return [
+        ...echo(chosen),
+        reaction,
+        `The letter is short. It asks ${c.name} to come to a house you have walked past a hundred times and never once seen lit.`,
+        'Outside, the weather is turning. Somewhere a clock clears its throat.',
+      ];
+    },
     choices: [
       { id: 'house', text: 'Go to the house tonight.', tone: 'bold' },
       { id: 'woman', text: 'Speak to the old woman by the fire first.', tone: 'curious' },

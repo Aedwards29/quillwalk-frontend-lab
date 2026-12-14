@@ -42,17 +42,23 @@ export function ReaderPage() {
 
   const [work, setWork] = useState<WorkSummary | null>(null);
   const location = useLocation();
+  const locState = location.state as { intro?: boolean; returnTo?: string } | null;
+  const returnTo = locState?.returnTo ?? '/v1/nook';
   // A story just begun opens with its chapter introduction (only then, not on resume).
-  const [intro, setIntro] = useState(() => (location.state as { intro?: boolean } | null)?.intro === true);
+  const [intro, setIntro] = useState(() => locState?.intro === true);
   const endIntro = useCallback(() => {
     setIntro(false);
-    navigate('.', { replace: true, state: null });
+    navigate('.', { replace: true, state: { returnTo } });
     requestAnimationFrame(() => document.querySelector<HTMLElement>('.qw-reader__title')?.focus());
-  }, [navigate]);
+  }, [navigate, returnTo]);
   const [passages, setPassages] = useState<Passage[] | null>(null);
   const [streaming, setStreaming] = useState<{ id: string; paragraphs: string[] } | null>(null);
   const [error, setError] = useState<{ message: string; retry?: Request } | null>(null);
   const [scale, setScale] = useState(() => Number(localStorage.getItem(FONT_KEY) ?? 1) || 1);
+  const [paperTheme, setPaperTheme] = useState<'parchment' | 'sepia' | 'night'>(() => (localStorage.getItem('qwlab.reader.theme') as 'parchment' | 'sepia' | 'night') || 'parchment');
+  const [leading, setLeading] = useState<'snug' | 'book' | 'generous'>(() => (localStorage.getItem('qwlab.reader.leading') as 'snug' | 'book' | 'generous') || 'book');
+  const [fontFace, setFontFace] = useState<'literata' | 'serif' | 'sans'>(() => (localStorage.getItem('qwlab.reader.font') as 'literata' | 'serif' | 'sans') || 'literata');
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [pages, setPages] = useState<PageModel[]>([]);
   const [at, setAt] = useState(0);
@@ -64,6 +70,9 @@ export function ReaderPage() {
   const [repour, setRepour] = useState(0);
   const repours = useRef(0);
   useEffect(() => { void document.fonts?.ready.then(() => setRepour((r) => r + 1)); }, []);
+  useEffect(() => { localStorage.setItem('qwlab.reader.theme', paperTheme); }, [paperTheme]);
+  useEffect(() => { localStorage.setItem('qwlab.reader.leading', leading); setRepour((r) => r + 1); }, [leading]);
+  useEffect(() => { localStorage.setItem('qwlab.reader.font', fontFace); setRepour((r) => r + 1); }, [fontFace]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const bookEl = useRef<HTMLDivElement>(null);
@@ -327,11 +336,13 @@ export function ReaderPage() {
   }, [flip]);
 
   if (!reader) return <Navigate to="/" replace />;
-  if (!story) return <Navigate to="/nook" replace />;
+  if (!story) return <Navigate to={returnTo} replace />;
 
   const step = single ? 1 : 2;
   const atEnd = at + step >= lead + pages.length + tail;
   const tailGrew = busy && !atEnd;
+  const leadingVal = leading === 'snug' ? 1.52 : leading === 'generous' ? 1.88 : 1.68;
+  const fontVal = fontFace === 'serif' ? 'Georgia, "Iowan Old Style", serif' : fontFace === 'sans' ? 'var(--font-sans)' : 'var(--font-reading)';
 
   return (
     <>
@@ -339,17 +350,27 @@ export function ReaderPage() {
         <ChapterIntro kicker="Chapter One" title={work.title} reduced={reduced}
           line={`${character.name}, ${character.background.toLowerCase()}, steps into the story.`} onDone={endIntro} />
       )}
-      <div className="qw-reader" inert={intro && !!work && !!character} data-large={scale > 1.05 || undefined} style={{ ['--reader-scale' as string]: scale, ['--band' as string]: work ? GENRE_COLOUR[work.genre] : undefined }}>
+      <div className="qw-reader" inert={intro && !!work && !!character} data-large={scale > 1.05 || undefined} data-paper={paperTheme}
+        style={{ ['--reader-scale' as string]: scale, ['--reader-leading' as string]: leadingVal, ['--reader-font' as string]: fontVal, ['--band' as string]: work ? GENRE_COLOUR[work.genre] : undefined }}>
         <header className="qw-reader__bar">
-          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet"><IconBack size={16} /><span className="max-sm:sr-only">Return to the nook</span><span className="sm:hidden" aria-hidden="true">Nook</span></Link>
+          <Link to={returnTo} state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet"><IconBack size={16} /><span className="max-sm:sr-only">Return to the nook</span><span className="sm:hidden" aria-hidden="true">Nook</span></Link>
           <h1 className="qw-reader__title" tabIndex={-1}>{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
           <div className="flex items-center gap-1">
-            <button ref={drawerBtn} type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
+            <button ref={drawerBtn} type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer"
+              onClick={() => { setSettingsOpen(false); setDrawer((d) => !d); }}>
               {single ? 'You' : 'Your character'}
             </button>
+            <button type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={settingsOpen} aria-controls="reader-settings-drawer"
+              onClick={() => { setDrawer(false); setSettingsOpen((o) => !o); }}>
+              {single ? 'Aa' : 'Reading settings'}
+            </button>
             <span role="group" aria-label="Text size" className="flex">
-              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><IconMinus /></button>
-              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><IconPlus /></button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2" aria-label="Decrease text size" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>
+                <span aria-hidden="true">A</span><IconMinus />
+              </button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" aria-label="Increase text size" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>
+                <span aria-hidden="true">A</span><IconPlus />
+              </button>
             </span>
           </div>
         </header>
@@ -363,6 +384,50 @@ export function ReaderPage() {
               <div><dt>Began in</dt><dd>{character.location}</dd></div>
               <div><dt>Place in the story</dt><dd>{character.relationship}</dd></div>
             </dl>
+          </section>
+        )}
+
+        {settingsOpen && (
+          <section id="reader-settings-drawer" className="qw-reader__drawer qw-reader__drawer--settings" aria-label="Reading settings">
+            <div className="flex items-center justify-between border-b border-[#120E0C]/15 pb-2 mb-3">
+              <h2 className="m-0 font-display text-lg text-[#120E0C]">Reading settings</h2>
+              <button type="button" className="qw-reader__drawer-close !static" aria-label="Close reading settings" onClick={() => setSettingsOpen(false)}><IconClose size={16} /></button>
+            </div>
+            <div className="flex flex-col gap-3 font-sans text-sm">
+              <div>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#65523F]">Page surface</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([['parchment', 'Parchment'], ['sepia', 'Warm Sepia'], ['night', 'Night Ink']] as const).map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => setPaperTheme(id)}
+                      className={`min-h-10 rounded-[2px] border px-2 text-xs font-semibold cursor-pointer ${paperTheme === id ? 'border-[#120E0C] bg-[#120E0C] text-[#F4E8D0]' : 'border-[#120E0C]/25 bg-white/50 text-[#120E0C]'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#65523F]">Typeface</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([['literata', 'Literata'], ['serif', 'Classic'], ['sans', 'Grotesk']] as const).map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => setFontFace(id)}
+                      className={`min-h-10 rounded-[2px] border px-2 text-xs font-semibold cursor-pointer ${fontFace === id ? 'border-[#120E0C] bg-[#120E0C] text-[#F4E8D0]' : 'border-[#120E0C]/25 bg-white/50 text-[#120E0C]'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-[#65523F]">Line spacing</p>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([['snug', 'Snug'], ['book', 'Book'], ['generous', 'Airy']] as const).map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => setLeading(id)}
+                      className={`min-h-10 rounded-[2px] border px-2 text-xs font-semibold cursor-pointer ${leading === id ? 'border-[#120E0C] bg-[#120E0C] text-[#F4E8D0]' : 'border-[#120E0C]/25 bg-white/50 text-[#120E0C]'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </section>
         )}
 

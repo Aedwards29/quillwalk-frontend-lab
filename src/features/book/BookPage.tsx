@@ -25,8 +25,10 @@ export function BookPage() {
 
   const [work, setWork] = useState<WorkSummary | null | undefined>(undefined);
   const location = useLocation();
+  const locState = (location.state as { fromShelf?: string; returnTo?: string } | null);
+  const returnTo = locState?.returnTo ?? '/v1/nook';
   // Opened on the 3D shelf already: the cover has been inspected there, so go straight to the pages.
-  const fromShelf = (location.state as { fromShelf?: string } | null)?.fromShelf === id;
+  const fromShelf = locState?.fromShelf === id;
   const [phase, setPhase] = useState<'cover' | 'opening' | 'pages'>(fromShelf ? 'pages' : 'cover');
   const [page, setPage] = useState(0);
   const [dir, setDir] = useState<'next' | 'prev'>('next');
@@ -68,13 +70,13 @@ export function BookPage() {
   useEffect(() => { if (work && character) saveDraft(work.id, { character, prefs }); }, [work, character, prefs, saveDraft]);
 
   if (!reader) return <Navigate to="/" replace />;
-  if (work === null) return <Navigate to="/nook" replace />;
+  if (work === null) return <Navigate to={returnTo} replace />;
 
   const openBook = (startAt = 0) => {
     setPage(startAt); setDir('next');
     if (reduced) { setPhase('pages'); return; }
     setPhase('opening'); setAwake(true);
-    window.setTimeout(() => setPhase('pages'), 1300);
+    window.setTimeout(() => setPhase('pages'), 1200);
   };
 
   const go = (to: number) => {
@@ -87,13 +89,13 @@ export function BookPage() {
   const begin = async () => {
     if (!work || starting) return;
     setStarting(true);
-    try { const story = await createStory(work.id); navigate(`/read/${story.id}`, { state: { intro: true } }); } finally { setStarting(false); }
+    try { const story = await createStory(work.id); navigate(`/read/${story.id}`, { state: { intro: true, returnTo } }); } finally { setStarting(false); }
   };
 
   return (
     <>
       <header className="qw-bookbar">
-        <Link to="/nook" state={{ returnBook: id }} className="qw-btn qw-btn--quiet"><IconBack /> Back to the shelf</Link>
+        <Link to={returnTo} state={{ returnBook: id }} className="qw-btn qw-btn--quiet"><IconBack /> Back to the shelf</Link>
         {phase === 'pages'
           ? <p className="qw-bookbar__meta max-sm:sr-only" aria-live="polite">Page {page + 1} of {PAGES.length}: {PAGES[page]}</p>
           : work && <p className="qw-bookbar__meta" aria-hidden="true">No. {seriesNumber(work.id)} · {GENRE_SHORT[work.genre]}</p>}
@@ -108,7 +110,8 @@ export function BookPage() {
               onFocus={() => setAwake(true)} onClick={() => phase === 'cover' && openBook(0)} aria-hidden="true">
               <div className="qw-book__inner" />
               <div className={`qw-book__cover-wrap ${phase === 'opening' ? 'qw-book__cover-wrap--open' : ''}`}>
-                <BookCover work={work} size="lg" />
+                <div className="qw-book__front"><BookCover work={work} size="lg" /></div>
+                <div className="qw-book__back" />
               </div>
             </div>
             <div className="max-w-md">
@@ -124,7 +127,7 @@ export function BookPage() {
           </div>
         ) : (
           <article key={page} className={`qw-page qw-page--enter-${dir}`} aria-labelledby="page-heading">
-            <PageBody page={page} work={work} world={world} character={character} setCharacter={setCharacter} prefs={prefs} setPrefs={setPrefs} headingRef={headingRef} nameError={nameError} />
+            <PageBody page={page} work={work} world={world} character={character} setCharacter={(c) => { setCharacter(c); if (nameError && c.name.trim()) setNameError(''); }} prefs={prefs} setPrefs={setPrefs} headingRef={headingRef} nameError={nameError} />
             <nav className="qw-page__folio" aria-label="Pages">
               {page > 0 ? <button type="button" className="qw-ink-btn" onClick={() => go(page - 1)}><IconBack /> Previous page</button> : <span />}
               <span className="qw-page__count" aria-hidden="true">{page + 1} / {PAGES.length}</span>
@@ -194,7 +197,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
       return (
         <div>
           <H>How you read</H>
-          <p className="mt-2">You can change these later from the reader&rsquo;s settings.</p>
+          <p className="mt-2">You can adjust reading appearance and preferences any time from the reader&rsquo;s settings.</p>
           <Choices legend="Pace" name="pace" value={prefs.pace} onChange={(v) => setP('pace', v as StoryPrefs['pace'])}
             options={[{ id: 'reading', label: 'Reading', detail: 'Longer passages, fewer decisions.' }, { id: 'adventure', label: 'Adventure', detail: 'Shorter passages, more decisions.' }]} />
           <Choices legend="Tone" name="tone" value={prefs.tone} onChange={(v) => setP('tone', v as StoryPrefs['tone'])}
@@ -219,7 +222,7 @@ function PageBody({ page, work, world, character, setCharacter, prefs, setPrefs,
       return (
         <div>
           <H>Prologue</H>
-          <p className="mt-2 text-[0.95rem] italic text-[#65523F]">{character.name.trim() || 'The Traveller'}, {bg?.label.toLowerCase()}, {loc?.label.toLowerCase()}.</p>
+          <p className="mt-2 text-[0.95rem] italic text-[#65523F]">{character.name.trim() || 'The Traveller'}, {bg?.label.toLowerCase()}, in {loc?.label}.</p>
           {world.prologue.map((p, i) => <p key={i} className="mt-4">{p}</p>)}
         </div>
       );

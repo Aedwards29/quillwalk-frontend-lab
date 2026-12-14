@@ -62,7 +62,7 @@ export function WindowPanel() {
         <div className="qw-scenes">
           {SCENES.map((sc) => (
             <button key={sc.id} type="button" className="qw-scene" aria-pressed={env.scene === sc.id} onClick={() => env.setScene(sc.id)}>
-              <img src={sceneThumb(sc.id)} alt="" width={120} height={180} loading="lazy" />
+              <img src={sceneThumb(sc.id)} alt="" width={160} height={106} />
               <span className="qw-scene__label">{sc.label}</span>
               <span className="qw-scene__blurb">{sc.blurb}</span>
             </button>
@@ -214,7 +214,7 @@ export function ComfortPanel() {
   );
 }
 
-export function BookshelfPanel() {
+export function BookshelfPanel({ returnTo = '/v1/nook' }: { returnTo?: string }) {
   const [genres, setGenres] = useState<Genre[] | null>(null);
   const [works, setWorks] = useState<WorkSummary[] | null>(null);
   const [genre, setGenre] = useState<GenreId | 'all'>('all');
@@ -277,7 +277,7 @@ export function BookshelfPanel() {
       <ul className="qw-shelf mt-5" aria-busy={!works} aria-label="Books">
         {(works ?? []).map((w) => (
           <li key={w.id}>
-            <Link to={`/book/${w.id}`} className="qw-shelf__book" data-work-id={w.id} data-shelf-id={w.id}
+            <Link to={`/book/${w.id}`} state={{ returnTo }} aria-label={`${w.title} by ${w.author}`} className="qw-shelf__book" data-work-id={w.id} data-shelf-id={w.id}
               onMouseEnter={() => setHighlight(w.id)} onFocus={() => setHighlight(w.id)}>
               <BookCover work={w} size="sm" />
               <span className="qw-shelf__meta"><span className="qw-shelf__title">{w.title}</span><span className="qw-shelf__author">{w.author}</span></span>
@@ -291,7 +291,7 @@ export function BookshelfPanel() {
   );
 }
 
-export function DeskPanel() {
+export function DeskPanel({ returnTo = '/v1/nook' }: { returnTo?: string }) {
   const story = useLibrary((s) => s.stories[0]);
   const [title, setTitle] = useState('');
   useEffect(() => { if (story) void adapters.catalogue.work(story.workId).then((w) => setTitle(w?.title ?? 'Your story')); }, [story]);
@@ -304,7 +304,7 @@ export function DeskPanel() {
           <p className="text-sm text-parchment-dim">Open on your desk</p>
           <p className="font-display text-lg text-parchment">{title || '\u00a0'}</p>
           <p className="text-sm text-parchment-dim">as {story.character.name}</p>
-          <Link to={`/read/${story.id}`} className="qw-btn qw-btn--ember mt-3 inline-flex">Continue reading</Link>
+          <Link to={`/read/${story.id}`} state={{ returnTo }} className="qw-btn qw-btn--ember mt-3 inline-flex">Continue reading</Link>
         </div>
       ) : (
         <p className="text-parchment-dim">No story is open yet. When you begin one, it will wait for you here, open at your page.</p>

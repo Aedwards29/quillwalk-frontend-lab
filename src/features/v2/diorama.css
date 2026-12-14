@@ -1,0 +1,240 @@
+/* ---------- Variation 2: Living Illustrated 2.5D Diorama ---------- */
+.qw-diorama {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #0D0907;
+  color: var(--color-parchment);
+}
+
+.qw-diorama__stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms ease;
+  will-change: transform;
+}
+
+.qw-diorama__plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1), transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.qw-diorama__plate.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Custom world scene softly composited behind leaded Gothic window panes */
+.qw-diorama__world-pane {
+  position: absolute;
+  left: 31%;
+  top: 4%;
+  width: 41%;
+  height: 70%;
+  background-size: cover;
+  background-position: center;
+  mix-blend-mode: lighten;
+  opacity: 0.74;
+  border-radius: 42% 42% 2% 2% / 26% 26% 2% 2%;
+  pointer-events: none;
+  box-shadow: inset 0 0 40px rgb(12 10 8 / 0.85);
+}
+
+.qw-diorama__curtain-veil {
+  position: absolute;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgb(12 36 24 / 0.92) 0 18px, rgb(22 54 36 / 0.94) 18px 36px, rgb(10 28 19 / 0.95) 36px 52px);
+  box-shadow: inset 0 0 60px rgb(0 0 0 / 0.75);
+  transition: opacity 700ms ease;
+}
+.qw-diorama__curtain-veil--window { left: 26%; top: 0; width: 49%; height: 86%; }
+.qw-diorama__curtain-veil--study { left: 34%; top: 4%; width: 32%; height: 58%; }
+
+.qw-diorama__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.qw-diorama__scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(12 8 6 / 0.52) 0%, transparent 18%, transparent 78%, rgb(12 8 6 / 0.75) 100%),
+    radial-gradient(ellipse 90% 85% at 50% 50%, transparent 55%, rgb(10 7 5 / 0.48) 100%);
+}
+
+/* Interactive Pins on the Wide Study */
+.qw-diorama__hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.qw-diorama__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: transparent;
+  border: 0;
+  padding: 0.35rem;
+  cursor: pointer;
+  color: var(--color-parchment);
+  text-align: left;
+}
+
+.qw-diorama__pin-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--color-ember);
+  border: 2px solid #120E0C;
+  box-shadow: 0 0 0 4px rgb(212 168 75 / 0.25), 0 4px 12px rgb(0 0 0 / 0.65);
+  transition: transform 200ms var(--ease-settle), box-shadow 200ms ease;
+}
+.qw-diorama__pin:hover .qw-diorama__pin-dot,
+.qw-diorama__pin:focus-visible .qw-diorama__pin-dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 8px rgb(212 168 75 / 0.38), 0 6px 18px rgb(0 0 0 / 0.75);
+}
+
+.qw-diorama__pin-label {
+  display: flex;
+  flex-direction: column;
+  padding: 0.38rem 0.65rem;
+  border-radius: 2px;
+  background: rgb(18 14 12 / 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(212 168 75 / 0.35);
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.55);
+  transition: border-color 180ms, background-color 180ms;
+}
+.qw-diorama__pin:hover .qw-diorama__pin-label {
+  border-color: var(--color-ember);
+  background: rgb(24 18 14 / 0.96);
+}
+.qw-diorama__pin-label strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--color-parchment);
+  line-height: 1.15;
+}
+.qw-diorama__pin-label small {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--color-parchment-dim);
+  line-height: 1.25;
+}
+@media (max-width: 768px) {
+  .qw-diorama__pin-label small { display: none; }
+}
+
+/* Interactive Living Alcoves on Bookshelf Vignette */
+.qw-diorama__alcoves {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.qw-diorama__alcove {
+  position: absolute;
+  pointer-events: auto;
+  border-radius: 42% 42% 3px 3px / 24% 24% 3px 3px;
+  border: 1.5px solid rgb(212 168 75 / 0.18);
+  text-decoration: none;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+.qw-diorama__alcove:hover,
+.qw-diorama__alcove:focus-visible {
+  border-color: var(--color-ember);
+  box-shadow: 0 0 28px rgb(212 168 75 / 0.42), inset 0 0 20px rgb(212 168 75 / 0.2);
+}
+
+.qw-diorama__alcove-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(6px);
+  opacity: 0;
+  pointer-events: none;
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 2px;
+  background: rgb(18 14 12 / 0.94);
+  border: 1px solid rgb(212 168 75 / 0.45);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.65);
+  display: flex;
+  flex-direction: column;
+  transition: opacity 180ms ease, transform 180ms var(--ease-settle);
+}
+.qw-diorama__alcove:hover .qw-diorama__alcove-tip,
+.qw-diorama__alcove:focus-visible .qw-diorama__alcove-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.qw-diorama__alcove-tip strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  color: var(--color-parchment);
+}
+.qw-diorama__alcove-tip small {
+  font-size: 0.72rem;
+  color: var(--color-ember);
+}
+
+/* Open Journal button on Desk Vignette */
+.qw-diorama__desk-journal {
+  position: absolute;
+  left: 44%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  padding: 0.55rem 1rem;
+  border-radius: 2px;
+  background: rgb(18 14 12 / 0.85);
+  border: 1px solid rgb(212 168 75 / 0.5);
+  color: var(--color-parchment);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.55);
+  transition: background-color 160ms, color 160ms, transform 160ms;
+}
+.qw-diorama__desk-journal:hover {
+  background: var(--color-ember);
+  color: var(--color-night);
+  transform: translate(-50%, -52%);
+}
+
+.qw-diorama__ui {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 640px) {
+  .qw-diorama__hotspots {
+    display: none;
+  }
+}

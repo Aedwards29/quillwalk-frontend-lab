@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import type { WorkSummary } from '../../adapters/contracts';
 import { QuillMark } from '../../design-system/Wordmark';
 import { EMBLEM, GENRE_COLOUR, GENRE_SHORT, seriesNumber } from './series';
+import './book.css';
 
 /**
  * A volume of the Quillwalk Library: a flat, three-band paperback jacket. Genre colour, a white title band,
