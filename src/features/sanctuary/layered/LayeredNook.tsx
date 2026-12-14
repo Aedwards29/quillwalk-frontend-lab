@@ -23,7 +23,7 @@ import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
 import { WindowScene } from './WindowScene';
 import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
-import { shelfFrustum, shelfRig, toWorld } from '../shelf/shelfRig';
+import { WALL, shelfFrustum, shelfRig, toWorld } from '../shelf/shelfRig';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
@@ -88,9 +88,11 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const PLATE_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform sampler2D uGlass; uniform vec4 uCut;
+uniform sampler2D uMap; uniform sampler2D uGlass; uniform vec4 uCut; uniform float uWall;
 varying vec2 vUv;
 void main() {
+  // Facing the bookshelf the left wall is drawn square on by WallLeft instead (above its floor line).
+  if (uWall > 0.5) { vec2 q = vec2(vUv.x, 1.0 - vUv.y) * vec2(2560.0, 1080.0); if (q.x < 880.0 && q.y < 482.0 + 0.62 * (1230.0 - q.x)) discard; }
   // The window is drawn by WindowFrame, from the full-resolution painting.
   if (all(greaterThan(vUv, uCut.xy)) && all(lessThan(vUv, uCut.zw))) discard;
   vec3 c = texture2D(uMap, vUv).rgb;
@@ -110,12 +112,28 @@ function Room({ coarse = false }: { coarse?: boolean }) {
       uCam: { value: new THREE.Vector3(CX, CY, F) }, uPlate: { value: new THREE.Vector2(PLATE.w, PLATE.h) },
       uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
       uCut: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
+      uWall: { value: 0 },
     },
   }), []);
+  useFrame(() => { mat.uniforms.uWall!.value = shelfRig.on && shelfRig.appear > 0.98 ? 1 : 0; });
   // Software rendering: a quarter of the relief's vertices each way (each runs 25 depth reads), which is
   // most of a frame's cost there. The window cut-out is in texture space, so it stays exact.
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, coarse ? GRID.x / 4 : GRID.x, coarse ? GRID.y / 4 : GRID.y), [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
+}
+
+/** The left bookcase wall seen square on, faded in as the camera turns to the bookshelf. */
+function WallLeft() {
+  const map = useMemo(() => loadTex('/art/room/wall-left.webp'), []);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => { const m = mat.current; if (!m) return; const a = shelfRig.on ? shelfRig.appear : 0; m.opacity = a * a * (3 - 2 * a); });
+  const { z0, z1, y0, y1 } = WALL;
+  return (
+    <mesh position={[-1 + 0.004, (y0 + y1) / 2, (z0 + z1) / 2]} rotation={[0, Math.PI / 2, 0]} renderOrder={2} frustumCulled={false}>
+      <planeGeometry args={[z1 - z0, y1 - y0]} />
+      <meshBasicMaterial ref={mat} map={map} transparent opacity={0} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
 }
 
 /** The plate mesh's grid, and the window's rectangle on it in grid cells (each 2.5 plate px). The frame
@@ -540,6 +558,7 @@ export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro,
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
         <Room coarse={lowPower} />
+        <WallLeft />
         <WindowFrame coarse={lowPower} />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />

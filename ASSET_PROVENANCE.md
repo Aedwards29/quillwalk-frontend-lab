@@ -222,3 +222,8 @@ Made by the owner's GPT/Codex agent from `docs/NOOK_MASTER_PROMPT.md` (tools and
 
 #### Shelf depth (2026-12-13)
 - `public/art/shelf/shelf-depth.png`: 8-bit depth of `shelf-plate.webp` (white = nearest), 1200x514. Depth Anything V2 Small (Apache-2.0, ONNX from github.com/fabio-sim/Depth-Anything-ONNX v2.0.0) run by `scripts/make-shelf-depth.py`: whole-plate pass plus three fitted, feathered windows, light blur. Relative depth, not metric; the plate is a flat front view, so only a relief is needed. Re-run the script when the N-SHF-30 plate replaces `shelf-plate.webp`.
+
+#### In-room bookshelf (2026-12-14)
+- `public/art/shelf/shelf-plate.webp`: N-SHF-30 v01, 3024x1200 (the asset is 6048x2400; the same shelf illustration extended to the bookcase opening's 2.52:1 shape). Made by the owner's GPT/Codex agent with fal Seedream Lite Edit (`bytedance/seedream/v5/lite/edit`, task 01a27674-3560-7cd0-a273-42b39d0b77c9, about $0.035); full prompt and sidecar in `asset-inbox/nook/N-SHF-30/` on branch `codex/nook-assets`. Generated for this project; provider terms not yet copied into LICENSES.md. Positions in `src/features/sanctuary/shelf/layout.ts` are that asset's `layout.json`.
+- `public/art/shelf/shelf-depth.png`: re-run of `scripts/make-shelf-depth.py` on the plate above (see the entry before).
+- `public/art/room/wall-left.webp`: the room plate's left bookcase wall unwrapped square on by `scripts/make-wall-left.py` (a plane projection through the plate's camera, no model). Derived from `room-shell-2560.webp`.

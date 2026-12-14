@@ -7,7 +7,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { RUNS, px, type Rect } from './layout';
+import { RUNS, UNIT, px, type Rect } from './layout';
 
 export interface ShelfBook {
   id: string; title: string; author: string; cloth: string; foil: string;
@@ -24,6 +24,8 @@ function rand(seed: number) { let s = seed >>> 0; return () => { s = (s * 166452
  *  bound volumes, then bound volumes to the end of every run, stretched to fill it exactly. */
 export function layoutShelfBooks(real: BookInput[]): ShelfBook[] {
   const r = rand(23);
+  // Sizes below were set on the 100 px per unit plate; K carries them to this plate's pixels.
+  const K = UNIT / 100;
   const out: ShelfBook[] = [];
   const queue = [...real];
   let fillerN = 0;
@@ -34,9 +36,9 @@ export function layoutShelfBooks(real: BookInput[]): ShelfBook[] {
     const gapAfterReal = 2 + Math.floor(r() * 2);
     for (;;) {
       const useReal = queue.length > 0 && (sinceReal >= gapAfterReal || row.length === 0);
-      const w = useReal ? 24 + r() * 7 : 17 + r() * 12;
-      if (x + w > x1 - 8) break;
-      const height = (y1 - y0) - (useReal ? 4 + r() * 6 : 6 + r() * 24);
+      const w = (useReal ? 24 + r() * 7 : 17 + r() * 12) * K;
+      if (x + w > x1 - 8 * K) break;
+      const height = (y1 - y0) - (useReal ? 4 + r() * 6 : 6 + r() * 24) * K;
       if (useReal) {
         const b = queue.shift()!;
         row.push({ ...b, x: x + w / 2, yb: y1, w, h: height, spine: row.length % 8 });
@@ -145,7 +147,7 @@ export function RunBacks() {
         const [x0, y0, x1, y1] = r; const [cx, cy] = px((x0 + x1) / 2, (y0 + y1) / 2);
         return (
           <mesh key={i} position={[cx, cy, 0.012]}>
-            <planeGeometry args={[(x1 - x0) / 100 + 0.04, (y1 - y0) / 100 + 0.04]} />
+            <planeGeometry args={[(x1 - x0) / UNIT + 0.04, (y1 - y0) / UNIT + 0.04]} />
             <meshBasicMaterial map={map} color="#b09070" />
           </mesh>
         );
@@ -165,7 +167,7 @@ export function Book({ b, pulled, highlighted, still, onPick, onHover }: {
   const glow = useRef<THREE.Mesh>(null);
   const k = useRef(0), nudge = useRef(0);
   const { camera } = useThree();
-  const w = b.w / 100, h = b.h / 100;
+  const w = b.w / UNIT, h = b.h / UNIT;
   const [hx, hy] = px(b.x, b.yb);
   const home = useMemo(() => new THREE.Vector3(hx, hy + h / 2, FRONT - DEPTH / 2), [hx, hy, h]);
   const mats = useMemo(() => {

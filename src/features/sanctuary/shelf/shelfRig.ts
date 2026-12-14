@@ -3,13 +3,13 @@
  * camera: ShelfView works out where the view should be, in the shelf's own units (100 px of the plate = 1),
  * and writes it here; the room's rig reads it and moves its camera to the same pose across the room to the
  * left bookcase, so the shelf lands exactly in the opening. The mapping is a plain translation and a
- * quarter turn, never a stretch: 20 shelf units = the opening's 3.0 m, so one unit is SCALE metres.
+ * quarter turn, never a stretch: the plate's width is the opening's 3.0 m, so one unit is SCALE metres.
  *
  * Measured from the room plate (scene.ts camera): the bookcase wall is x = -1, its shelved part runs from
  * z = -1.31 to -4.31 and from y = -0.34 up to 0.87 (centre 0.265, z centre -2.81). The relief's deepest point
  * (RECESS units) must stay in front of the wall, so the shelf's front stands RECESS * SCALE + 0.01 m clear of it.
  */
-export const SCALE = 0.15;
+export const SCALE = 3.0 / (6048 / (2400 / 8.57)); // 3.0 m opening over the plate's 21.6 units
 export const RECESS = 1.5;
 export const ORIGIN = { x: -1 + RECESS * SCALE + 0.01, y: 0.265, z: -2.81 } as const;
 
@@ -40,3 +40,6 @@ export function shelfFrustum(A: number, n: number) {
 
 /** The old full-screen layer (the shelf over a dark ground) stays behind ?shelf=flat. */
 export const inRoomShelf = () => typeof location === 'undefined' || !/[?&]shelf=flat/.test(location.search);
+
+/** The left wall unwrapped square on by scripts/make-wall-left.py (keep its extent in step): the plane x = -1. */
+export const WALL = { z0: -4.4, z1: -0.6, y0: -0.62, y1: 1.6 } as const;

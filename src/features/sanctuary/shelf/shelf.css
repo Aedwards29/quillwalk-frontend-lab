@@ -18,10 +18,9 @@
 @media (prefers-reduced-motion: reduce) { .qw-shelfview__tip { transition: none; } }
 @media (max-width: 639px) { .qw-nookpanel[data-panel='bookshelf'] { max-height: 44dvh; } }
 @media (min-width: 640px) { .qw-nookpanel[data-panel='bookshelf'] { max-height: calc(100dvh - 12.5rem); } }
-/* In the room the shelf is drawn over the room's own view, which is only a photograph lifted into relief: seen
-   from across the room its walls and floor streak. The room stays in view but falls away softly around the
-   shelf: dimmed and a little out of focus (a shallow depth of field), clear nowhere the shelf is. */
 .qw-shelfview--room .qw-shelfview__stage { pointer-events: none; }
-.qw-shelfview--room .qw-shelfview__stage::after { content: ''; position: absolute; inset: -100vh -100vw; pointer-events: none;
-  background: radial-gradient(ellipse 58vw 40vh at 50% 50%, rgb(14 8 5 / 0.35) 60%, rgb(14 8 5 / 0.8) 100%); backdrop-filter: blur(7px);
-  -webkit-mask-image: radial-gradient(ellipse 58vw 40vh at 50% 50%, transparent 50%, #000 100%); mask-image: radial-gradient(ellipse 58vw 40vh at 50% 50%, transparent 50%, #000 100%); }
+/* The room around the shelf is a photograph lifted into relief, and its ceiling and floor streak when seen from
+   across the room. The left wall is drawn square on (WallLeft); above and below it the room falls into the
+   library's own dark, which is what a dim room does anyway. No blur: nothing is smeared to hide. */
+.qw-shelfview--room::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(18 10 6 / 0.96) 0%, rgb(18 10 6 / 0.82) 18%, rgb(18 10 6 / 0) 33%, rgb(18 10 6 / 0) 70%, rgb(18 10 6 / 0.78) 82%, rgb(18 10 6 / 0.97) 100%); }

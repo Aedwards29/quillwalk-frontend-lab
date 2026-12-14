@@ -15,7 +15,7 @@ import { Link } from 'react-router';
 import { adapters } from '../../../adapters';
 import { useShelf } from '../../../state/shelf';
 import { SPINE_TITLE, GENRE_COLOUR } from '../../book/series';
-import { FIGURES, LAMPS, SHELF, WORLDS, px, type Figure, type World } from './layout';
+import { FIGURES, LAMPS, SHELF, UNIT, WORLDS, px, type Figure, type World } from './layout';
 import { Book, RunBacks, glowTexture, layoutShelfBooks, type BookInput, type ShelfBook } from './ShelfBooks';
 import { FIGURE_FRAG, PLANE_VERT, WORLD_FRAG } from './shaders';
 import { RECESS as RELIEF_RECESS, SHELF_FOV, inRoomShelf, shelfFrustum, shelfRig } from './shelfRig';
@@ -47,7 +47,9 @@ function ShelfRelief({ plate, onClick, still }: { plate: THREE.Texture; onClick:
   const geo = useMemo(() => new THREE.PlaneGeometry(PW, PH, still ? 150 : 400, still ? 64 : 171), [still]);
   return <mesh geometry={geo} material={mat} position={[0, 0, -0.01]} onClick={onClick} />;
 }
-const PW = SHELF.w / 100, PH = SHELF.h / 100;
+const PW = SHELF.w / UNIT, PH = SHELF.h / UNIT;
+/** The plate's size in the 100 px per unit pixels the shaders' edge widths and drifts were written in. */
+const PX_OLD = new THREE.Vector2(SHELF.w / (UNIT / 100), SHELF.h / (UNIT / 100));
 const FOV = SHELF_FOV, TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const KIND_INDEX: Record<string, number> = { galaxy: 0, falls: 1, sea: 2, snow: 3, moon: 4, garden: 5, door: 6 };
 const uvRect = (r: readonly number[]) => new THREE.Vector4(r[0]! / SHELF.w, 1 - r[1]! / SHELF.h, r[2]! / SHELF.w, 1 - r[3]! / SHELF.h);
@@ -65,7 +67,7 @@ function WorldPiece({ w, hot, active, still, par, plate, onHover, onPick }: {
   const uniforms = useMemo(() => ({
     uMap: { value: plate }, uView: { value: uvRect(w.view) }, uT: { value: 0 }, uHot: { value: 0 }, uKind: { value: KIND_INDEX[w.kind]! },
     uPar: { value: new THREE.Vector2() }, uLight: { value: new THREE.Color(w.light) }, uArch: { value: w.arch },
-    uPx: { value: new THREE.Vector2(SHELF.w, SHELF.h) }, uStill: { value: still ? 1 : 0 },
+    uPx: { value: PX_OLD.clone() }, uStill: { value: still ? 1 : 0 },
   }), [plate, w, still]);
   useFrame(({ clock }, dt) => {
     const u = mat.current?.uniforms; if (!u) return;
@@ -77,7 +79,7 @@ function WorldPiece({ w, hot, active, still, par, plate, onHover, onPick }: {
   return (
     <mesh position={[cx, cy, 0.02]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: w.label }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
-      <planeGeometry args={[(x1 - x0) / 100, (y1 - y0) / 100]} />
+      <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={WORLD_FRAG} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
@@ -93,7 +95,7 @@ function FigurePiece({ f, index, still, hot, flourish, plate, onHover, onPick }:
   const amp = useRef(0);
   const uniforms = useMemo(() => ({
     uMap: { value: plate }, uRect: { value: uvRect(f.rect) }, uT: { value: 0 }, uAmp: { value: 0 }, uPhase: { value: index * 1.9 },
-    uKind: { value: f.kind === 'person' ? 0 : f.kind === 'dragon' ? 1 : 2 }, uHot: { value: 0 }, uPx: { value: new THREE.Vector2(SHELF.w, SHELF.h) }, uStill: { value: still ? 1 : 0 },
+    uKind: { value: f.kind === 'person' ? 0 : f.kind === 'dragon' ? 1 : 2 }, uHot: { value: 0 }, uPx: { value: PX_OLD.clone() }, uStill: { value: still ? 1 : 0 },
   }), [plate, f, index, still]);
   useFrame(({ clock }, dt) => {
     const u = mat.current?.uniforms; if (!u) return;
@@ -105,7 +107,7 @@ function FigurePiece({ f, index, still, hot, flourish, plate, onHover, onPick }:
   return (
     <mesh position={[cx, cy, 0.03]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: f.label }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
-      <planeGeometry args={[(x1 - x0) / 100, (y1 - y0) / 100]} />
+      <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={FIGURE_FRAG} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
@@ -121,7 +123,7 @@ function Lamp({ x, y, r, i, still }: { x: number; y: number; r: number; i: numbe
   });
   return (
     <mesh ref={ref} position={[cx, cy, 0.04]} renderOrder={4}>
-      <planeGeometry args={[(r * 2) / 100 * 1.6, (r * 2) / 100 * 1.6]} />
+      <planeGeometry args={[(r * 2) / UNIT * 1.6, (r * 2) / UNIT * 1.6]} />
       <meshBasicMaterial map={glowTexture()} color="#ffb347" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
   );
@@ -156,7 +158,7 @@ function Rig({ focus, par, open, still, onAppear, onGone, group, inRoom, avail }
     const r = focus?.kind === 'world' ? WORLDS.find((w) => w.id === focus.id)?.rect : focus?.kind === 'figure' ? FIGURES.find((f) => f.id === focus.id)?.rect : undefined;
     if (r) {
       [tx, ty] = px((r[0] + r[2]) / 2, (r[1] + r[3]) / 2);
-      const rw = (r[2] - r[0]) / 100, rh = (r[3] - r[1]) / 100;
+      const rw = (r[2] - r[0]) / UNIT, rh = (r[3] - r[1]) / UNIT;
       td = Math.min(fit, Math.max(fit * 0.3, Math.max(rh / 0.66, rw / (0.66 * aspect)) / (2 * TAN)));
     }
     const c = cur.current;
