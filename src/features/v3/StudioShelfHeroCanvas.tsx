@@ -2,6 +2,7 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer, RoundedBox, Sparkles } from '@react-three/drei';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import type { StoreEdition } from '../../fixtures/storeCatalogue';
 import type { UploadedBook } from '../../state/shelf';
 import {
@@ -11,6 +12,15 @@ import {
   getPagesTexture,
 } from './proceduralBooks';
 import { getBookClothNormalMap, getPageDeckleNormalMap, getPhotographicPBR } from './pbrMaps';
+
+// Initialize LTC lookup tables for physically accurate RectAreaLight studio softboxes (ThreeUI technique)
+let rectAreaReady = false;
+function ensureRectAreaLights() {
+  if (!rectAreaReady) {
+    RectAreaLightUniformsLib.init();
+    rectAreaReady = true;
+  }
+}
 
 export type WindowWeather = 'sunlit' | 'golden' | 'rain' | 'snow' | 'moon';
 export type IndoorLampMode = 'warm' | 'dim' | 'off';
@@ -33,7 +43,7 @@ interface PlacedBook {
   kind: 'journal' | 'edition' | 'upload' | 'filler';
   id: string;
   entry?: StudioShelfEntry;
-  x: number;
+  slotIndex: number;
   width: number;
   height: number;
   depth: number;
@@ -47,81 +57,117 @@ interface WeatherLightSpec {
   wallTint: string;
   windowKeyColor: string;
   windowKeyIntensity: number;
-  ambientColor: string;
-  ambientIntensity: number;
-  shaftColor: string;
-  shaftStrength: number;
+  portalColor: string;
+  portalIntensity: number;
+  goboColor: string;
+  goboIntensity: number;
+  hemiSky: string;
+  hemiGround: string;
+  hemiIntensity: number;
+  hazeColor: string;
+  hazeOpacity: number;
   envIntensity: number;
   exposure: number;
   windowPhoto: string;
+  dapple: boolean;
 }
 
 const WEATHER_SPECS: Record<WindowWeather, WeatherLightSpec> = {
   sunlit: {
-    wallTint: '#C8B8A4',
-    windowKeyColor: '#FFF2D6',
-    windowKeyIntensity: 2.55,
-    ambientColor: '#F5EAD8',
-    ambientIntensity: 0.58,
-    shaftColor: '#FFECC2',
-    shaftStrength: 0.36,
-    envIntensity: 0.72,
-    exposure: 1.04,
+    wallTint: '#CFC0AC',
+    windowKeyColor: '#FFF3DA',
+    windowKeyIntensity: 1.55,
+    portalColor: '#FFF0CE',
+    portalIntensity: 7.4,
+    goboColor: '#FFE8B8',
+    goboIntensity: 28,
+    hemiSky: '#F8EFE0',
+    hemiGround: '#543E2D',
+    hemiIntensity: 0.72,
+    hazeColor: '#FFF0CC',
+    hazeOpacity: 0.11,
+    envIntensity: 0.74,
+    exposure: 1.0,
     windowPhoto: '/art/variations/windows/sunlit.webp',
+    dapple: true,
   },
   golden: {
-    wallTint: '#B29276',
-    windowKeyColor: '#FFB662',
-    windowKeyIntensity: 2.7,
-    ambientColor: '#E8BFA0',
-    ambientIntensity: 0.48,
-    shaftColor: '#FFB85E',
-    shaftStrength: 0.44,
+    wallTint: '#B9987A',
+    windowKeyColor: '#FFB660',
+    windowKeyIntensity: 1.7,
+    portalColor: '#FFA94D',
+    portalIntensity: 8.2,
+    goboColor: '#FFA446',
+    goboIntensity: 34,
+    hemiSky: '#F0C498',
+    hemiGround: '#4A3120',
+    hemiIntensity: 0.58,
+    hazeColor: '#FFBA66',
+    hazeOpacity: 0.14,
     envIntensity: 0.66,
-    exposure: 1.02,
+    exposure: 0.98,
     windowPhoto: '/art/variations/windows/golden.webp',
+    dapple: true,
   },
   rain: {
-    wallTint: '#7A838E',
+    wallTint: '#7E8894',
     windowKeyColor: '#98B4D4',
-    windowKeyIntensity: 1.32,
-    ambientColor: '#9DB0C4',
-    ambientIntensity: 0.4,
-    shaftColor: '#A4C0E0',
-    shaftStrength: 0.14,
-    envIntensity: 0.52,
-    exposure: 1.0,
+    windowKeyIntensity: 0.85,
+    portalColor: '#8EAAC8',
+    portalIntensity: 4.4,
+    goboColor: '#9AB8D8',
+    goboIntensity: 8,
+    hemiSky: '#A6B9CE',
+    hemiGround: '#32363C',
+    hemiIntensity: 0.52,
+    hazeColor: '#A8C2DE',
+    hazeOpacity: 0.04,
+    envIntensity: 0.54,
+    exposure: 0.98,
     windowPhoto: '/art/variations/windows/rain.webp',
+    dapple: false,
   },
   snow: {
-    wallTint: '#9BA5B2',
-    windowKeyColor: '#CFE2FA',
-    windowKeyIntensity: 1.85,
-    ambientColor: '#D0DFEE',
-    ambientIntensity: 0.52,
-    shaftColor: '#DDEBFF',
-    shaftStrength: 0.22,
-    envIntensity: 0.62,
-    exposure: 1.03,
+    wallTint: '#A4AEBA',
+    windowKeyColor: '#D4E6FC',
+    windowKeyIntensity: 1.25,
+    portalColor: '#D6E8FF',
+    portalIntensity: 6.2,
+    goboColor: '#DCEBFF',
+    goboIntensity: 16,
+    hemiSky: '#DAE6F5',
+    hemiGround: '#454C56',
+    hemiIntensity: 0.68,
+    hazeColor: '#E2EEFF',
+    hazeOpacity: 0.07,
+    envIntensity: 0.66,
+    exposure: 1.0,
     windowPhoto: '/art/variations/windows/snow.webp',
+    dapple: false,
   },
   moon: {
-    wallTint: '#4F5A72',
-    windowKeyColor: '#8FB2EE',
-    windowKeyIntensity: 1.48,
-    ambientColor: '#768BB8',
-    ambientIntensity: 0.32,
-    shaftColor: '#AAC8FF',
-    shaftStrength: 0.3,
-    envIntensity: 0.45,
-    exposure: 0.98,
+    wallTint: '#515D76',
+    windowKeyColor: '#8FB4F0',
+    windowKeyIntensity: 1.05,
+    portalColor: '#7BA2E6',
+    portalIntensity: 4.8,
+    goboColor: '#9AC0FF',
+    goboIntensity: 20,
+    hemiSky: '#7A92C4',
+    hemiGround: '#242228',
+    hemiIntensity: 0.4,
+    hazeColor: '#A8C8FF',
+    hazeOpacity: 0.09,
+    envIntensity: 0.46,
+    exposure: 0.96,
     windowPhoto: '/art/variations/windows/moon.webp',
+    dapple: false,
   },
 };
 
 const LAMP_INTENSITY: Record<IndoorLampMode, number> = {
-  warm: 3.6,
-  dim: 1.4,
+  warm: 3.4,
+  dim: 1.35,
   off: 0.0,
 };
 
@@ -134,10 +180,16 @@ const WIN_W = 1.24;
 const WIN_H = 1.66;
 const WALL_Z = -0.56;
 
+// Continuous endless bookshelf layout constants
+const SHELF_LEFT_BOUND = -0.78;
+const SHELF_RIGHT_BOUND = 2.48;
+const SHELF_CENTER_X = 0.72;
+const BOOK_PITCH = 0.172;
+
 /**
  * Photorealistic outdoor window view strictly OUTSIDE the recessed window (z = -1.32).
  * Loads genuine architectural photography per weather mode and layers subtle optical depth,
- * drifting atmosphere, falling outdoor rain streaks, or soft winter snow — ZERO cartoon polygons!
+ * drifting atmosphere, falling outdoor rain streaks, or soft winter snow.
  */
 function WindowExteriorWorld({
   weather,
@@ -154,6 +206,15 @@ function WindowExteriorWorld({
     const c = document.createElement('canvas');
     c.width = 512;
     c.height = 682;
+    const initCtx = c.getContext('2d');
+    if (initCtx) {
+      const g = initCtx.createLinearGradient(0, 0, 0, c.height);
+      g.addColorStop(0, '#CFE2EC');
+      g.addColorStop(0.55, '#9DB38C');
+      g.addColorStop(1, '#5D6E4E');
+      initCtx.fillStyle = g;
+      initCtx.fillRect(0, 0, c.width, c.height);
+    }
     const t = new THREE.CanvasTexture(c);
     t.colorSpace = THREE.SRGBColorSpace;
     t.anisotropy = 4;
@@ -183,12 +244,13 @@ function WindowExteriorWorld({
 
   const particles = useMemo(
     () =>
-      Array.from({ length: 92 }, (_, i) => ({
+      Array.from({ length: 110 }, (_, i) => ({
         x: (i * 67) % 512,
         y: (i * 113) % 682,
-        speed: 420 + (i % 5) * 90,
-        len: 20 + (i % 4) * 12,
-        r: 1.3 + (i % 3) * 1.05,
+        depth: 0.45 + ((i * 17) % 10) * 0.06,
+        speed: 440 + (i % 5) * 95,
+        len: 20 + (i % 4) * 13,
+        r: 1.15 + (i % 3) * 1.0,
         phase: i * 0.85,
       })),
     [],
@@ -208,55 +270,54 @@ function WindowExteriorWorld({
     const H = canvas.height;
     const t = reduced ? 0 : state.clock.elapsedTime;
 
-    // 1. Subtle natural breathing sway of the real architectural photograph outside the window
-    const driftX = Math.sin(t * 0.18) * 6;
-    const driftY = Math.cos(t * 0.14) * 3;
+    // 1. Subtle natural parallax/breathing of the real architectural photograph outside
+    const driftX = Math.sin(t * 0.16) * 5;
+    const driftY = Math.cos(t * 0.13) * 2.5;
     ctx.drawImage(imgRef.current, -10 + driftX, -6 + driftY, W + 20, H + 12);
 
-    // 2. Subtle atmospheric sunlight bloom / drifting mist strictly outdoors
+    // 2. Weather-specific outdoor atmosphere strictly outside the window
     if (weather === 'sunlit' || weather === 'golden') {
-      const gx = weather === 'sunlit' ? W * 0.72 + Math.sin(t * 0.3) * 16 : W * 0.65;
-      const gy = weather === 'sunlit' ? H * 0.22 : H * 0.38;
-      const glow = ctx.createRadialGradient(gx, gy, 10, gx, gy, 240);
+      const gx = weather === 'sunlit' ? W * 0.72 + Math.sin(t * 0.25) * 14 : W * 0.64;
+      const gy = weather === 'sunlit' ? H * 0.2 : H * 0.36;
+      const glow = ctx.createRadialGradient(gx, gy, 12, gx, gy, 260);
       glow.addColorStop(
         0,
-        weather === 'sunlit' ? 'rgba(255, 250, 230, 0.28)' : 'rgba(255, 198, 120, 0.32)',
+        weather === 'sunlit' ? 'rgba(255, 250, 232, 0.32)' : 'rgba(255, 192, 112, 0.38)',
       );
       glow.addColorStop(1, 'rgba(255, 240, 200, 0)');
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, W, H);
     } else if (weather === 'rain') {
-      // Soft overcast mist veil + realistic fine slanted falling rain outside the courtyard
-      ctx.fillStyle = 'rgba(22, 32, 46, 0.16)';
+      ctx.fillStyle = 'rgba(20, 30, 44, 0.20)';
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(214, 228, 246, 0.36)';
       ctx.lineWidth = 1.15;
+      ctx.strokeStyle = 'rgba(218, 232, 248, 0.42)';
       ctx.beginPath();
       for (const p of particles) {
-        const ry = ((p.y + t * p.speed) % (H + 40)) - 20;
-        const rx = (p.x - t * (p.speed * 0.22) + W * 24) % W;
+        const spd = p.speed * p.depth;
+        const ry = ((p.y + t * spd) % (H + 44)) - 22;
+        const rx = (p.x - t * (spd * 0.24) + W * 24) % W;
         ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - 6, ry + p.len);
+        ctx.lineTo(rx - 6 * p.depth, ry + p.len * p.depth);
       }
       ctx.stroke();
     } else if (weather === 'snow') {
-      ctx.fillStyle = 'rgba(246, 250, 255, 0.82)';
       for (const p of particles) {
-        const sy = ((p.y + t * (p.speed * 0.14)) % (H + 20)) - 10;
-        const sx = (p.x + Math.sin(t * 0.8 + p.phase) * 24 + W) % W;
+        const sy = ((p.y + t * (p.speed * 0.12 * p.depth)) % (H + 20)) - 10;
+        const sx = (p.x + Math.sin(t * 0.75 + p.phase) * 26 * p.depth + W) % W;
+        ctx.fillStyle = `rgba(246, 251, 255, ${(0.45 + 0.45 * p.depth).toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(sx, sy, p.r, 0, Math.PI * 2);
+        ctx.arc(sx, sy, p.r * p.depth, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (weather === 'moon') {
-      // Subtle twinkling stars in upper third of the moonlit Oxford courtyard sky
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 28; i++) {
         const p = particles[i]!;
-        if (p.y > H * 0.38) continue;
-        const a = 0.2 + 0.65 * Math.abs(Math.sin(t * 1.1 + p.phase));
+        if (p.y > H * 0.42) continue;
+        const a = 0.2 + 0.7 * Math.abs(Math.sin(t * 1.05 + p.phase));
         ctx.fillStyle = `rgba(226, 238, 255, ${a.toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.1, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 1.15, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -272,9 +333,27 @@ function WindowExteriorWorld({
   );
 }
 
+interface GlassDrop {
+  x: number;
+  y: number;
+  r: number;
+  rMax: number;
+  grow: number;
+  running: boolean;
+  vy: number;
+}
+
+interface GlassTrail {
+  x: number;
+  y: number;
+  r: number;
+  alpha: number;
+}
+
 /**
- * Translucent architectural window glass pane strictly inside the window frame (z = -0.71).
- * Renders subtle optical glass reflection + glistening raindrops ONLY on the glass when raining!
+ * Physical 3D Window Glass Pane (z = -0.71) driven by ThreeUI's condensation droplet physics:
+ * growing beads that coalesce, slide down with gravity leaving glistening wet trails in rain,
+ * delicate perimeter frost in snow, and crisp diagonal architectural glass reflection otherwise.
  */
 function WindowGlassPane({
   weather,
@@ -283,85 +362,197 @@ function WindowGlassPane({
   weather: WindowWeather;
   reduced: boolean;
 }) {
-  const mat = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        uniforms: {
-          uTime: { value: 0 },
-          uRain: { value: 0 },
-          uFrost: { value: 0 },
-        },
-        vertexShader: `
-          varying vec2 vUv;
-          void main() {
-            vUv = uv;
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `,
-        fragmentShader: `
-          varying vec2 vUv;
-          uniform float uTime;
-          uniform float uRain;
-          uniform float uFrost;
+  const { canvas, tex } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 320;
+    c.height = 430;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return { canvas: c, tex: t };
+  }, []);
 
-          float hash(vec2 p) {
-            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-          }
+  const dropsRef = useRef<GlassDrop[]>([]);
+  const trailsRef = useRef<GlassTrail[]>([]);
+  const releaseClock = useRef(0);
+  const accum = useRef(0);
+  const rainMix = useRef(weather === 'rain' ? 1 : 0);
+  const frostMix = useRef(weather === 'snow' ? 1 : 0);
 
-          void main() {
-            float sheen = exp(-pow((vUv.x * 0.9 + vUv.y * 0.55 - 0.72) * 5.6, 2.0)) * 0.08;
-            float edgeCondense = (1.0 - smoothstep(0.0, 0.14, min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y))));
+  // Seed initial droplets once (adapted from @designcodeio/threeui condensationRenderer)
+  useEffect(() => {
+    const W = canvas.width;
+    const H = canvas.height;
+    const initial: GlassDrop[] = [];
+    for (let i = 0; i < 84; i++) {
+      initial.push({
+        x: 12 + Math.random() * (W - 24),
+        y: 12 + Math.random() * (H - 24),
+        r: 1.0 + Math.random() * 2.8,
+        rMax: 3.1 + Math.random() * 2.8,
+        grow: 0.005 + Math.random() * 0.009,
+        running: i % 9 === 0,
+        vy: i % 9 === 0 ? 0.6 + Math.random() * 1.1 : 0,
+      });
+    }
+    dropsRef.current = initial;
+  }, [canvas]);
 
-            vec3 col = vec3(0.86, 0.91, 0.98);
-            float alpha = sheen + edgeCondense * 0.04;
-
-            // Fine photorealistic water droplets & condensation trails strictly on the window glass
-            if (uRain > 0.01) {
-              vec2 grid = vec2(28.0, 15.0);
-              vec2 st = vUv * grid;
-              vec2 id = floor(st);
-              float n = hash(id);
-              float dropY = fract(st.y + uTime * (0.22 + n * 0.28) + n * 6.28);
-              float dropX = fract(st.x) - 0.5 - sin(dropY * 6.28 + n * 9.0) * 0.07;
-              float bead = smoothstep(0.14, 0.03, length(vec2(dropX * 1.45, (dropY - 0.24) * 1.9)));
-              float trail = smoothstep(0.05, 0.0, abs(dropX)) * smoothstep(0.24, 0.86, dropY) * (1.0 - dropY) * 0.36;
-              float mask = step(0.46, n);
-              alpha += (bead * 0.32 + trail * 0.18) * mask * uRain + edgeCondense * 0.12 * uRain;
-              col = mix(col, vec3(0.95, 0.98, 1.0), bead * uRain);
-            }
-
-            if (uFrost > 0.01) {
-              alpha += edgeCondense * 0.24 * uFrost;
-              col = mix(col, vec3(0.93, 0.97, 1.0), edgeCondense * uFrost);
-            }
-
-            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.48));
-          }
-        `,
-      }),
-    [],
-  );
-
-  useFrame((state, dt) => {
+  useFrame((_, dt) => {
     const wantRain = weather === 'rain' ? 1 : 0;
     const wantFrost = weather === 'snow' ? 1 : 0;
-    mat.uniforms.uRain!.value += (wantRain - mat.uniforms.uRain!.value) * Math.min(1, dt * 4);
-    mat.uniforms.uFrost!.value += (wantFrost - mat.uniforms.uFrost!.value) * Math.min(1, dt * 4);
-    if (!reduced) mat.uniforms.uTime!.value = state.clock.elapsedTime;
+    rainMix.current += (wantRain - rainMix.current) * Math.min(1, dt * 4);
+    frostMix.current += (wantFrost - frostMix.current) * Math.min(1, dt * 4);
+
+    accum.current += dt;
+    if (accum.current < 1 / 24) return;
+    const step = reduced ? 0 : Math.min(2.2, accum.current * 42);
+    accum.current = 0;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // 1. Subtle architectural diagonal glass sheen
+    const sheen = ctx.createLinearGradient(0, 0, W, H * 0.85);
+    sheen.addColorStop(0.0, 'rgba(225, 236, 250, 0.03)');
+    sheen.addColorStop(0.32, 'rgba(240, 247, 255, 0.11)');
+    sheen.addColorStop(0.46, 'rgba(240, 247, 255, 0.02)');
+    sheen.addColorStop(1.0, 'rgba(210, 224, 242, 0.05)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. ThreeUI condensation physics droplets & wet trails when raining
+    if (rainMix.current > 0.02) {
+      const rA = rainMix.current;
+      const drops = dropsRef.current;
+      const trails = trailsRef.current;
+
+      // Soft moisture condensation around the outer frame edge
+      const edgeGrad = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.34, W * 0.5, H * 0.5, W * 0.78);
+      edgeGrad.addColorStop(0, 'rgba(180, 204, 232, 0)');
+      edgeGrad.addColorStop(1, `rgba(198, 218, 240, ${(0.22 * rA).toFixed(3)})`);
+      ctx.fillStyle = edgeGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      if (step > 0) {
+        if (drops.length < 110 && Math.random() < 0.32) {
+          drops.push({
+            x: 10 + Math.random() * (W - 20),
+            y: 10 + Math.random() * (H - 30),
+            r: 0.9 + Math.random() * 1.4,
+            rMax: 3.0 + Math.random() * 2.8,
+            grow: 0.006 + Math.random() * 0.01,
+            running: false,
+            vy: 0,
+          });
+        }
+
+        releaseClock.current += dt;
+        if (releaseClock.current > 1.8) {
+          releaseClock.current = 0;
+          const biggest = drops.filter((d) => !d.running).sort((a, b) => b.r - a.r).slice(0, 2);
+          for (const d of biggest) {
+            d.running = true;
+            d.vy = 0.55;
+          }
+        }
+
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i]!;
+          if (!d.running) {
+            d.r += d.grow * step;
+            if (d.r >= d.rMax) {
+              d.running = true;
+              d.vy = 0.45;
+            }
+            continue;
+          }
+          d.vy = Math.min(d.vy + 0.08 * step, 4.6);
+          d.y += d.vy * step;
+          d.x += Math.sin(d.y * 0.06) * 0.25;
+
+          if (Math.random() < 0.55) {
+            trails.push({ x: d.x, y: d.y - d.r * 0.8, r: Math.max(0.7, d.r * 0.36), alpha: 0.42 });
+          }
+
+          // Coalesce smaller stationary beads in the runner's path
+          for (let j = drops.length - 1; j >= 0; j--) {
+            if (j === i) continue;
+            const o = drops[j]!;
+            if (o.running) continue;
+            if (Math.abs(o.x - d.x) < d.r + o.r + 1.5 && Math.abs(o.y - d.y) < d.r + o.r + d.vy) {
+              d.r = Math.min(6.4, Math.sqrt(d.r * d.r + o.r * o.r));
+              drops.splice(j, 1);
+              if (j < i) i -= 1;
+            }
+          }
+
+          if (d.y > H - 4) {
+            drops.splice(i, 1);
+          }
+        }
+
+        for (let i = trails.length - 1; i >= 0; i--) {
+          trails[i]!.alpha -= 0.008 * step;
+          if (trails[i]!.alpha <= 0.02) trails.splice(i, 1);
+        }
+      }
+
+      // Draw wet micro-trails
+      for (const tr of trails) {
+        ctx.fillStyle = `rgba(210, 228, 248, ${(tr.alpha * 0.45 * rA).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw glistening refractive beads (ThreeUI specular-highlight style)
+      for (const d of drops) {
+        const bodyA = (0.22 + Math.min(0.28, d.r * 0.045)) * rA;
+        ctx.fillStyle = `rgba(148, 178, 214, ${bodyA.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y, d.r, d.running ? d.r * 1.28 : d.r * 1.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = `rgba(74, 102, 144, ${(0.38 * rA).toFixed(3)})`;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        // Crisp upper-left skylight specular pinpoint inside droplet
+        ctx.fillStyle = `rgba(255, 255, 255, ${(0.62 * rA).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(d.x - d.r * 0.3, d.y - d.r * 0.34, Math.max(0.55, d.r * 0.26), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Delicate crystalline edge frost when snowing
+    if (frostMix.current > 0.02) {
+      const fA = frostMix.current;
+      const frost = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.30, W * 0.5, H * 0.5, W * 0.72);
+      frost.addColorStop(0, 'rgba(235, 246, 255, 0)');
+      frost.addColorStop(0.7, `rgba(230, 242, 255, ${(0.14 * fA).toFixed(3)})`);
+      frost.addColorStop(1, `rgba(242, 250, 255, ${(0.42 * fA).toFixed(3)})`);
+      ctx.fillStyle = frost;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    tex.needsUpdate = true;
   });
 
   return (
-    <mesh position={[WIN_X, WIN_Y, -0.71]} material={mat}>
+    <mesh position={[WIN_X, WIN_Y, -0.71]}>
       <planeGeometry args={[WIN_W - 0.04, WIN_H - 0.04]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
 }
 
 /**
- * Physical 3D Hand-Rubbed Walnut Venetian Blinds seated inside the recessed architectural window!
- * Uses real photographic walnut PBR albedo + normal + roughness maps.
+ * Physical 3D Hand-Rubbed Walnut Venetian Blinds seated inside the recessed architectural window.
  */
 function VenetianBlinds3D({
   blinds,
@@ -388,7 +579,7 @@ function VenetianBlinds3D({
     const dropFrac = Math.min(1, 0.07 + b * 0.93);
     const currentDrop = fullDrop * dropFrac;
     const slatPitch = currentDrop / slatCount;
-    const tiltX = THREE.MathUtils.lerp(0.16, Math.PI * 0.45, Math.min(1, Math.max(0, (b - 0.12) / 0.88)));
+    const tiltX = THREE.MathUtils.lerp(0.16, Math.PI * 0.46, Math.min(1, Math.max(0, (b - 0.12) / 0.88)));
 
     for (let i = 0; i < slatCount; i++) {
       const m = slatRefs.current[i];
@@ -407,7 +598,6 @@ function VenetianBlinds3D({
 
   return (
     <group position={[WIN_X, 0, -0.61]}>
-      {/* Architectural dark walnut valance box */}
       <mesh position={[0, topY + 0.02, 0.01]} castShadow>
         <boxGeometry args={[WIN_W - 0.02, 0.055, 0.07]} />
         <meshStandardMaterial
@@ -419,7 +609,6 @@ function VenetianBlinds3D({
         />
       </mesh>
 
-      {/* Woven linen lift cords */}
       <mesh ref={cordL} position={[-WIN_W * 0.34, topY - fullDrop / 2, 0.005]}>
         <boxGeometry args={[0.005, fullDrop, 0.004]} />
         <meshStandardMaterial color="#9E8C76" roughness={0.9} />
@@ -429,7 +618,6 @@ function VenetianBlinds3D({
         <meshStandardMaterial color="#9E8C76" roughness={0.9} />
       </mesh>
 
-      {/* 18 real 3D photographic walnut blind slats */}
       {Array.from({ length: slatCount }, (_, i) => (
         <mesh
           key={i}
@@ -456,10 +644,11 @@ function VenetianBlinds3D({
 }
 
 /**
- * Natural Architectural Window Mullion Sunlight & Volumetric Rays slanting onto the Venetian plaster wall.
- * Replicates the warm dappled sunlit wall shadow patches of real interior photography!
+ * Physically Projected Window Mullion + Venetian Blind Gobo SpotLight & Soft Portal RectAreaLight.
+ * Projects genuine perspective-correct sunlit/moonlit mullion panes and blind shadow stripes
+ * directly onto the 3D limewash plaster wall, walnut bookshelf, and book spines.
  */
-function WindowLightShafts({
+function WindowProjectedLighting({
   weather,
   blinds,
   reduced,
@@ -468,7 +657,85 @@ function WindowLightShafts({
   blinds: number;
   reduced: boolean;
 }) {
-  const mat = useMemo(
+  const spotRef = useRef<THREE.SpotLight>(null);
+  const spotTarget = useMemo(() => {
+    const o = new THREE.Object3D();
+    o.position.set(0.55, 0.38, -0.32);
+    return o;
+  }, []);
+  const portalRef = useRef<THREE.RectAreaLight>(null);
+  const hazeMatRef = useRef<THREE.ShaderMaterial>(null);
+
+  const { goboCanvas, goboTex } = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return { goboCanvas: c, goboTex: t };
+  }, []);
+
+  // Redraw the window mullion + Venetian blind cookie texture whenever blinds or weather change
+  useEffect(() => {
+    const ctx = goboCanvas.getContext('2d');
+    if (!ctx) return;
+    const S = goboCanvas.width;
+    ctx.clearRect(0, 0, S, S);
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, S, S);
+
+    ctx.save();
+    ctx.filter = 'blur(3.5px)';
+
+    // Window aperture rectangle inside the circular spotlight cone
+    const padX = S * 0.16;
+    const padY = S * 0.14;
+    const w = S - padX * 2;
+    const h = S - padY * 2;
+
+    // Bright daylight / moonlight opening
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(padX, padY, w, h);
+
+    // Architectural 2x3 bronze mullion crossbars matching our 3D window frame
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(padX + w * 0.5 - 5, padY, 10, h);
+    ctx.fillRect(padX, padY + h * 0.33 - 4, w, 8);
+    ctx.fillRect(padX, padY + h * 0.67 - 4, w, 8);
+
+    // Physical Venetian blind slat shadow bands that narrow as blinds close
+    const slatCount = 14;
+    const dropH = h * Math.min(1, 0.08 + blinds * 0.92);
+    const pitch = dropH / slatCount;
+    const slatBlock = pitch * THREE.MathUtils.lerp(0.14, 0.94, Math.min(1, Math.max(0, (blinds - 0.06) / 0.9)));
+    for (let i = 0; i < slatCount; i++) {
+      const sy = padY + i * pitch;
+      ctx.fillRect(padX, sy, w, slatBlock);
+    }
+
+    // Soft organic foliage dapple cutouts in sunlit & sunset modes
+    if (WEATHER_SPECS[weather].dapple) {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      const leaves = [
+        [0.28, 0.24, 24, 14, 0.4],
+        [0.64, 0.28, 30, 16, -0.3],
+        [0.42, 0.52, 26, 15, 0.2],
+        [0.72, 0.60, 22, 13, -0.5],
+        [0.34, 0.76, 28, 15, 0.35],
+      ];
+      for (const [lx, ly, rx, ry, rot] of leaves) {
+        ctx.beginPath();
+        ctx.ellipse(padX + w * lx!, padY + h * ly!, rx!, ry!, rot!, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.restore();
+    goboTex.needsUpdate = true;
+  }, [blinds, weather, goboCanvas, goboTex]);
+
+  const hazeMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
         transparent: true,
@@ -476,9 +743,8 @@ function WindowLightShafts({
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
         uniforms: {
-          uTime: { value: 0 },
-          uColor: { value: new THREE.Color('#FFECC2') },
-          uStrength: { value: 0.36 },
+          uColor: { value: new THREE.Color('#FFF0CC') },
+          uOpacity: { value: 0.1 },
           uBlinds: { value: blinds },
         },
         vertexShader: `
@@ -490,30 +756,16 @@ function WindowLightShafts({
         `,
         fragmentShader: `
           varying vec2 vUv;
-          uniform float uTime;
           uniform vec3 uColor;
-          uniform float uStrength;
+          uniform float uOpacity;
           uniform float uBlinds;
           void main() {
-            // Slanted mullion window light patches projected diagonally onto the plaster wall
-            float shearY = vUv.y + vUv.x * 0.30;
-            float paneX = smoothstep(0.04, 0.08, abs(fract(vUv.x * 2.4) - 0.5));
-            float paneY = smoothstep(0.03, 0.07, abs(fract(shearY * 2.8) - 0.5));
-            float patchMask = paneX * paneY;
-
-            // Gentle sunlit foliage dapple sway
-            float dapple = 0.88 + 0.12 * sin(vUv.x * 11.0 + uTime * 0.55) * cos(vUv.y * 9.0 - uTime * 0.35);
-
-            // Slatted blind shadow modulation as user closes 3D Venetian blinds
-            float slats = smoothstep(0.18, 0.82, sin((shearY * 20.0) * 3.14159));
-            float blindSlice = mix(1.0, 0.16 + 0.72 * slats, smoothstep(0.04, 0.65, uBlinds));
-            float openFactor = pow(max(0.0, 1.0 - uBlinds * 1.04), 1.35);
-
-            float horizFade = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.14, vUv.x);
-            float vertFade = smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.80, vUv.y);
-
-            float alpha = patchMask * dapple * blindSlice * openFactor * horizFade * vertFade * uStrength;
-            gl_FragColor = vec4(uColor, clamp(alpha, 0.0, 0.42));
+            // Soft diagonal air-beam fading naturally away from the window opening
+            float along = smoothstep(0.0, 0.14, vUv.x) * pow(max(0.0, 1.0 - vUv.x), 1.65);
+            float across = smoothstep(0.0, 0.26, vUv.y) * smoothstep(1.0, 0.22, vUv.y);
+            float openFactor = pow(max(0.0, 1.0 - uBlinds * 1.05), 1.4);
+            float alpha = along * across * openFactor * uOpacity;
+            gl_FragColor = vec4(uColor, clamp(alpha, 0.0, 0.16));
           }
         `,
       }),
@@ -521,38 +773,88 @@ function WindowLightShafts({
     [],
   );
 
-  const targetCol = useMemo(() => new THREE.Color(), []);
+  const tmpCol = useMemo(() => new THREE.Color(), []);
 
-  useFrame((state, dt) => {
+  useEffect(() => {
+    if (portalRef.current) {
+      portalRef.current.lookAt(0.42, 0.36, -0.14);
+    }
+  }, []);
+
+  useFrame((_, dt) => {
     const spec = WEATHER_SPECS[weather];
-    targetCol.set(spec.shaftColor);
-    mat.uniforms.uColor!.value.lerp(targetCol, Math.min(1, dt * 4));
-    mat.uniforms.uStrength!.value += (spec.shaftStrength - mat.uniforms.uStrength!.value) * Math.min(1, dt * 4);
-    mat.uniforms.uBlinds!.value += (blinds - mat.uniforms.uBlinds!.value) * Math.min(1, dt * 7);
-    if (!reduced) mat.uniforms.uTime!.value = state.clock.elapsedTime;
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 4.2);
+    const blindsOpen = Math.max(0.04, 1 - blinds * 0.92);
+
+    if (spotRef.current) {
+      tmpCol.set(spec.goboColor);
+      spotRef.current.color.lerp(tmpCol, k);
+      const wantIntensity = spec.goboIntensity * blindsOpen;
+      spotRef.current.intensity += (wantIntensity - spotRef.current.intensity) * k;
+    }
+
+    if (portalRef.current) {
+      tmpCol.set(spec.portalColor);
+      portalRef.current.color.lerp(tmpCol, k);
+      const wantPortal = spec.portalIntensity * blindsOpen;
+      portalRef.current.intensity += (wantPortal - portalRef.current.intensity) * k;
+    }
+
+    if (hazeMatRef.current) {
+      tmpCol.set(spec.hazeColor);
+      hazeMatRef.current.uniforms.uColor!.value.lerp(tmpCol, k);
+      hazeMatRef.current.uniforms.uOpacity!.value +=
+        (spec.hazeOpacity - hazeMatRef.current.uniforms.uOpacity!.value) * k;
+      hazeMatRef.current.uniforms.uBlinds!.value +=
+        (blinds - hazeMatRef.current.uniforms.uBlinds!.value) * Math.min(1, dt * 7);
+    }
   });
 
   return (
-    <group>
-      {/* Projected sunlit mullion pattern grazing the Venetian plaster back wall */}
-      <mesh position={[0.18, 0.62, WALL_Z + 0.068]} material={mat}>
-        <planeGeometry args={[2.9, 1.9]} />
+    <>
+      <primitive object={spotTarget} />
+      {/* Real projected window-mullion & Venetian-blind gobo SpotLight */}
+      <spotLight
+        ref={spotRef}
+        position={[-3.35, 1.56, -1.15]}
+        target={spotTarget}
+        angle={0.78}
+        penumbra={0.52}
+        decay={1.45}
+        distance={11}
+        intensity={WEATHER_SPECS[weather].goboIntensity}
+        color={WEATHER_SPECS[weather].goboColor}
+        map={goboTex}
+      />
+
+      {/* Physical Window Portal RectAreaLight — casts true rectangular reflections onto walnut & book foil */}
+      <rectAreaLight
+        ref={portalRef}
+        position={[WIN_X + 0.14, WIN_Y, WALL_Z + 0.14]}
+        width={WIN_W}
+        height={WIN_H}
+        intensity={WEATHER_SPECS[weather].portalIntensity}
+        color={WEATHER_SPECS[weather].portalColor}
+      />
+
+      {/* Ultra-subtle atmospheric air haze emerging strictly from the window opening */}
+      <mesh position={[-0.65, 0.56, -0.18]} rotation={[0, -0.18, -0.14]}>
+        <planeGeometry args={[2.1, 1.48]} />
+        <primitive object={hazeMat} ref={hazeMatRef} attach="material" />
       </mesh>
-      {/* Subtle airborne volumetric light veil slanting across the front of the room */}
-      <mesh position={[-0.28, 0.56, 0.05]} rotation={[0, -0.10, 0]} material={mat}>
-        <planeGeometry args={[2.6, 1.65]} />
-      </mesh>
-    </group>
+    </>
   );
 }
 
 /**
- * Photorealistic Sculpted 3D Hardcover Book using MeshPhysicalMaterial with tactile linen/leather
- * normal maps, striated deckle paper-leaf normal maps, subtle cloth sheen, overhanging boards,
- * curved raised-hub spine, and woven head/tailbands.
+ * Photorealistic Sculpted 3D Hardcover Book on an endless continuous belt (ThreeUI continuous-shelf-stage).
+ * Smoothly wraps infinitely around the shelf as the user scrolls, tucks cleanly behind the window-side
+ * walnut pillar on the left, and pulls forward for tactile foil inspection when clicked.
  */
 function SculptedHardcover({
   vol,
+  totalSlots,
+  smoothScrollRef,
   selected,
   hovered,
   anySelected,
@@ -563,6 +865,8 @@ function SculptedHardcover({
   onSelect,
 }: {
   vol: PlacedBook;
+  totalSlots: number;
+  smoothScrollRef: React.MutableRefObject<number>;
   selected: boolean;
   hovered: boolean;
   anySelected: boolean;
@@ -722,7 +1026,8 @@ function SculptedHardcover({
   useFrame((state, dt) => {
     const g = group.current;
     if (!g) return;
-    const speed = reduced ? 24 : 5.6;
+
+    const speed = reduced ? 24 : 5.8;
     const wantSel = selected ? 1 : 0;
     const wantPeek = hovered && !selected ? 1 : 0;
     selProg.current += (wantSel - selProg.current) * (1 - Math.exp(-dt * speed));
@@ -732,9 +1037,21 @@ function SculptedHardcover({
     const e = p * p * (3 - 2 * p);
     const k = peekProg.current;
 
-    const restX = vol.x;
+    // Endless circular belt wrapping (ThreeUI continuous-shelf-stage math)
+    let rel = vol.slotIndex - smoothScrollRef.current;
+    rel -= Math.round(rel / totalSlots) * totalSlots;
+    const restX = SHELF_CENTER_X + rel * BOOK_PITCH;
+
+    // Smoothly tuck books at the left window edge & far right edge so they never collide with the window
+    const leftEdgeFade = THREE.MathUtils.smoothstep(restX, SHELF_LEFT_BOUND - 0.12, SHELF_LEFT_BOUND + 0.24);
+    const rightEdgeFade = 1 - THREE.MathUtils.smoothstep(restX, SHELF_RIGHT_BOUND - 0.22, SHELF_RIGHT_BOUND + 0.22);
+    const edgeVis = selected ? 1 : Math.min(leftEdgeFade, rightEdgeFade);
+
+    g.visible = edgeVis > 0.02 || e > 0.02;
+    if (!g.visible) return;
+
     const restY = vol.height / 2 + 0.002;
-    const restZ = (anySelected && !selected ? -0.18 : -0.10) + vol.zJitter * (1 - e);
+    const restZ = (anySelected && !selected ? -0.18 : -0.10) + vol.zJitter * (1 - e) - (1 - edgeVis) * 0.16;
 
     const inspX = cameraTargetX.current - 0.42;
     const inspY = 0.44 + (reduced ? 0 : Math.sin(state.clock.elapsedTime * 1.35) * 0.008);
@@ -750,7 +1067,9 @@ function SculptedHardcover({
     const targetRotX = e * (0.04 + dragRot.current.x) - k * 0.055;
     const targetRotZ = vol.tiltZ * (1 - e);
     g.rotation.set(targetRotX, targetRotY, targetRotZ);
-    g.scale.setScalar(THREE.MathUtils.lerp(1, 1.05, e));
+
+    const beltScale = THREE.MathUtils.lerp(0.84, 1.0, edgeVis);
+    g.scale.setScalar(THREE.MathUtils.lerp(beltScale, 1.06, e));
   });
 
   const interactive = vol.kind !== 'filler';
@@ -779,23 +1098,19 @@ function SculptedHardcover({
         onSelect(vol.id);
       }}
     >
-      {/* Recessed striated cream deckle page block */}
       <mesh position={[0, 0, -0.005]} material={mats.pages} castShadow receiveShadow>
         <boxGeometry args={[pageW, pageH, pageD]} />
       </mesh>
-      {/* Subtle woven silk headband at top & tail of spine */}
       <mesh position={[0, pageH / 2 - 0.002, vol.depth / 2 - 0.018]}>
         <boxGeometry args={[pageW * 0.92, 0.008, 0.014]} />
         <meshStandardMaterial color="#C89E4A" roughness={0.7} />
       </mesh>
-      {/* Overhanging Front & Back Boards */}
       <mesh position={[-vol.width / 2 + boardT / 2, 0, 0]} material={frontBoardMats} castShadow receiveShadow>
         <boxGeometry args={[boardT, vol.height, vol.depth]} />
       </mesh>
       <mesh position={[vol.width / 2 - boardT / 2, 0, 0]} material={backBoardMats} castShadow receiveShadow>
         <boxGeometry args={[boardT, vol.height, vol.depth]} />
       </mesh>
-      {/* Curved tactile leather/cloth spine */}
       <mesh
         position={[0, 0, vol.depth / 2 - 0.004]}
         scale={[vol.width * 0.51, 1, 0.026]}
@@ -824,10 +1139,9 @@ function SculptedHardcover({
 
 /**
  * Photorealistic Architectural Reading Study Room:
- * - Real photographic Venetian limewash plaster walls with derived normal & roughness maps
- * - Real dark hand-rubbed English walnut shelf, sill, moldings & 3D Venetian blinds
- * - Real photographic exterior views strictly outside the window (+ glass rain droplets only on pane)
- * - Tactile PBR hardcovers + mouse-scroll extending walnut shelf!
+ * - ThreeUI RectAreaLight studio softbox & foil-rake lighting + real SpotLight Venetian-blind gobo
+ * - ThreeUI physical condensation droplet simulation strictly on the window glass
+ * - Continuous endless walnut bookshelf belt that scales smoothly as more books are added
  */
 function ArchitecturalStudyRoom({
   entries,
@@ -836,12 +1150,11 @@ function ArchitecturalStudyRoom({
   weather,
   lampMode,
   blinds,
-  shelfExtend,
+  scrollTargetRef,
   reduced,
   dragRot,
   onHover,
   onSelect,
-  onScrollToStore,
 }: {
   entries: StudioShelfEntry[];
   selectedId: string | null;
@@ -849,58 +1162,61 @@ function ArchitecturalStudyRoom({
   weather: WindowWeather;
   lampMode: IndoorLampMode;
   blinds: number;
-  shelfExtend: number;
+  scrollTargetRef: React.MutableRefObject<number>;
   reduced: boolean;
   dragRot: React.MutableRefObject<{ x: number; y: number }>;
   onHover: (id: string | null) => void;
   onSelect: (id: string | null) => void;
-  onScrollToStore: () => void;
 }) {
+  ensureRectAreaLights();
+
   const plasterPBR = useMemo(() => getPhotographicPBR('/art/variations/limewash-plaster.jpg', 3.2, 1.8, 1.5, 0.88), []);
   const walnutPBR = useMemo(() => getPhotographicPBR('/art/variations/walnut-matte.jpg', 2.4, 1.0, 1.8, 0.56), []);
   const floorPBR = useMemo(() => getPhotographicPBR('/art/variations/walnut-matte.jpg', 5.0, 2.5, 1.6, 0.52), []);
 
-  const windowLight = useRef<THREE.DirectionalLight>(null);
+  // Single shared Venetian limewash plaster material so all 4 wall segments shift smoothly with weather
+  const wallMaterial = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: WEATHER_SPECS[weather].wallTint,
+        map: plasterPBR.map,
+        normalMap: plasterPBR.normalMap,
+        normalScale: new THREE.Vector2(0.55, 0.55),
+        roughnessMap: plasterPBR.roughnessMap,
+        roughness: 0.9,
+        metalness: 0.01,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plasterPBR],
+  );
+
+  const windowKeyLight = useRef<THREE.DirectionalLight>(null);
+  const hemiLight = useRef<THREE.HemisphereLight>(null);
+  const foilRakeRef = useRef<THREE.RectAreaLight>(null);
+  const pageRakeRef = useRef<THREE.RectAreaLight>(null);
   const lampLight1 = useRef<THREE.PointLight>(null);
   const lampLight2 = useRef<THREE.PointLight>(null);
-  const ambientRef = useRef<THREE.AmbientLight>(null);
-  const wallMat = useRef<THREE.MeshStandardMaterial>(null);
-  const shelfPlankRef = useRef<THREE.Group>(null);
-  const rightBookendRef = useRef<THREE.Group>(null);
-  const extraBayRef = useRef<THREE.Group>(null);
-  const cameraTargetX = useRef(-0.18);
-  const smoothExtend = useRef(shelfExtend);
+  const cameraTargetX = useRef(-0.16);
+  const smoothScroll = useRef(scrollTargetRef.current);
 
-  const { volumes, booksStartX, booksEndX } = useMemo(() => {
+  useEffect(() => {
+    foilRakeRef.current?.lookAt(0.65, 0.35, -0.1);
+    pageRakeRef.current?.lookAt(0.55, 0.36, -0.1);
+  }, []);
+
+  // Build endless circular book belt (pad with tasteful archival cloth fillers only if fewer than 12 volumes)
+  const volumes = useMemo<PlacedBook[]>(() => {
     const out: PlacedBook[] = [];
-    const startX = -0.78;
-    let cursor = startX;
-
-    const lw = 0.088;
-    out.push({
-      kind: 'filler',
-      id: 'filler-l-0',
-      x: cursor + lw / 2,
-      width: lw,
-      height: 0.64,
-      depth: 0.44,
-      tiltZ: 0.025,
-      zJitter: -0.015,
-      cloth: FILLER_COLOURS[0]!,
-      variant: 0,
-    });
-    cursor += lw + 0.022;
 
     entries.forEach((entry, idx) => {
       const width = entry.kind === 'journal' ? 0.128 : Math.min(0.132, 0.104 * entry.thickness + (idx % 2) * 0.008);
       const height = entry.kind === 'journal' ? 0.76 : Math.min(0.80, 0.72 * entry.heightFactor + ((idx * 3) % 3) * 0.015);
-      // Organic hand-shelved z-stagger of ±12mm so books look genuinely placed by hand, not cloned in a grid
-      const zJitter = entry.kind === 'journal' ? 0.018 : ((idx * 7) % 5 - 2) * 0.007;
+      const zJitter = entry.kind === 'journal' ? 0.018 : (((idx * 7) % 5) - 2) * 0.007;
       out.push({
         kind: entry.kind,
         id: entry.id,
         entry,
-        x: cursor + width / 2,
+        slotIndex: out.length,
         width,
         height,
         depth: entry.kind === 'journal' ? 0.49 : 0.47,
@@ -909,74 +1225,60 @@ function ArchitecturalStudyRoom({
         cloth: entry.cloth,
         variant: idx,
       });
-      cursor += width + (entry.kind === 'journal' ? 0.044 : 0.018);
     });
 
-    cursor += 0.022;
-    for (let i = 0; i < 2; i++) {
-      const w = 0.088 + i * 0.016;
-      const h = 0.65 - i * 0.04;
+    // Ensure at least 14 slots so the continuous shelf always looks lush across the full viewport
+    const minSlots = Math.max(14, entries.length + 2);
+    let fillerIdx = 0;
+    while (out.length < minSlots) {
+      const w = 0.094 + (fillerIdx % 3) * 0.014;
+      const h = 0.63 + ((fillerIdx * 5) % 4) * 0.032;
       out.push({
         kind: 'filler',
-        id: `filler-r-${i}`,
-        x: cursor + w / 2,
+        id: `filler-archival-${fillerIdx}`,
+        slotIndex: out.length,
         width: w,
         height: h,
         depth: 0.44,
-        tiltZ: i === 1 ? -0.038 : 0,
-        zJitter: -0.012,
-        cloth: FILLER_COLOURS[(i + 2) % FILLER_COLOURS.length]!,
-        variant: i + 2,
+        tiltZ: fillerIdx % 5 === 2 ? -0.022 : 0,
+        zJitter: ((fillerIdx % 3) - 1) * 0.008,
+        cloth: FILLER_COLOURS[fillerIdx % FILLER_COLOURS.length]!,
+        variant: fillerIdx,
       });
-      cursor += w + 0.014;
+      fillerIdx += 1;
     }
 
-    return { volumes: out, booksStartX: startX, booksEndX: cursor };
+    return out;
   }, [entries]);
 
-  const baseShelfSpan = Math.max(2.15, booksEndX - booksStartX + 0.45);
-  const maxExtraSpan = 2.45;
   const tmpColor = useMemo(() => new THREE.Color(), []);
 
   useFrame(({ camera, gl, clock }, dt) => {
     const spec = WEATHER_SPECS[weather];
     const k = reduced ? 1 : 1 - Math.exp(-dt * 4.2);
 
-    smoothExtend.current += (shelfExtend - smoothExtend.current) * (reduced ? 1 : 1 - Math.exp(-dt * 6.5));
-    const ext = smoothExtend.current;
-    const activeShelfLen = baseShelfSpan + ext * maxExtraSpan;
-    const shelfLeftEdge = booksStartX - 0.16;
+    // Smoothly damp continuous endless bookshelf scroll
+    smoothScroll.current += (scrollTargetRef.current - smoothScroll.current) * (reduced ? 1 : 1 - Math.exp(-dt * 8.5));
 
-    if (shelfPlankRef.current) {
-      shelfPlankRef.current.scale.x = activeShelfLen;
-      shelfPlankRef.current.position.x = shelfLeftEdge + activeShelfLen / 2;
-    }
-    if (rightBookendRef.current) {
-      rightBookendRef.current.position.x = shelfLeftEdge + activeShelfLen - 0.14;
-    }
-    if (extraBayRef.current) {
-      extraBayRef.current.visible = ext > 0.08;
-      extraBayRef.current.position.x = booksEndX + 0.48;
-    }
+    const blindsOpen = 1 - blinds * 0.84;
 
-    const blindsOpen = 1 - blinds * 0.78;
-    if (wallMat.current) {
-      tmpColor.set(spec.wallTint);
-      wallMat.current.color.lerp(tmpColor, k);
-    }
+    tmpColor.set(spec.wallTint);
+    wallMaterial.color.lerp(tmpColor, k);
     gl.toneMappingExposure += (spec.exposure - gl.toneMappingExposure) * k;
 
-    if (windowLight.current) {
+    if (windowKeyLight.current) {
       tmpColor.set(spec.windowKeyColor);
-      windowLight.current.color.lerp(tmpColor, k);
-      windowLight.current.intensity += (spec.windowKeyIntensity * blindsOpen - windowLight.current.intensity) * k;
+      windowKeyLight.current.color.lerp(tmpColTarget(tmpColor, spec.windowKeyColor), k);
+      windowKeyLight.current.intensity += (spec.windowKeyIntensity * blindsOpen - windowKeyLight.current.intensity) * k;
     }
-    if (ambientRef.current) {
-      tmpColor.set(spec.ambientColor);
-      ambientRef.current.color.lerp(tmpColor, k);
-      const lampBoost = lampMode === 'warm' ? 0.16 : lampMode === 'dim' ? 0.08 : 0;
-      ambientRef.current.intensity +=
-        (spec.ambientIntensity * (0.46 + 0.54 * blindsOpen) + lampBoost - ambientRef.current.intensity) * k;
+    if (hemiLight.current) {
+      tmpColor.set(spec.hemiSky);
+      hemiLight.current.color.lerp(tmpColor, k);
+      tmpColor.set(spec.hemiGround);
+      hemiLight.current.groundColor.lerp(tmpColor, k);
+      const lampBoost = lampMode === 'warm' ? 0.14 : lampMode === 'dim' ? 0.07 : 0;
+      hemiLight.current.intensity +=
+        (spec.hemiIntensity * (0.45 + 0.55 * blindsOpen) + lampBoost - hemiLight.current.intensity) * k;
     }
 
     const lampGoal = LAMP_INTENSITY[lampMode];
@@ -985,38 +1287,23 @@ function ArchitecturalStudyRoom({
       lampLight1.current.intensity += (lampGoal * gentleFlicker - lampLight1.current.intensity) * k;
     }
     if (lampLight2.current) {
-      lampLight2.current.intensity += (lampGoal * (0.55 + ext * 0.55) * gentleFlicker - lampLight2.current.intensity) * k;
+      lampLight2.current.intensity += (lampGoal * 0.85 * gentleFlicker - lampLight2.current.intensity) * k;
     }
 
     const cam = camera as THREE.PerspectiveCamera;
-    const panOffset = ext * (maxExtraSpan * 0.78 + Math.max(0, booksEndX - 1.35));
-    const focusVol = volumes.find((v) => v.id === (selectedId ?? hoveredId));
-    const baseCamX = -0.18 + panOffset;
-    const tx = selectedId
-      ? Math.max(-0.18, Math.min(baseCamX + 0.25, (focusVol?.x ?? baseCamX) + 0.12))
-      : baseCamX + (focusVol ? (focusVol.x - baseCamX) * 0.08 : 0);
+    const baseCamX = -0.16;
+    const tx = selectedId ? -0.04 : baseCamX;
     const ty = selectedId ? 0.62 : 0.68;
-    const tz = selectedId ? 3.25 : 3.48;
+    const tz = selectedId ? 3.22 : 3.46;
 
     cam.position.x += (tx - cam.position.x) * k;
     cam.position.y += (ty - cam.position.y) * k;
     cam.position.z += (tz - cam.position.z) * k;
     cameraTargetX.current = cam.position.x;
-    cam.lookAt(cam.position.x - 0.06, selectedId ? 0.48 : 0.54, -0.2);
+    cam.lookAt(cam.position.x - 0.04, selectedId ? 0.48 : 0.54, -0.2);
   });
 
   const spec = WEATHER_SPECS[weather];
-  const shelfLeftEdge = booksStartX - 0.16;
-
-  // Shared photorealistic Venetian limewash plaster wall material
-  const sharedWallProps = {
-    map: plasterPBR.map,
-    normalMap: plasterPBR.normalMap,
-    normalScale: new THREE.Vector2(0.55, 0.55),
-    roughnessMap: plasterPBR.roughnessMap,
-    roughness: 0.9,
-    metalness: 0.01,
-  };
 
   return (
     <>
@@ -1028,53 +1315,62 @@ function ArchitecturalStudyRoom({
         <Lightformer form="rect" intensity={1.1} color="#8BAAD6" position={[-2.0, 1.4, -1.6]} scale={[2.0, 2.4, 1]} />
       </Environment>
 
-      <ambientLight ref={ambientRef} intensity={spec.ambientIntensity} color={spec.ambientColor} />
+      {/* Sky/Ground Hemisphere bounce for grounded walnut & book shadows (ThreeUI studio rig) */}
+      <hemisphereLight ref={hemiLight} args={[spec.hemiSky, spec.hemiGround, spec.hemiIntensity]} />
 
       {/* Crisp soft-shadow key light streaming through the left architectural window */}
       <directionalLight
-        ref={windowLight}
+        ref={windowKeyLight}
         position={[-3.8, 2.5, 1.3]}
         intensity={spec.windowKeyIntensity}
         color={spec.windowKeyColor}
         castShadow
         shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0003}
-        shadow-radius={4}
+        shadow-bias={-0.00022}
+        shadow-normalBias={0.018}
+        shadow-radius={3.5}
       />
+
+      {/* ThreeUI Studio RectAreaLight Foil-Rake & Page-Edge-Rake softboxes */}
+      <rectAreaLight ref={foilRakeRef} position={[2.6, 1.5, 1.4]} width={1.4} height={2.4} intensity={2.1} color="#F2D7A8" />
+      <rectAreaLight ref={pageRakeRef} position={[-0.6, 1.85, 2.1]} width={1.8} height={2.2} intensity={1.5} color="#FFF3DC" />
 
       {/* Independent Indoor Architectural Brass Picture Lamps */}
       <pointLight ref={lampLight1} position={[0.22, 0.96, 0.16]} intensity={LAMP_INTENSITY[lampMode]} distance={5.8} decay={1.55} color="#FFCE8A" />
-      <pointLight ref={lampLight2} position={[2.08, 0.96, 0.16]} intensity={LAMP_INTENSITY[lampMode] * 0.72} distance={6.0} decay={1.55} color="#FFCE8A" />
+      <pointLight ref={lampLight2} position={[1.88, 0.96, 0.16]} intensity={LAMP_INTENSITY[lampMode] * 0.85} distance={6.0} decay={1.55} color="#FFCE8A" />
 
-      {/* === 1. PHOTOREALISTIC EXTERIOR PHOTOGRAPHY & WEATHER STRICTLY OUTSIDE WINDOW === */}
+      {/* === 1. PHOTOREALISTIC EXTERIOR, THREEUI CONDENSATION GLASS & 3D VENETIAN BLINDS === */}
       <WindowExteriorWorld weather={weather} reduced={reduced} />
       <WindowGlassPane weather={weather} reduced={reduced} />
       <VenetianBlinds3D blinds={blinds} reduced={reduced} />
+      <WindowProjectedLighting weather={weather} blinds={blinds} reduced={reduced} />
 
       {/* === 2. PHOTOREALISTIC VENETIAN LIMEWASH PLASTER & WALNUT STUDY ROOM === */}
       <group onClick={() => onSelect(null)}>
-        {/* 4 architectural plaster wall segments framing the real open window */}
-        <mesh position={[-3.42, 0.9, WALL_Z]} receiveShadow>
+        {/* 4 architectural plaster wall segments framing the real open window — sharing one reactive material */}
+        <mesh position={[-3.42, 0.9, WALL_Z]} material={wallMaterial} receiveShadow>
           <boxGeometry args={[2.24, 4.4, 0.12]} />
-          <meshStandardMaterial ref={wallMat} color={spec.wallTint} {...sharedWallProps} />
         </mesh>
-        <mesh position={[3.94, 0.9, WALL_Z]} receiveShadow>
+        <mesh position={[3.94, 0.9, WALL_Z]} material={wallMaterial} receiveShadow>
           <boxGeometry args={[10.0, 4.4, 0.12]} />
-          <meshStandardMaterial color={spec.wallTint} {...sharedWallProps} />
         </mesh>
-        <mesh position={[WIN_X, -0.74, WALL_Z]} receiveShadow>
+        <mesh position={[WIN_X, -0.74, WALL_Z]} material={wallMaterial} receiveShadow>
           <boxGeometry args={[WIN_W, 1.18, 0.12]} />
-          <meshStandardMaterial color={spec.wallTint} {...sharedWallProps} />
         </mesh>
-        <mesh position={[WIN_X, 2.31, WALL_Z]} receiveShadow>
+        <mesh position={[WIN_X, 2.31, WALL_Z]} material={wallMaterial} receiveShadow>
           <boxGeometry args={[WIN_W, 1.6, 0.12]} />
-          <meshStandardMaterial color={spec.wallTint} {...sharedWallProps} />
         </mesh>
 
         {/* Left return plaster corner wall & hand-rubbed walnut oak floor */}
         <mesh position={[-2.72, 0.9, 1.6]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
           <planeGeometry args={[5.0, 4.4]} />
-          <meshStandardMaterial color="#6C6054" {...sharedWallProps} />
+          <meshStandardMaterial
+            map={plasterPBR.map}
+            normalMap={plasterPBR.normalMap}
+            roughnessMap={plasterPBR.roughnessMap}
+            color="#6C6054"
+            roughness={0.9}
+          />
         </mesh>
         <mesh position={[1.8, -0.96, 1.4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <planeGeometry args={[14, 5.2]} />
@@ -1127,8 +1423,8 @@ function ArchitecturalStudyRoom({
           ))}
         </group>
 
-        {/* Sleek Low-Profile Museum Brass Picture Lamps mounted cleanly below masthead */}
-        {[0.22, 2.08].map((lx) => (
+        {/* Sleek Low-Profile Museum Brass Picture Lamps */}
+        {[0.22, 1.88].map((lx) => (
           <group key={lx} position={[lx, 0.98, WALL_Z + 0.07]}>
             <mesh>
               <boxGeometry args={[0.10, 0.032, 0.02]} />
@@ -1152,38 +1448,35 @@ function ArchitecturalStudyRoom({
         ))}
       </group>
 
-      {/* Projected sunlit mullion patches & airborne window rays */}
-      <WindowLightShafts weather={weather} blinds={blinds} reduced={reduced} />
-
-      {/* === 3. PHOTOREALISTIC SCROLL-EXTENDING ENGLISH WALNUT & BRASS BOOKSHELF === */}
+      {/* === 3. CONTINUOUS FULL-SPAN ENGLISH WALNUT & BRASS BOOKSHELF === */}
       <group position={[0, -0.048, -0.10]}>
-        <group ref={shelfPlankRef} position={[shelfLeftEdge + baseShelfSpan / 2, 0, 0]} scale={[baseShelfSpan, 1, 1]}>
+        <group position={[1.42, 0, 0]}>
           <mesh receiveShadow castShadow>
-            <boxGeometry args={[1, 0.088, 0.68]} />
+            <boxGeometry args={[4.76, 0.088, 0.68]} />
             <meshPhysicalMaterial
               map={walnutPBR.map}
               normalMap={walnutPBR.normalMap}
               normalScale={new THREE.Vector2(0.85, 0.85)}
               roughnessMap={walnutPBR.roughnessMap}
-              color="#85654D"
-              roughness={0.44}
+              color="#A68265"
+              roughness={0.46}
               clearcoat={0.16}
               clearcoatRoughness={0.42}
             />
           </mesh>
           {/* Brushed aged brass inlay bead */}
           <mesh position={[0, 0.028, 0.343]}>
-            <boxGeometry args={[1, 0.008, 0.008]} />
+            <boxGeometry args={[4.76, 0.008, 0.008]} />
             <meshStandardMaterial color="#BF984D" roughness={0.32} metalness={0.88} />
           </mesh>
           <mesh position={[0, -0.068, -0.14]} receiveShadow>
-            <boxGeometry args={[1, 0.052, 0.36]} />
+            <boxGeometry args={[4.76, 0.052, 0.36]} />
             <meshStandardMaterial color="#1D120C" roughness={0.86} />
           </mesh>
         </group>
 
         {/* Architectural wrought-brass under-shelf wall brackets */}
-        {[-0.65, 0.55, 1.75, 2.95, 4.15].map((bx) => (
+        {[-0.65, 0.48, 1.62, 2.75].map((bx) => (
           <mesh key={bx} position={[bx, -0.13, -0.22]} castShadow>
             <boxGeometry args={[0.022, 0.16, 0.28]} />
             <meshStandardMaterial color="#9A7638" roughness={0.38} metalness={0.84} />
@@ -1191,116 +1484,36 @@ function ArchitecturalStudyRoom({
         ))}
       </group>
 
+      {/* Sculpted Beveled Brass Bookend framing the left side beside the window */}
+      <group position={[SHELF_LEFT_BOUND - 0.14, 0.14, -0.10]}>
+        <RoundedBox args={[0.024, 0.30, 0.36]} radius={0.003} smoothness={2} castShadow receiveShadow>
+          <meshStandardMaterial color="#B48C46" roughness={0.34} metalness={0.86} />
+        </RoundedBox>
+        <mesh position={[-0.045, -0.142, 0]} castShadow>
+          <boxGeometry args={[0.09, 0.016, 0.36]} />
+          <meshStandardMaterial color="#9A7436" roughness={0.38} metalness={0.84} />
+        </mesh>
+      </group>
+
       {/* Soft natural ContactShadows grounding every book onto the walnut plank */}
       <ContactShadows
-        position={[1.4, 0.001, -0.10]}
-        opacity={0.64}
-        scale={9.2}
+        position={[0.85, 0.001, -0.10]}
+        opacity={0.62}
+        scale={6.4}
         blur={2.2}
         far={1.1}
         resolution={512}
         color="#0A0604"
       />
 
-      {/* Sculpted Beveled Brass Bookends */}
-      <group position={[booksStartX - 0.055, 0.14, -0.10]}>
-        <RoundedBox args={[0.022, 0.28, 0.34]} radius={0.003} smoothness={2} castShadow receiveShadow>
-          <meshStandardMaterial color="#B48C46" roughness={0.34} metalness={0.86} />
-        </RoundedBox>
-        <mesh position={[-0.045, -0.132, 0]} castShadow>
-          <boxGeometry args={[0.09, 0.016, 0.34]} />
-          <meshStandardMaterial color="#9A7436" roughness={0.38} metalness={0.84} />
-        </mesh>
-      </group>
-
-      <group ref={rightBookendRef} position={[booksEndX + 0.12, 0.14, -0.10]}>
-        <RoundedBox args={[0.022, 0.28, 0.34]} radius={0.003} smoothness={2} castShadow receiveShadow>
-          <meshStandardMaterial color="#B48C46" roughness={0.34} metalness={0.86} />
-        </RoundedBox>
-        <mesh position={[0.045, -0.132, 0]} castShadow>
-          <boxGeometry args={[0.09, 0.016, 0.34]} />
-          <meshStandardMaterial color="#9A7436" roughness={0.38} metalness={0.84} />
-        </mesh>
-      </group>
-
-      {/* Sculpted Extended Shelf Decor revealed as you scroll the mouse wheel */}
-      <group
-        ref={extraBayRef}
-        position={[booksEndX + 0.48, 0.0, -0.10]}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          onHover('__store_bay__');
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          onHover(null);
-          document.body.style.cursor = '';
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onScrollToStore();
-        }}
-      >
-        <RoundedBox args={[0.42, 0.068, 0.30]} radius={0.006} position={[0.24, 0.036, 0]} rotation={[0, 0.08, 0]} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#301E19" normalMap={getBookClothNormalMap()} roughness={0.74} />
-        </RoundedBox>
-        <RoundedBox args={[0.38, 0.060, 0.27]} radius={0.006} position={[0.26, 0.100, 0.01]} rotation={[0, -0.05, 0]} castShadow receiveShadow>
-          <meshPhysicalMaterial color="#21352B" normalMap={getBookClothNormalMap()} roughness={0.74} />
-        </RoundedBox>
-        <group position={[0.28, 0.13, 0.01]}>
-          <mesh position={[0, 0.012, 0]} castShadow>
-            <cylinderGeometry args={[0.062, 0.072, 0.024, 24]} />
-            <meshStandardMaterial color="#C2994A" roughness={0.3} metalness={0.88} />
-          </mesh>
-          <mesh position={[0, 0.085, 0]} castShadow>
-            <cylinderGeometry args={[0.014, 0.024, 0.13, 18]} />
-            <meshStandardMaterial color="#C2994A" roughness={0.3} metalness={0.88} />
-          </mesh>
-          <mesh position={[0, 0.22, 0]} castShadow>
-            <cylinderGeometry args={[0.018, 0.019, 0.16, 18]} />
-            <meshStandardMaterial color="#F2E6CC" roughness={0.82} />
-          </mesh>
-          <mesh position={[0, 0.325, 0]}>
-            <sphereGeometry args={[0.013, 10, 10]} />
-            <meshBasicMaterial color="#FFD87D" toneMapped={false} />
-          </mesh>
-        </group>
-
-        {/* Refractive smoked-glass studio tumbler */}
-        <group position={[0.92, 0.0, -0.02]}>
-          <mesh position={[0, 0.16, 0]} castShadow>
-            <cylinderGeometry args={[0.068, 0.095, 0.32, 28]} />
-            <meshPhysicalMaterial
-              color="#DDE8F4"
-              roughness={0.06}
-              metalness={0.02}
-              transmission={0.82}
-              ior={1.52}
-              thickness={0.22}
-              transparent
-              opacity={0.76}
-            />
-          </mesh>
-          <mesh position={[0, 0.008, 0]}>
-            <cylinderGeometry args={[0.10, 0.105, 0.016, 28]} />
-            <meshStandardMaterial color="#B48C44" roughness={0.34} metalness={0.86} />
-          </mesh>
-        </group>
-
-        {[1.42, 1.82].map((ox, idx) => (
-          <mesh key={idx} position={[ox, 0.006, 0]}>
-            <boxGeometry args={[0.24, 0.012, 0.36]} />
-            <meshStandardMaterial color="#C29A4A" roughness={0.36} metalness={0.84} transparent opacity={0.42} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* === 4. ALL PHOTOREALISTIC 3D BOOKS + EMBOSSED READER'S JOURNAL === */}
+      {/* === 4. ENDLESS CONTINUOUS-SCROLL 3D BOOKS + EMBOSSED READER'S JOURNAL === */}
       <group>
         {volumes.map((vol) => (
           <SculptedHardcover
             key={vol.id}
             vol={vol}
+            totalSlots={volumes.length}
+            smoothScrollRef={smoothScroll}
             selected={selectedId === vol.id}
             hovered={hoveredId === vol.id}
             anySelected={selectedId !== null}
@@ -1316,17 +1529,22 @@ function ArchitecturalStudyRoom({
       {/* Subtle floating dust motes catching the window sunbeam */}
       {!reduced && blinds < 0.85 && (
         <Sparkles
-          count={20}
-          scale={[2.6, 1.5, 1.2]}
+          count={18}
+          scale={[2.4, 1.4, 1.1]}
           position={[-0.35, 0.72, 0.12]}
-          size={1.15}
-          speed={0.16}
-          opacity={0.32 * (1 - blinds)}
-          color={spec.shaftColor}
+          size={1.1}
+          speed={0.14}
+          opacity={0.28 * (1 - blinds)}
+          color={spec.hazeColor}
         />
       )}
     </>
   );
+}
+
+function tmpColTarget(c: THREE.Color, hex: string) {
+  c.set(hex);
+  return c;
 }
 
 export function StudioShelfHeroCanvas({
@@ -1336,12 +1554,11 @@ export function StudioShelfHeroCanvas({
   weather,
   lampMode,
   blinds,
-  shelfExtend,
+  scrollTargetRef,
   reduced,
   dragRot,
   onHover,
   onSelect,
-  onScrollToStore,
 }: {
   entries: StudioShelfEntry[];
   selectedId: string | null;
@@ -1349,23 +1566,22 @@ export function StudioShelfHeroCanvas({
   weather: WindowWeather;
   lampMode: IndoorLampMode;
   blinds: number;
-  shelfExtend: number;
+  scrollTargetRef: React.MutableRefObject<number>;
   reduced: boolean;
   dragRot: React.MutableRefObject<{ x: number; y: number }>;
   onHover: (id: string | null) => void;
   onSelect: (id: string | null) => void;
-  onScrollToStore: () => void;
 }) {
   return (
     <Canvas
       shadows
       dpr={[1, 2]}
-      camera={{ fov: 34, near: 0.1, far: 30, position: [-0.18, 0.68, 3.48] }}
+      camera={{ fov: 34, near: 0.1, far: 30, position: [-0.16, 0.68, 3.46] }}
       gl={{
         antialias: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.04,
+        toneMappingExposure: 1.0,
       }}
     >
       <ArchitecturalStudyRoom
@@ -1375,12 +1591,11 @@ export function StudioShelfHeroCanvas({
         weather={weather}
         lampMode={lampMode}
         blinds={blinds}
-        shelfExtend={shelfExtend}
+        scrollTargetRef={scrollTargetRef}
         reduced={reduced}
         dragRot={dragRot}
         onHover={onHover}
         onSelect={onSelect}
-        onScrollToStore={onScrollToStore}
       />
     </Canvas>
   );

@@ -19,12 +19,11 @@ const WEATHER_OPTIONS: { id: WindowWeather; label: string; glyph: string }[] = [
   { id: 'moon', label: 'Moon', glyph: '☾' },
 ];
 
-const LAMP_CYCLE: IndoorLampMode[] = ['warm', 'dim', 'off'];
-const LAMP_LABEL: Record<IndoorLampMode, string> = {
-  warm: 'Lamp: Warm',
-  dim: 'Lamp: Dim',
-  off: 'Lamp: Off',
-};
+const LAMP_OPTIONS: { id: IndoorLampMode; label: string }[] = [
+  { id: 'warm', label: 'Warm Brass' },
+  { id: 'dim', label: 'Dim Glow' },
+  { id: 'off', label: 'Off' },
+];
 
 export function StudioShelfHero({
   ownedEditions,
@@ -54,39 +53,73 @@ export function StudioShelfHero({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [blinds, setBlinds] = useState(0.16);
   const [lampMode, setLampMode] = useState<IndoorLampMode>('warm');
-  const [shelfExtend, setShelfExtend] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [webgl] = useState(hasWebGL);
+
   const stageRef = useRef<HTMLDivElement>(null);
-  const extendRef = useRef(0);
-  extendRef.current = shelfExtend;
+  const menuWrapRef = useRef<HTMLDivElement>(null);
+  // Continuous unbounded scroll offset for the endless 3D bookshelf belt (centered on owned volumes)
+  const scrollTargetRef = useRef(2.4);
 
   const dragRot = useRef({ x: 0, y: 0 });
-  const dragging = useRef<{ active: boolean; sx: number; sy: number; ox: number; oy: number }>({
-    active: false,
+  const dragState = useRef<{
+    mode: 'none' | 'inspect' | 'shelf';
+    sx: number;
+    sy: number;
+    ox: number;
+    oy: number;
+    startScroll: number;
+    moved: boolean;
+  }>({
+    mode: 'none',
     sx: 0,
     sy: 0,
     ox: 0,
     oy: 0,
+    startScroll: 0,
+    moved: false,
   });
 
-  // Mouse-wheel scroll over the 3D room physically extends & glides the walnut bookshelf (hands off smoothly to page scroll at 0% / 100%)
+  // Close the floating Scene dropdown on outside click or Escape
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (menuWrapRef.current && !menuWrapRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  // Continuous endless wheel scrolling over the bookshelf band (or horizontal trackpad swipe anywhere on stage)
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       if (activeId) return; // Don't hijack scroll while inspecting a pulled book
-      // Use horizontal delta if present, otherwise vertical wheel delta
-      const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      if (Math.abs(raw) < 1) return;
-      const cur = extendRef.current;
-      // Hand off cleanly to normal page scroll once at either end
-      if (raw > 0 && cur >= 0.995) return;
-      if (raw < 0 && cur <= 0.005) return;
+      const rect = el.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      const relY = (e.clientY - rect.top) / Math.max(1, rect.height);
 
+      const isHorizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.15;
+      const inShelfBand = relX >= 0.26 && relY >= 0.34 && relY <= 0.90;
+
+      if (!isHorizontal && !e.shiftKey && !inShelfBand) {
+        return; // Allow normal vertical page scroll outside the bookshelf zone
+      }
+
+      const raw = isHorizontal ? e.deltaX : e.deltaY;
+      if (Math.abs(raw) < 0.8) return;
       e.preventDefault();
-      const next = Math.max(0, Math.min(1, cur + raw * 0.0014));
-      extendRef.current = next;
-      setShelfExtend(next);
+      scrollTargetRef.current += raw * 0.0042;
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
@@ -133,39 +166,69 @@ export function StudioShelfHero({
 
   const activeEntry = entries.find((e) => e.id === activeId) ?? null;
   const hoveredEntry = entries.find((e) => e.id === hoveredId) ?? null;
+  const activeWeather = WEATHER_OPTIONS.find((w) => w.id === weather) ?? WEATHER_OPTIONS[0]!;
 
   const handleSelect = (id: string | null) => {
     dragRot.current = { x: 0, y: 0 };
+    if (id) {
+      // Smoothly bring the selected volume near the center of the endless shelf if chosen from menu
+      const idx = entries.findIndex((e) => e.id === id);
+      if (idx >= 0) {
+        scrollTargetRef.current = idx;
+      }
+    }
     onSelect(id);
   };
 
-  const cycleLamp = () => {
-    setLampMode((cur) => LAMP_CYCLE[(LAMP_CYCLE.indexOf(cur) + 1) % LAMP_CYCLE.length]!);
+  const nudgeShelf = (deltaSlots: number) => {
+    scrollTargetRef.current += deltaSlots;
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!activeId) return;
-    dragging.current = {
-      active: true,
-      sx: e.clientX,
-      sy: e.clientY,
-      ox: dragRot.current.y,
-      oy: dragRot.current.x,
-    };
+    if (activeId) {
+      dragState.current = {
+        mode: 'inspect',
+        sx: e.clientX,
+        sy: e.clientY,
+        ox: dragRot.current.y,
+        oy: dragRot.current.x,
+        startScroll: scrollTargetRef.current,
+        moved: false,
+      };
+    } else {
+      dragState.current = {
+        mode: 'shelf',
+        sx: e.clientX,
+        sy: e.clientY,
+        ox: 0,
+        oy: 0,
+        startScroll: scrollTargetRef.current,
+        moved: false,
+      };
+    }
   };
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current.active) return;
-    const dx = (e.clientX - dragging.current.sx) * 0.0065;
-    const dy = (e.clientY - dragging.current.sy) * 0.0045;
-    dragRot.current = {
-      x: Math.max(-0.32, Math.min(0.32, dragging.current.oy + dy)),
-      y: Math.max(-0.85, Math.min(0.85, dragging.current.ox + dx)),
-    };
+    const d = dragState.current;
+    if (d.mode === 'none') return;
+    if (d.mode === 'inspect') {
+      const dx = (e.clientX - d.sx) * 0.0065;
+      const dy = (e.clientY - d.sy) * 0.0045;
+      dragRot.current = {
+        x: Math.max(-0.32, Math.min(0.32, d.oy + dy)),
+        y: Math.max(-0.85, Math.min(0.85, d.ox + dx)),
+      };
+    } else if (d.mode === 'shelf') {
+      const dx = e.clientX - d.sx;
+      if (Math.abs(dx) > 5) d.moved = true;
+      if (d.moved) {
+        scrollTargetRef.current = d.startScroll - dx * 0.011;
+      }
+    }
   };
 
   const onPointerUp = () => {
-    dragging.current.active = false;
+    dragState.current.mode = 'none';
   };
 
   return (
@@ -179,12 +242,11 @@ export function StudioShelfHero({
           The Living <em>Shelf</em>
         </h1>
         <p className="qw-studio-hero__sub">
-          Close the blinds, change the weather outside the window, click any hardcover to step inside, or{' '}
-          <strong>scroll the wheel</strong> to extend your walnut shelf.
+          Scroll or drag across the walnut shelf to browse endlessly, click any hardcover to open, or adjust weather &amp; blinds in <strong>Scene</strong>.
         </p>
       </div>
 
-      {/* Full-bleed Real-Time 3D Study Room (Window + Blinds + Outside Weather + Extendable Bookshelf) */}
+      {/* Full-bleed Real-Time 3D Study Room (Window + Blinds + Outside Weather + Endless Bookshelf) */}
       <div
         ref={stageRef}
         className={`qw-studio-hero__stage ${activeId ? 'is-inspecting' : ''}`}
@@ -208,12 +270,11 @@ export function StudioShelfHero({
               weather={weather}
               lampMode={lampMode}
               blinds={blinds}
-              shelfExtend={shelfExtend}
+              scrollTargetRef={scrollTargetRef}
               reduced={reduced}
               dragRot={dragRot}
               onHover={setHoveredId}
               onSelect={handleSelect}
-              onScrollToStore={onScrollToStore}
             />
           </Suspense>
         ) : (
@@ -232,14 +293,7 @@ export function StudioShelfHero({
           </div>
         )}
 
-        {/* Whisper-quiet hover caption for books or extended shelf bays */}
-        {!activeEntry && hoveredId === '__store_bay__' && (
-          <div className="qw-glass-caption" aria-live="polite">
-            <span className="qw-glass-caption__tag">EXTENDED BAY</span>
-            <strong>Open Collector Shelf</strong>
-            <span className="qw-glass-caption__sub">Click to browse the Bookshop →</span>
-          </div>
-        )}
+        {/* Whisper-quiet hover caption when pointing at a book on the endless shelf */}
         {!activeEntry && hoveredEntry && (
           <div className="qw-glass-caption" aria-live="polite">
             <span className="qw-glass-caption__tag">
@@ -338,101 +392,160 @@ export function StudioShelfHero({
         )}
       </div>
 
-      {/* REFRACTIVE STUDIO GLASS DOCK: Window Weather · 3D Blinds · Indoor Lamp · Shelf Scroll/Extend */}
-      <div className="qw-studio-dock-wrap">
-        <div className="qw-studio-dock" role="region" aria-label="Window weather, blinds, indoor lighting, and shelf extension controls">
-          {/* Outside Window Weather */}
-          <div className="qw-studio-dock__group" role="group" aria-label="Outside window weather">
-            <span className="qw-studio-dock__lbl">Window</span>
-            <div className="qw-studio-dock__pills">
-              {WEATHER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`qw-studio-pill ${weather === opt.id ? 'is-active' : ''}`}
-                  aria-pressed={weather === opt.id}
-                  onClick={() => onWeatherChange(opt.id)}
-                >
-                  <span aria-hidden="true">{opt.glyph}</span>
-                  <span>{opt.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <span className="qw-studio-dock__sep" aria-hidden="true" />
-
-          {/* Physical 3D Venetian Blinds Slider */}
-          <label className="qw-studio-blinds" title="Lower and tilt the 3D Venetian window blinds">
-            <span className="qw-studio-dock__lbl">Blinds</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.02}
-              value={blinds}
-              onChange={(e) => setBlinds(parseFloat(e.target.value))}
-              aria-label="Close or open 3D window blinds"
-            />
-          </label>
-
-          {/* Independent Indoor Brass Shelf Lamp */}
-          <button
-            type="button"
-            className={`qw-studio-pill ${lampMode !== 'off' ? 'is-active' : ''}`}
-            onClick={cycleLamp}
-            title="Cycle indoor brass shelf lighting (Warm / Dim / Off)"
-          >
-            <span aria-hidden="true">✦</span>
-            <span>{LAMP_LABEL[lampMode]}</span>
-          </button>
-
-          <span className="qw-studio-dock__sep" aria-hidden="true" />
-
-          {/* Mouse-Scroll Shelf Extension Slider */}
-          <label className="qw-studio-blinds" title="Scroll wheel over the room or drag to extend the walnut bookshelf">
-            <span className="qw-studio-dock__lbl">Extend</span>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.02}
-              value={shelfExtend}
-              onChange={(e) => setShelfExtend(parseFloat(e.target.value))}
-              aria-label="Extend and scroll along the 3D walnut bookshelf"
-            />
-          </label>
-
-          <div className="qw-studio-dock__cta">
-            <button type="button" className="qw-studio-pill qw-studio-pill--journal" onClick={onOpenJournal}>
-              <span aria-hidden="true">❖</span>
-              <span>Journal</span>
+      {/* Subtle corner shelf-glide arrows & hidden-until-needed Scene Dropdown Menu */}
+      <div className="qw-scene-hud">
+        {!activeId && (
+          <div className="qw-shelf-nav" aria-label="Scroll bookshelf">
+            <button
+              type="button"
+              className="qw-shelf-nav__btn"
+              onClick={() => nudgeShelf(-2)}
+              aria-label="Scroll shelf left"
+              title="Scroll shelf left"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="qw-shelf-nav__btn"
+              onClick={() => nudgeShelf(2)}
+              aria-label="Scroll shelf right"
+              title="Scroll shelf right"
+            >
+              ›
             </button>
           </div>
-        </div>
+        )}
 
-        {/* Clean Volume Quick-Index Strip */}
-        <div className="qw-studio-index" role="tablist" aria-label="Volumes on your shelf">
-          {entries.map((item) => {
-            const isSel = activeId === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isSel}
-                className={`qw-studio-index__item ${isSel ? 'is-active' : ''} ${item.kind === 'journal' ? 'is-journal' : ''}`}
-                onClick={() => handleSelect(isSel ? null : item.id)}
-              >
-                <span className="qw-studio-index__swatch" style={{ background: item.cloth, borderColor: item.foil }} />
-                <span>
-                  {item.kind === 'journal'
-                    ? 'Journal'
-                    : item.title.replace(/^The Adventures of /, '').replace(/^The Wonderful /, '')}
-                </span>
-              </button>
-            );
-          })}
+        <div ref={menuWrapRef} className={`qw-scene-menu ${menuOpen ? 'is-open' : ''}`}>
+          {menuOpen && (
+            <div className="qw-scene-popover" role="dialog" aria-label="Scene and atmosphere settings">
+              <div className="qw-scene-popover__head">
+                <span>Study Atmosphere</span>
+                <button
+                  type="button"
+                  className="qw-scene-popover__close"
+                  onClick={() => setMenuOpen(false)}
+                  aria-label="Close scene menu"
+                >
+                  ×
+                </button>
+              </div>
+
+              {/* Outside Window Weather */}
+              <div className="qw-scene-field">
+                <span className="qw-scene-field__lbl">Window Weather</span>
+                <div className="qw-scene-weather-grid" role="group" aria-label="Outside window weather">
+                  {WEATHER_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`qw-scene-chip ${weather === opt.id ? 'is-active' : ''}`}
+                      aria-pressed={weather === opt.id}
+                      onClick={() => onWeatherChange(opt.id)}
+                    >
+                      <span aria-hidden="true">{opt.glyph}</span>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Physical 3D Venetian Blinds */}
+              <label className="qw-scene-field">
+                <div className="qw-scene-field__row">
+                  <span className="qw-scene-field__lbl">Venetian Blinds</span>
+                  <span className="qw-scene-field__val">{Math.round(blinds * 100)}%</span>
+                </div>
+                <input
+                  type="range"
+                  className="qw-scene-range"
+                  min={0}
+                  max={1}
+                  step={0.02}
+                  value={blinds}
+                  onChange={(e) => setBlinds(parseFloat(e.target.value))}
+                  aria-label="Close or open 3D window blinds"
+                />
+              </label>
+
+              {/* Indoor Brass Picture Lamps */}
+              <div className="qw-scene-field">
+                <span className="qw-scene-field__lbl">Indoor Lamps</span>
+                <div className="qw-scene-seg" role="group" aria-label="Indoor lamp brightness">
+                  {LAMP_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`qw-scene-chip ${lampMode === opt.id ? 'is-active' : ''}`}
+                      aria-pressed={lampMode === opt.id}
+                      onClick={() => setLampMode(opt.id)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Accessible Volume Dropdown (replaces cluttered bottom book strip) */}
+              <label className="qw-scene-field">
+                <span className="qw-scene-field__lbl">Pull a Volume</span>
+                <select
+                  className="qw-scene-select"
+                  value={activeId ?? ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    handleSelect(val || null);
+                    if (val) setMenuOpen(false);
+                  }}
+                >
+                  <option value="">Browse shelf freely…</option>
+                  {entries.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.kind === 'journal' ? '❖ ' : ''}
+                      {item.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="qw-scene-popover__foot">
+                <button
+                  type="button"
+                  className="qw-scene-foot-btn qw-scene-foot-btn--journal"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onOpenJournal();
+                  }}
+                >
+                  ❖ Reader’s Journal
+                </button>
+                <button
+                  type="button"
+                  className="qw-scene-foot-btn"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onScrollToStore();
+                  }}
+                >
+                  Bookshop ↓
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="button"
+            className="qw-scene-trigger"
+            aria-expanded={menuOpen}
+            aria-haspopup="dialog"
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            <span className="qw-scene-trigger__glyph" aria-hidden="true">{activeWeather.glyph}</span>
+            <span>Scene</span>
+            <span className="qw-scene-trigger__meta">{activeWeather.label}</span>
+            <span className="qw-scene-trigger__chev" aria-hidden="true">{menuOpen ? '▴' : '▾'}</span>
+          </button>
         </div>
       </div>
     </section>

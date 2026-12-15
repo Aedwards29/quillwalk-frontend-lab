@@ -1946,7 +1946,7 @@
 .qw-glass-caption {
   position: absolute;
   left: 50%;
-  bottom: 7.4rem;
+  bottom: 2.1rem;
   transform: translateX(-50%);
   z-index: 6;
   display: inline-flex;
@@ -2093,157 +2093,260 @@
   color: rgba(226, 212, 190, 0.55);
 }
 
-/* Studio Glass Floating Control Dock */
-.qw-studio-dock-wrap {
-  position: relative;
-  z-index: 6;
-  padding: 0.25rem 1.25rem 1.45rem;
+/* Minimal Floating Corner Scene HUD (keeps 98% of the 3D room unobstructed) */
+.qw-scene-hud {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.4rem;
+  z-index: 9;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.7rem;
-}
-
-.qw-studio-dock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem 1rem;
-  padding: 0.55rem 0.95rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(30, 26, 23, 0.66), rgba(16, 14, 12, 0.78));
-  border: 1px solid rgba(255, 242, 218, 0.18);
-  box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 250, 238, 0.2);
-  backdrop-filter: blur(24px) saturate(170%);
-}
-
-.qw-studio-dock__group {
-  display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.55rem;
+  pointer-events: none;
 }
 
-.qw-studio-dock__lbl {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(232, 216, 192, 0.62);
-}
-
-.qw-studio-dock__pills,
-.qw-studio-dock__cta {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-
-.qw-studio-dock__sep {
-  width: 1px;
-  height: 20px;
-  background: rgba(255, 242, 218, 0.14);
-}
-
-.qw-studio-pill {
+.qw-shelf-nav {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
-  padding: 0.38rem 0.72rem;
+  gap: 0.28rem;
+  padding: 0.24rem;
   border-radius: 999px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: rgba(242, 232, 214, 0.8);
-  font-size: 0.76rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  background: rgba(18, 15, 13, 0.52);
+  border: 1px solid rgba(255, 242, 218, 0.14);
+  backdrop-filter: blur(18px) saturate(150%);
+  pointer-events: auto;
 }
 
-.qw-studio-pill:hover {
+.qw-shelf-nav__btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: rgba(244, 234, 216, 0.85);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.qw-shelf-nav__btn:hover {
+  background: rgba(236, 194, 112, 0.2);
+  color: #FFF6E0;
+}
+
+.qw-scene-menu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.55rem;
+  pointer-events: auto;
+}
+
+.qw-scene-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.92rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 242, 218, 0.2);
+  background: linear-gradient(180deg, rgba(28, 24, 20, 0.72), rgba(14, 12, 10, 0.84));
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 250, 238, 0.18);
+  backdrop-filter: blur(22px) saturate(165%);
+  color: #F7EFE0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+
+.qw-scene-trigger:hover,
+.qw-scene-menu.is-open .qw-scene-trigger {
+  border-color: rgba(236, 194, 112, 0.54);
+  background: linear-gradient(180deg, rgba(38, 30, 24, 0.84), rgba(18, 15, 12, 0.92));
+}
+
+.qw-scene-trigger__glyph {
+  color: #E8C070;
+  font-size: 0.86rem;
+}
+
+.qw-scene-trigger__meta {
+  color: rgba(232, 216, 192, 0.65);
+  font-size: 0.72rem;
+  padding-left: 0.35rem;
+  border-left: 1px solid rgba(255, 242, 218, 0.16);
+}
+
+.qw-scene-trigger__chev {
+  font-size: 0.7rem;
+  color: rgba(232, 216, 192, 0.72);
+}
+
+.qw-scene-popover {
+  width: min(312px, calc(100vw - 2rem));
+  padding: 1rem 1.05rem 0.95rem;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(22, 17, 13, 0.97), rgba(12, 10, 8, 0.99));
+  border: 1px solid rgba(242, 206, 136, 0.32);
+  box-shadow:
+    0 24px 54px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 248, 234, 0.22);
+  backdrop-filter: blur(26px) saturate(170%);
+  color: #F6EDE0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.88rem;
+}
+
+.qw-scene-popover__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #E8BF6E;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(255, 242, 218, 0.12);
+}
+
+.qw-scene-popover__close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 240, 214, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #F6EDE0;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.qw-scene-popover__close:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.qw-scene-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.qw-scene-field__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.qw-scene-field__lbl {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(232, 216, 192, 0.68);
+}
+
+.qw-scene-field__val {
+  font-size: 0.72rem;
+  color: #E8C070;
+  font-variant-numeric: tabular-nums;
+}
+
+.qw-scene-weather-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.34rem;
+}
+
+.qw-scene-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.34rem;
+}
+
+.qw-scene-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  padding: 0.4rem 0.45rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 242, 218, 0.12);
+  background: rgba(255, 245, 228, 0.04);
+  color: rgba(242, 232, 214, 0.82);
+  font-size: 0.74rem;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.qw-scene-chip:hover {
   background: rgba(255, 244, 224, 0.1);
   color: #FFF8EA;
 }
 
-.qw-studio-pill.is-active {
+.qw-scene-chip.is-active {
   background: rgba(236, 194, 112, 0.2);
-  border-color: rgba(236, 194, 112, 0.52);
+  border-color: rgba(236, 194, 112, 0.56);
   color: #FFF4D8;
-  box-shadow: inset 0 1px 0 rgba(255, 245, 220, 0.24);
 }
 
-.qw-studio-pill--journal {
-  background: rgba(114, 42, 30, 0.42);
-  border-color: rgba(232, 190, 106, 0.38);
-  color: #F8DFAA;
-}
-
-.qw-studio-pill--journal:hover {
-  background: rgba(140, 52, 36, 0.58);
-}
-
-.qw-studio-pill--store {
-  background: rgba(236, 194, 112, 0.16);
-  border-color: rgba(236, 194, 112, 0.34);
-  color: #F7DC9C;
-}
-
-.qw-studio-blinds {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  cursor: pointer;
-}
-
-.qw-studio-blinds input[type='range'] {
-  width: 82px;
+.qw-scene-range {
+  width: 100%;
   accent-color: #E2B55E;
   cursor: pointer;
 }
 
-/* Clean Volume Quick-Index Strip below Studio Glass Dock */
-.qw-studio-index {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.38rem;
-  max-width: 980px;
-}
-
-.qw-studio-index__item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  padding: 0.32rem 0.68rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 240, 214, 0.11);
-  background: rgba(20, 17, 15, 0.54);
-  color: rgba(236, 224, 206, 0.78);
-  font-size: 0.74rem;
+.qw-scene-select {
+  width: 100%;
+  padding: 0.48rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 242, 218, 0.18);
+  background: rgba(16, 13, 11, 0.9);
+  color: #F6EDE0;
+  font-size: 0.78rem;
+  font-family: inherit;
   cursor: pointer;
-  transition: all 0.18s ease;
 }
 
-.qw-studio-index__item:hover,
-.qw-studio-index__item.is-active {
-  border-color: rgba(232, 190, 106, 0.55);
-  background: rgba(42, 32, 24, 0.85);
-  color: #FFF4DC;
+.qw-scene-popover__foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(255, 242, 218, 0.12);
 }
 
-.qw-studio-index__item.is-journal {
-  border-color: rgba(232, 190, 106, 0.36);
-  color: #F4D89C;
+.qw-scene-foot-btn {
+  padding: 0.46rem 0.6rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 242, 218, 0.16);
+  background: rgba(255, 245, 228, 0.06);
+  color: #F4E8D4;
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
-.qw-studio-index__swatch {
-  width: 9px;
-  height: 12px;
-  border-radius: 2px;
-  border: 1px solid;
-  flex-shrink: 0;
+.qw-scene-foot-btn:hover {
+  background: rgba(255, 245, 228, 0.14);
+}
+
+.qw-scene-foot-btn--journal {
+  background: rgba(114, 42, 30, 0.46);
+  border-color: rgba(232, 190, 106, 0.4);
+  color: #F8DFAA;
+}
+
+.qw-scene-foot-btn--journal:hover {
+  background: rgba(140, 52, 36, 0.62);
 }
 
 /* Crimson silk bookmark ribbon on the Reader's Journal in the Otium Library */
@@ -2997,11 +3100,9 @@
     margin: 0 auto 1rem;
     width: calc(100% - 2rem);
   }
-  .qw-studio-dock {
-    border-radius: 20px;
-  }
-  .qw-studio-dock__sep {
-    display: none;
+  .qw-scene-hud {
+    right: 0.9rem;
+    bottom: 0.9rem;
   }
   .qw-sketch-book {
     grid-template-columns: 1fr;
