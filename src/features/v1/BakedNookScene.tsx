@@ -9,6 +9,7 @@ import { usePreferences } from '../../state/preferences';
 import { sceneImage } from '../sanctuary/windowScenes';
 import { NookBookshelf3D } from './NookBookshelf3D';
 import { PortalBookNooks } from './PortalBookNooks';
+import { getBookClothNormalMap, getPhotographicPBR } from '../v3/pbrMaps';
 import roomGeo from './roomGeometry.json';
 
 type CameraSpot = 'seated' | 'bookshelf' | 'desk' | 'window' | 'mantel' | 'gramophone';
@@ -40,7 +41,7 @@ function StandingModel({ url, height }: { url: string; height: number }) {
   return <primitive object={obj} />;
 }
 
-/** Our real Blender PBR room shell + rug + chandelier + animated pleated velvet curtains */
+/** Our Blender PBR room shell upgraded with real Sobel normal/roughness maps & crushed-velvet MeshPhysicalMaterial drapes */
 function BakedRoomShell({
   reduced,
   onBackgroundClick,
@@ -58,20 +59,65 @@ function BakedRoomShell({
   const closedProg = useRef(0);
 
   useEffect(() => {
+    const walnutPBR = getPhotographicPBR('/art/variations/walnut-matte.jpg', 1, 1, 1.8, 0.62);
+    const stonePBR = getPhotographicPBR('/art/variations/carved-stone.jpg', 1, 1, 2.0, 0.86);
+    const brickPBR = getPhotographicPBR('/art/variations/hearth-brick.jpg', 1, 1, 2.2, 0.94);
+    const velvetPBR = getPhotographicPBR('/art/variations/velvet-drapes.jpg', 1, 1, 1.7, 0.9);
+    const clothNormal = getBookClothNormalMap();
+
     curtainL.current = scene.getObjectByName('CurtainLeft') ?? null;
     curtainR.current = scene.getObjectByName('CurtainRight') ?? null;
-    for (const c of [curtainL.current, curtainR.current]) {
-      c?.traverse((n) => {
-        if ((n as THREE.Mesh).isMesh) {
-          const mat = (n as THREE.Mesh).material as THREE.MeshStandardMaterial;
-          if (mat) {
-            mat.side = THREE.DoubleSide;
-            mat.roughness = 0.88;
-            mat.needsUpdate = true;
-          }
+
+    scene.traverse((n) => {
+      const mesh = n as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.receiveShadow = true;
+      const mat = mesh.material as THREE.MeshStandardMaterial | undefined;
+      if (!mat) return;
+
+      if (mesh.name === 'CurtainLeft' || mesh.name === 'CurtainRight' || mat.name === 'VelvetGreen') {
+        mesh.castShadow = true;
+        mesh.material = new THREE.MeshPhysicalMaterial({
+          map: velvetPBR.map,
+          normalMap: velvetPBR.normalMap,
+          normalScale: new THREE.Vector2(0.85, 0.85),
+          roughnessMap: velvetPBR.roughnessMap,
+          color: new THREE.Color('#2E4D3B'),
+          roughness: 0.92,
+          metalness: 0.0,
+          sheen: 1.0,
+          sheenRoughness: 0.44,
+          sheenColor: new THREE.Color('#5A8268'),
+          side: THREE.DoubleSide,
+        });
+      } else if (mat.name.startsWith('Walnut') || mat.name === 'OakFloor') {
+        mat.normalMap = walnutPBR.normalMap;
+        mat.normalScale = mat.name === 'OakFloor' ? new THREE.Vector2(0.32, 0.32) : new THREE.Vector2(0.45, 0.45);
+        mat.roughnessMap = walnutPBR.roughnessMap;
+        mat.roughness = mat.name === 'OakFloor' ? 0.80 : 0.76;
+        mat.color.set(mat.name === 'OakFloor' ? '#A89482' : '#C8B8A6');
+        mat.needsUpdate = true;
+      } else if (mat.name === 'Limestone') {
+        mat.normalMap = stonePBR.normalMap;
+        mat.normalScale = new THREE.Vector2(0.85, 0.85);
+        mat.roughnessMap = stonePBR.roughnessMap;
+        mat.roughness = 0.88;
+        mat.needsUpdate = true;
+      } else if (mat.name === 'FireboxBrick') {
+        mat.normalMap = brickPBR.normalMap;
+        mat.normalScale = new THREE.Vector2(1.0, 1.0);
+        mat.roughness = 0.96;
+        mat.needsUpdate = true;
+      } else if (mat.name === 'PersianRug' || mat.name === 'DeskLeather') {
+        mat.normalMap = clothNormal;
+        mat.normalScale = new THREE.Vector2(0.32, 0.32);
+        if (mat.name === 'DeskLeather') {
+          mat.color.set('#1E3A2B');
+          mat.roughness = 0.78;
         }
-      });
-    }
+        mat.needsUpdate = true;
+      }
+    });
   }, [scene]);
 
   useFrame((state, dt) => {
@@ -728,6 +774,214 @@ function GothicWindowLightShafts({ reduced }: { reduced: boolean }) {
   );
 }
 
+/** Optical glass reflection + animated raindrops strictly on the Gothic window pane when raining/storming. */
+function GothicWindowGlass({ reduced }: { reduced: boolean }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uRain: { value: 0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform float uRain;
+          float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          void main() {
+            float sheen = exp(-pow((vUv.x * 0.8 + vUv.y * 0.6 - 0.72) * 5.4, 2.0)) * 0.08;
+            vec3 col = vec3(0.84, 0.90, 0.98);
+            float alpha = sheen;
+            if (uRain > 0.01) {
+              vec2 st = vUv * vec2(26.0, 16.0);
+              vec2 id = floor(st);
+              float n = hash(id);
+              float dropY = fract(st.y + uTime * (0.24 + n * 0.30) + n * 6.28);
+              float dropX = fract(st.x) - 0.5 - sin(dropY * 6.28 + n * 8.0) * 0.07;
+              float bead = smoothstep(0.14, 0.03, length(vec2(dropX * 1.4, (dropY - 0.24) * 1.8)));
+              float trail = smoothstep(0.05, 0.0, abs(dropX)) * smoothstep(0.24, 0.85, dropY) * (1.0 - dropY) * 0.36;
+              alpha += (bead * 0.32 + trail * 0.18) * step(0.46, n) * uRain;
+              col = mix(col, vec3(0.95, 0.98, 1.0), bead * uRain);
+            }
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.44));
+          }
+        `,
+      }),
+    [],
+  );
+
+  useFrame((state, dt) => {
+    const w = useEnvironment.getState().weather;
+    const wantRain = w === 'rain' || w === 'storm' ? 1 : 0;
+    mat.uniforms.uRain!.value += (wantRain - mat.uniforms.uRain!.value) * Math.min(1, dt * 4);
+    if (!reduced) mat.uniforms.uTime!.value = state.clock.elapsedTime;
+  });
+
+  return (
+    <mesh position={[1.05, 1.75, -3.00]} material={mat}>
+      <planeGeometry args={[1.38, 2.18]} />
+    </mesh>
+  );
+}
+
+/**
+ * Physical 3D Achievement Trophy & Literary Relic Display standing along the carved limestone mantelpiece.
+ * Showcases where earned Quillwalk wax seals & trophies will stand inside your sanctuary!
+ */
+function AchievementTrophyMantel({
+  reduced,
+  onHover,
+  onOpenAchievements,
+}: {
+  reduced: boolean;
+  onHover: (label: string | null) => void;
+  onOpenAchievements: () => void;
+}) {
+  const orreryRef = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    if (!reduced && orreryRef.current) orreryRef.current.rotation.y += dt * 0.42;
+  });
+
+  // Mantel shelf top sits at y = 1.46, x = 2.94, spanning z = -0.35..-1.35 (between the outer candles)
+  const trophies = [
+    { z: -0.45, name: 'I. First Crossing — Brass Compass Relic (Coming Soon)', kind: 'compass' as const },
+    { z: -0.65, name: 'II. Candlelit Vigil — Gilded Lantern Trophy (Coming Soon)', kind: 'lantern' as const },
+    { z: -0.85, name: 'III. Keeper of Five Worlds — Miniature Orrery (Coming Soon)', kind: 'orrery' as const },
+    { z: -1.05, name: 'V. Patron of the Press — Crimson Wax Seal Stand (Coming Soon)', kind: 'seal' as const },
+    { z: -1.25, name: 'VIII. Master Archivist — Glass Chalice Trophy (Coming Soon)', kind: 'chalice' as const },
+  ];
+
+  return (
+    <group position={[2.93, 1.46, 0]}>
+      {trophies.map((t) => (
+        <group
+          key={t.z}
+          position={[0, 0, t.z]}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            onHover(`${t.name} · Click to view in Journal`);
+            document.body.style.cursor = 'pointer';
+          }}
+          onPointerOut={() => {
+            onHover(null);
+            document.body.style.cursor = '';
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenAchievements();
+          }}
+        >
+          {/* Beveled walnut & brass trophy plinth */}
+          <mesh position={[0, 0.015, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.11, 0.03, 0.11]} />
+            <meshStandardMaterial color="#2C1910" roughness={0.55} />
+          </mesh>
+          <mesh position={[-0.056, 0.015, 0]}>
+            <boxGeometry args={[0.004, 0.014, 0.068]} />
+            <meshStandardMaterial color="#D4AA54" roughness={0.3} metalness={0.88} />
+          </mesh>
+
+          {t.kind === 'compass' && (
+            <group position={[0, 0.085, 0]}>
+              <mesh rotation={[0, 0, Math.PI / 2]} castShadow>
+                <torusGeometry args={[0.044, 0.007, 10, 24]} />
+                <meshStandardMaterial color="#CFA452" roughness={0.28} metalness={0.9} />
+              </mesh>
+              <mesh castShadow>
+                <octahedronGeometry args={[0.024, 0]} />
+                <meshStandardMaterial color="#E6C374" roughness={0.24} metalness={0.92} />
+              </mesh>
+            </group>
+          )}
+
+          {t.kind === 'lantern' && (
+            <group position={[0, 0.095, 0]}>
+              <mesh castShadow>
+                <cylinderGeometry args={[0.034, 0.038, 0.11, 6]} />
+                <meshPhysicalMaterial
+                  color="#FFE2A4"
+                  roughness={0.12}
+                  metalness={0.14}
+                  clearcoat={1}
+                  clearcoatRoughness={0.08}
+                  transparent
+                  opacity={0.76}
+                  emissive="#FFAE4A"
+                  emissiveIntensity={0.55}
+                />
+              </mesh>
+              <mesh position={[0, 0.068, 0]} castShadow>
+                <coneGeometry args={[0.046, 0.036, 6]} />
+                <meshStandardMaterial color="#BA9040" roughness={0.32} metalness={0.88} />
+              </mesh>
+            </group>
+          )}
+
+          {t.kind === 'orrery' && (
+            <group ref={orreryRef} position={[0, 0.115, 0]}>
+              <mesh rotation={[0.4, 0, 0]} castShadow>
+                <torusGeometry args={[0.058, 0.0045, 8, 24]} />
+                <meshStandardMaterial color="#D6AE5A" roughness={0.26} metalness={0.9} />
+              </mesh>
+              <mesh rotation={[-0.5, 0.8, 0]} castShadow>
+                <torusGeometry args={[0.044, 0.004, 8, 24]} />
+                <meshStandardMaterial color="#C89B46" roughness={0.3} metalness={0.9} />
+              </mesh>
+              <mesh>
+                <sphereGeometry args={[0.018, 12, 12]} />
+                <meshStandardMaterial color="#F2CC74" roughness={0.22} metalness={0.85} emissive="#D49830" emissiveIntensity={0.3} />
+              </mesh>
+            </group>
+          )}
+
+          {t.kind === 'seal' && (
+            <group position={[0, 0.088, 0]} rotation={[0, -Math.PI / 2, 0]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <cylinderGeometry args={[0.046, 0.048, 0.016, 20]} />
+                <meshStandardMaterial color="#8A202D" roughness={0.42} metalness={0.08} />
+              </mesh>
+              <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.009]}>
+                <torusGeometry args={[0.036, 0.004, 8, 20]} />
+                <meshStandardMaterial color="#DFB864" roughness={0.28} metalness={0.9} />
+              </mesh>
+            </group>
+          )}
+
+          {t.kind === 'chalice' && (
+            <group position={[0, 0.095, 0]}>
+              <mesh position={[0, -0.04, 0]} castShadow>
+                <cylinderGeometry args={[0.012, 0.032, 0.05, 16]} />
+                <meshStandardMaterial color="#C49A48" roughness={0.3} metalness={0.88} />
+              </mesh>
+              <mesh position={[0, 0.025, 0]} castShadow>
+                <cylinderGeometry args={[0.046, 0.018, 0.095, 20]} />
+                <meshPhysicalMaterial
+                  color="#DFECFA"
+                  roughness={0.08}
+                  metalness={0.22}
+                  clearcoat={1}
+                  clearcoatRoughness={0.05}
+                  transparent
+                  opacity={0.68}
+                />
+              </mesh>
+            </group>
+          )}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 export function BakedNookScene({
   works,
   spot,
@@ -736,6 +990,7 @@ export function BakedNookScene({
   reduced,
   onOpen,
   onJournal,
+  onOpenAchievements,
   onPickBook,
   onPickPortal,
   onClearPull,
@@ -748,6 +1003,7 @@ export function BakedNookScene({
   reduced: boolean;
   onOpen: (id: Exclude<HotspotId, 'settings' | 'journal'>) => void;
   onJournal: () => void;
+  onOpenAchievements: () => void;
   onPickBook: (id: string) => void;
   onPickPortal: (workId: string) => void;
   onClearPull: () => void;
@@ -761,30 +1017,30 @@ export function BakedNookScene({
         shadows
         dpr={[1, 1.5]}
         camera={{ fov: 56, near: 0.1, far: 40, position: roomGeo.cameras.seated.pos as [number, number, number] }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.06 }}
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.04 }}
         onCreated={() => setReady(true)}
       >
         <color attach="background" args={['#0E0A08']} />
-        <ambientLight intensity={0.48} color="#FFE5BE" />
-        <hemisphereLight args={['#FFE2B8', '#24140C', 0.82]} />
+        <ambientLight intensity={0.42} color="#FFE5BE" />
+        <hemisphereLight args={['#FFE2B8', '#1F120A', 0.76]} />
         {/* Warm central chandelier glow */}
-        <pointLight position={[0, 2.7, -0.35]} intensity={5.2} distance={10} decay={1.5} color="#FFD496" />
+        <pointLight position={[0, 2.75, -0.35]} intensity={4.8} distance={10} decay={1.55} color="#FFD496" />
         {/* Architectural grazing key light onto the walnut bookcase & desk with crisp soft shadows */}
         <directionalLight
           position={[2.2, 2.4, 0.9]}
-          intensity={1.08}
+          intensity={1.12}
           color="#FFD8A4"
           castShadow
-          shadow-mapSize={[1024, 1024]}
-          shadow-bias={-0.0005}
+          shadow-mapSize={[2048, 2048]}
+          shadow-bias={-0.0004}
         />
         {/* Crisp daylight / moonlight rim entering through the Gothic window */}
-        <directionalLight position={[1.1, 2.3, -3.5]} intensity={0.85} color="#A6C4F0" />
-        <Environment resolution={128} frames={1} environmentIntensity={0.52}>
-          <Lightformer form="ring" intensity={2.3} color="#FFCF86" position={[0, 3.2, -0.3]} rotation={[Math.PI / 2, 0, 0]} scale={[3, 3, 1]} />
+        <directionalLight position={[1.1, 2.3, -3.5]} intensity={0.9} color="#A6C4F0" />
+        <Environment resolution={128} frames={1} environmentIntensity={0.48}>
+          <Lightformer form="ring" intensity={2.2} color="#FFCF86" position={[0, 3.2, -0.3]} rotation={[Math.PI / 2, 0, 0]} scale={[3, 3, 1]} />
           <Lightformer form="rect" intensity={2.8} color="#FF9238" position={[3.6, 0.9, -0.85]} rotation={[0, -Math.PI / 2, 0]} scale={[2.2, 1.6, 1]} />
           <Lightformer form="rect" intensity={1.7} color="#9BB6E6" position={[1.05, 1.8, -3.4]} scale={[1.8, 2.4, 1]} />
-          <Lightformer form="rect" intensity={1.4} color="#F2C88B" position={[-3.2, 1.9, -0.4]} rotation={[0, Math.PI / 2, 0]} scale={[3.4, 1.4, 1]} />
+          <Lightformer form="rect" intensity={1.3} color="#F2C88B" position={[-3.2, 1.9, -0.4]} rotation={[0, Math.PI / 2, 0]} scale={[3.4, 1.4, 1]} />
         </Environment>
         <SmoothCameraRig spot={spot} reduced={reduced} />
 
@@ -799,8 +1055,10 @@ export function BakedNookScene({
             onHover={onHover}
           />
           <GothicWindowExterior reduced={reduced} onOpen={() => onOpen('window')} onHover={onHover} />
+          <GothicWindowGlass reduced={reduced} />
           <GothicWindowLightShafts reduced={reduced} />
           <InteractiveRoomProps reduced={reduced} onOpen={onOpen} onJournal={onJournal} onHover={onHover} />
+          <AchievementTrophyMantel reduced={reduced} onHover={onHover} onOpenAchievements={onOpenAchievements} />
           <PortalBookNooks
             shelvesY={roomGeo.bookcase.shelvesY}
             frontX={roomGeo.bookcase.frontX}
@@ -820,8 +1078,9 @@ export function BakedNookScene({
             onHover={onHover}
             onPick={onPickBook}
           />
-          {/* Subtle architectural floor grounding shadows beneath desk & rolling ladder */}
+          {/* Subtle architectural floor grounding shadows beneath desk & rolling ladder (baked once for 60fps) */}
           <ContactShadows
+            frames={1}
             position={[-0.5, 0.012, -0.2]}
             opacity={0.44}
             scale={7.2}

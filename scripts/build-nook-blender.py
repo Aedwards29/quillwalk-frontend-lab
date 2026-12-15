@@ -19,7 +19,8 @@ import bmesh
 from mathutils import Vector, Euler
 
 ROOT = "/home/antigravity/quillwalk-frontend-lab"
-TEX_WALNUT = os.path.join(ROOT, "public/art/variations/walnut-wood.jpg")
+TEX_WALNUT = os.path.join(ROOT, "public/art/variations/walnut-matte.jpg")
+TEX_VELVET = os.path.join(ROOT, "public/art/variations/velvet-drapes.jpg")
 TEX_RUG = os.path.join(ROOT, "public/art/variations/persian-rug.jpg")
 TEX_STONE = os.path.join(ROOT, "public/art/variations/carved-stone.jpg")
 TEX_BRICK = os.path.join(ROOT, "public/art/variations/hearth-brick.jpg")
@@ -57,13 +58,14 @@ bg.inputs[0].default_value = (0.015, 0.02, 0.035, 1.0)
 bg.inputs[1].default_value = 0.25
 
 # ---------------------------------------------------------------------------
-# Materials (PBR with procedural variation + our generated textures)
+# Materials (Photorealistic matte PBR textures)
 # ---------------------------------------------------------------------------
 img_walnut = bpy.data.images.load(TEX_WALNUT)
+img_velvet = bpy.data.images.load(TEX_VELVET)
 img_rug = bpy.data.images.load(TEX_RUG)
 
 
-def make_wood_mat(name, tint=(0.76, 0.56, 0.42), roughness=0.46, scale=1.0):
+def make_wood_mat(name, tint=(0.76, 0.56, 0.42), roughness=0.62, scale=1.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -71,20 +73,17 @@ def make_wood_mat(name, tint=(0.76, 0.56, 0.42), roughness=0.46, scale=1.0):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = roughness
-    bsdf.inputs["Metallic"].default_value = 0.04
+    bsdf.inputs["Metallic"].default_value = 0.02
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (scale, scale, scale)
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img_walnut
     tex.extension = "REPEAT"
-    # Pre-tinted walnut multiplier isn't exported cleanly by glTF unless baked, so connect texture directly
-    # and tint via vertex color or slight Base Color factor in Three.js; use direct UV image for crisp grain!
     nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
     nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    # Store subtle tint hint as custom property if needed
     m["tint"] = list(tint)
     return m
 
@@ -114,7 +113,7 @@ def make_rug_mat():
     nt.nodes.clear()
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.88
+    bsdf.inputs["Roughness"].default_value = 0.92
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = img_rug
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
@@ -122,7 +121,7 @@ def make_rug_mat():
     return m
 
 
-def make_textured_mat(name, img, roughness=0.78, scale=1.0):
+def make_textured_mat(name, img, roughness=0.82, scale=1.0):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -130,7 +129,7 @@ def make_textured_mat(name, img, roughness=0.78, scale=1.0):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     bsdf.inputs["Roughness"].default_value = roughness
-    bsdf.inputs["Metallic"].default_value = 0.02
+    bsdf.inputs["Metallic"].default_value = 0.01
     tc = nt.nodes.new("ShaderNodeTexCoord")
     mp = nt.nodes.new("ShaderNodeMapping")
     mp.inputs["Scale"].default_value = (scale, scale, scale)
@@ -147,17 +146,17 @@ def make_textured_mat(name, img, roughness=0.78, scale=1.0):
 img_stone = bpy.data.images.load(TEX_STONE)
 img_brick = bpy.data.images.load(TEX_BRICK)
 
-MAT_WALNUT = make_wood_mat("WalnutMain", tint=(0.68, 0.48, 0.35), roughness=0.45, scale=0.8)
-MAT_WALNUT_DARK = make_wood_mat("WalnutDark", tint=(0.45, 0.30, 0.20), roughness=0.42, scale=0.9)
-MAT_WALNUT_TRIM = make_wood_mat("WalnutTrim", tint=(0.78, 0.56, 0.38), roughness=0.38, scale=1.2)
-MAT_FLOOR = make_wood_mat("OakFloor", tint=(0.52, 0.36, 0.24), roughness=0.35, scale=0.6)
-MAT_STONE = make_textured_mat("Limestone", img_stone, roughness=0.82, scale=1.6)
-MAT_BRICK = make_textured_mat("FireboxBrick", img_brick, roughness=0.94, scale=2.2)
-MAT_BRASS = make_solid_mat("AntiqueBrass", (0.76, 0.58, 0.26), roughness=0.32, metallic=0.88, bump_str=0.02)
-MAT_LEATHER_GREEN = make_solid_mat("DeskLeather", (0.025, 0.095, 0.052), roughness=0.58, bump_str=0.06, noise_scale=60.0)
-MAT_VELVET = make_solid_mat("VelvetGreen", (0.024, 0.145, 0.088), roughness=0.90, bump_str=0.05, noise_scale=45.0)
-MAT_ARMCHAIR = make_solid_mat("LeatherOxblood", (0.24, 0.09, 0.07), roughness=0.44, bump_str=0.08, noise_scale=38.0)
-MAT_SHADE = make_solid_mat("LampShade", (0.95, 0.78, 0.48), roughness=0.6, emission=(1.0, 0.74, 0.38), emission_strength=2.8)
+MAT_WALNUT = make_wood_mat("WalnutMain", tint=(0.68, 0.48, 0.35), roughness=0.64, scale=0.75)
+MAT_WALNUT_DARK = make_wood_mat("WalnutDark", tint=(0.45, 0.30, 0.20), roughness=0.66, scale=0.85)
+MAT_WALNUT_TRIM = make_wood_mat("WalnutTrim", tint=(0.78, 0.56, 0.38), roughness=0.52, scale=1.05)
+MAT_FLOOR = make_wood_mat("OakFloor", tint=(0.52, 0.36, 0.24), roughness=0.46, scale=0.6)
+MAT_STONE = make_textured_mat("Limestone", img_stone, roughness=0.86, scale=1.5)
+MAT_BRICK = make_textured_mat("FireboxBrick", img_brick, roughness=0.95, scale=2.2)
+MAT_BRASS = make_solid_mat("AntiqueBrass", (0.72, 0.54, 0.24), roughness=0.34, metallic=0.88, bump_str=0.02)
+MAT_LEATHER_GREEN = make_solid_mat("DeskLeather", (0.028, 0.088, 0.052), roughness=0.64, bump_str=0.06, noise_scale=60.0)
+MAT_VELVET = make_textured_mat("VelvetGreen", img_velvet, roughness=0.92, scale=1.0)
+MAT_ARMCHAIR = make_solid_mat("LeatherOxblood", (0.22, 0.085, 0.068), roughness=0.48, bump_str=0.08, noise_scale=38.0)
+MAT_SHADE = make_solid_mat("LampShade", (0.94, 0.80, 0.54), roughness=0.68, emission=(1.0, 0.78, 0.46), emission_strength=0.95)
 MAT_RUG = make_rug_mat()
 
 # Collections: static baked shell vs dynamic/separate interactive nodes
@@ -242,13 +241,13 @@ add_box("CrownBack", (0.0, 2.95, 3.36), (6.4, 0.14, 0.10), MAT_WALNUT_TRIM, beve
 add_box("CrownRight", (3.15, 0.2, 3.36), (0.14, 5.6, 0.10), MAT_WALNUT_TRIM, bevel=0.01)
 add_box("CrownLeft", (-3.15, 0.2, 3.36), (0.14, 5.6, 0.10), MAT_WALNUT_TRIM, bevel=0.01)
 
-# Hanging Brass & Frosted-Amber Chandelier at (0, 0.35, 3.55)
+# Hanging Brass & Frosted-Amber Chandelier at (0, 0.35, 3.55) — raised slightly so it frames cleanly
 add_cyl("ChandelierPlate", (0.0, 0.35, 3.53), 0.18, 0.04, MAT_BRASS)
-add_cyl("ChandelierRod", (0.0, 0.35, 3.12), 0.016, 0.78, MAT_BRASS)
-add_cyl("ChandelierRim", (0.0, 0.35, 2.78), 0.30, 0.04, MAT_BRASS)
+add_cyl("ChandelierRod", (0.0, 0.35, 3.30), 0.014, 0.46, MAT_BRASS)
+add_cyl("ChandelierRim", (0.0, 0.35, 3.08), 0.26, 0.036, MAT_BRASS)
 # Frosted glass bowl (half sphere)
 bm_bowl = bmesh.new()
-bmesh.ops.create_uvsphere(bm_bowl, u_segments=28, v_segments=14, radius=0.27)
+bmesh.ops.create_uvsphere(bm_bowl, u_segments=28, v_segments=14, radius=0.23)
 for v in list(bm_bowl.verts):
     if v.co.z > 0.02:
         bm_bowl.verts.remove(v)
@@ -256,7 +255,7 @@ mesh_bowl = bpy.data.meshes.new("ChandelierBowl")
 bm_bowl.to_mesh(mesh_bowl)
 bm_bowl.free()
 obj_bowl = bpy.data.objects.new("ChandelierBowl", mesh_bowl)
-obj_bowl.location = Vector((0.0, 0.35, 2.78))
+obj_bowl.location = Vector((0.0, 0.35, 3.08))
 obj_bowl.data.materials.append(MAT_SHADE)
 col_dynamic.objects.link(obj_bowl)
 
@@ -304,50 +303,54 @@ add_box("WinJambR", (1.75, 3.02, 1.75), (0.09, 0.22, 2.22), MAT_WALNUT_TRIM, bev
 add_box("WinHead", (1.05, 3.02, 2.86), (1.50, 0.22, 0.10), MAT_WALNUT_TRIM, bevel=0.008)
 # Vertical mullions & horizontal transoms
 for mx in (0.70, 1.05, 1.40):
-    add_box(f"WinMulV_{mx}", (mx, 3.03, 1.75), (0.032, 0.05, 2.18), MAT_WALNUT_DARK, bevel=0.003)
+    add_box(f"WinMulV_{mx}", (mx, 3.03, 1.75), (0.028, 0.048, 2.18), MAT_WALNUT_DARK, bevel=0.003)
 for mz in (1.15, 1.65, 2.15, 2.52):
-    add_box(f"WinMulH_{mz}", (1.05, 3.03, mz), (1.38, 0.05, 0.032), MAT_WALNUT_DARK, bevel=0.003)
+    add_box(f"WinMulH_{mz}", (1.05, 3.03, mz), (1.38, 0.048, 0.028), MAT_WALNUT_DARK, bevel=0.003)
 # Gothic arch spandrels (angled top corners)
 add_box("WinArchL", (0.54, 3.01, 2.68), (0.48, 0.08, 0.07), MAT_WALNUT_TRIM, bevel=0.004)
 bpy.data.objects["WinArchL"].rotation_euler = Euler((0, -0.58, 0))
 add_box("WinArchR", (1.56, 3.01, 2.68), (0.48, 0.08, 0.07), MAT_WALNUT_TRIM, bevel=0.004)
 bpy.data.objects["WinArchR"].rotation_euler = Euler((0, 0.58, 0))
 
-# Curtain Rod & Draped Forest-Green Velvet Curtains (sculpted sinusoidal pleats!)
+# Curtain Rod & Draped Antique Crushed Velvet Curtains (sculpted pleats + fabric UVs!)
 add_cyl("CurtainRod", (1.05, 2.80, 2.98), 0.018, 2.10, MAT_BRASS, rot=(0, math.pi / 2, 0))
 add_cyl("CurtainFinialL", (-0.02, 2.80, 2.98), 0.035, 0.05, MAT_BRASS, rot=(0, math.pi / 2, 0))
 add_cyl("CurtainFinialR", (2.12, 2.80, 2.98), 0.035, 0.05, MAT_BRASS, rot=(0, math.pi / 2, 0))
 
 
 def build_curtain(name, x_outer, side):
-    """Pleated velvet drape anchored at outer rod edge (x_outer) in col_dynamic so scaling X glides it smoothly shut."""
+    """Pleated heavy crushed-velvet drape anchored at outer rod edge with crisp textile UVs."""
     bm = bmesh.new()
-    nx, nz = 24, 24
+    nx, nz = 28, 28
     w_top = 0.42
     z_top, z_bot = 2.96, 0.04
     verts_grid = []
     for iz in range(nz + 1):
-        fz = iz / nz  # 0 at top, 1 at floor
+        fz = iz / nz
         z = z_top + (z_bot - z_top) * fz
-        # Subtle graceful sweep so folds stay lush when both open and drawn shut
         tie = math.exp(-((fz - 0.62) / 0.16) ** 2)
-        width = w_top * (1.0 - 0.16 * tie) * (1.0 + 0.10 * max(0, fz - 0.62))
+        width = w_top * (1.0 - 0.15 * tie) * (1.0 + 0.10 * max(0, fz - 0.62))
         row = []
         for ix in range(nx + 1):
             fx = ix / nx
             lx = side * fx * width
-            fold = math.sin(fx * math.pi * 6.0 + fz * 0.45) * (0.048 - 0.01 * tie)
+            fold = math.sin(fx * math.pi * 7.0 + fz * 0.42) * (0.056 - 0.012 * tie)
             ly = -0.05 - fold - 0.025 * fz
             row.append(bm.verts.new((lx, ly, z)))
         verts_grid.append(row)
+    uv_layer = bm.loops.layers.uv.new("UVMap")
     for iz in range(nz):
         for ix in range(nx):
-            bm.faces.new((
+            f = bm.faces.new((
                 verts_grid[iz][ix],
                 verts_grid[iz][ix + 1],
                 verts_grid[iz + 1][ix + 1],
                 verts_grid[iz + 1][ix],
             ))
+            u0, u1 = (ix / nx) * 1.4, ((ix + 1) / nx) * 1.4
+            v0, v1 = (iz / nz) * 2.8, ((iz + 1) / nz) * 2.8
+            for loop, uv in zip(f.loops, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]):
+                loop[uv_layer].uv = uv
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(name)
     bm.to_mesh(mesh)

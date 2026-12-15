@@ -51,10 +51,11 @@ export function BakedNookPage() {
   const [webgl] = useState(hasWebGL);
   const [roomFailed, setRoomFailed] = useState(false);
   const [bookOpen, setBookOpen] = useState(false);
+  const [journalSpread, setJournalSpread] = useState(1);
   const panelHeading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    document.title = 'Quillwalk · The Baked-Light 3D Nook';
+    document.title = 'Quillwalk · The Edwardian 3D Reading Nook';
     void adapters.catalogue.works().then(setWorks);
   }, []);
 
@@ -103,7 +104,7 @@ export function BakedNookPage() {
   const currentPanel = panel ? {
     bookshelf: { title: 'The bookshelf', body: <BookshelfPanel returnTo="/v1/nook" /> },
     desk: { title: 'Your desk', body: <DeskPanel returnTo="/v1/nook" /> },
-    mantel: { title: 'The hearth & mantelpiece', body: <MantelPanel /> },
+    mantel: { title: 'The hearth & achievement mantel', body: <MantelPanel /> },
     window: { title: 'At the window', body: <WindowPanel /> },
     gramophone: { title: 'The gramophone', body: <GramophonePanel /> },
     journal: { title: 'Your journal', body: <JournalPanel /> },
@@ -124,7 +125,14 @@ export function BakedNookPage() {
               highlightBookId={highlight}
               reduced={reduced}
               onOpen={(id) => focus(id)}
-              onJournal={() => focus('journal')}
+              onJournal={() => {
+                setJournalSpread(1);
+                focus('journal');
+              }}
+              onOpenAchievements={() => {
+                setJournalSpread(2);
+                focus('journal');
+              }}
               onPickBook={(id) => {
                 if (panel !== 'bookshelf') focus('bookshelf');
                 pull(pulled === id ? null : id);
@@ -164,8 +172,20 @@ export function BakedNookPage() {
 
       <div className="pointer-events-none relative z-10 flex min-h-dvh flex-col">
         <header className="qw-nookbar pointer-events-auto">
-          <HeaderLogo />
+          <Link to="/" aria-label="Return to Quillwalk Library">
+            <HeaderLogo />
+          </Link>
           <div className="qw-topbar">
+            <button
+              type="button"
+              className="qw-topbar__btn"
+              onClick={() => {
+                setJournalSpread(2);
+                focus('journal');
+              }}
+            >
+              <span>Achievements</span>
+            </button>
             <button type="button" className="qw-topbar__btn" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
               <IconSound on={soundEnabled} />
               <span>{soundEnabled ? 'Sound on' : 'Sound off'}</span>
@@ -173,14 +193,14 @@ export function BakedNookPage() {
             <button type="button" className="qw-topbar__btn" aria-pressed={panel === 'settings'} onClick={() => (panel === 'settings' ? back() : focus('settings'))}>
               <IconComfort /><span>Comfort</span>
             </button>
-            <button type="button" className="qw-topbar__btn" onClick={() => { void audio.stop(); navigate('/v1'); }}>
-              <IconLeave /><span>Leave</span>
+            <button type="button" className="qw-topbar__btn" onClick={() => { void audio.stop(); navigate('/'); }}>
+              <IconLeave /><span>Library</span>
             </button>
           </div>
         </header>
 
         <main id="main" className="flex flex-1 flex-col">
-          <h1 className="sr-only">The Timeless Reading Nook (3D Baked Edition)</h1>
+          <h1 className="sr-only">The Edwardian 3D Reading Nook</h1>
           <div className="flex-1" />
 
           {currentPanel && (
@@ -217,7 +237,7 @@ export function BakedNookPage() {
             </ul>
             {!panel && (
               <p className="qw-roommenu__hint">
-                Architectural 3D Study · Choose Bookshelf for a native 90° camera turn, or click the desk journal, window, curtains, or hearth.
+                Edwardian Study Nook (More Themes Coming Soon) · Click the achievement trophies on the mantel, the velvet drapes, desk journal, or bookshelf.
               </p>
             )}
           </nav>
@@ -226,7 +246,7 @@ export function BakedNookPage() {
 
       <SketchbookJournalModal
         open={panel === 'journal' && bookOpen}
-        initialSpread={1}
+        initialSpread={journalSpread}
         readerName={reader.displayName}
         stories={stories}
         ownedEditions={ownedEditions}

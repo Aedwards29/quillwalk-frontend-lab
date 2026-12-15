@@ -207,30 +207,100 @@ export function EditorialBookshopPage() {
         onShelvedJump={handleShelvedJump}
       />
 
-      {/* 4. ARCHITECTURAL 3D READING NOOK PREVIEW */}
+      {/* 4. OPTIONAL 3D READING NOOKS & ACHIEVEMENTS DISPLAY SANCTUARY */}
       <section className="qw-nook-teaser" aria-labelledby="nook-teaser-title">
         <div className="qw-v3-container">
-          <div className="qw-nook-teaser__card">
-            <div className="qw-nook-teaser__media">
-              <img src="/art/variations/v1-render-check.jpg" alt="Inside the 3D Reading Nook" />
-            </div>
-            <div className="qw-nook-teaser__body">
-              <p className="qw-v3-kicker">INTERACTIVE 3D SANCTUARY · ARCHITECTURAL EDITION</p>
+          <div className="qw-v3-sec-head">
+            <div>
+              <p className="qw-v3-kicker">OPTIONAL 3D SANCTUARY · DISPLAY YOUR ACHIEVEMENTS</p>
               <h2 id="nook-teaser-title" className="qw-v3-h2">
-                Step inside the <em>3D Reading Nook.</em>
+                Enter your Reading Nook. <em>More themes coming soon.</em>
               </h2>
-              <p className="qw-nook-teaser__copy">
-                Visit our full three-dimensional Edwardian study—complete with a flush brass rolling ladder, volumetric Gothic window light shafts, smoothly closing velvet curtains, live exterior worlds and weather, carved Cotswold limestone hearth, and five illuminated miniature shelf portals.
+              <p className="qw-nook-themes__lede">
+                Whenever you want a quiet room of your own, step inside an interactive 3D sanctuary where your earned literary achievements, wax seals, and collector trophies stand physically on the mantelpiece beside crackling hearth light and live window weather.
               </p>
-              <div className="qw-nook-teaser__btns">
-                <Link to="/v1/nook" className="qw-v3-gold-btn">
-                  Enter the 3D Reading Nook →
-                </Link>
-                <button type="button" className="qw-v3-outline-btn" onClick={() => openJournalAt(2)}>
-                  Preview Achievements Journal
-                </button>
-              </div>
             </div>
+            <div className="qw-otium__head-actions">
+              <button type="button" className="qw-v3-outline-btn" onClick={() => openJournalAt(2)}>
+                View Achievements Journal
+              </button>
+              <Link to="/v1/nook" className="qw-v3-gold-btn">
+                Enter Edwardian Study →
+              </Link>
+            </div>
+          </div>
+
+          <div className="qw-nook-themes-grid">
+            {/* Available Now: The Edwardian Study */}
+            <article className="qw-theme-card qw-theme-card--live">
+              <div className="qw-theme-card__media">
+                <img src="/art/variations/v1-render-check.jpg" alt="The Edwardian Study 3D Reading Nook" />
+                <span className="qw-theme-card__badge qw-theme-card__badge--live">Available Now · 3D Room</span>
+              </div>
+              <div className="qw-theme-card__body">
+                <h3>The Edwardian Study</h3>
+                <p>
+                  Hand-rubbed walnut bookcases, heavy emerald velvet drapes, carved Cotswold limestone hearth with your 3D Achievement Trophy Mantel, and live animated window worlds.
+                </p>
+                <div className="qw-theme-card__foot">
+                  <span className="qw-theme-card__meta">Trophy Mantel · 5 Portals · 9 Worlds</span>
+                  <Link to="/v1/nook" className="qw-v3-gold-btn qw-theme-card__btn">
+                    Enter Nook →
+                  </Link>
+                </div>
+              </div>
+            </article>
+
+            {/* Coming Soon: Kyoto Rain Tea-Loft */}
+            <article className="qw-theme-card">
+              <div className="qw-theme-card__media">
+                <img src="/art/variations/themes/kyoto.webp" alt="Kyoto Rain Tea-Loft Nook Theme" loading="lazy" />
+                <span className="qw-theme-card__badge">Coming Soon</span>
+              </div>
+              <div className="qw-theme-card__body">
+                <h3>Kyoto Rain Tea-Loft</h3>
+                <p>
+                  Cedar shoji screens overlooking a rain-swept bamboo courtyard, low floor-lantern light, and a warm tokonoma alcove for displaying ceramic story relics.
+                </p>
+                <div className="qw-theme-card__foot">
+                  <span className="qw-theme-card__meta">Tokonoma Relic Display · Bamboo Rain</span>
+                </div>
+              </div>
+            </article>
+
+            {/* Coming Soon: Botanical Observatory */}
+            <article className="qw-theme-card">
+              <div className="qw-theme-card__media">
+                <img src="/art/variations/themes/conservatory.webp" alt="Victorian Glass Conservatory Nook Theme" loading="lazy" />
+                <span className="qw-theme-card__badge">Coming Soon</span>
+              </div>
+              <div className="qw-theme-card__body">
+                <h3>Starlit Botanical Conservatory</h3>
+                <p>
+                  Arched Victorian glass dome glistening in twilight rain, antique brass telescope, leather reading armchair, and a glass-fronted walnut vitrine for your earned honours.
+                </p>
+                <div className="qw-theme-card__foot">
+                  <span className="qw-theme-card__meta">Glass Trophy Vitrine · Night Rain Dome</span>
+                </div>
+              </div>
+            </article>
+
+            {/* Coming Soon: Alpine Fireside Chalet */}
+            <article className="qw-theme-card">
+              <div className="qw-theme-card__media">
+                <img src="/art/variations/themes/alpine.webp" alt="Alpine Fireside Chalet Nook Theme" loading="lazy" />
+                <span className="qw-theme-card__badge">Coming Soon</span>
+              </div>
+              <div className="qw-theme-card__body">
+                <h3>Alpine Fireside Chalet</h3>
+                <p>
+                  Dark mountain timber beams, panoramic snowfall over blue-hour alpine peaks, and a rough-stone hearth lined with engraved brass literary trophies.
+                </p>
+                <div className="qw-theme-card__foot">
+                  <span className="qw-theme-card__meta">Stone Trophy Hearth · Alpine Snowfall</span>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>

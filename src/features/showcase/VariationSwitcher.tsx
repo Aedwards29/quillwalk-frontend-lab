@@ -15,8 +15,16 @@ export function VariationSwitcher() {
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
 
-  // Hide inside the full-focus Reader and on /showcase.
-  if (pathname === '/showcase' || pathname.startsWith('/read/')) return null;
+  // Keep the landing page, 3D Nook, showcase, and focus reader clean without a prototype switcher pill.
+  if (
+    pathname === '/' ||
+    pathname.startsWith('/v3') ||
+    pathname.startsWith('/v1') ||
+    pathname === '/showcase' ||
+    pathname.startsWith('/read/')
+  ) {
+    return null;
+  }
 
   const current =
     pathname === '/' || pathname.startsWith('/v3')
