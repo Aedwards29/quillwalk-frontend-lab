@@ -8,7 +8,6 @@ import { AudioSync } from '../features/audio/AudioSync';
 import { usePreferences, prefersReducedMotion } from '../state/preferences';
 
 const BakedNookPage = lazy(() => import('../features/v1/BakedNookPage').then((m) => ({ default: m.BakedNookPage })));
-const DioramaNookPage = lazy(() => import('../features/v2/DioramaNookPage').then((m) => ({ default: m.DioramaNookPage })));
 const EditorialBookshopPage = lazy(() => import('../features/v3/EditorialBookshopPage').then((m) => ({ default: m.EditorialBookshopPage })));
 const BookPage = lazy(() => import('../features/book/BookPage').then((m) => ({ default: m.BookPage })));
 const ReaderPage = lazy(() => import('../features/reader/ReaderPage').then((m) => ({ default: m.ReaderPage })));
@@ -60,14 +59,9 @@ export function App() {
           <Route path="/showcase" element={<ShowcaseGallery />} />
           <Route
             path="/v1"
-            element={<CleanDoorwayLanding nookPath="/v1/nook" badge="3D Reading Nook · Upgraded Edition" />}
+            element={<CleanDoorwayLanding nookPath="/v1/nook" badge="3D Reading Nook · Architectural Edition" />}
           />
           <Route path="/v1/nook" element={<BakedNookPage />} />
-          <Route
-            path="/v2"
-            element={<CleanDoorwayLanding nookPath="/v2/nook" badge="Living Illustrated Diorama" />}
-          />
-          <Route path="/v2/nook" element={<DioramaNookPage />} />
           <Route path="/book/:id" element={<BookPage />} />
           <Route path="/read/:storyId" element={<ReaderPage />} />
           {/* Legacy routes preserved for side-by-side comparison */}

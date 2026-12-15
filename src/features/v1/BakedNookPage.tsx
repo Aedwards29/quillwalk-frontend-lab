@@ -8,15 +8,19 @@ import { useSession } from '../../state/session';
 import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { useNook } from '../../state/nook';
 import { useShelf } from '../../state/shelf';
+import { useLibrary } from '../../state/library';
+import { useBookStore } from '../../state/store';
+import { getStoreEdition } from '../../fixtures/storeCatalogue';
 import { audio } from '../audio/audioController';
 import { DEFAULT_THEME } from '../../themes';
 import { MenuFrame } from '../../themes/MenuFrame';
 import { BookshelfPanel, ComfortPanel, DeskPanel, GramophonePanel, JournalPanel, MantelPanel, WindowPanel } from '../sanctuary/panels';
 import { hasWebGL } from '../sanctuary/webgl';
 import type { HotspotId } from '../sanctuary/rooms';
+import { SketchbookJournalModal } from '../v3/SketchbookJournalModal';
+import '../v3/bookshop.css';
 
 const BakedNookScene = lazy(() => import('./BakedNookScene').then((m) => ({ default: m.BakedNookScene })));
-const JournalBook = lazy(() => import('../journal/JournalBook'));
 const theme = DEFAULT_THEME;
 const room = theme.room;
 
@@ -36,6 +40,11 @@ export function BakedNookPage() {
   const reduced = prefersReducedMotion(motion);
   const { panel, focus, back } = useNook();
   const { highlight, pulled, pull } = useShelf();
+  const stories = useLibrary((s) => s.stories);
+  const ownedIds = useBookStore((s) => s.ownedIds);
+  const ownedEditions = ownedIds
+    .map((id) => getStoreEdition(id))
+    .filter((e): e is NonNullable<typeof e> => Boolean(e));
 
   const [works, setWorks] = useState<WorkSummary[]>([]);
   const [hoverLabel, setHoverLabel] = useState<string | null>(null);
@@ -208,20 +217,25 @@ export function BakedNookPage() {
             </ul>
             {!panel && (
               <p className="qw-roommenu__hint">
-                True 3D Cycles-baked Nook · Choose Bookshelf for a native 90° camera turn, or click any object in the room.
+                Architectural 3D Study · Choose Bookshelf for a native 90° camera turn, or click the desk journal, window, curtains, or hearth.
               </p>
             )}
           </nav>
         </main>
       </div>
 
-      {panel === 'journal' && bookOpen && (
-        <SceneBoundary>
-          <Suspense fallback={null}>
-            <JournalBook reduced={reduced} onClose={() => { setBookOpen(false); back(); }} onList={() => setBookOpen(false)} />
-          </Suspense>
-        </SceneBoundary>
-      )}
+      <SketchbookJournalModal
+        open={panel === 'journal' && bookOpen}
+        initialSpread={1}
+        readerName={reader.displayName}
+        stories={stories}
+        ownedEditions={ownedEditions}
+        onClose={() => {
+          setBookOpen(false);
+          back();
+        }}
+        onOpenEdition={(id) => navigate(`/book/${id}`, { state: { returnTo: '/v1/nook' } })}
+      />
     </>
   );
 }

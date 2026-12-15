@@ -1,5 +1,5 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, Sparkles, useGLTF } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer, Sparkles, useGLTF } from '@react-three/drei';
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { WorkSummary } from '../../adapters/contracts';
@@ -203,9 +203,6 @@ function InteractiveRoomProps({
     if (gramRef.current) {
       gramRef.current.rotation.y = 0.25 + (soundOn && !reduced ? Math.sin(t * 0.9) * 0.04 : 0);
     }
-    if (ladderRef.current && !reduced) {
-      ladderRef.current.position.z = -1.16 + Math.sin(t * 0.15) * 0.05;
-    }
 
     // Dynamic Desk Lamp light
     const lc = LAMP_COLOURS[env.lampColour] ?? LAMP_COLOURS.warm;
@@ -315,11 +312,83 @@ function InteractiveRoomProps({
         <StandingModel url="/models/room/gramophone.glb" height={0.56} />
       </group>
 
-      {/* Rolling Library Ladder resting cleanly on the divider stile between left & center bays */}
-      <group ref={ladderRef} position={[-2.52, 0.0, -1.16]} rotation={[0, Math.PI / 2, 0]} {...hoverProps('Library ladder · Visit the bookshelf', () => onOpen('bookshelf'))}>
-        <group rotation={[-0.14, 0, 0]}>
-          <StandingModel url="/models/room/rolling-ladder.glb" height={2.76} />
-        </group>
+      {/* Precision Architectural Walnut & Brass Rolling Ladder (seated flush on brass rail x=-2.70, y=2.66; feet at x=-2.14 — 34cm clear of credenza & zero shelf clash!) */}
+      <group
+        ref={ladderRef}
+        position={[0, 0, 1.40]}
+        {...hoverProps('Rolling walnut library ladder · Visit the bookshelf', () => onOpen('bookshelf'))}
+      >
+        {(() => {
+          const topX = -2.63;
+          const topY = 2.68;
+          const botX = -2.14;
+          const botY = 0.0;
+          const dx = botX - topX; // +0.49
+          const dy = topY - botY; // 2.68
+          const len = Math.hypot(dx, dy);
+          const tiltZ = Math.atan2(dx, dy); // ~0.181 rad outward lean
+          const midX = (topX + botX) / 2;
+          const midY = (topY + botY) / 2;
+          const halfW = 0.165;
+          const steps = 8;
+
+          return (
+            <>
+              {/* Twin sculpted walnut side stiles */}
+              {([-halfW, halfW] as const).map((dz) => (
+                <group key={dz}>
+                  <mesh position={[midX, midY, dz]} rotation={[0, 0, tiltZ]} castShadow receiveShadow>
+                    <boxGeometry args={[0.058, len, 0.028]} />
+                    <meshStandardMaterial color="#3A2114" roughness={0.44} metalness={0.06} />
+                  </mesh>
+                  {/* Curved brass hook bracket + pulley wheel seated cleanly ON the brass rail (x=-2.70, y=2.66) */}
+                  <mesh position={[-2.665, 2.685, dz]} castShadow>
+                    <boxGeometry args={[0.09, 0.018, 0.022]} />
+                    <meshStandardMaterial color="#C89E4A" roughness={0.30} metalness={0.88} />
+                  </mesh>
+                  <mesh position={[-2.70, 2.688, dz]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                    <cylinderGeometry args={[0.026, 0.026, 0.018, 16]} />
+                    <meshStandardMaterial color="#DFB864" roughness={0.26} metalness={0.90} />
+                  </mesh>
+                  <mesh position={[-2.718, 2.658, dz]} castShadow>
+                    <boxGeometry args={[0.014, 0.056, 0.020]} />
+                    <meshStandardMaterial color="#B98E3E" roughness={0.32} metalness={0.86} />
+                  </mesh>
+                  {/* Brushed brass floor shoe resting flush on oak floorboards */}
+                  <mesh position={[botX, 0.024, dz]} castShadow>
+                    <boxGeometry args={[0.072, 0.048, 0.036]} />
+                    <meshStandardMaterial color="#B88E3F" roughness={0.34} metalness={0.85} />
+                  </mesh>
+                </group>
+              ))}
+
+              {/* 8 perfectly level walnut treads with brushed brass front nosing & support tie rods */}
+              {Array.from({ length: steps }, (_, i) => {
+                const frac = (i + 1) / (steps + 1);
+                const sy = botY + frac * dy;
+                const sx = botX - frac * dx;
+                return (
+                  <group key={i} position={[sx, sy, 0]}>
+                    <mesh castShadow receiveShadow>
+                      <boxGeometry args={[0.088, 0.022, halfW * 2 - 0.012]} />
+                      <meshStandardMaterial color="#4A2B1A" roughness={0.42} metalness={0.05} />
+                    </mesh>
+                    {/* Brass front non-slip tread bead */}
+                    <mesh position={[0.042, 0.010, 0]}>
+                      <boxGeometry args={[0.008, 0.006, halfW * 2 - 0.024]} />
+                      <meshStandardMaterial color="#D4AA56" roughness={0.28} metalness={0.88} />
+                    </mesh>
+                    {/* Under-tread brass tension rod */}
+                    <mesh position={[0, -0.022, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                      <cylinderGeometry args={[0.0045, 0.0045, halfW * 2, 8]} />
+                      <meshStandardMaterial color="#BA9040" roughness={0.32} metalness={0.86} />
+                    </mesh>
+                  </group>
+                );
+              })}
+            </>
+          );
+        })()}
       </group>
 
       {/* Fireplace Grate + Charred Logs + Glowing Embers + Volumetric Flames */}
@@ -585,6 +654,80 @@ function SmoothCameraRig({ spot, reduced }: { spot: CameraSpot; reduced: boolean
   return null;
 }
 
+/** Studio Glass volumetric light shafts entering from the Gothic window, fading smoothly when curtains close. */
+function GothicWindowLightShafts({ reduced }: { reduced: boolean }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uColor: { value: new THREE.Color('#FFDDA8') },
+          uOpen: { value: 1 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uTime;
+          uniform vec3 uColor;
+          uniform float uOpen;
+          void main() {
+            float mullion1 = smoothstep(0.03, 0.14, abs(vUv.x - 0.34));
+            float mullion2 = smoothstep(0.03, 0.14, abs(vUv.x - 0.66));
+            float edges = smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+            float lengthFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.08, vUv.y);
+            float shimmer = 0.86 + 0.14 * sin(vUv.x * 8.0 + uTime * 0.45);
+            float alpha = edges * lengthFade * mullion1 * mullion2 * shimmer * 0.16 * uOpen;
+            gl_FragColor = vec4(uColor, alpha);
+          }
+        `,
+      }),
+    [],
+  );
+
+  const openRef = useRef(1);
+  const targetCol = useMemo(() => new THREE.Color('#FFDDA8'), []);
+
+  useFrame((state, dt) => {
+    const env = useEnvironment.getState();
+    const wantOpen = env.curtains === 'closed' ? 0 : 1;
+    openRef.current += (wantOpen - openRef.current) * Math.min(1, dt * 4.0);
+    const timeHex =
+      env.time === 'morning'
+        ? '#FFC996'
+        : env.time === 'afternoon'
+          ? '#FFF0CE'
+          : env.time === 'sunset'
+            ? '#FFAD74'
+            : '#8EB4F0';
+    targetCol.set(timeHex);
+    mat.uniforms.uColor!.value.lerp(targetCol, Math.min(1, dt * 3.5));
+    const strength = env.time === 'afternoon' ? 1.15 : env.time === 'night' ? 0.72 : 0.95;
+    mat.uniforms.uOpen!.value = openRef.current * strength;
+    if (!reduced) mat.uniforms.uTime!.value = state.clock.elapsedTime;
+  });
+
+  return (
+    <group position={[0.92, 1.48, -1.96]} rotation={[-0.58, -0.18, 0.06]}>
+      <mesh material={mat}>
+        <planeGeometry args={[1.45, 2.85]} />
+      </mesh>
+      <mesh position={[0.04, -0.05, 0.22]} rotation={[0, 0.12, 0]} material={mat}>
+        <planeGeometry args={[1.38, 2.65]} />
+      </mesh>
+    </group>
+  );
+}
+
 export function BakedNookScene({
   works,
   spot,
@@ -615,24 +758,32 @@ export function BakedNookScene({
   return (
     <div className="fixed inset-0 z-0" data-v1-scene data-ready={ready}>
       <Canvas
+        shadows
         dpr={[1, 1.5]}
         camera={{ fov: 56, near: 0.1, far: 40, position: roomGeo.cameras.seated.pos as [number, number, number] }}
-        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}
+        gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.06 }}
         onCreated={() => setReady(true)}
       >
         <color attach="background" args={['#0E0A08']} />
-        <ambientLight intensity={0.55} color="#FFE5BE" />
-        <hemisphereLight args={['#FFE0B2', '#2A180F', 0.85]} />
+        <ambientLight intensity={0.48} color="#FFE5BE" />
+        <hemisphereLight args={['#FFE2B8', '#24140C', 0.82]} />
         {/* Warm central chandelier glow */}
-        <pointLight position={[0, 2.7, -0.35]} intensity={5.4} distance={10} decay={1.5} color="#FFD496" />
-        {/* Warm grazing fill onto the left walnut bookcase wall */}
-        <directionalLight position={[2.2, 2.0, 0.8]} intensity={0.95} color="#FFD49C" />
-        {/* Subtle daylight / moonlight rim entering through the Gothic window */}
-        <directionalLight position={[1.1, 2.2, -3.5]} intensity={0.75} color="#A6C2ED" />
-        <Environment resolution={128} frames={1} environmentIntensity={0.48}>
-          <Lightformer form="ring" intensity={2.2} color="#FFCF86" position={[0, 3.2, -0.3]} rotation={[Math.PI / 2, 0, 0]} scale={[3, 3, 1]} />
+        <pointLight position={[0, 2.7, -0.35]} intensity={5.2} distance={10} decay={1.5} color="#FFD496" />
+        {/* Architectural grazing key light onto the walnut bookcase & desk with crisp soft shadows */}
+        <directionalLight
+          position={[2.2, 2.4, 0.9]}
+          intensity={1.08}
+          color="#FFD8A4"
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-bias={-0.0005}
+        />
+        {/* Crisp daylight / moonlight rim entering through the Gothic window */}
+        <directionalLight position={[1.1, 2.3, -3.5]} intensity={0.85} color="#A6C4F0" />
+        <Environment resolution={128} frames={1} environmentIntensity={0.52}>
+          <Lightformer form="ring" intensity={2.3} color="#FFCF86" position={[0, 3.2, -0.3]} rotation={[Math.PI / 2, 0, 0]} scale={[3, 3, 1]} />
           <Lightformer form="rect" intensity={2.8} color="#FF9238" position={[3.6, 0.9, -0.85]} rotation={[0, -Math.PI / 2, 0]} scale={[2.2, 1.6, 1]} />
-          <Lightformer form="rect" intensity={1.5} color="#8BA6D9" position={[1.05, 1.8, -3.4]} scale={[1.8, 2.4, 1]} />
+          <Lightformer form="rect" intensity={1.7} color="#9BB6E6" position={[1.05, 1.8, -3.4]} scale={[1.8, 2.4, 1]} />
           <Lightformer form="rect" intensity={1.4} color="#F2C88B" position={[-3.2, 1.9, -0.4]} rotation={[0, Math.PI / 2, 0]} scale={[3.4, 1.4, 1]} />
         </Environment>
         <SmoothCameraRig spot={spot} reduced={reduced} />
@@ -648,6 +799,7 @@ export function BakedNookScene({
             onHover={onHover}
           />
           <GothicWindowExterior reduced={reduced} onOpen={() => onOpen('window')} onHover={onHover} />
+          <GothicWindowLightShafts reduced={reduced} />
           <InteractiveRoomProps reduced={reduced} onOpen={onOpen} onJournal={onJournal} onHover={onHover} />
           <PortalBookNooks
             shelvesY={roomGeo.bookcase.shelvesY}
@@ -667,6 +819,16 @@ export function BakedNookScene({
             reduced={reduced}
             onHover={onHover}
             onPick={onPickBook}
+          />
+          {/* Subtle architectural floor grounding shadows beneath desk & rolling ladder */}
+          <ContactShadows
+            position={[-0.5, 0.012, -0.2]}
+            opacity={0.44}
+            scale={7.2}
+            blur={2.4}
+            far={1.6}
+            resolution={512}
+            color="#090503"
           />
         </Suspense>
 

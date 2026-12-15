@@ -3,14 +3,13 @@ import { Link, useLocation } from 'react-router';
 import './showcase.css';
 
 const VARIATIONS = [
-  { id: 'v3', short: 'Flagship · Bookshop', label: 'Flagship: Reading Shelf, Library & Bookshop', to: '/', home: '/' },
-  { id: 'v1', short: '3D Nook · Upgraded', label: '3D Nook: Curtains, Animated Window & Stone Hearth', to: '/v1/nook', home: '/v1/nook' },
-  { id: 'v2', short: '2.5D · Diorama', label: '2.5D Study: Living Illustrated Diorama', to: '/v2/nook', home: '/v2/nook' },
+  { id: 'v3', short: 'Flagship · Bookshop', label: 'Flagship: 3D Studio Shelf, Journal, Library & Bookshop', to: '/', home: '/' },
+  { id: 'v1', short: '3D Nook · Study', label: '3D Nook: Architectural Room, Curtains & Stone Hearth', to: '/v1/nook', home: '/v1/nook' },
 ] as const;
 
 /**
- * Discreet floating switcher so you can jump effortlessly between the Flagship Bookshop,
- * the Upgraded 3D Nook, and the 2.5D Diorama while keeping your library & session.
+ * Discreet floating switcher to move between the Flagship Bookshop
+ * and the 3D Reading Nook while preserving your library & session.
  */
 export function VariationSwitcher() {
   const { pathname } = useLocation();

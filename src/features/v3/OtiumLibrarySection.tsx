@@ -46,6 +46,7 @@ export function OtiumLibrarySection({
   onAddUpload,
   onSelectHero,
   onOpenEdition,
+  onOpenJournal,
   onJumpStore,
 }: {
   ownedEditions: StoreEdition[];
@@ -54,6 +55,7 @@ export function OtiumLibrarySection({
   onAddUpload: (filename: string) => UploadedBook | null;
   onSelectHero: (id: string) => void;
   onOpenEdition: (id: string) => void;
+  onOpenJournal: (spread?: number) => void;
   onJumpStore: () => void;
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -63,8 +65,22 @@ export function OtiumLibrarySection({
   const activeStory = stories[0] ?? null;
   const activeEdition = (activeStory ? getStoreEdition(activeStory.workId) : null) ?? ownedEditions[0];
 
-  // Split owned books cleanly across 2 Otium walnut recessed tiers
+  // Split owned books cleanly across 2 Otium walnut recessed tiers, with your Leather Reader's Journal standing first!
   const allSpineItems = [
+    {
+      id: 'readers-journal',
+      title: "Reader's Journal",
+      author: 'Saved Stories & Achievements',
+      binding: 'Embossed Saddle Leather · Brass Clasp',
+      cloth: '#4E2418',
+      foil: '#E8BE6A',
+      labelBg: '#2B110B',
+      editionNo: 'EXL',
+      thickness: 1.18,
+      heightFactor: 1.03,
+      isUpload: false,
+      isJournal: true,
+    },
     ...ownedEditions.map((ed) => ({
       id: ed.id,
       title: ed.title,
@@ -77,6 +93,7 @@ export function OtiumLibrarySection({
       thickness: ed.thickness,
       heightFactor: ed.heightFactor,
       isUpload: false,
+      isJournal: false,
     })),
     ...uploads.map((u) => ({
       id: u.id,
@@ -90,10 +107,11 @@ export function OtiumLibrarySection({
       thickness: 0.96,
       heightFactor: 0.95,
       isUpload: true,
+      isJournal: false,
     })),
   ];
 
-  const tier1 = allSpineItems.slice(0, Math.max(5, Math.ceil(allSpineItems.length * 0.58)));
+  const tier1 = allSpineItems.slice(0, Math.max(6, Math.ceil(allSpineItems.length * 0.58)));
   const tier2 = allSpineItems.slice(tier1.length);
 
   const onFile = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +132,7 @@ export function OtiumLibrarySection({
       <div className="qw-v3-container">
         <div className="qw-v3-sec-head">
           <div>
-            <p className="qw-v3-kicker">YOUR PERSONAL LIBRARY · {allSpineItems.length} VOLUMES SHELVED</p>
+            <p className="qw-v3-kicker">YOUR PERSONAL LIBRARY · {ownedEditions.length + uploads.length} VOLUMES + JOURNAL</p>
             <h2 id="library-heading" className="qw-v3-h2">
               Your reading, <em>beautifully shelved.</em>
             </h2>
@@ -129,11 +147,14 @@ export function OtiumLibrarySection({
               aria-hidden="true"
               onChange={onFile}
             />
+            <button type="button" className="qw-v3-outline-btn" onClick={() => onOpenJournal(1)}>
+              ❖ Reader’s Journal
+            </button>
             <button type="button" className="qw-v3-outline-btn" onClick={() => fileInput.current?.click()}>
-              + Bind your own book (EPUB / PDF)
+              + Bind EPUB / PDF
             </button>
             <button type="button" className="qw-v3-gold-btn" onClick={onJumpStore}>
-              + Buy more in Bookshop
+              + Browse Bookshop
             </button>
           </div>
         </div>
@@ -220,7 +241,7 @@ export function OtiumLibrarySection({
                     key={b.id}
                     type="button"
                     role="listitem"
-                    className="qw-otium-spine"
+                    className={`qw-otium-spine ${b.isJournal ? 'qw-otium-spine--journal' : ''}`}
                     style={{
                       '--sp-w': `${Math.round(38 * b.thickness)}px`,
                       '--sp-h': `${Math.round(166 * b.heightFactor)}px`,
@@ -228,11 +249,12 @@ export function OtiumLibrarySection({
                       '--foil': b.foil,
                       '--label-bg': b.labelBg,
                     } as React.CSSProperties}
-                    aria-label={`${b.title} by ${b.author}`}
+                    aria-label={b.isJournal ? "Open Reader's Journal (Saved Stories & Achievements)" : `${b.title} by ${b.author}`}
                     onMouseEnter={() => setHoveredBook({ title: b.title, author: b.author, binding: b.binding })}
                     onMouseLeave={() => setHoveredBook(null)}
-                    onClick={() => (b.isUpload ? onSelectHero(b.id) : onOpenEdition(b.id))}
+                    onClick={() => (b.isJournal ? onOpenJournal(1) : b.isUpload ? onSelectHero(b.id) : onOpenEdition(b.id))}
                   >
+                    {b.isJournal && <span className="qw-otium-spine__ribbon" aria-hidden="true" />}
                     <span className="qw-otium-spine__band qw-otium-spine__band--top" aria-hidden="true" />
                     <span className="qw-otium-spine__title">{b.title.replace(/^The Adventures of /, '').replace(/^The Wonderful /, '')}</span>
                     <span className="qw-otium-spine__band qw-otium-spine__band--bot" aria-hidden="true" />
