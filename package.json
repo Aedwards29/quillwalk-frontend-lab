@@ -18,6 +18,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@designcodeio/threeui": "^1.2.0",
     "@fontsource-variable/literata": "^5.3.1",
     "@openpageflip/core": "0.7.0",
     "@react-three/drei": "^10.7.9",
