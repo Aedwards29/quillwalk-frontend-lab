@@ -11,7 +11,7 @@ import { useAudioMix } from '../../state/audio';
 import { useBookStore } from '../../state/store';
 import { audio } from '../audio/audioController';
 import { StudioShelfHero } from './StudioShelfHero';
-import type { StudioAmbience } from './StudioShelfHeroCanvas';
+import type { WindowWeather } from './StudioShelfHeroCanvas';
 import { OtiumLibrarySection } from './OtiumLibrarySection';
 import { BookshopStoreSection } from './BookshopStoreSection';
 import { SketchbookJournalModal } from './SketchbookJournalModal';
@@ -36,7 +36,7 @@ export function EditorialBookshopPage() {
     clearToast,
   } = useBookStore();
 
-  const [ambience, setAmbience] = useState<StudioAmbience>('sunlit');
+  const [weather, setWeather] = useState<WindowWeather>('sunlit');
   const [activeId, setActiveId] = useState<string | null>(null);
   const [journalOpen, setJournalOpen] = useState(false);
   const [journalSpread, setJournalSpread] = useState(1);
@@ -107,7 +107,7 @@ export function EditorialBookshopPage() {
     }
   };
 
-  const pageTheme = ambience === 'sunlit' || ambience === 'golden' ? 'day' : 'evening';
+  const pageTheme = weather === 'sunlit' || weather === 'golden' ? 'day' : 'evening';
 
   return (
     <div className={`qw-v3-page qw-v3-page--${pageTheme}`} id="main">
@@ -171,13 +171,13 @@ export function EditorialBookshopPage() {
         </div>
       )}
 
-      {/* 1. HERO: ARCHITECTURAL THREE.JS BOOKSHELF + STUDIO GLASS AMBIENCE */}
+      {/* 1. HERO: 3D ARCHITECTURAL STUDY ROOM (WINDOW, BLINDS, WEATHER & EXTENDABLE SHELF) */}
       <StudioShelfHero
         ownedEditions={ownedEditions}
         uploads={uploads}
         savedStoriesCount={stories.length}
-        ambience={ambience}
-        onAmbienceChange={setAmbience}
+        weather={weather}
+        onWeatherChange={setWeather}
         activeId={activeId}
         onSelect={setActiveId}
         onOpenEdition={(id) => void openEdition(id)}

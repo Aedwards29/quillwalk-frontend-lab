@@ -1,9 +1,9 @@
-import { Suspense, lazy, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import type { StoreEdition } from '../../fixtures/storeCatalogue';
 import type { UploadedBook } from '../../state/shelf';
 import { GENRE_SHORT } from '../book/series';
 import { hasWebGL } from '../sanctuary/webgl';
-import type { StudioAmbience, StudioShelfEntry } from './StudioShelfHeroCanvas';
+import type { IndoorLampMode, StudioShelfEntry, WindowWeather } from './StudioShelfHeroCanvas';
 
 const StudioShelfHeroCanvas = lazy(() =>
   import('./StudioShelfHeroCanvas').then((m) => ({ default: m.StudioShelfHeroCanvas })),
@@ -11,20 +11,27 @@ const StudioShelfHeroCanvas = lazy(() =>
 
 export const JOURNAL_SHELF_ID = 'readers-journal';
 
-const AMBIENCE_OPTIONS: { id: StudioAmbience; label: string; glyph: string }[] = [
+const WEATHER_OPTIONS: { id: WindowWeather; label: string; glyph: string }[] = [
   { id: 'sunlit', label: 'Sunlit', glyph: '☀' },
-  { id: 'golden', label: 'Golden', glyph: '◐' },
+  { id: 'golden', label: 'Sunset', glyph: '◐' },
   { id: 'rain', label: 'Rain', glyph: '☂' },
-  { id: 'candle', label: 'Candle', glyph: '✦' },
+  { id: 'snow', label: 'Snow', glyph: '❄' },
   { id: 'moon', label: 'Moon', glyph: '☾' },
 ];
+
+const LAMP_CYCLE: IndoorLampMode[] = ['warm', 'dim', 'off'];
+const LAMP_LABEL: Record<IndoorLampMode, string> = {
+  warm: 'Lamp: Warm',
+  dim: 'Lamp: Dim',
+  off: 'Lamp: Off',
+};
 
 export function StudioShelfHero({
   ownedEditions,
   uploads,
   savedStoriesCount,
-  ambience,
-  onAmbienceChange,
+  weather,
+  onWeatherChange,
   activeId,
   onSelect,
   onOpenEdition,
@@ -35,8 +42,8 @@ export function StudioShelfHero({
   ownedEditions: StoreEdition[];
   uploads: UploadedBook[];
   savedStoriesCount: number;
-  ambience: StudioAmbience;
-  onAmbienceChange: (mode: StudioAmbience) => void;
+  weather: WindowWeather;
+  onWeatherChange: (mode: WindowWeather) => void;
   activeId: string | null;
   onSelect: (id: string | null) => void;
   onOpenEdition: (id: string) => void;
@@ -45,8 +52,14 @@ export function StudioShelfHero({
   reduced: boolean;
 }) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [blinds, setBlinds] = useState(0.24);
+  const [blinds, setBlinds] = useState(0.16);
+  const [lampMode, setLampMode] = useState<IndoorLampMode>('warm');
+  const [shelfExtend, setShelfExtend] = useState(0);
   const [webgl] = useState(hasWebGL);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const extendRef = useRef(0);
+  extendRef.current = shelfExtend;
+
   const dragRot = useRef({ x: 0, y: 0 });
   const dragging = useRef<{ active: boolean; sx: number; sy: number; ox: number; oy: number }>({
     active: false,
@@ -56,7 +69,29 @@ export function StudioShelfHero({
     oy: 0,
   });
 
-  // Build ordered shelf entries: Embossed Leather Reader's Journal stands first alongside all owned & uploaded books!
+  // Mouse-wheel scroll over the 3D room physically extends & glides the walnut bookshelf (hands off smoothly to page scroll at 0% / 100%)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (activeId) return; // Don't hijack scroll while inspecting a pulled book
+      // Use horizontal delta if present, otherwise vertical wheel delta
+      const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(raw) < 1) return;
+      const cur = extendRef.current;
+      // Hand off cleanly to normal page scroll once at either end
+      if (raw > 0 && cur >= 0.995) return;
+      if (raw < 0 && cur <= 0.005) return;
+
+      e.preventDefault();
+      const next = Math.max(0, Math.min(1, cur + raw * 0.0014));
+      extendRef.current = next;
+      setShelfExtend(next);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [activeId]);
+
   const entries = useMemo<StudioShelfEntry[]>(() => {
     const journal: StudioShelfEntry = {
       kind: 'journal',
@@ -104,6 +139,10 @@ export function StudioShelfHero({
     onSelect(id);
   };
 
+  const cycleLamp = () => {
+    setLampMode((cur) => LAMP_CYCLE[(LAMP_CYCLE.indexOf(cur) + 1) % LAMP_CYCLE.length]!);
+  };
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!activeId) return;
     dragging.current = {
@@ -130,26 +169,24 @@ export function StudioShelfHero({
   };
 
   return (
-    <section className={`qw-studio-hero qw-studio-hero--${ambience}`} aria-label="Interactive 3D Studio Bookshelf">
-      {/* Subtle Studio Glass top masthead */}
+    <section className={`qw-studio-hero qw-studio-hero--${weather}`} aria-label="Interactive 3D Reading Room and Bookshelf">
+      {/* Quiet Editorial Masthead positioned cleanly above the 3D window & shelf */}
       <div className="qw-studio-hero__head">
         <p className="qw-studio-hero__kicker">
-          THE QUILLWALK PRESS · {ownedEditions.length + uploads.length} VOLUMES &amp; READER’S JOURNAL
+          THE QUILLWALK STUDY · {ownedEditions.length + uploads.length} VOLUMES &amp; READER’S JOURNAL
         </p>
         <h1 className="qw-studio-hero__title">
           The Living <em>Shelf</em>
         </h1>
         <p className="qw-studio-hero__sub">
-          Pull any hardcover forward to inspect its binding and step inside—or open your leather{' '}
-          <button type="button" className="qw-studio-hero__inline-link" onClick={onOpenJournal}>
-            Reader’s Journal
-          </button>{' '}
-          for saved stories &amp; upcoming seals.
+          Close the blinds, change the weather outside the window, click any hardcover to step inside, or{' '}
+          <strong>scroll the wheel</strong> to extend your walnut shelf.
         </p>
       </div>
 
-      {/* Real-time Three.js Architectural Bookshelf + Studio Glass Light Shafts */}
+      {/* Full-bleed Real-Time 3D Study Room (Window + Blinds + Outside Weather + Extendable Bookshelf) */}
       <div
+        ref={stageRef}
         className={`qw-studio-hero__stage ${activeId ? 'is-inspecting' : ''}`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -160,7 +197,7 @@ export function StudioShelfHero({
           <Suspense
             fallback={
               <div className="qw-studio-hero__loading">
-                <span>Lighting the studio shelf…</span>
+                <span>Preparing the reading room…</span>
               </div>
             }
           >
@@ -168,12 +205,15 @@ export function StudioShelfHero({
               entries={entries}
               selectedId={activeId}
               hoveredId={hoveredId}
-              ambience={ambience}
+              weather={weather}
+              lampMode={lampMode}
               blinds={blinds}
+              shelfExtend={shelfExtend}
               reduced={reduced}
               dragRot={dragRot}
               onHover={setHoveredId}
               onSelect={handleSelect}
+              onScrollToStore={onScrollToStore}
             />
           </Suspense>
         ) : (
@@ -192,18 +232,29 @@ export function StudioShelfHero({
           </div>
         )}
 
-        {/* Whisper-quiet hover caption when browsing spines */}
+        {/* Whisper-quiet hover caption for books or extended shelf bays */}
+        {!activeEntry && hoveredId === '__store_bay__' && (
+          <div className="qw-glass-caption" aria-live="polite">
+            <span className="qw-glass-caption__tag">EXTENDED BAY</span>
+            <strong>Open Collector Shelf</strong>
+            <span className="qw-glass-caption__sub">Click to browse the Bookshop →</span>
+          </div>
+        )}
         {!activeEntry && hoveredEntry && (
           <div className="qw-glass-caption" aria-live="polite">
             <span className="qw-glass-caption__tag">
-              {hoveredEntry.kind === 'journal' ? 'HEIRLOOM JOURNAL' : hoveredEntry.edition ? `NO. ${hoveredEntry.edition.editionNo}` : 'PERSONAL'}
+              {hoveredEntry.kind === 'journal'
+                ? 'HEIRLOOM JOURNAL'
+                : hoveredEntry.edition
+                  ? hoveredEntry.edition.editionNo.toUpperCase()
+                  : 'PERSONAL'}
             </span>
             <strong>{hoveredEntry.title}</strong>
             <span className="qw-glass-caption__sub">{hoveredEntry.author}</span>
           </div>
         )}
 
-        {/* Refractive Studio Glass Inspector Card when any book or Journal is pulled forward */}
+        {/* Floating Refractive Studio Glass Inspector Card when a book or Journal is pulled forward */}
         {activeEntry && (
           <aside className="qw-glass-inspector" aria-label={`Inspecting ${activeEntry.title}`}>
             <div className="qw-glass-inspector__top">
@@ -287,20 +338,20 @@ export function StudioShelfHero({
         )}
       </div>
 
-      {/* REFRACTIVE STUDIO GLASS DOCK (Ambience Presets + Interactive Blinds + Volume Quick-Bar) */}
+      {/* REFRACTIVE STUDIO GLASS DOCK: Window Weather · 3D Blinds · Indoor Lamp · Shelf Scroll/Extend */}
       <div className="qw-studio-dock-wrap">
-        <div className="qw-studio-dock" role="region" aria-label="Studio Glass ambience and shelf controls">
-          {/* 5 Studio Glass Ambience Lighting Presets */}
-          <div className="qw-studio-dock__group" role="group" aria-label="Studio ambience presets">
-            <span className="qw-studio-dock__lbl">Ambience</span>
+        <div className="qw-studio-dock" role="region" aria-label="Window weather, blinds, indoor lighting, and shelf extension controls">
+          {/* Outside Window Weather */}
+          <div className="qw-studio-dock__group" role="group" aria-label="Outside window weather">
+            <span className="qw-studio-dock__lbl">Window</span>
             <div className="qw-studio-dock__pills">
-              {AMBIENCE_OPTIONS.map((opt) => (
+              {WEATHER_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
-                  className={`qw-studio-pill ${ambience === opt.id ? 'is-active' : ''}`}
-                  aria-pressed={ambience === opt.id}
-                  onClick={() => onAmbienceChange(opt.id)}
+                  className={`qw-studio-pill ${weather === opt.id ? 'is-active' : ''}`}
+                  aria-pressed={weather === opt.id}
+                  onClick={() => onWeatherChange(opt.id)}
                 >
                   <span aria-hidden="true">{opt.glyph}</span>
                   <span>{opt.label}</span>
@@ -311,8 +362,8 @@ export function StudioShelfHero({
 
           <span className="qw-studio-dock__sep" aria-hidden="true" />
 
-          {/* Interactive Window Blinds Slider (controls live GLSL light shaft slats) */}
-          <label className="qw-studio-blinds">
+          {/* Physical 3D Venetian Blinds Slider */}
+          <label className="qw-studio-blinds" title="Lower and tilt the 3D Venetian window blinds">
             <span className="qw-studio-dock__lbl">Blinds</span>
             <input
               type="range"
@@ -321,25 +372,46 @@ export function StudioShelfHero({
               step={0.02}
               value={blinds}
               onChange={(e) => setBlinds(parseFloat(e.target.value))}
-              aria-label="Adjust architectural window blinds"
+              aria-label="Close or open 3D window blinds"
             />
           </label>
 
+          {/* Independent Indoor Brass Shelf Lamp */}
+          <button
+            type="button"
+            className={`qw-studio-pill ${lampMode !== 'off' ? 'is-active' : ''}`}
+            onClick={cycleLamp}
+            title="Cycle indoor brass shelf lighting (Warm / Dim / Off)"
+          >
+            <span aria-hidden="true">✦</span>
+            <span>{LAMP_LABEL[lampMode]}</span>
+          </button>
+
           <span className="qw-studio-dock__sep" aria-hidden="true" />
 
-          {/* Quick Actions: Open Journal directly or Browse Bookshop */}
+          {/* Mouse-Scroll Shelf Extension Slider */}
+          <label className="qw-studio-blinds" title="Scroll wheel over the room or drag to extend the walnut bookshelf">
+            <span className="qw-studio-dock__lbl">Extend</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.02}
+              value={shelfExtend}
+              onChange={(e) => setShelfExtend(parseFloat(e.target.value))}
+              aria-label="Extend and scroll along the 3D walnut bookshelf"
+            />
+          </label>
+
           <div className="qw-studio-dock__cta">
             <button type="button" className="qw-studio-pill qw-studio-pill--journal" onClick={onOpenJournal}>
               <span aria-hidden="true">❖</span>
               <span>Journal</span>
             </button>
-            <button type="button" className="qw-studio-pill qw-studio-pill--store" onClick={onScrollToStore}>
-              <span>Bookshop →</span>
-            </button>
           </div>
         </div>
 
-        {/* Clean Volume Index Strip below dock for 1-click accessibility & keyboard navigation */}
+        {/* Clean Volume Quick-Index Strip */}
         <div className="qw-studio-index" role="tablist" aria-label="Volumes on your shelf">
           {entries.map((item) => {
             const isSel = activeId === item.id;
@@ -353,7 +425,11 @@ export function StudioShelfHero({
                 onClick={() => handleSelect(isSel ? null : item.id)}
               >
                 <span className="qw-studio-index__swatch" style={{ background: item.cloth, borderColor: item.foil }} />
-                <span>{item.kind === 'journal' ? 'Journal' : item.title.replace(/^The Adventures of /, '').replace(/^The Wonderful /, '')}</span>
+                <span>
+                  {item.kind === 'journal'
+                    ? 'Journal'
+                    : item.title.replace(/^The Adventures of /, '').replace(/^The Wonderful /, '')}
+                </span>
               </button>
             );
           })}
