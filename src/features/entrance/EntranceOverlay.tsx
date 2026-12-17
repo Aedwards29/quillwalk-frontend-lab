@@ -9,13 +9,16 @@ export interface IntroPose { walk: number; stand: number; active: boolean }
 /** The room's loading, reported by the room: the shelves stay shut (the wall waits) until it's done. */
 export interface RoomLoad { progress: number; done: boolean; wait: boolean }
 
+/** 4K (about 15 MB, H.264 only) where the screen really shows that many pixels; 1080p everywhere else. */
+const wantsFourK = () => window.innerWidth * (window.devicePixelRatio || 1) >= 2600;
 const TRAVEL_MP4 = '/art/portal/travel.mp4';
+const TRAVEL_MP4_4K = '/art/portal/travel-4k.mp4';
 const TRAVEL_WEBM = '/art/portal/travel.webm';
 /** The first format this browser plays (some open-source builds have no H.264), or none. */
 function travelSrc(): string | undefined {
   if (typeof document === 'undefined') return undefined;
   const el = document.createElement('video');
-  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return TRAVEL_MP4;
+  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return wantsFourK() ? TRAVEL_MP4_4K : TRAVEL_MP4;
   if (el.canPlayType('video/webm; codecs="vp9"')) return TRAVEL_WEBM;
   return undefined;
 }

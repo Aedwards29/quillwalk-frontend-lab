@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { usePreferences, prefersReducedMotion } from '../state/preferences';
 
 /**
  * The bookshelf wall with a 3D illusion inside each little door. Every open door's world is its own layer,
@@ -19,7 +20,8 @@ const WORLDS = [
   { id: 'moon', l: 79.75, t: 72.9, w: 6.75, h: 22.5, depth: 1.1 },
 ] as const;
 
-export function PortalWall({ still = false }: { still?: boolean }) {
+export function PortalWall({ still: stillProp = false }: { still?: boolean }) {
+  const still = stillProp || prefersReducedMotion(usePreferences((s) => s.motion));
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -49,7 +51,14 @@ export function PortalWall({ still = false }: { still?: boolean }) {
           srcSet="/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, /art/portal/bookshelf-full.webp 5760w" sizes="100vw" alt="" decoding="async" fetchPriority="high" />
         {WORLDS.map((w) => (
           <span key={w.id} className={`qw-portalwall__world qw-portalwall__world--${w.id}`} style={{ left: `${w.l}%`, top: `${w.t}%`, width: `${w.w}%`, height: `${w.h}%`, ['--d' as string]: w.depth }}>
-            <img src={`/art/portal/win-${w.id}.webp`} alt="" decoding="async" />
+            {still ? (
+              <img src={`/art/portal/win-${w.id}.webp`} alt="" decoding="async" />
+            ) : (
+              <video muted loop autoPlay playsInline preload="metadata" tabIndex={-1} poster={`/art/portal/world-${w.id}-poster.webp`}>
+                <source src={`/art/portal/world-${w.id}.mp4`} type="video/mp4" />
+                <source src={`/art/portal/world-${w.id}.webm`} type="video/webm" />
+              </video>
+            )}
           </span>
         ))}
       </div>
