@@ -9,13 +9,16 @@ export interface IntroPose { walk: number; stand: number; active: boolean }
 /** The room's loading, reported by the room: the shelves stay shut (the wall waits) until it's done. */
 export interface RoomLoad { progress: number; done: boolean; wait: boolean }
 
+/** 4K (about 15 MB, H.264 only) where the screen really shows that many pixels; 1080p everywhere else. */
+const wantsFourK = () => window.innerWidth * (window.devicePixelRatio || 1) >= 2600;
 const TRAVEL_MP4 = '/art/portal/travel.mp4';
+const TRAVEL_MP4_4K = '/art/portal/travel-4k.mp4';
 const TRAVEL_WEBM = '/art/portal/travel.webm';
 /** The first format this browser plays (some open-source builds have no H.264), or none. */
 function travelSrc(): string | undefined {
   if (typeof document === 'undefined') return undefined;
   const el = document.createElement('video');
-  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return TRAVEL_MP4;
+  if (el.canPlayType('video/mp4; codecs="avc1.64001F"')) return wantsFourK() ? TRAVEL_MP4_4K : TRAVEL_MP4;
   if (el.canPlayType('video/webm; codecs="vp9"')) return TRAVEL_WEBM;
   return undefined;
 }
@@ -154,7 +157,7 @@ export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: 
       <div ref={hall} className="qw-entrance__hall" aria-hidden="true">
         {/* The landing page's own wall, framed exactly as it is there, so pressing Enter changes nothing on screen. */}
         <img className={`qw-entrance__wall ${videoOn ? 'qw-entrance__wall--gone' : ''}`} src={WALL_SRC}
-          srcSet={`/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, ${WALL_SRC} 3061w`} sizes="100vw" alt="" />
+          srcSet={`/art/portal/bookshelf-1280.webp 1280w, /art/portal/bookshelf-1920.webp 1920w, ${WALL_SRC} 5760w`} sizes="100vw" alt="" />
         {!reduced && src && (
           <video ref={video} className={`qw-entrance__video ${videoOn ? 'qw-entrance__video--on' : ''} ${phase === 'choose' ? 'qw-entrance__video--rest' : ''}`}
             src={src} muted playsInline preload="auto" tabIndex={-1} />

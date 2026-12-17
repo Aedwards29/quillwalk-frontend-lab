@@ -1,7 +1,13 @@
-/* Words that go with the front-on shelf. The Bookshelf menu keeps its place on the right. */
-.qw-shelfview__tip { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; transition: opacity 0.15s; padding: 0.3rem 0.7rem; border-radius: 999px;
+/* The front-on shelf sits in the space left of the Bookshelf menu (which keeps its place on the right). */
+.qw-shelfview { position: fixed; z-index: 5; inset: 0; background: radial-gradient(ellipse at 40% 45%, #2a1a10 0%, #100a06 80%); pointer-events: auto; }
+.qw-shelfview__stage { position: absolute; top: 4.75rem; bottom: 11.5dvh; left: 0.5rem; right: 0.5rem; }
+@media (max-width: 639px) { .qw-shelfview__stage { bottom: calc(44dvh + 7.75rem); touch-action: none; } }
+@media (min-width: 640px) { .qw-shelfview__stage { bottom: 5.5rem; right: 32.5rem; } }
+@media (min-width: 1536px) { .qw-shelfview__stage { right: 36.5rem; } }
+.qw-shelfview__stage canvas { display: block; }
+.qw-shelfview__tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transition: opacity 0.15s; padding: 0.3rem 0.7rem; border-radius: 999px;
   background: rgb(15 10 20 / 0.82); border: 1px solid rgb(212 168 75 / 0.6); color: #f4e8d0; font-family: var(--font-display); font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / 0.5); }
-.qw-shelfview__caption { position: fixed; z-index: 20; left: 1rem; bottom: 6rem; max-width: min(26rem, calc(100% - 2rem)); padding: 0.9rem 1.1rem; background: var(--color-ink-panel, #191310);
+.qw-shelfview__caption { position: absolute; z-index: 4; left: 1rem; bottom: 6rem; max-width: min(26rem, calc(100% - 2rem)); padding: 0.9rem 1.1rem; background: var(--color-ink-panel, #191310);
   border: 1.5px solid rgb(244 232 208 / 0.3); color: var(--color-parchment, #F4E8D0); box-shadow: 0 10px 30px rgb(0 0 0 / 0.55); }
 @media (max-width: 639px) { .qw-shelfview__caption { bottom: auto; top: 5rem; } }
 .qw-shelfview__label { font-family: var(--font-display); font-size: 1.15rem; }
