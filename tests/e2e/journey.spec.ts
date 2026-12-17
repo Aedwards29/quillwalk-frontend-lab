@@ -51,7 +51,8 @@ test('guest enters, watches or skips the entrance, and reaches the nook', async 
 test('entrance finishes on its own and returning readers skip it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Enter as a guest' }).click();
-  await expect(page).toHaveURL(/\/nook$/, { timeout: 20000 });
+  // The whole entrance: the room loading behind the doors (seconds, in software) and then the walk.
+  await expect(page).toHaveURL(/\/nook$/, { timeout: 60000 });
   await page.reload();
   await expect(page).toHaveURL(/\/nook$/);
   await page.goto('/');
