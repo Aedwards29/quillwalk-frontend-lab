@@ -15,14 +15,42 @@ import { Link } from 'react-router';
 import { adapters } from '../../../adapters';
 import { useShelf } from '../../../state/shelf';
 import { SPINE_TITLE, GENRE_COLOUR } from '../../book/series';
-import { FIGURES, LAMPS, SHELF, WORLDS, px, type Figure, type World } from './layout';
+import { FIGURES, LAMPS, SHELF, UNIT, WORLDS, px, type Figure, type World } from './layout';
 import { Book, RunBacks, glowTexture, layoutShelfBooks, type BookInput, type ShelfBook } from './ShelfBooks';
 import { FIGURE_FRAG, PLANE_VERT, WORLD_FRAG } from './shaders';
+import { RECESS as RELIEF_RECESS, SHELF_FOV, inRoomShelf, shelfFrustum, shelfRig } from './shelfRig';
 import './shelf.css';
 
 const PLATE_URL = '/art/shelf/shelf-plate.webp';
-const PW = SHELF.w / 100, PH = SHELF.h / 100;
-const FOV = 32, TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+/** Depth of the plate (scripts/make-shelf-depth.py, 8-bit, white = nearest) lifts it into a relief. The
+ *  nearest parts (shelf fronts, the ladder) sit at z = 0, the back of each compartment RECESS behind. */
+const DEPTH_URL = '/art/shelf/shelf-depth.png';
+const RECESS = RELIEF_RECESS;
+const RELIEF_VERT = /* glsl */ `
+uniform sampler2D uDepth; uniform float uRecess; varying vec2 vUv;
+void main() {
+  vUv = uv;
+  vec3 p = position; p.z = -(1.0 - texture2D(uDepth, uv).r) * uRecess;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+}`;
+const RELIEF_FRAG = /* glsl */ `
+uniform sampler2D uMap; varying vec2 vUv;
+void main() { gl_FragColor = texture2D(uMap, vUv); }`;
+
+function ShelfRelief({ plate, onClick, still }: { plate: THREE.Texture; onClick: () => void; still: boolean }) {
+  const depth = useTexture(DEPTH_URL);
+  const mat = useMemo(() => {
+    depth.colorSpace = THREE.NoColorSpace;
+    return new THREE.ShaderMaterial({ vertexShader: RELIEF_VERT, fragmentShader: RELIEF_FRAG, toneMapped: false,
+      uniforms: { uMap: { value: plate }, uDepth: { value: depth }, uRecess: { value: RECESS } } });
+  }, [plate, depth]);
+  const geo = useMemo(() => new THREE.PlaneGeometry(PW, PH, still ? 150 : 400, still ? 64 : 171), [still]);
+  return <mesh geometry={geo} material={mat} position={[0, 0, -0.01]} onClick={onClick} />;
+}
+const PW = SHELF.w / UNIT, PH = SHELF.h / UNIT;
+/** The plate's size in the 100 px per unit pixels the shaders' edge widths and drifts were written in. */
+const PX_OLD = new THREE.Vector2(SHELF.w / (UNIT / 100), SHELF.h / (UNIT / 100));
+const FOV = SHELF_FOV, TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const KIND_INDEX: Record<string, number> = { galaxy: 0, falls: 1, sea: 2, snow: 3, moon: 4, garden: 5, door: 6 };
 const uvRect = (r: readonly number[]) => new THREE.Vector4(r[0]! / SHELF.w, 1 - r[1]! / SHELF.h, r[2]! / SHELF.w, 1 - r[3]! / SHELF.h);
 
@@ -39,7 +67,7 @@ function WorldPiece({ w, hot, active, still, par, plate, onHover, onPick }: {
   const uniforms = useMemo(() => ({
     uMap: { value: plate }, uView: { value: uvRect(w.view) }, uT: { value: 0 }, uHot: { value: 0 }, uKind: { value: KIND_INDEX[w.kind]! },
     uPar: { value: new THREE.Vector2() }, uLight: { value: new THREE.Color(w.light) }, uArch: { value: w.arch },
-    uPx: { value: new THREE.Vector2(SHELF.w, SHELF.h) }, uStill: { value: still ? 1 : 0 },
+    uPx: { value: PX_OLD.clone() }, uStill: { value: still ? 1 : 0 },
   }), [plate, w, still]);
   useFrame(({ clock }, dt) => {
     const u = mat.current?.uniforms; if (!u) return;
@@ -51,7 +79,7 @@ function WorldPiece({ w, hot, active, still, par, plate, onHover, onPick }: {
   return (
     <mesh position={[cx, cy, 0.02]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: w.label }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
-      <planeGeometry args={[(x1 - x0) / 100, (y1 - y0) / 100]} />
+      <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={WORLD_FRAG} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
@@ -67,7 +95,7 @@ function FigurePiece({ f, index, still, hot, flourish, plate, onHover, onPick }:
   const amp = useRef(0);
   const uniforms = useMemo(() => ({
     uMap: { value: plate }, uRect: { value: uvRect(f.rect) }, uT: { value: 0 }, uAmp: { value: 0 }, uPhase: { value: index * 1.9 },
-    uKind: { value: f.kind === 'person' ? 0 : f.kind === 'dragon' ? 1 : 2 }, uHot: { value: 0 }, uPx: { value: new THREE.Vector2(SHELF.w, SHELF.h) }, uStill: { value: still ? 1 : 0 },
+    uKind: { value: f.kind === 'person' ? 0 : f.kind === 'dragon' ? 1 : 2 }, uHot: { value: 0 }, uPx: { value: PX_OLD.clone() }, uStill: { value: still ? 1 : 0 },
   }), [plate, f, index, still]);
   useFrame(({ clock }, dt) => {
     const u = mat.current?.uniforms; if (!u) return;
@@ -79,7 +107,7 @@ function FigurePiece({ f, index, still, hot, flourish, plate, onHover, onPick }:
   return (
     <mesh position={[cx, cy, 0.03]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: f.label }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
-      <planeGeometry args={[(x1 - x0) / 100, (y1 - y0) / 100]} />
+      <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={FIGURE_FRAG} transparent depthWrite={false} toneMapped={false} />
     </mesh>
   );
@@ -95,16 +123,17 @@ function Lamp({ x, y, r, i, still }: { x: number; y: number; r: number; i: numbe
   });
   return (
     <mesh ref={ref} position={[cx, cy, 0.04]} renderOrder={4}>
-      <planeGeometry args={[(r * 2) / 100 * 1.6, (r * 2) / 100 * 1.6]} />
+      <planeGeometry args={[(r * 2) / UNIT * 1.6, (r * 2) / UNIT * 1.6]} />
       <meshBasicMaterial map={glowTexture()} color="#ffb347" transparent opacity={0.28} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
     </mesh>
   );
 }
 
 /** Where the view is, and where it is going: the whole shelf, a part of it, or the way round from the chair. */
-function Rig({ focus, par, open, still, onAppear, onGone, group }: {
+function Rig({ focus, par, open, still, onAppear, onGone, group, inRoom, avail }: {
   focus: Focus; par: React.MutableRefObject<THREE.Vector2>; open: boolean; still: boolean;
   onAppear: (v: number) => void; onGone: () => void; group: React.RefObject<THREE.Group | null>;
+  inRoom: boolean; avail: React.RefObject<HTMLDivElement | null>;
 }) {
   const { camera, size } = useThree();
   const appear = useRef(0);
@@ -112,8 +141,14 @@ function Rig({ focus, par, open, still, onAppear, onGone, group }: {
   const done = useRef(false);
   useFrame((_, dt) => {
     const p0 = par.current;
-    const aspect = size.width / Math.max(1, size.height);
-    const full = Math.max((PH * 1.04) / (2 * TAN), (PW * 1.03) / (2 * TAN * aspect));
+    // In the room the canvas is the whole screen and the shelf stands in the part the menu leaves free.
+    const ar = inRoom ? avail.current?.getBoundingClientRect() : undefined;
+    const fullAspect = size.width / Math.max(1, size.height);
+    const aspect = ar && ar.height > 0 ? ar.width / ar.height : fullAspect;
+    const yMul = ar && ar.height > 0 ? size.height / ar.height : 1;
+    const xMul = ar && ar.width > 0 ? size.width / ar.width : 1;
+    const full = inRoom ? Math.max((PH * 1.04 * yMul) / (2 * TAN), (PW * 1.03 * xMul) / (2 * TAN * fullAspect))
+      : Math.max((PH * 1.04) / (2 * TAN), (PW * 1.03) / (2 * TAN * aspect));
     // A narrow portrait screen would show the shelf a few pixels tall, so there it is drawn larger and the
     // head's drift slides across it (a finger drag on touch).
     const narrow = aspect < 1.1;
@@ -123,7 +158,7 @@ function Rig({ focus, par, open, still, onAppear, onGone, group }: {
     const r = focus?.kind === 'world' ? WORLDS.find((w) => w.id === focus.id)?.rect : focus?.kind === 'figure' ? FIGURES.find((f) => f.id === focus.id)?.rect : undefined;
     if (r) {
       [tx, ty] = px((r[0] + r[2]) / 2, (r[1] + r[3]) / 2);
-      const rw = (r[2] - r[0]) / 100, rh = (r[3] - r[1]) / 100;
+      const rw = (r[2] - r[0]) / UNIT, rh = (r[3] - r[1]) / UNIT;
       td = Math.min(fit, Math.max(fit * 0.3, Math.max(rh / 0.66, rw / (0.66 * aspect)) / (2 * TAN)));
     }
     const c = cur.current;
@@ -136,20 +171,33 @@ function Rig({ focus, par, open, still, onAppear, onGone, group }: {
     if (!open && appear.current <= 0 && !done.current) { done.current = true; onGone(); }
     if (open) done.current = false;
     const a = appear.current, e = a * a * (3 - 2 * a);
-    if (group.current) {
+    if (group.current && !inRoom) {
       group.current.rotation.y = still ? 0 : (1 - e) * 0.9;
       group.current.position.x = still ? 0 : -(1 - e) * 3.5;
       group.current.scale.setScalar(still ? 1 : 0.8 + 0.2 * e);
     }
     // Your head moves a little; what stands nearer the camera moves more than the painting behind.
     const p = par.current;
-    camera.position.set(c.x + (still || narrow ? 0 : p.x * 0.9), c.y + (still ? 0 : p.y * 0.45), c.d);
+    const hx = c.x + (still || narrow ? 0 : p.x * 0.9), hy = c.y + (still ? 0 : p.y * 0.45);
+    camera.position.set(hx, hy, c.d);
     camera.lookAt(c.x, c.y, 0);
+    if (inRoom) {
+      // Hand the pose to the room's camera, and draw this layer with the same frustum, shifted into the free space.
+      const r = shelfRig;
+      r.on = true; r.appear = appear.current; r.px = hx; r.py = hy; r.pz = c.d; r.tx = c.x; r.ty = c.y;
+      r.sx = ar ? ((ar.left + ar.width / 2) - size.width / 2) / (size.width / 2) : 0;
+      r.sy = ar ? -((ar.top + ar.height / 2) - size.height / 2) / (size.height / 2) : 0;
+      const n = 0.1, f = shelfFrustum(fullAspect, n);
+      const cam = camera as THREE.PerspectiveCamera;
+      cam.projectionMatrix.makePerspective(f.l, f.r, f.t, f.b, n, 80);
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }
   });
   return null;
 }
 
-function Scene({ books, pulled, highlight, focus, flourish, still, open, par, onAppear, onGone, onHover, onPickBook, onFocus, clear }: {
+function Scene({ books, pulled, highlight, focus, flourish, still, open, par, onAppear, onGone, onHover, onPickBook, onFocus, clear, inRoom, avail }: {
+  inRoom: boolean; avail: React.RefObject<HTMLDivElement | null>;
   books: ShelfBook[]; pulled: string | null; highlight: string | null; focus: Focus; flourish: string | null; still: boolean; open: boolean;
   par: React.MutableRefObject<THREE.Vector2>; onAppear: (v: number) => void; onGone: () => void; onHover: (h: Hover | null) => void;
   onPickBook: (id: string) => void; onFocus: (f: Focus) => void; clear: () => void;
@@ -165,12 +213,9 @@ function Scene({ books, pulled, highlight, focus, flourish, still, open, par, on
   });
   return (
     <>
-      <Rig focus={focus} par={par} open={open} still={still} onAppear={onAppear} onGone={onGone} group={group} />
+      <Rig focus={focus} par={par} open={open} still={still} onAppear={onAppear} onGone={onGone} group={group} inRoom={inRoom} avail={avail} />
       <group ref={group}>
-        <mesh onClick={clear}>
-          <planeGeometry args={[PW, PH]} />
-          <meshBasicMaterial map={plate} toneMapped={false} />
-        </mesh>
+        <ShelfRelief plate={plate} onClick={clear} still={still} />
         <RunBacks />
         {WORLDS.map((w) => (
           <WorldPiece key={w.id} w={w} plate={plate} par={par} still={still} hot={!!highlight && w.work === highlight}
@@ -206,6 +251,9 @@ export default function ShelfView({ open, reduced, onGone }: { open: boolean; re
   const wrap = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const par = useRef(new THREE.Vector2());
+  const inRoom = useMemo(inRoomShelf, []);
+  const avail = useRef<HTMLDivElement>(null);
+  useEffect(() => () => { shelfRig.on = false; shelfRig.appear = 0; }, []);
 
   useEffect(() => {
     void adapters.catalogue.works().then((ws) => setReal(ws.map((w) => ({
@@ -249,14 +297,15 @@ export default function ShelfView({ open, reduced, onGone }: { open: boolean; re
   const caption = world ? world.label : figure ? figure.label : heldBook ? heldBook.title : '';
 
   return (
-    <div ref={wrap} className="qw-shelfview" data-shelf-view data-ready={ready ? 'true' : 'false'} data-pulled={pulled ?? undefined} data-focus={focus ? `${focus.kind}:${focus.id}` : undefined}
+    <div ref={wrap} className={inRoom ? 'qw-shelfview qw-shelfview--room' : 'qw-shelfview'} data-shelf-view data-ready={ready ? 'true' : 'false'} data-pulled={pulled ?? undefined} data-focus={focus ? `${focus.kind}:${focus.id}` : undefined}
       style={{ opacity: 0 }} onPointerMove={onPointerMove} onPointerLeave={() => par.current.set(0, 0)}>
-      <div className="qw-shelfview__stage" style={{ cursor: hover ? 'pointer' : undefined }}>
-        <Canvas flat dpr={[1, 2]} camera={{ fov: FOV, near: 0.1, far: 80, position: [0, 0, 24] }} gl={{ antialias: true, powerPreference: 'high-performance' }}
+      {inRoom && <div ref={avail} className="qw-shelfview__stage" aria-hidden="true" style={{ pointerEvents: 'none' }} />}
+      <div className={inRoom ? 'qw-shelfview__full' : 'qw-shelfview__stage'} style={{ cursor: hover ? 'pointer' : undefined }}>
+        <Canvas flat dpr={[1, 2]} camera={{ fov: FOV, near: 0.1, far: 80, position: [0, 0, 24] }} gl={{ antialias: true, alpha: inRoom, powerPreference: 'high-performance' }}
           onCreated={() => setReady(true)} aria-hidden="true">
           <Suspense fallback={null}>
             <Scene books={books} pulled={pulled} highlight={highlight} focus={focus} flourish={flourish} still={reduced} open={open} par={par}
-              onAppear={onAppear} onGone={onGone} onHover={setHover} onPickBook={pickBook} onFocus={pickPlace} clear={() => { setFocus(null); pull(null); }} />
+              onAppear={onAppear} onGone={onGone} onHover={setHover} onPickBook={pickBook} onFocus={pickPlace} inRoom={inRoom} avail={avail} clear={() => { setFocus(null); pull(null); }} />
           </Suspense>
         </Canvas>
         <div ref={tip} aria-hidden="true" className="qw-room-tip qw-shelfview__tip" style={{ opacity: hover ? 1 : 0 }}>{hover?.label}</div>

@@ -4,6 +4,8 @@
 @media (max-width: 639px) { .qw-shelfview__stage { bottom: calc(44dvh + 7.75rem); touch-action: none; } }
 @media (min-width: 640px) { .qw-shelfview__stage { bottom: 5.5rem; right: 32.5rem; } }
 @media (min-width: 1536px) { .qw-shelfview__stage { right: 36.5rem; } }
+.qw-shelfview--room { background: none; }
+.qw-shelfview__full { position: absolute; inset: 0; }
 .qw-shelfview__stage canvas { display: block; }
 .qw-shelfview__tip { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transition: opacity 0.15s; padding: 0.3rem 0.7rem; border-radius: 999px;
   background: rgb(15 10 20 / 0.82); border: 1px solid rgb(212 168 75 / 0.6); color: #f4e8d0; font-family: var(--font-display); font-size: 0.95rem; white-space: nowrap; box-shadow: 0 4px 14px rgb(0 0 0 / 0.5); }
@@ -16,3 +18,9 @@
 @media (prefers-reduced-motion: reduce) { .qw-shelfview__tip { transition: none; } }
 @media (max-width: 639px) { .qw-nookpanel[data-panel='bookshelf'] { max-height: 44dvh; } }
 @media (min-width: 640px) { .qw-nookpanel[data-panel='bookshelf'] { max-height: calc(100dvh - 12.5rem); } }
+.qw-shelfview--room .qw-shelfview__stage { pointer-events: none; }
+/* The room around the shelf is a photograph lifted into relief, and its ceiling and floor streak when seen from
+   across the room. The left wall is drawn square on (WallLeft); above and below it the room falls into the
+   library's own dark, which is what a dim room does anyway. No blur: nothing is smeared to hide. */
+.qw-shelfview--room::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(18 10 6 / 0.96) 0%, rgb(18 10 6 / 0.82) 18%, rgb(18 10 6 / 0) 33%, rgb(18 10 6 / 0) 70%, rgb(18 10 6 / 0.78) 82%, rgb(18 10 6 / 0.97) 100%); }

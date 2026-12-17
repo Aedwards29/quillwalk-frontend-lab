@@ -28,7 +28,10 @@ Earlier entries: Planned adaptations (Casebound, Apache-2.0, and Questopia, MIT)
 None yet. Planned adaptations (Casebound, Apache-2.0, and Questopia, MIT) will be listed here with upstream commit, file, modifications, and the retained licence and NOTICE text.
 
 ## Depth Anything V2 Small (tooling only, not shipped)
-Used offline to compute `public/art/room/room-shell-depth.png`. Model: Depth Anything V2 Small, Apache-2.0 (github.com/DepthAnything/Depth-Anything-V2), ONNX export from github.com/fabio-sim/Depth-Anything-ONNX. No model code or weights are in this repository.
+Used offline to compute `public/art/room/room-shell-depth.png` and `public/art/shelf/shelf-depth.png` (`scripts/make-shelf-depth.py`). Model: Depth Anything V2 Small, Apache-2.0 (github.com/DepthAnything/Depth-Anything-V2), ONNX export from github.com/fabio-sim/Depth-Anything-ONNX. No model code or weights are in this repository.
+
+## Open Scenes (idea only, no code)
+github.com/egeozin/open-scenes (MIT): the approach of reading depth from one picture and building geometry to match inspired `scripts/make-shelf-depth.py`. No code, engine (WebGPU) or weights from it are used.
 
 ## Sound and music
 Every sound in the app is synthesised in the browser with the Web Audio API by this project's own code (`src/features/audio/`): room tone, weather, fire, page turns, the sounds outside the window and the music, which is composed as it plays. No recordings, samples or third-party compositions are used, so there is nothing to license.

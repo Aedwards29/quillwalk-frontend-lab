@@ -23,6 +23,7 @@ import { DeskObjects } from './DeskObjects';
 import { RoomProps } from './RoomProps';
 import { WindowScene } from './WindowScene';
 import { FIRE_COLOURS, useEnvironment } from '../../../state/environment';
+import { WALL, shelfFrustum, shelfRig, toWorld } from '../shelf/shelfRig';
 import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
@@ -87,9 +88,11 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 const PLATE_FRAG = /* glsl */ `
-uniform sampler2D uMap; uniform sampler2D uGlass; uniform vec4 uCut;
+uniform sampler2D uMap; uniform sampler2D uGlass; uniform vec4 uCut; uniform float uWall;
 varying vec2 vUv;
 void main() {
+  // Facing the bookshelf the left wall is drawn square on by WallLeft instead (above its floor line).
+  if (uWall > 0.5) { vec2 q = vec2(vUv.x, 1.0 - vUv.y) * vec2(2560.0, 1080.0); if (q.x < 880.0 && q.y < 482.0 + 0.62 * (1230.0 - q.x)) discard; }
   // The window is drawn by WindowFrame, from the full-resolution painting.
   if (all(greaterThan(vUv, uCut.xy)) && all(lessThan(vUv, uCut.zw))) discard;
   vec3 c = texture2D(uMap, vUv).rgb;
@@ -109,12 +112,28 @@ function Room({ coarse = false }: { coarse?: boolean }) {
       uCam: { value: new THREE.Vector3(CX, CY, F) }, uPlate: { value: new THREE.Vector2(PLATE.w, PLATE.h) },
       uAB: { value: new THREE.Vector2(DEPTH.a, DEPTH.b) },
       uCut: { value: new THREE.Vector4(FRAME_UV.u0, FRAME_UV.v0, FRAME_UV.u1, FRAME_UV.v1) },
+      uWall: { value: 0 },
     },
   }), []);
+  useFrame(() => { mat.uniforms.uWall!.value = shelfRig.on && shelfRig.appear > 0.98 ? 1 : 0; });
   // Software rendering: a quarter of the relief's vertices each way (each runs 25 depth reads), which is
   // most of a frame's cost there. The window cut-out is in texture space, so it stays exact.
   const geo = useMemo(() => new THREE.PlaneGeometry(1, 1, coarse ? GRID.x / 4 : GRID.x, coarse ? GRID.y / 4 : GRID.y), [coarse]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} renderOrder={1} />;
+}
+
+/** The left bookcase wall seen square on, faded in as the camera turns to the bookshelf. */
+function WallLeft() {
+  const map = useMemo(() => loadTex('/art/room/wall-left.webp'), []);
+  const mat = useRef<THREE.MeshBasicMaterial>(null);
+  useFrame(() => { const m = mat.current; if (!m) return; const a = shelfRig.on ? shelfRig.appear : 0; m.opacity = a * a * (3 - 2 * a); });
+  const { z0, z1, y0, y1 } = WALL;
+  return (
+    <mesh position={[-1 + 0.004, (y0 + y1) / 2, (z0 + z1) / 2]} rotation={[0, Math.PI / 2, 0]} renderOrder={2} frustumCulled={false}>
+      <planeGeometry args={[z1 - z0, y1 - y0]} />
+      <meshBasicMaterial ref={mat} map={map} transparent opacity={0} toneMapped={false} depthWrite={false} />
+    </mesh>
+  );
 }
 
 /** The plate mesh's grid, and the window's rectangle on it in grid cells (each 2.5 plate px). The frame
@@ -375,8 +394,22 @@ function Rig({ look, crop, reduced, intro }: { look: React.MutableRefObject<Look
     const cam = camera as THREE.PerspectiveCamera;
     cam.position.set(c.hx, c.hy + stand, walk);
     cam.rotation.set(0, 0, 0);
+    let fl = ((cr.x0 - CX) / F) * n, fr = ((cr.x1 - CX) / F) * n, ft = ((CY - cr.y0) / F) * n, fb = ((CY - cr.y1) / F) * n;
+    // Facing the bookshelf: walk across the room and turn to the left wall, easing the frustum to the
+    // shelf layer's own (the two canvases are one camera). Nothing stretches: it is a translation and a turn.
+    const S = shelfRig;
+    if (S.on && S.appear > 0) {
+      const e = S.appear * S.appear * (3 - 2 * S.appear);
+      const P = new THREE.Vector3(...toWorld(S.px, S.py, S.pz)), T = new THREE.Vector3(...toWorld(S.tx, S.ty, 0));
+      const look = new THREE.Matrix4().lookAt(P, T, new THREE.Vector3(0, 1, 0));
+      const q = new THREE.Quaternion().setFromRotationMatrix(look);
+      cam.position.lerp(P, e);
+      cam.quaternion.slerp(q, e);
+      const f = shelfFrustum(size.width / Math.max(1, size.height), n);
+      fl += (f.l - fl) * e; fr += (f.r - fr) * e; ft += (f.t - ft) * e; fb += (f.b - fb) * e;
+    }
     cam.updateMatrixWorld();
-    cam.projectionMatrix.makePerspective(((cr.x0 - CX) / F) * n, ((cr.x1 - CX) / F) * n, ((CY - cr.y0) / F) * n, ((CY - cr.y1) / F) * n, n, 60);
+    cam.projectionMatrix.makePerspective(fl, fr, ft, fb, n, 60);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   });
   return null;
@@ -446,6 +479,7 @@ export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro,
     let suppressClick = false;
     const overUiEl = (e: Event) => !!(e.target as Element | null)?.closest?.('button, a, input, [role="dialog"], section, nav, header');
     const onDown = (e: PointerEvent) => {
+      if (shelfRig.on) return;
       if (e.pointerType === 'mouse' || overUiEl(e)) return;
       if (!look.current.touch) { look.current.touch = true; look.current.x = 0; look.current.y = 0; }
       drag = { x: e.clientX, y: e.clientY, lx: look.current.x, ly: look.current.y, moved: false };
@@ -453,6 +487,7 @@ export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro,
     };
     const onUp = () => { if (drag?.moved) suppressClick = true; drag = null; };
     const onMove = (e: PointerEvent) => {
+      if (shelfRig.on) { hover.current = null; ndc.current = null; return; }
       if (e.pointerType !== 'mouse') {
         if (!drag) return;
         const c = crop.current, cw = c.x1 - c.x0, ch = c.y1 - c.y0;
@@ -476,8 +511,9 @@ export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro,
       if (chairs.current && !reduced) chairs.current.style.transform = `translate3d(${-look.current.x * 22}px, ${look.current.y * 8}px, 0)`;
     };
     const onLeave = () => { hover.current = null; ndc.current = null; };
-    const onWheel = (e: WheelEvent) => { look.current.zoom = Math.min(1.35, Math.max(1, look.current.zoom - e.deltaY * 0.0008)); };
+    const onWheel = (e: WheelEvent) => { if (shelfRig.on) return; look.current.zoom = Math.min(1.35, Math.max(1, look.current.zoom - e.deltaY * 0.0008)); };
     const onClick = (e: MouseEvent) => {
+      if (shelfRig.on) return;
       if ((e.target as Element | null)?.closest('button, a, input, [role="dialog"], section, nav')) return;
       if (suppressClick) { suppressClick = false; return; }
       // Act on exactly what the label shows: what you see is what you click. A tap (or a click before the
@@ -522,6 +558,7 @@ export default function LayeredNook({ reduced, paused, onOpen, onJournal, intro,
         <Rig look={look} crop={crop} reduced={reduced} intro={intro} />
         <WindowScene still={reduced} />
         <Room coarse={lowPower} />
+        <WallLeft />
         <WindowFrame coarse={lowPower} />
         <Fire light={fireLight} />
         <Books hover={hover} underRef={bookUnder} />

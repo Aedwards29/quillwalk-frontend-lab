@@ -15,6 +15,7 @@ import { EntranceOverlay, type IntroPose, type RoomLoad } from '../entrance/Entr
 import { BookshelfPanel, ComfortPanel, DeskPanel, JournalPanel, GramophonePanel, MantelPanel, WindowPanel } from './panels';
 
 const LayeredNook = lazy(() => import('./layered/LayeredNook'));
+import { inRoomShelf } from './shelf/shelfRig';
 const ShelfView = lazy(() => import('./shelf/ShelfView'));
 /** While the room's code loads: the room's own plate, so nothing from another room flashes up. */
 function LayeredPlaceholder() {
@@ -72,7 +73,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   const [shelfMounted, setShelfMounted] = useState(false);
   const shelfOpen = live && panel === 'bookshelf';
   useEffect(() => { if (shelfOpen) setShelfMounted(true); }, [shelfOpen]);
-  const shelfUp = shelfMounted;
+  const shelfUp = shelfMounted && !inRoomShelf();
   useEffect(() => { roomLoad.current.wait = live; }, [live]);
   // The journal opens as a real book first; "Read as a list" shows the panel underneath.
   const [bookOpen, setBookOpen] = useState(false);
