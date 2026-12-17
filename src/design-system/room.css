@@ -43,48 +43,12 @@
 }
 [data-motion='reduced'] .qw-portalwall__world img { transform: none; }
 
-/* Each world lives: its picture drifts on its own slow path, and a layer of weather (stars, bubbles, rain, petals,
-   mist) moves in front of it, with a breathing glow from the door's edge. Without motion, all of it holds still. */
-.qw-portalwall__world img { animation: qw-world-drift var(--dur, 26s) ease-in-out infinite alternate; }
-.qw-portalwall__world::before, .qw-portalwall__world::after { content: ''; position: absolute; inset: -20% 0; pointer-events: none; }
-.qw-portalwall__world::after { background: radial-gradient(ellipse at 50% 100%, rgb(255 196 120 / 0.28), transparent 62%); mix-blend-mode: screen; inset: 0; animation: qw-world-glow 5.5s ease-in-out infinite alternate; }
-.qw-portalwall__world--space { --dur: 34s; }
-.qw-portalwall__world--castle { --dur: 30s; }
-.qw-portalwall__world--ocean { --dur: 22s; }
-.qw-portalwall__world--street { --dur: 28s; }
-.qw-portalwall__world--garden { --dur: 32s; }
-.qw-portalwall__world--roses { --dur: 36s; }
-.qw-portalwall__world--moon { --dur: 38s; }
-/* stars and moon-dust twinkle */
-.qw-portalwall__world--space::before, .qw-portalwall__world--moon::before {
-  background-image: radial-gradient(1.2px 1.2px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 70% 35%, #dfe8ff, transparent), radial-gradient(1.4px 1.4px at 40% 70%, #fff, transparent), radial-gradient(1px 1px at 85% 80%, #cfdcff, transparent), radial-gradient(1px 1px at 28% 48%, #fff, transparent);
-  animation: qw-world-twinkle 4s ease-in-out infinite alternate; inset: 0;
+/* Each world is a looping video, with a breathing glow from the door's edge. Reduced motion shows the still. */
+.qw-portalwall__world video {
+  display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform;
+  transform: translate(calc(var(--px) * var(--d) * -9%), calc(var(--py) * var(--d) * -7%)) scale(1.1);
 }
-/* bubbles rise */
-.qw-portalwall__world--ocean::before {
-  background-image: radial-gradient(circle at 30% 50%, transparent 2.5px, rgb(190 240 255 / 0.55) 3px, transparent 3.6px), radial-gradient(circle at 70% 50%, transparent 1.5px, rgb(190 240 255 / 0.5) 2px, transparent 2.6px);
-  background-size: 46% 38%, 38% 30%; animation: qw-world-rise 9s linear infinite;
-}
-/* rain falls */
-.qw-portalwall__world--street::before {
-  background-image: repeating-linear-gradient(100deg, transparent 0 9px, rgb(190 205 230 / 0.35) 9px 10px);
-  background-size: 100% 60%; animation: qw-world-fall 0.9s linear infinite; opacity: 0.55;
-}
-/* petals drift down */
-.qw-portalwall__world--garden::before, .qw-portalwall__world--roses::before {
-  background-image: radial-gradient(ellipse 3px 2px at 20% 30%, rgb(255 200 215 / 0.85), transparent), radial-gradient(ellipse 3px 2px at 65% 60%, rgb(255 185 205 / 0.8), transparent), radial-gradient(ellipse 2.5px 1.8px at 85% 20%, rgb(255 215 225 / 0.8), transparent);
-  background-size: 100% 70%; animation: qw-world-petals 13s linear infinite;
-}
-/* mist rolls past the castle */
-.qw-portalwall__world--castle::before {
-  background: linear-gradient(90deg, transparent, rgb(200 215 240 / 0.28) 40%, transparent 80%); background-size: 200% 100%; inset: 55% 0 0; animation: qw-world-mist 16s linear infinite;
-}
-@keyframes qw-world-drift { from { scale: 1; translate: -1.5% 0.8%; } to { scale: 1.07; translate: 1.5% -1%; } }
+.qw-portalwall__world::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 100%, rgb(255 196 120 / 0.22), transparent 62%); mix-blend-mode: screen; animation: qw-world-glow 5.5s ease-in-out infinite alternate; }
 @keyframes qw-world-glow { from { opacity: 0.35; } to { opacity: 1; } }
-@keyframes qw-world-twinkle { from { opacity: 0.35; } to { opacity: 1; } }
-@keyframes qw-world-rise { from { background-position: 0 0, 0 0; } to { background-position: 14% -100%, -10% -100%; } }
-@keyframes qw-world-fall { from { background-position: 0 0; } to { background-position: -6% 100%; } }
-@keyframes qw-world-petals { from { background-position: 0 -70%; } to { background-position: 18% 100%; } }
-@keyframes qw-world-mist { from { background-position: 0 0; } to { background-position: 200% 0; } }
-[data-motion='reduced'] .qw-portalwall__world img, [data-motion='reduced'] .qw-portalwall__world::before, [data-motion='reduced'] .qw-portalwall__world::after { animation: none; }
-@media (prefers-reduced-motion: reduce) { .qw-portalwall__world img, .qw-portalwall__world::before, .qw-portalwall__world::after { animation: none; } }
+[data-motion='reduced'] .qw-portalwall__world::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .qw-portalwall__world::after { animation: none; } }
