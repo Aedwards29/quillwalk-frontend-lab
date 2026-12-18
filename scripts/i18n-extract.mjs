@@ -3,10 +3,11 @@
 //   node scripts/i18n-extract.mjs          write source.json
 //   node scripts/i18n-extract.mjs --check  fail if source.json is out of date
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+// fileURLToPath on the string, not a URL object: test environments such as jsdom replace the global URL class.
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(root, 'src');
 const OUT = join(SRC, 'i18n', 'source.json');
 const CALL = /\b(?:t|tr|translate|msg)\(\s*(['"])((?:\\.|(?!\1).)*)\1/g;
