@@ -7,6 +7,7 @@ import { ReaderPage } from '../features/reader/ReaderPage';
 import { useSession } from '../state/session';
 import { AudioSync } from '../features/audio/AudioSync';
 import { usePreferences, prefersReducedMotion } from '../state/preferences';
+import { initLanguage, useT } from '../i18n';
 
 export function App() {
   const restore = useSession((s) => s.restore);
@@ -14,7 +15,10 @@ export function App() {
   const [restored, setRestored] = useState(false);
   const motion = usePreferences((s) => s.motion);
 
-  useEffect(() => { void restore().finally(() => setRestored(true)); }, [restore]);
+  const t = useT();
+
+  // Wait for the stored reader and the chosen language's words, so the first paint is already in that language.
+  useEffect(() => { void Promise.all([restore(), initLanguage().catch(() => undefined)]).finally(() => setRestored(true)); }, [restore]);
   useEffect(() => {
     document.documentElement.dataset.motion = prefersReducedMotion(motion) ? 'reduced' : 'full';
   }, [motion]);
@@ -23,7 +27,7 @@ export function App() {
 
   return (
     <>
-      <a href="#main" className="skip-link">Skip to content</a>
+      <a href="#main" className="skip-link">{t('Skip to content')}</a>
       <AudioSync />
       <Routes>
         <Route path="/" element={<WelcomePage />} />

@@ -1,3 +1,4 @@
+import { translate } from '../i18n';
 /**
  * The original Quillwalk logo, restored at the owner's request (2026-12-12): the quill whose nib writes a
  * winding path, with the gold Ember nib, as drawn for the Quillwalk app header (Aedwards29/quillwalk,
@@ -32,7 +33,7 @@ export function Wordmark({ compact = false, className = '' }: { compact?: boolea
   return (
     <picture className={className}>
       <source type="image/webp" srcSet="/brand/quillwalk-wordmark-on-dark.webp" />
-      <img src="/brand/quillwalk-wordmark-on-dark.png" alt="Quillwalk, living novels" width={450} height={176} decoding="async" className="qw-logo-img" />
+      <img src="/brand/quillwalk-wordmark-on-dark.png" alt={translate('Quillwalk, living novels')} width={450} height={176} decoding="async" className="qw-logo-img" />
     </picture>
   );
 }

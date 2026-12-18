@@ -20,6 +20,7 @@ import { Book, RunBacks, glowTexture, layoutShelfBooks, type BookInput, type She
 import { FIGURE_FRAG, PLANE_VERT, WORLD_FRAG } from './shaders';
 import { RECESS as RELIEF_RECESS, SHELF_FOV, inRoomShelf, shelfFrustum, shelfRig } from './shelfRig';
 import './shelf.css';
+import { translate, useLocale, useT } from '../../../i18n';
 
 const PLATE_URL = '/art/shelf/shelf-plate.webp';
 /** Depth of the plate (scripts/make-shelf-depth.py, 8-bit, white = nearest) lifts it into a relief. The
@@ -77,7 +78,7 @@ function WorldPiece({ w, hot, active, still, par, plate, onHover, onPick }: {
     (u.uPar!.value as THREE.Vector2).lerp(par.current, 1 - Math.exp(-dt * 5));
   });
   return (
-    <mesh position={[cx, cy, 0.02]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: w.label }); }} onPointerOut={() => onHover(null)}
+    <mesh position={[cx, cy, 0.02]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: translate(w.label) }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
       <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={WORLD_FRAG} transparent depthWrite={false} toneMapped={false} />
@@ -105,7 +106,7 @@ function FigurePiece({ f, index, still, hot, flourish, plate, onHover, onPick }:
     u.uHot!.value += ((hot ? 0.5 : 0) - u.uHot!.value) * (1 - Math.exp(-dt * 8));
   });
   return (
-    <mesh position={[cx, cy, 0.03]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: f.label }); }} onPointerOut={() => onHover(null)}
+    <mesh position={[cx, cy, 0.03]} onPointerOver={(e) => { e.stopPropagation(); onHover({ label: translate(f.label) }); }} onPointerOut={() => onHover(null)}
       onClick={(e) => { e.stopPropagation(); onPick(); }}>
       <planeGeometry args={[(x1 - x0) / UNIT, (y1 - y0) / UNIT]} />
       <shaderMaterial ref={mat} uniforms={uniforms} vertexShader={PLANE_VERT} fragmentShader={FIGURE_FRAG} transparent depthWrite={false} toneMapped={false} />
@@ -252,14 +253,15 @@ export default function ShelfView({ open, reduced, onGone }: { open: boolean; re
   const tip = useRef<HTMLDivElement>(null);
   const par = useRef(new THREE.Vector2());
   const inRoom = useMemo(inRoomShelf, []);
+  const locale = useLocale();
   const avail = useRef<HTMLDivElement>(null);
   useEffect(() => () => { shelfRig.on = false; shelfRig.appear = 0; }, []);
 
   useEffect(() => {
     void adapters.catalogue.works().then((ws) => setReal(ws.map((w) => ({
-      id: w.id, title: SPINE_TITLE[w.id] ?? w.title, author: w.author, cloth: w.cover.cloth || GENRE_COLOUR[w.genre], foil: w.cover.foil, kind: 'work' as const,
+      id: w.id, title: SPINE_TITLE[w.id] ? translate(SPINE_TITLE[w.id]!) : w.title, author: w.author, cloth: w.cover.cloth || GENRE_COLOUR[w.genre], foil: w.cover.foil, kind: 'work' as const,
     }))));
-  }, []);
+  }, [locale]);
   const books = useMemo(() => layoutShelfBooks([
     ...uploads.map((u) => ({ id: u.id, title: u.title, author: u.author, cloth: u.cloth, foil: u.foil, kind: 'upload' as const })),
     ...real,
@@ -294,7 +296,8 @@ export default function ShelfView({ open, reduced, onGone }: { open: boolean; re
   const figure = focus?.kind === 'figure' ? FIGURES.find((f) => f.id === focus.id) : null;
   const heldBook = pulled ? books.find((b) => b.id === pulled) : null;
   const work = world?.work ?? figure?.work ?? (heldBook?.kind === 'work' ? heldBook.id : null);
-  const caption = world ? world.label : figure ? figure.label : heldBook ? heldBook.title : '';
+  const t = useT();
+  const caption = world ? t(world.label) : figure ? t(figure.label) : heldBook ? t(heldBook.title) : '';
 
   return (
     <div ref={wrap} className={inRoom ? 'qw-shelfview qw-shelfview--room' : 'qw-shelfview'} data-shelf-view data-ready={ready ? 'true' : 'false'} data-pulled={pulled ?? undefined} data-focus={focus ? `${focus.kind}:${focus.id}` : undefined}
@@ -313,11 +316,11 @@ export default function ShelfView({ open, reduced, onGone }: { open: boolean; re
       {(focus || heldBook) && (
         <div className="qw-shelfview__caption" role="status">
           <p className="qw-shelfview__label">{caption}</p>
-          {heldBook?.kind === 'upload' && <p className="qw-shelfview__note">Added by you. Reading your own books isn&rsquo;t connected in this prototype.</p>}
-          {figure && !figure.work && <p className="qw-shelfview__note">A bronze keepsake of the shelf. It has no story of its own.</p>}
+          {heldBook?.kind === 'upload' && <p className="qw-shelfview__note">{t('Added by you. Reading your own books isn’t connected in this prototype.')}</p>}
+          {figure && !figure.work && <p className="qw-shelfview__note">{t('A bronze keepsake of the shelf. It has no story of its own.')}</p>}
           <div className="qw-shelfview__actions">
-            {work && <Link to={`/book/${work}`} className="qw-btn qw-btn--ember">{world || heldBook ? 'Open this book' : `Open ${SPINE_TITLE[work] ?? 'the book'}`}</Link>}
-            <button type="button" className="qw-btn qw-btn--quiet" onClick={() => { setFocus(null); pull(null); }}>{heldBook ? 'Put it back' : 'Back to the shelf'}</button>
+            {work && <Link to={`/book/${work}`} className="qw-btn qw-btn--ember">{world || heldBook ? t('Open this book') : t('Open {title}', { title: SPINE_TITLE[work] ? t(SPINE_TITLE[work]) : t('the book') })}</Link>}
+            <button type="button" className="qw-btn qw-btn--quiet" onClick={() => { setFocus(null); pull(null); }}>{heldBook ? t('Put it back') : t('Back to the shelf')}</button>
           </div>
         </div>
       )}

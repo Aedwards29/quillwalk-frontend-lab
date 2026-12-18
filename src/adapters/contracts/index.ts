@@ -57,8 +57,8 @@ export interface CatalogueAdapter {
 export interface Choice { id: string; text: string; tone?: string }
 export interface Passage {
   id: string; chapter: number; beat: number; paragraphs: string[];
-  /** What the reader chose that led to this passage. */
-  decision?: { chosen: string };
+  /** What the reader chose that led to this passage. `choiceId` is set when it was one of the offered choices, so it can be re-told in another language. */
+  decision?: { chosen: string; choiceId?: string };
   /** Choices offered at the end of this passage (latest passage only). */
   choices?: Choice[];
   /** True when this passage closes the chapter. */
@@ -78,6 +78,13 @@ export interface StoryPrefs {
   narration: boolean;
 }
 
+/**
+ * Language: every passage, choice and error message comes back in the reader's current language
+ * (`src/i18n`). The engine writes natively in that language, guided by the language's narrator brief
+ * (`src/i18n/narrators.ts`): jokes, idioms, metaphors and forms of address are adapted, never word for word.
+ * When the reader switches language mid-story, `history()` returns the earlier passages re-told in the
+ * new language. Words the reader typed themselves are never translated.
+ */
 export interface StoryAdapter {
   create(input: { workId: string; character: Record<string, string>; prefs: StoryPrefs }): Promise<{ storyId: string }>;
   history(storyId: string): Promise<Passage[]>;

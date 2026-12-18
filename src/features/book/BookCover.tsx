@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { WorkSummary } from '../../adapters/contracts';
 import { QuillMark } from '../../design-system/Wordmark';
+import { translate } from '../../i18n';
 import { EMBLEM, GENRE_COLOUR, GENRE_SHORT, seriesNumber } from './series';
 
 /**
@@ -14,9 +15,9 @@ export function BookCover({ work, size = 'md', className = '' }: { work: WorkSum
   return (
     <div className={`qw-cover qw-cover--${size}${work.title.length > 24 ? ' qw-cover--long' : ''} ${className}`} style={style} aria-hidden="true" data-genre={work.genre}>
       <div className="qw-cover__top">
-        <span className="qw-cover__no">No. {seriesNumber(work.id)}</span>
+        <span className="qw-cover__no">{translate('No. {n}', { n: seriesNumber(work.id) })}</span>
         <QuillMark className="qw-cover__colophon" />
-        <span className="qw-cover__genre">{GENRE_SHORT[work.genre]}</span>
+        <span className="qw-cover__genre">{translate(GENRE_SHORT[work.genre])}</span>
       </div>
       <div className="qw-cover__band">
         <span className="qw-cover__title">{work.title}</span>

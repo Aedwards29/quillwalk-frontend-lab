@@ -8,6 +8,7 @@ import { useNook } from '../../state/nook';
 import { IconBack, IconClose, IconComfort, IconLeave, IconSound } from '../../design-system/icons';
 import { audio } from '../audio/audioController';
 import { type HotspotId } from './rooms';
+import { msg, useT } from '../../i18n';
 import { DEFAULT_THEME } from '../../themes';
 import { MenuFrame } from '../../themes/MenuFrame';
 import { hasWebGL } from './webgl';
@@ -26,13 +27,13 @@ const theme = DEFAULT_THEME;
 const room = theme.room;
 
 const PANELS: Record<HotspotId, { title: string; body: () => ReactNode }> = {
-  bookshelf: { title: 'The bookshelf', body: () => <BookshelfPanel /> },
-  desk: { title: 'Your desk', body: () => <DeskPanel /> },
-  mantel: { title: 'Keepsakes of your journeys', body: () => <MantelPanel /> },
-  window: { title: 'At the window', body: () => <WindowPanel /> },
-  gramophone: { title: 'The gramophone', body: () => <GramophonePanel /> },
-  journal: { title: 'Your journal', body: () => <JournalPanel /> },
-  settings: { title: 'Comfort settings', body: () => <ComfortPanel /> },
+  bookshelf: { title: msg('The bookshelf'), body: () => <BookshelfPanel /> },
+  desk: { title: msg('Your desk'), body: () => <DeskPanel /> },
+  mantel: { title: msg('Keepsakes of your journeys'), body: () => <MantelPanel /> },
+  window: { title: msg('At the window'), body: () => <WindowPanel /> },
+  gramophone: { title: msg('The gramophone'), body: () => <GramophonePanel /> },
+  journal: { title: msg('Your journal'), body: () => <JournalPanel /> },
+  settings: { title: msg('Comfort settings'), body: () => <ComfortPanel /> },
 };
 
 /** Focus a book's link (or the first one) in the Bookshelf panel once it has rendered. */
@@ -61,6 +62,7 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
   const [seated, setSeated] = useState(!entering);
   const markEntered = usePreferences((s) => s.markEntered);
   const reader = useSession((s) => s.reader);
+  const t = useT();
   const { motion, soundEnabled } = usePreferences();
   const { view, panel, hovered, focus, back, setHovered } = useNook();
   const reduced = prefersReducedMotion(motion);
@@ -159,26 +161,26 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
           onDone={() => { markEntered(); navigate('/nook', { replace: true }); }} />
       )}
       <div className={`pointer-events-none relative z-10 flex min-h-dvh flex-col transition-opacity duration-700 ${seated ? '' : 'opacity-0'}`} inert={!seated}>
-        <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>Go straight to my books</a>
+        <a href="#books" className="skip-link pointer-events-auto" onClick={(e) => { e.preventDefault(); open('bookshelf', e.currentTarget); focusShelfBook(); }}>{t('Go straight to my books')}</a>
         <header className="qw-nookbar pointer-events-auto">
           <HeaderLogo />
           <div className="qw-topbar">
             <button type="button" className="qw-topbar__btn" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
               <IconSound on={soundEnabled} />
-              <span>{soundEnabled ? 'Sound on' : 'Sound off'}</span>
+              <span>{soundEnabled ? t('Sound on') : t('Sound off')}</span>
             </button>
             <button type="button" className="qw-topbar__btn" aria-pressed={panel === 'settings'} onClick={(e) => (panel === 'settings' ? back() : open('settings', e.currentTarget))}>
-              <IconComfort /><span>Comfort</span>
+              <IconComfort /><span>{t('Comfort')}</span>
             </button>
             <button type="button" className="qw-topbar__btn" onClick={leave}>
-              <IconLeave /><span>Leave</span>
+              <IconLeave /><span>{t('Leave')}</span>
             </button>
           </div>
         </header>
 
         <main id="main" className="flex flex-1 flex-col">
-          <h1 className="sr-only">{room.displayName}</h1>
-          <p className="sr-only">{room.summary} Use the room menu below to visit each part of the room.</p>
+          <h1 className="sr-only">{t(room.displayName)}</h1>
+          <p className="sr-only">{t(room.summary)} {t('Use the room menu below to visit each part of the room.')}</p>
 
           <div className="flex-1" />
 
@@ -186,14 +188,14 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
             <section id={panel === 'bookshelf' ? 'books' : undefined} aria-labelledby="nook-panel-title" className="qw-nookpanel pointer-events-auto" data-panel={panel ?? undefined}>
               <MenuFrame pack={theme} kind={theme.frames[panel ?? 'settings']}>
                 <div className="qw-panel-head">
-                  <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="min-w-0">{current.title}</h2>
+                  <h2 id="nook-panel-title" ref={panelHeading} tabIndex={-1} className="min-w-0">{t(current.title)}</h2>
                   {view.kind === 'focus' ? (
-                    <button type="button" className="qw-panel-close" aria-label="Return to my chair" onClick={back}>
-                      <IconBack size={16} /><span>My chair</span>
+                    <button type="button" className="qw-panel-close" aria-label={t('Return to my chair')} onClick={back}>
+                      <IconBack size={16} /><span>{t('My chair')}</span>
                     </button>
                   ) : (
                     <button type="button" className="qw-panel-close" onClick={back}>
-                      <IconClose size={16} /><span>Close</span>
+                      <IconClose size={16} /><span>{t('Close')}</span>
                     </button>
                   )}
                 </div>
@@ -202,11 +204,11 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
             </section>
           )}
 
-          <nav aria-label="Room" className="qw-roommenu pointer-events-auto">
-            <h2 className="sr-only">Room menu</h2>
+          <nav aria-label={t('Room')} className="qw-roommenu pointer-events-auto">
+            <h2 className="sr-only">{t('Room menu')}</h2>
             {!live && (
               <p className="qw-roommenu__note">
-                {roomFailed ? 'The moving room couldn’t start on this device, so you’re seeing a picture of it.' : 'This browser can’t show the moving room, so you’re seeing a picture of it.'} Every place still opens from here.
+                {roomFailed ? t('The moving room couldn’t start on this device, so you’re seeing a picture of it.') : t('This browser can’t show the moving room, so you’re seeing a picture of it.')} {t('Every place still opens from here.')}
               </p>
             )}
             <ul className="qw-roommenu__list">
@@ -221,16 +223,16 @@ export function NookPage({ entering = false }: { entering?: boolean }) {
                       onMouseEnter={() => setHovered(h.id)} onMouseLeave={() => setHovered(null)}
                       onFocus={() => setHovered(h.id)} onBlur={() => setHovered(null)}
                     >
-                      {h.label}
+                      {t(h.label)}
                     </button>
-                    <span id={`hs-${h.id}`} className="sr-only">{h.description}</span>
+                    <span id={`hs-${h.id}`} className="sr-only">{t(h.description)}</span>
                   </li>
                 );
               })}
             </ul>
             {live && view.kind === 'seated' && !panel && (
               <p className={`qw-roommenu__hint ${explored ? 'opacity-0' : 'opacity-100'}`} aria-hidden={explored}>
-                {coarse ? 'Drag to look around. Tap anything in the room to visit it.' : 'Move the pointer to look around and scroll to lean in. Click anything in the room to visit it.'}
+                {coarse ? t('Drag to look around. Tap anything in the room to visit it.') : t('Move the pointer to look around and scroll to lean in. Click anything in the room to visit it.')}
               </p>
             )}
           </nav>

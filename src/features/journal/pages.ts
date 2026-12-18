@@ -5,6 +5,8 @@
  */
 import * as THREE from 'three';
 import type { BookFaces } from './flipbook/flipbook';
+import { msg, translate } from '../../i18n';
+import { splitWords } from '../reader/paginate';
 
 export interface JournalContent {
   readerName: string;
@@ -45,14 +47,16 @@ function parchment(g: CanvasRenderingContext2D, seed: number, side: 'left' | 'ri
 }
 
 function wrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, maxW: number, lh: number, maxLines = 3): number {
-  const words = text.split(' '); let line = ''; let lines = 0;
-  for (const w of words) {
-    const t = line ? `${line} ${w}` : w;
-    if (g.measureText(t).width > maxW && line) {
-      g.fillText(line, x, y); y += lh; line = w; lines++;
-      if (lines >= maxLines - 1) { const rest = words.slice(words.indexOf(w)).join(' '); line = rest.length > 60 ? `${rest.slice(0, 57)}…` : rest; break; }
+  // The language's own word breaks (Japanese has no spaces), each piece keeping its trailing space.
+  const words = splitWords(text); let line = ''; let lines = 0;
+  for (const [i, w] of words.entries()) {
+    const t = line + w;
+    if (g.measureText(t.trimEnd()).width > maxW && line) {
+      g.fillText(line.trimEnd(), x, y); y += lh; line = w; lines++;
+      if (lines >= maxLines - 1) { const rest = words.slice(i).join('').trim(); line = [...rest].length > 60 ? `${[...rest].slice(0, 57).join('')}…` : rest; break; }
     } else line = t;
   }
+  line = line.trimEnd();
   if (line) { g.fillText(line, x, y); y += lh; }
   return y;
 }
@@ -124,7 +128,7 @@ export async function drawJournal(content: JournalContent): Promise<BookFaces> {
     const g = cover.getContext('2d')!;
     g.textAlign = 'center'; g.fillStyle = GOLD;
     g.font = `600 30px ${DISPLAY}`; g.fillText('THE', W / 2, 330);
-    g.font = `600 84px ${DISPLAY}`; g.fillText('Journal', W / 2, 420);
+    g.font = `600 84px ${DISPLAY}`; g.fillText(translate('Journal'), W / 2, 420);
     g.font = `italic 30px ${DISPLAY}`; g.fillText(`of ${content.readerName}`, W / 2, 480);
     quill(g, W / 2, 690, 1.3, GOLD);
   }
@@ -132,49 +136,49 @@ export async function drawJournal(content: JournalContent): Promise<BookFaces> {
 
   // Title page.
   const [title, tg] = canvas(); parchment(tg, 1, 'right'); {
-    tg.textAlign = 'center'; tg.fillStyle = INK; tg.font = `italic 30px ${DISPLAY}`; tg.fillText('This journal belongs to', W / 2, 360);
+    tg.textAlign = 'center'; tg.fillStyle = INK; tg.font = `italic 30px ${DISPLAY}`; tg.fillText(translate('This journal belongs to'), W / 2, 360);
     tg.font = `600 64px ${DISPLAY}`; tg.fillText(content.readerName, W / 2, 450);
     tg.strokeStyle = GOLD; tg.lineWidth = 2; tg.beginPath(); tg.moveTo(W / 2 - 160, 485); tg.lineTo(W / 2 + 160, 485); tg.stroke();
     tg.fillStyle = INK_SOFT; tg.font = `italic 26px ${BODY}`;
-    wrap(tg, 'Every story you begin, every ending you reach and every moment that mattered is written here.', W / 2, 560, W - 220, 36, 4);
+    wrap(tg, translate('Every story you begin, every ending you reach and every moment that mattered is written here.'), W / 2, 560, W - 220, 36, 4);
     quill(tg, W / 2, 820, 0.55, 'rgba(122,42,28,0.8)');
   }
 
   // Saved stories.
   const [saved, sg] = canvas(); parchment(sg, 2, 'left');
-  entries(sg, heading(sg, 'Saved stories'), content.saved, (s, y) => {
+  entries(sg, heading(sg, translate('Saved stories')), content.saved, (s, y) => {
     sg.fillStyle = INK; sg.font = `600 32px ${DISPLAY}`; y = wrap(sg, s.title, 100, y + 10, W - 200, 40, 2);
-    sg.fillStyle = INK_SOFT; sg.font = `24px ${BODY}`; sg.fillText(`as ${s.as} · last read ${s.lastRead}`, 100, y + 2);
+    sg.fillStyle = INK_SOFT; sg.font = `24px ${BODY}`; sg.fillText(translate('as {name} · last read {date}', { name: s.as, date: s.lastRead }), 100, y + 2);
     sg.strokeStyle = 'rgba(58,38,23,0.18)'; sg.beginPath(); sg.moveTo(100, y + 28); sg.lineTo(W - 100, y + 28); sg.stroke();
     return y + 70;
-  }, 'Stories you begin are saved here automatically, open at your page.');
+  }, translate('Stories you begin are saved here automatically, open at your page.'));
   folio(sg, 1);
 
   // Finished playthroughs.
   const [play, pg] = canvas(); parchment(pg, 3, 'right');
-  entries(pg, heading(pg, 'Finished playthroughs', 'Examples until your own endings are recorded.'), content.playthroughs, (p, y) => {
+  entries(pg, heading(pg, translate('Finished playthroughs'), translate('Examples until your own endings are recorded.')), content.playthroughs, (p, y) => {
     pg.fillStyle = INK; pg.font = `600 32px ${DISPLAY}`; y = wrap(pg, p.title, 100, y + 10, W - 200, 40, 2);
-    pg.fillStyle = INK_SOFT; pg.font = `24px ${BODY}`; pg.fillText(`as ${p.as}`, 100, y + 2);
+    pg.fillStyle = INK_SOFT; pg.font = `24px ${BODY}`; pg.fillText(translate('as {name}', { name: p.as }), 100, y + 2);
     pg.fillStyle = RED; pg.font = `italic 26px ${BODY}`; y = wrap(pg, p.ending, 100, y + 40, W - 200, 34, 2);
     return y + 50;
-  }, 'Your endings will be written here.');
+  }, translate('Your endings will be written here.'));
   folio(pg, 2);
 
   // Moments that mattered.
   const [mom, mg] = canvas(); parchment(mg, 4, 'left');
-  entries(mg, heading(mg, 'Moments that mattered', 'Examples. Your major choices and feats are written here until trophies arrive on the mantel.'), content.moments, (m, y) => {
+  entries(mg, heading(mg, translate('Moments that mattered'), translate('Examples. Your major choices and feats are written here until trophies arrive on the mantel.')), content.moments, (m, y) => {
     mg.fillStyle = GOLD; mg.beginPath(); mg.arc(108, y + 2, 7, 0, Math.PI * 2); mg.fill();
     mg.fillStyle = INK; mg.font = `600 30px ${DISPLAY}`; y = wrap(mg, m.title, 130, y + 12, W - 230, 38, 2);
     mg.fillStyle = INK_SOFT; mg.font = `24px ${BODY}`; y = wrap(mg, `${m.detail} (${m.workTitle})`, 130, y + 2, W - 230, 32, 3);
     return y + 34;
-  }, 'Your first great moment is still ahead.');
+  }, translate('Your first great moment is still ahead.'));
   folio(mg, 3);
 
   // Trophies to come.
   const [tro, trg] = canvas(); parchment(trg, 5, 'right');
-  heading(trg, 'Trophies');
+  heading(trg, translate('Trophies'));
   trg.textAlign = 'center'; trg.fillStyle = INK_SOFT; trg.font = `italic 28px ${BODY}`;
-  wrap(trg, 'Coming soon. When trophies arrive they will stand on the mantelpiece, and this page will keep the record of how you earned them.', W / 2, 320, W - 220, 40, 5);
+  wrap(trg, translate('Coming soon. When trophies arrive they will stand on the mantelpiece, and this page will keep the record of how you earned them.'), W / 2, 320, W - 220, 40, 5);
   trg.strokeStyle = 'rgba(201,162,74,0.7)'; trg.lineWidth = 3;
   trg.beginPath(); trg.moveTo(W / 2 - 60, 600); trg.quadraticCurveTo(W / 2 - 70, 700, W / 2, 720); trg.quadraticCurveTo(W / 2 + 70, 700, W / 2 + 60, 600); trg.closePath(); trg.stroke();
   trg.beginPath(); trg.moveTo(W / 2, 720); trg.lineTo(W / 2, 780); trg.moveTo(W / 2 - 50, 790); trg.lineTo(W / 2 + 50, 790); trg.stroke();
@@ -182,7 +186,7 @@ export async function drawJournal(content: JournalContent): Promise<BookFaces> {
 
   // A ruled page for what comes next.
   const [next, ng] = canvas(); parchment(ng, 6, 'left');
-  ng.fillStyle = INK_SOFT; ng.font = `italic 30px ${DISPLAY}`; ng.textAlign = 'center'; ng.fillText('Your next entry…', W / 2, 160); ng.textAlign = 'left';
+  ng.fillStyle = INK_SOFT; ng.font = `italic 30px ${DISPLAY}`; ng.textAlign = 'center'; ng.fillText(translate('Your next entry…'), W / 2, 160); ng.textAlign = 'left';
   ng.strokeStyle = 'rgba(90,110,140,0.25)'; ng.lineWidth = 1.5;
   for (let y = 230; y < H - 120; y += 46) { ng.beginPath(); ng.moveTo(90, y); ng.lineTo(W - 90, y); ng.stroke(); }
   folio(ng, 5);
@@ -202,10 +206,10 @@ export async function drawJournal(content: JournalContent): Promise<BookFaces> {
 
 /** Spreads after opening: what each shows, for the screen-reader text and the page buttons. */
 export const SPREADS = [
-  'The cover',
-  'Title page',
-  'Saved stories and finished playthroughs',
-  'Moments that mattered and trophies',
-  'Your next entry',
-  'The back cover',
+  msg('The cover'),
+  msg('Title page'),
+  msg('Saved stories and finished playthroughs'),
+  msg('Moments that mattered and trophies'),
+  msg('Your next entry'),
+  msg('The back cover'),
 ];

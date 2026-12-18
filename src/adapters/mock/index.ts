@@ -1,6 +1,7 @@
-import type { Adapters, AuthAdapter, CatalogueAdapter, Reader } from '../contracts';
+import type { Adapters, AuthAdapter, CatalogueAdapter, Genre, Reader, WorkSummary } from '../contracts';
 import { GENRES, WORKS } from '../../fixtures/catalogue';
 import { createMockStory } from './story';
+import { msg, translate } from '../../i18n';
 
 const READER_KEY = 'qwlab.reader';
 
@@ -28,27 +29,36 @@ export function createMockAuth({ latencyMs = 250, storage = globalThis.localStor
     },
     async enterAsGuest() {
       await wait(latencyMs);
-      return save({ id: randomId(), kind: 'guest', displayName: 'Guest reader' });
+      return save({ id: randomId(), kind: 'guest', displayName: msg('Guest reader') });
     },
-    async enterDemoAccount(displayName = 'Demo reader') {
+    async enterDemoAccount(displayName = msg('Demo reader')) {
       // Demonstration only. No credentials are accepted, transmitted or stored.
       await wait(latencyMs);
-      return save({ id: randomId(), kind: 'demo-account', displayName: displayName.trim().slice(0, 40) || 'Demo reader' });
+      return save({ id: randomId(), kind: 'demo-account', displayName: displayName.trim().slice(0, 40) || msg('Demo reader') });
     },
     async signOut() { storage?.removeItem(READER_KEY); },
   };
 }
 
+/**
+ * The catalogue answers in the reader's current language, as the real backend would for a localised
+ * catalogue: titles under their published local names, authors in the local script, blurbs adapted.
+ */
+const localGenre = (g: Genre): Genre => ({ ...g, label: translate(g.label), blurb: translate(g.blurb) });
+const localWork = (w: WorkSummary): WorkSummary => ({ ...w, title: translate(w.title), author: translate(w.author), blurb: translate(w.blurb) });
+
 export function createMockCatalogue({ latencyMs = 250 }: MockOptions = {}): CatalogueAdapter {
   return {
-    async genres() { await wait(latencyMs); return GENRES; },
+    async genres() { await wait(latencyMs); return GENRES.map(localGenre); },
     async works(query = {}) {
       await wait(latencyMs);
-      const q = query.search?.trim().toLowerCase();
+      const q = query.search?.trim().toLocaleLowerCase();
+      // Search matches the original English title and author as well as the translated ones.
       return WORKS.filter((w) => (!query.genre || w.genre === query.genre)
-        && (!q || w.title.toLowerCase().includes(q) || w.author.toLowerCase().includes(q)));
+        && (!q || [w.title, w.author, translate(w.title), translate(w.author)].some((s) => s.toLocaleLowerCase().includes(q))))
+        .map(localWork);
     },
-    async work(id) { await wait(latencyMs); return WORKS.find((w) => w.id === id) ?? null; },
+    async work(id) { await wait(latencyMs); const w = WORKS.find((x) => x.id === id); return w ? localWork(w) : null; },
   };
 }
 

@@ -1,3 +1,4 @@
+import { msg } from '../../i18n';
 /**
  * Data-driven room manifests. A new room is added through assets + config, not new scene code.
  */
@@ -37,22 +38,22 @@ export interface RoomManifest {
 
 export const TIMELESS_NOOK: RoomManifest = {
   id: 'timeless-nook',
-  displayName: 'The Timeless Reading Nook',
-  summary: 'A warm, lamplit study seen from a worn leather armchair: tall shelves, a fire beneath the mantel, and a window onto changing weather.',
+  displayName: msg('The Timeless Reading Nook'),
+  summary: msg('A warm, lamplit study seen from a worn leather armchair: tall shelves, a fire beneath the mantel, and a window onto changing weather.'),
   seated: { position: [0, 1.18, 1.6], target: [0.1, 1.15, -2], fov: 58 },
   lookLimits: { yaw: 180, pitch: [-14, 16], mobileYaw: 180 },   // the armchair swivels a full turn
   hotspots: [
-    { id: 'bookshelf', label: 'Bookshelf', description: 'Tall oak shelves holding the literary worlds you can enter.', availableFrom: 3,
+    { id: 'bookshelf', label: msg('Bookshelf'), description: msg('Tall oak shelves holding the literary worlds you can enter.'), availableFrom: 3,
       pose: { position: [-0.8, 1.4, 0.6], target: [-2.7, 1.35, -1.1], fov: 50 }, anchor: [-2.7, 1.45, -1.1] },
-    { id: 'desk', label: 'Desk', description: 'Your current book rests here, ready to resume.', availableFrom: 4,
+    { id: 'desk', label: msg('Desk'), description: msg('Your current book rests here, ready to resume.'), availableFrom: 4,
       pose: { position: [0, 1.45, 1.15], target: [0, 0.8, 0.0], fov: 50 }, anchor: [0, 0.92, 0.05] },
-    { id: 'mantel', label: 'Mantelpiece', description: 'Heirlooms of the nook. Your own keepsakes will gather here one day.', availableFrom: 1,
+    { id: 'mantel', label: msg('Mantelpiece'), description: msg('Heirlooms of the nook. Your own keepsakes will gather here one day.'), availableFrom: 1,
       pose: { position: [1.1, 1.55, -0.3], target: [2.9, 1.6, -1.0], fov: 55 }, anchor: [2.7, 1.4, -1.0] },
-    { id: 'window', label: 'Window', description: 'Look out at the hour and the weather.', availableFrom: 2,
+    { id: 'window', label: msg('Window'), description: msg('Look out at the hour and the weather.'), availableFrom: 2,
       pose: { position: [0.45, 1.5, 0.5], target: [0.7, 1.75, -3], fov: 55 }, anchor: [0.7, 1.75, -2.95] },
-    { id: 'gramophone', label: 'Gramophone', description: 'Music and the sounds of the room. Off until you choose.', availableFrom: 2,
+    { id: 'gramophone', label: msg('Gramophone'), description: msg('Music and the sounds of the room. Off until you choose.'), availableFrom: 2,
       pose: { position: [-0.45, 1.3, -1.0], target: [-0.8, 1.0, -2.75], fov: 50 }, anchor: [-0.8, 1.15, -2.7] },
-    { id: 'settings', label: 'Comfort settings', description: 'Motion, sound and reading comfort.', availableFrom: 1 },
+    { id: 'settings', label: msg('Comfort settings'), description: msg('Motion, sound and reading comfort.'), availableFrom: 1 },
   ],
   trophyAnchors: [[2.72, 1.28, -1.7], [2.72, 1.28, -1.4], [2.72, 1.28, -0.6], [2.72, 1.28, -0.3]],
 };
@@ -63,7 +64,7 @@ export const TIMELESS_NOOK: RoomManifest = {
  */
 export interface RoomChoice { id: string; displayName: string; blurb: string; available: boolean; /** The little door's picture, shown while travelling through the shelves. */ door: string }
 export const ROOM_CHOICES: RoomChoice[] = [
-  { id: TIMELESS_NOOK.id, displayName: TIMELESS_NOOK.displayName, blurb: 'Lamplit shelves, a fire and a window onto changing weather.', available: true, door: '/art/portal/door-nook.webp' },
-  { id: 'celestial-observatory', displayName: 'The Celestial Observatory', blurb: 'A library under a dome of stars.', available: false, door: '/art/portal/win-space.webp' },
-  { id: 'wisteria-hollow', displayName: 'Wisteria Hollow', blurb: 'A treehouse reading room in a flowering forest.', available: false, door: '/art/portal/win-garden.webp' },
+  { id: TIMELESS_NOOK.id, displayName: TIMELESS_NOOK.displayName, blurb: msg('Lamplit shelves, a fire and a window onto changing weather.'), available: true, door: '/art/portal/door-nook.webp' },
+  { id: 'celestial-observatory', displayName: msg('The Celestial Observatory'), blurb: msg('A library under a dome of stars.'), available: false, door: '/art/portal/win-space.webp' },
+  { id: 'wisteria-hollow', displayName: msg('Wisteria Hollow'), blurb: msg('A treehouse reading room in a flowering forest.'), available: false, door: '/art/portal/win-garden.webp' },
 ];

@@ -1,4 +1,5 @@
 import type { SceneId, TimeOfDay } from '../../state/environment';
+import { msg } from '../../i18n';
 
 /**
  * The views outside the nook's window. Each is a painting (made with Meshy, see ASSET_PROVENANCE.md)
@@ -26,15 +27,15 @@ export interface WindowScene {
 }
 
 export const SCENES: readonly WindowScene[] = [
-  { id: 'countryside', label: 'Countryside', blurb: 'Hills, a river and a castle on the rise', kind: 'earth', horizon: 0.47, ambience: 'country', music: 'hearth', birds: true },
-  { id: 'siege', label: 'The siege', blurb: 'Trebuchets loose fire at a burning castle', kind: 'earth', horizon: 0.5, ambience: 'battle', music: 'wardrums' },
-  { id: 'dragon', label: 'Dragon raid', blurb: 'A dragon circles a lakeside town', kind: 'earth', horizon: 0.5, ambience: 'dragon', music: 'wardrums' },
-  { id: 'harbour', label: 'The harbour', blurb: 'Tall ships sail out to sea', kind: 'earth', horizon: 0.5, ambience: 'harbour', music: 'sea', birds: true },
-  { id: 'valley', label: 'Waterfall valley', blurb: 'Rolling hills, a river and a falling stream', kind: 'earth', horizon: 0.42, ambience: 'waterfall', music: 'highlands', birds: true },
-  { id: 'snowpeak', label: 'Snowy peak', blurb: 'A mountain in deep snow above a frozen lake', kind: 'earth', horizon: 0.36, ambience: 'alpine', music: 'nocturne' },
-  { id: 'moonbase', label: 'Moon base', blurb: 'Earthrise over the domes; a lander lifts off', kind: 'space', horizon: 0.55, ambience: 'moonbase', music: 'starlight' },
-  { id: 'departure', label: 'Leaving orbit', blurb: 'A planet falls away behind the station', kind: 'space', horizon: 1, ambience: 'starship', music: 'starlight' },
-  { id: 'spacebattle', label: 'Space battle', blurb: 'Fleets trade fire above a blue world', kind: 'space', horizon: 1, ambience: 'spacebattle', music: 'battlestations' },
+  { id: 'countryside', label: msg('Countryside'), blurb: msg('Hills, a river and a castle on the rise'), kind: 'earth', horizon: 0.47, ambience: 'country', music: 'hearth', birds: true },
+  { id: 'siege', label: msg('The siege'), blurb: msg('Trebuchets loose fire at a burning castle'), kind: 'earth', horizon: 0.5, ambience: 'battle', music: 'wardrums' },
+  { id: 'dragon', label: msg('Dragon raid'), blurb: msg('A dragon circles a lakeside town'), kind: 'earth', horizon: 0.5, ambience: 'dragon', music: 'wardrums' },
+  { id: 'harbour', label: msg('The harbour'), blurb: msg('Tall ships sail out to sea'), kind: 'earth', horizon: 0.5, ambience: 'harbour', music: 'sea', birds: true },
+  { id: 'valley', label: msg('Waterfall valley'), blurb: msg('Rolling hills, a river and a falling stream'), kind: 'earth', horizon: 0.42, ambience: 'waterfall', music: 'highlands', birds: true },
+  { id: 'snowpeak', label: msg('Snowy peak'), blurb: msg('A mountain in deep snow above a frozen lake'), kind: 'earth', horizon: 0.36, ambience: 'alpine', music: 'nocturne' },
+  { id: 'moonbase', label: msg('Moon base'), blurb: msg('Earthrise over the domes; a lander lifts off'), kind: 'space', horizon: 0.55, ambience: 'moonbase', music: 'starlight' },
+  { id: 'departure', label: msg('Leaving orbit'), blurb: msg('A planet falls away behind the station'), kind: 'space', horizon: 1, ambience: 'starship', music: 'starlight' },
+  { id: 'spacebattle', label: msg('Space battle'), blurb: msg('Fleets trade fire above a blue world'), kind: 'space', horizon: 1, ambience: 'spacebattle', music: 'battlestations' },
 ];
 
 export const sceneById = (id: SceneId) => SCENES.find((s) => s.id === id) ?? SCENES[0]!;
@@ -45,12 +46,12 @@ export const sceneImage = (id: SceneId, time: TimeOfDay) =>
 export const sceneThumb = (id: SceneId) => `/art/window/${id}-thumb.webp`;
 
 export const MUSIC: Record<MusicStyle, string> = {
-  hearth: 'By the hearth',
-  nocturne: 'Nocturne',
-  minstrel: 'Minstrel',
-  highlands: 'Highlands',
-  sea: 'Sea air',
-  wardrums: 'War drums',
-  starlight: 'Starlight',
-  battlestations: 'Battle stations',
+  hearth: msg('By the hearth'),
+  nocturne: msg('Nocturne'),
+  minstrel: msg('Minstrel'),
+  highlands: msg('Highlands'),
+  sea: msg('Sea air'),
+  wardrums: msg('War drums'),
+  starlight: msg('Starlight'),
+  battlestations: msg('Battle stations'),
 };

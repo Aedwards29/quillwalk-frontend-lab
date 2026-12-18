@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Reader } from '../adapters/contracts';
 import { adapters } from '../adapters';
+import { translate } from '../i18n';
 
 interface SessionState {
   reader: Reader | null;
@@ -16,7 +17,7 @@ export const useSession = create<SessionState>()((set) => {
   const run = async (fn: () => Promise<Reader | null>) => {
     set({ status: 'loading', error: null });
     try { set({ reader: await fn(), status: 'ready' }); }
-    catch (e) { set({ status: 'error', error: e instanceof Error ? e.message : 'Something went wrong' }); }
+    catch (e) { set({ status: 'error', error: e instanceof Error ? e.message : translate('Something went wrong') }); }
   };
   return {
     reader: null,

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { msg } from '../i18n';
 
 /**
  * Books the reader has added to the shelf. Simulated: a chosen file is never read or sent anywhere; only
@@ -23,7 +24,7 @@ interface ShelfState {
   pull(id: string | null): void;
 }
 
-export const titleFromFileName = (name: string) => name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 42) || 'Untitled';
+export const titleFromFileName = (name: string) => name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 42) || msg('Untitled');
 
 export const useShelf = create<ShelfState>()(
   persist(
@@ -35,7 +36,7 @@ export const useShelf = create<ShelfState>()(
         const { uploads } = get();
         if (uploads.length >= MAX_UPLOADS) return null;
         const [cloth, foil] = CLOTHS[uploads.length % CLOTHS.length]!;
-        const book: UploadedBook = { id: `upload-${Date.now().toString(36)}-${uploads.length}`, title: titleFromFileName(fileName), author: 'Added by you', cloth, foil, addedAt: Date.now() };
+        const book: UploadedBook = { id: `upload-${Date.now().toString(36)}-${uploads.length}`, title: titleFromFileName(fileName), author: msg('Added by you'), cloth, foil, addedAt: Date.now() };
         set({ uploads: [book, ...uploads], highlight: book.id });
         return book;
       },

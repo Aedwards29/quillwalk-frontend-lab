@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { msg } from '../i18n';
 
 export type TimeOfDay = 'morning' | 'afternoon' | 'sunset' | 'night';
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'snow' | 'storm';
@@ -10,25 +11,25 @@ export type SceneId = 'countryside' | 'siege' | 'dragon' | 'harbour' | 'valley' 
 
 /** Flame colours: a hue turn in radians applied to the flames, and the colour of the light they cast. */
 export const FIRE_COLOURS = {
-  natural: { label: 'Natural', hue: 0, light: '#ff9040' },
-  gold: { label: 'Gold', hue: 0.35, light: '#ffc248' },
-  crimson: { label: 'Crimson', hue: -0.4, light: '#ff4030' },
-  rose: { label: 'Rose', hue: -0.85, light: '#ff5f9c' },
-  violet: { label: 'Violet', hue: -2.3, light: '#8a6bff' },
-  blue: { label: 'Blue', hue: 3.4, light: '#5aa8ff' },
-  teal: { label: 'Teal', hue: 2.6, light: '#40e0c8' },
-  green: { label: 'Green', hue: 1.9, light: '#62f060' },
+  natural: { label: msg('Natural'), hue: 0, light: '#ff9040' },
+  gold: { label: msg('Gold'), hue: 0.35, light: '#ffc248' },
+  crimson: { label: msg('Crimson'), hue: -0.4, light: '#ff4030' },
+  rose: { label: msg('Rose'), hue: -0.85, light: '#ff5f9c' },
+  violet: { label: msg('Violet'), hue: -2.3, light: '#8a6bff' },
+  blue: { label: msg('Blue'), hue: 3.4, light: '#5aa8ff' },
+  teal: { label: msg('Teal'), hue: 2.6, light: '#40e0c8' },
+  green: { label: msg('Green'), hue: 1.9, light: '#62f060' },
 } as const;
 export type FireColour = keyof typeof FIRE_COLOURS;
 
 /** Desk lamp colours: the bulb behind the shade. */
 export const LAMP_COLOURS = {
-  warm: { label: 'Warm', hex: '#ffd08a' },
-  candle: { label: 'Candle', hex: '#ffab52' },
-  daylight: { label: 'Daylight', hex: '#f4f1ea' },
-  rose: { label: 'Rose', hex: '#ff9fb0' },
-  emerald: { label: 'Emerald', hex: '#8ff0b0' },
-  moonlight: { label: 'Moonlight', hex: '#a8c4ff' },
+  warm: { label: msg('Warm'), hex: '#ffd08a' },
+  candle: { label: msg('Candle'), hex: '#ffab52' },
+  daylight: { label: msg('Daylight'), hex: '#f4f1ea' },
+  rose: { label: msg('Rose'), hex: '#ff9fb0' },
+  emerald: { label: msg('Emerald'), hex: '#8ff0b0' },
+  moonlight: { label: msg('Moonlight'), hex: '#a8c4ff' },
 } as const;
 export type LampColour = keyof typeof LAMP_COLOURS;
 

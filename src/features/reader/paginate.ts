@@ -1,4 +1,6 @@
 import type { Choice, Passage } from '../../adapters/contracts';
+import { DECISION_MARKER } from '../../fixtures/chapterOne';
+import { translate as tr } from '../../i18n';
 
 /**
  * Quillwalk's own pagination (REA_READING_ENGINE §4): story entries become blocks, and blocks are
@@ -17,15 +19,15 @@ export interface PageModel { blocks: Block[]; choices?: Choice[] }
 export function blocksFrom(passages: Passage[], streaming?: { id: string; paragraphs: string[] }): Block[] {
   const out: Block[] = [];
   passages.forEach((p, pi) => {
-    if (pi === 0) out.push({ id: `${p.id}-h`, kind: 'chapter', text: 'Chapter One' });
+    if (pi === 0) out.push({ id: `${p.id}-h`, kind: 'chapter', text: tr('Chapter One') });
     if (p.decision) out.push({ id: `${p.id}-d`, kind: 'decision', text: p.decision.chosen });
-    p.paragraphs.filter((t) => !t.startsWith('You decide:')).forEach((t, i) => out.push({ id: `${p.id}-${i}`, kind: 'p', text: t, first: pi === 0 && i === 0 }));
-    if (p.end) out.push({ id: `${p.id}-end`, kind: 'end', text: 'End of Chapter One' });
+    p.paragraphs.filter((t) => !t.startsWith(DECISION_MARKER)).forEach((t, i) => out.push({ id: `${p.id}-${i}`, kind: 'p', text: t, first: pi === 0 && i === 0 }));
+    if (p.end) out.push({ id: `${p.id}-end`, kind: 'end', text: tr('End of Chapter One') });
   });
   if (streaming) {
-    if (passages.length === 0) out.push({ id: 'stream-h', kind: 'chapter', text: 'Chapter One' });
+    if (passages.length === 0) out.push({ id: 'stream-h', kind: 'chapter', text: tr('Chapter One') });
     streaming.paragraphs.forEach((t, i) => {
-      if (t.startsWith('You decide:')) out.push({ id: `${streaming.id}-d`, kind: 'decision', text: t.replace(/^You decide:\s*/, '') });
+      if (t.startsWith(DECISION_MARKER)) out.push({ id: `${streaming.id}-d`, kind: 'decision', text: t.slice(DECISION_MARKER.length) });
       else out.push({ id: `${streaming.id}-${i}`, kind: 'p', text: t, first: passages.length === 0 && i === 0 });
     });
   }
@@ -37,7 +39,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 export function blockHtml(b: Block): string {
   switch (b.kind) {
     case 'chapter': return `<header class="qw-leaf__chapter" data-block="${b.id}"><span class="qw-leaf__ornament" aria-hidden="true"><svg viewBox="0 0 60 12" width="60" height="12"><path d="M2 6h20M38 6h20" stroke="currentColor" stroke-width="1"/><path d="M30 1.5 34.5 6 30 10.5 25.5 6z" fill="currentColor"/></svg></span><h2>${esc(b.text)}</h2>${b.sub ? `<p>${esc(b.sub)}</p>` : ''}</header>`;
-    case 'decision': return `<p class="qw-leaf__decision" data-block="${b.id}"><span class="sr-only">You chose: </span>${esc(b.text)}</p>`;
+    case 'decision': return `<p class="qw-leaf__decision" data-block="${b.id}"><span class="sr-only">${esc(tr('You chose:'))} </span>${esc(b.text)}</p>`;
     case 'end': return `<p class="qw-leaf__end" data-block="${b.id}">~ ${esc(b.text)} ~</p>`;
     default: return `<p class="qw-leaf__p${b.first ? ' qw-leaf__p--first' : ''}${b.cont ? ' qw-leaf__p--cont' : ''}" data-block="${b.id}">${esc(b.text)}</p>`;
   }
@@ -46,14 +48,31 @@ export function blockHtml(b: Block): string {
 /** `failNext` is a prototype tool, shown only with ?debug in the address: it never sits in the story for readers. */
 export function choicesHtml(choices: Choice[], custom: string, failNext: boolean | null): string {
   return `<section class="qw-leaf__choices" aria-labelledby="choices-heading" data-opf-no-flip>
-    <h3 id="choices-heading">What do you do?</h3>
+    <h3 id="choices-heading">${esc(tr('What do you do?'))}</h3>
     <ul>${choices.map((c) => `<li><button type="button" class="qw-leaf__choice" data-choice-id="${esc(c.id)}">${esc(c.text)}</button></li>`).join('')}</ul>
     <form class="qw-leaf__custom" data-custom-form>
-      <label for="custom-action">Or write your own action</label>
-      <span class="qw-leaf__custom-row"><input id="custom-action" name="custom" maxlength="200" autocomplete="off" placeholder="I ask the clerk what he saw…" value="${esc(custom)}" /><button type="submit" class="qw-leaf__write">Write it</button></span>
+      <label for="custom-action">${esc(tr('Or write your own action'))}</label>
+      <span class="qw-leaf__custom-row"><input id="custom-action" name="custom" maxlength="200" autocomplete="off" placeholder="${esc(tr('I ask the clerk what he saw…'))}" value="${esc(custom)}" /><button type="submit" class="qw-leaf__write">${esc(tr('Write it'))}</button></span>
     </form>
     ${failNext === null ? '' : `<label class="qw-leaf__proto"><input type="checkbox" data-fail-next ${failNext ? 'checked' : ''} /> Debug: simulate a lost connection on the next page</label>`}
   </section>`;
+}
+
+/**
+ * Breaks a paragraph into pieces that can end a page, each keeping its trailing space, so joining them
+ * gives the text back. Uses the language's own word breaks: Japanese has no spaces between words, so a
+ * split on spaces alone would leave a whole paragraph unbreakable.
+ */
+export function splitWords(text: string, locale = typeof document !== 'undefined' ? document.documentElement.lang || 'en' : 'en'): string[] {
+  const Seg = (Intl as unknown as { Segmenter?: typeof Intl.Segmenter }).Segmenter;
+  if (!Seg) return text.match(/\S+\s*/g) ?? [];
+  const out: string[] = [];
+  for (const { segment } of new Seg(locale, { granularity: 'word' }).segment(text)) {
+    // Spaces and punctuation stay with the word before them, so no line or page starts with them.
+    if (out.length && (/^\s+$/.test(segment) || /^[\p{P}\s]+$/u.test(segment) && !/^[«“‘(¿¡「『]/.test(segment))) out[out.length - 1] += segment;
+    else out.push(segment);
+  }
+  return out;
 }
 
 /** Splits blocks into pages, measuring inside `content` (a hidden page body with the reader's CSS). */
@@ -79,25 +98,25 @@ export function paginate(blocks: Block[], choices: Choice[] | undefined, content
   for (const block of blocks) {
     if (fits([...cur, block])) { cur.push(block); continue; }
     if (block.kind === 'p') {
-      let words = block.text.split(/\s+/);
+      let words = splitWords(block.text);
       let piece: Block = block;
       // Pour the paragraph across as many pages as it needs.
       for (;;) {
         let lo = 0, hi = words.length;
         while (lo < hi) {
           const mid = Math.ceil((lo + hi) / 2);
-          if (fits([...cur, { ...piece, text: words.slice(0, mid).join(' ') }])) lo = mid; else hi = mid - 1;
+          if (fits([...cur, { ...piece, text: words.slice(0, mid).join('').trim() }])) lo = mid; else hi = mid - 1;
         }
         if (lo >= Math.min(8, words.length) && lo < words.length) {
-          cur.push({ ...piece, text: words.slice(0, lo).join(' ') });
+          cur.push({ ...piece, text: words.slice(0, lo).join('').trim() });
           flush();
           words = words.slice(lo);
           piece = { ...piece, id: `${block.id}~${lo}`, cont: true, first: false } as Block;
           continue;
         }
-        if (lo >= words.length) { cur.push({ ...piece, text: words.join(' ') }); break; }
+        if (lo >= words.length) { cur.push({ ...piece, text: words.join('').trim() }); break; }
         if (cur.length) { flush(); continue; }
-        cur.push({ ...piece, text: words.join(' ') }); break; // a single unbreakable giant: accept overflow
+        cur.push({ ...piece, text: words.join('').trim() }); break; // a single unbreakable giant: accept overflow
       }
       continue;
     }
@@ -113,11 +132,11 @@ export function paginate(blocks: Block[], choices: Choice[] | undefined, content
       let carry: Block[] = [];
       const last = cur[cur.length - 1];
       if (last && last.kind === 'p' && cur.length >= 1) {
-        const words = last.text.split(/\s+/);
+        const words = splitWords(last.text);
         let lo = 0, hi = words.length;
         while (lo < hi) {
           const mid = Math.ceil((lo + hi) / 2);
-          if (fits([{ ...last, id: `${last.id}~t`, cont: true, first: false, text: words.slice(words.length - mid).join(' ') } as Block], choicesMarkup)) lo = mid; else hi = mid - 1;
+          if (fits([{ ...last, id: `${last.id}~t`, cont: true, first: false, text: words.slice(words.length - mid).join('').trim() } as Block], choicesMarkup)) lo = mid; else hi = mid - 1;
         }
         // Carry about two lines and keep the rest; a paragraph under ~12 words travels whole.
         const take = words.length <= 12 && lo >= words.length ? words.length : Math.min(lo, 14, Math.max(0, words.length - 8));
@@ -125,8 +144,8 @@ export function paginate(blocks: Block[], choices: Choice[] | undefined, content
           if (take >= words.length) { carry = [last]; cur = cur.slice(0, -1); }
           else {
             const cut = words.length - take;
-            cur = [...cur.slice(0, -1), { ...last, text: words.slice(0, cut).join(' ') }];
-            carry = [{ ...last, id: `${last.id}~${cut}`, cont: true, first: false, text: words.slice(cut).join(' ') } as Block];
+            cur = [...cur.slice(0, -1), { ...last, text: words.slice(0, cut).join('').trim() }];
+            carry = [{ ...last, id: `${last.id}~${cut}`, cont: true, first: false, text: words.slice(cut).join('').trim() } as Block];
           }
         }
       }

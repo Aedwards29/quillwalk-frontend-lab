@@ -4,6 +4,7 @@
  * picked in 3D; these are the large places around them.
  */
 import { WINDOW } from './scene';
+import { msg } from '../../../i18n';
 
 export type Target =
   | { kind: 'place'; id: 'bookshelf' | 'desk' | 'mantel' | 'window' | 'gramophone'; label: string }
@@ -27,21 +28,21 @@ export function curtainRects(closed: boolean): Rect[] {
 }
 
 const PLACES: { id: 'bookshelf' | 'desk' | 'mantel' | 'window'; label: string; rect: Rect }[] = [
-  { id: 'window', label: 'The window', rect: [WINDOW.x0 - 10, WINDOW.y0 - 30, WINDOW.x1 + 10, WINDOW.y1 + 40] },
-  { id: 'mantel', label: 'The mantelpiece', rect: [1785, 470, 2235, 960] },
-  { id: 'desk', label: 'Your desk', rect: [880, 690, 1690, 1080] },
-  { id: 'bookshelf', label: 'The bookshelf', rect: [0, 0, 880, 900] },
+  { id: 'window', label: msg('The window'), rect: [WINDOW.x0 - 10, WINDOW.y0 - 30, WINDOW.x1 + 10, WINDOW.y1 + 40] },
+  { id: 'mantel', label: msg('The mantelpiece'), rect: [1785, 470, 2235, 960] },
+  { id: 'desk', label: msg('Your desk'), rect: [880, 690, 1690, 1080] },
+  { id: 'bookshelf', label: msg('The bookshelf'), rect: [0, 0, 880, 900] },
 ];
 
 export function placeAt(x: number, y: number, curtainsClosed: boolean, atCurtains: { x: number; y: number } = { x, y }): Target | null {
   if (curtainRects(curtainsClosed).some((r) => inRect(r, atCurtains.x, atCurtains.y))) {
-    return { kind: 'curtains', label: curtainsClosed ? 'Open the curtains' : 'Draw the curtains' };
+    return { kind: 'curtains', label: curtainsClosed ? msg('Open the curtains') : msg('Draw the curtains') };
   }
   for (const p of PLACES) if (inRect(p.rect, x, y)) return { kind: 'place', id: p.id, label: p.label };
   return null;
 }
 
 export const DESK_LABELS: Record<string, string> = {
-  lamp: 'Desk lamp: switch the lamps', inkwell: 'Inkwell', teacup: 'Teacup', hourglass: 'Hourglass: turn it over',
-  books: 'Your journal', armillary: 'Armillary sphere: set it turning',
+  lamp: msg('Desk lamp: switch the lamps'), inkwell: msg('Inkwell'), teacup: msg('Teacup'), hourglass: msg('Hourglass: turn it over'),
+  books: msg('Your journal'), armillary: msg('Armillary sphere: set it turning'),
 };

@@ -6,6 +6,7 @@ import { adapters } from '../../adapters';
 import { SAMPLE_MILESTONES, SAMPLE_PLAYTHROUGHS } from '../../fixtures/journal';
 import { Flipbook, type BookPhase } from './flipbook/flipbook';
 import { SPREADS, drawJournal } from './pages';
+import { msg, translate, useLanguage, useT } from '../../i18n';
 
 /**
  * The desk journal as a real book: it sleeps on the desk until you come near, stirs and glows, and
@@ -22,7 +23,9 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
   const [spread, setSpread] = useState(0);
   const [failed, setFailed] = useState(false);
   const stories = useLibrary((s) => s.stories);
-  const readerName = useSession((s) => s.reader?.displayName ?? 'a Reader');
+  const t = useT();
+  const locale = useLanguage((s) => s.locale);
+  const readerName = t(useSession((s) => s.reader?.displayName ?? msg('a Reader')));
   const onListRef = useRef(onList); onListRef.current = onList;
 
   useEffect(() => {
@@ -38,13 +41,13 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
     kickRef.current = kick;
     const ro = new ResizeObserver(() => { if (book) { book.resize(el.clientWidth, el.clientHeight); kick(); } });
     (async () => {
-      const titles = await Promise.all(stories.map((s) => adapters.catalogue.work(s.workId).then((w) => w?.title ?? 'Your story')));
-      const when = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+      const titles = await Promise.all(stories.map((s) => adapters.catalogue.work(s.workId).then((w) => w?.title ?? translate('Your story'))));
+      const when = (at: number) => new Date(at).toLocaleDateString(useLanguage.getState().locale, { day: 'numeric', month: 'short' });
       const faces = await drawJournal({
         readerName,
-        saved: stories.map((s, i) => ({ title: titles[i] ?? 'Your story', as: s.character.name, lastRead: when(s.updatedAt) })),
-        playthroughs: SAMPLE_PLAYTHROUGHS.map((p) => ({ title: p.title, as: p.as, ending: p.ending })),
-        moments: SAMPLE_MILESTONES.map((m) => ({ title: m.title, detail: m.detail, workTitle: m.workTitle })),
+        saved: stories.map((s, i) => ({ title: titles[i] ?? translate('Your story'), as: s.character.name, lastRead: when(s.updatedAt) })),
+        playthroughs: SAMPLE_PLAYTHROUGHS.map((p) => ({ title: translate(p.title), as: translate(p.as), ending: translate(p.ending) })),
+        moments: SAMPLE_MILESTONES.map((m) => ({ title: translate(m.title), detail: translate(m.detail), workTitle: translate(m.workTitle) })),
       });
       if (disposed) { faces.faces.forEach((t) => t.dispose()); return; }
       book = new Flipbook(faces, reduced);
@@ -95,7 +98,7 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
       el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointerup', onUp);
       book?.canvas.remove(); book?.dispose(); bookRef.current = null;
     };
-  }, [reduced, readerName, stories]);
+  }, [reduced, readerName, stories, locale]);
 
   useEffect(() => { openBtn.current?.focus(); }, []);
 
@@ -109,28 +112,28 @@ export default function JournalBook({ reduced, onClose, onList }: { reduced: boo
   const isOpen = phase === 'open';
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Your journal book" onKeyDown={onKey}
+    <div role="dialog" aria-modal="true" aria-label={t('Your journal book')} onKeyDown={onKey}
       className="fixed inset-0 z-40 flex flex-col bg-[radial-gradient(ellipse_at_50%_45%,rgb(60_34_20/0.55),rgb(8_5_10/0.92)_70%)] backdrop-blur-sm">
       <div ref={host} className={`relative flex-1 ${isOpen ? 'cursor-grab' : 'cursor-pointer'}`}>
         {!isOpen && !failed && (
           <p className="pointer-events-none absolute inset-x-0 bottom-6 text-center font-display text-lg italic text-parchment-dim" aria-hidden="true">
-            {phase === 'asleep' ? 'Your journal rests on the desk…' : phase === 'awake' ? 'Tap the journal to open it' : ''}
+            {phase === 'asleep' ? t('Your journal rests on the desk…') : phase === 'awake' ? t('Tap the journal to open it') : ''}
           </p>
         )}
       </div>
-      <p className="sr-only" aria-live="polite">{isOpen ? `Showing: ${SPREADS[spread] ?? ''}.` : ''}</p>
+      <p className="sr-only" aria-live="polite">{isOpen ? t('Showing: {page}.', { page: t(SPREADS[spread] ?? '') }) : ''}</p>
       <div className="flex flex-wrap items-center justify-center gap-2 bg-night/70 px-3 py-3">
         {!isOpen ? (
-          <button ref={openBtn} type="button" className="qw-btn qw-btn--ember min-h-11 rounded-[2px] px-5" onClick={open}>Open the journal</button>
+          <button ref={openBtn} type="button" className="qw-btn qw-btn--ember min-h-11 rounded-[2px] px-5" onClick={open}>{t('Open the journal')}</button>
         ) : (
           <>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label="Previous page"><IconBack /> <span aria-hidden="true">Back</span></button>
-            <span className="min-w-[9rem] text-center font-display text-sm text-parchment-dim" aria-hidden="true">{SPREADS[spread]}</span>
-            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label="Next page"><span aria-hidden="true">Next</span> <IconNext /></button>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(-1)} disabled={spread <= 1} aria-label={t('Previous page')}><IconBack /> <span aria-hidden="true">{t('Back')}</span></button>
+            <span className="min-w-[9rem] text-center font-display text-sm text-parchment-dim" aria-hidden="true">{t(SPREADS[spread] ?? '')}</span>
+            <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={() => turn(1)} disabled={spread >= SPREADS.length - 2} aria-label={t('Next page')}><span aria-hidden="true">{t('Next')}</span> <IconNext /></button>
           </>
         )}
-        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onList}>Read as a list</button>
-        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onClose}>Return to my chair</button>
+        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onList}>{t('Read as a list')}</button>
+        <button type="button" className="qw-btn qw-btn--quiet min-h-11 rounded-[2px] px-4" onClick={onClose}>{t('Return to my chair')}</button>
       </div>
     </div>
   );
