@@ -14,8 +14,7 @@
     "budget": "node scripts/check-bundle-budget.mjs",
     "fal": "node --env-file-if-exists=.env.local scripts/fal-generate.mjs",
     "i18n:extract": "node scripts/i18n-extract.mjs",
-    "i18n:check": "node scripts/i18n-extract.mjs --check",
-    "narrate": "node scripts/narrate.mjs"
+    "i18n:check": "node scripts/i18n-extract.mjs --check"
   },
   "engines": {
     "node": ">=22"

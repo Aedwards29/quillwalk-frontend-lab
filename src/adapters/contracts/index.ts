@@ -79,16 +79,19 @@ export interface StoryPrefs {
 }
 
 /**
- * Language: every passage, choice and error message comes back in the reader's current language
- * (`src/i18n`). The engine writes natively in that language, guided by the language's narrator brief
- * (`src/i18n/narrators.ts`): jokes, idioms, metaphors and forms of address are adapted, never word for word.
- * When the reader switches language mid-story, `history()` returns the earlier passages re-told in the
- * new language. Words the reader typed themselves are never translated.
+ * Language: the reader's language (a BCP 47 code from `src/i18n/locales.ts`, e.g. `fr`, `pt-BR` is sent as `pt`)
+ * is sent with every call. The backend's own AI model (Gemini or OpenAI, the same one that writes the story)
+ * narrates natively in that language, so there is no separate translation step or service: jokes, idioms,
+ * metaphors and forms of address are written for that culture, not translated word for word. The suggested
+ * prompt guidance per language is in `docs/research/NARRATOR_LANGUAGE_BRIEFS.md`.
+ * When the reader switches language mid-story, `history()` with the new language returns the earlier passages
+ * re-told in it (the backend can cache one rendering per language). Words the reader typed are never translated.
+ * Error messages also come back in that language.
  */
 export interface StoryAdapter {
-  create(input: { workId: string; character: Record<string, string>; prefs: StoryPrefs }): Promise<{ storyId: string }>;
-  history(storyId: string): Promise<Passage[]>;
-  decide(storyId: string, d: { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string }): AsyncIterable<NarrativeChunk>;
+  create(input: { workId: string; character: Record<string, string>; prefs: StoryPrefs; language: string }): Promise<{ storyId: string }>;
+  history(storyId: string, opts: { language: string }): Promise<Passage[]>;
+  decide(storyId: string, d: { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string; language: string }): AsyncIterable<NarrativeChunk>;
 }
 
 export interface Adapters {

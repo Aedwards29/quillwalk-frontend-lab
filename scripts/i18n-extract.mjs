@@ -1,5 +1,5 @@
 // Collects every interface and fixture string marked for translation (t, tr, translate, msg) into
-// src/i18n/source.json: the English source that the narrators translate from.
+// src/i18n/source.json: the English source for the interface translations in src/i18n/locales.
 //   node scripts/i18n-extract.mjs          write source.json
 //   node scripts/i18n-extract.mjs --check  fail if source.json is out of date
 import { readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';

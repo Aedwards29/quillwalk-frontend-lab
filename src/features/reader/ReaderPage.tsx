@@ -14,7 +14,7 @@ import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { GENRE_COLOUR } from '../book/series';
 import { IconBack, IconClose, IconMinus, IconNext, IconPlus } from '../../design-system/icons';
 import { blockHtml, blocksFrom, choicesHtml, paginate, type PageModel } from './paginate';
-import { lower, translate, useLocale, useT } from '../../i18n';
+import { lower, translate, useLanguage, useLocale, useT } from '../../i18n';
 import './reader.css';
 
 type Request = { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string };
@@ -100,11 +100,11 @@ export function ReaderPage() {
     const sid = `s${Date.now()}`;
     setStreaming({ id: sid, paragraphs: [] });
     try {
-      for await (const chunk of adapters.story.decide(storyId, req)) {
+      for await (const chunk of adapters.story.decide(storyId, { ...req, language: useLanguage.getState().locale })) {
         if (chunk.type === 'paragraph') setStreaming((s) => (s ? { ...s, paragraphs: [...s.paragraphs, chunk.text] } : s));
         else if (chunk.type === 'error') { setError({ message: chunk.message, ...(chunk.retryable ? { retry: req } : {}) }); return; }
       }
-      const h = await adapters.story.history(storyId);
+      const h = await adapters.story.history(storyId, { language: useLanguage.getState().locale });
       const last = h.at(-1);
       pendingAnchor.current = last ? (last.decision ? `${last.id}-d` : `${last.id}-0`) : null;
       setPassages(h);
@@ -120,7 +120,7 @@ export function ReaderPage() {
     if (!story) return;
     let live = true;
     void adapters.catalogue.work(story.workId).then((w) => live && setWork(w));
-    void adapters.story.history(storyId).then((h) => {
+    void adapters.story.history(storyId, { language: useLanguage.getState().locale }).then((h) => {
       if (!live) return;
       setPassages(h);
       if (h.length === 0) void send({ beatId: 'start', idempotencyKey: `${storyId}:start` });
@@ -136,7 +136,7 @@ export function ReaderPage() {
     firstLocale.current = locale;
     let live = true;
     void adapters.catalogue.work(story.workId).then((w) => live && setWork(w));
-    void adapters.story.history(storyId).then((h) => {
+    void adapters.story.history(storyId, { language: useLanguage.getState().locale }).then((h) => {
       if (!live) return;
       pendingAnchor.current = useLibrary.getState().stories.find((x) => x.id === storyId)?.anchor ?? null;
       setPassages(h);

@@ -5,9 +5,10 @@ import { worldFor } from '../../fixtures/worlds';
 import { translate } from '../../i18n';
 
 /**
- * Mock story engine. Passages always come back in the reader's current language: each passage keeps
- * which beat it came from and what the reader chose, so switching language mid-story re-tells the
- * whole book in the new language at once (the real engine would translate with the narrator brief).
+ * Mock story engine (simulated: no AI model is called). It stands in for the backend's Gemini or OpenAI
+ * narrator, which writes in the language sent with each call. Here, pre-written passages are re-told from
+ * the bundled translations: each passage keeps which beat it came from and what the reader chose, so
+ * switching language mid-story re-tells the whole book in the new language at once.
  * Streams pre-written passages paragraph by paragraph, keeps history per story
  * in localStorage, honours idempotency keys, and can simulate a failure for testing the retry path.
  */
@@ -15,6 +16,8 @@ interface StoredStory {
   workId: string;
   character: Record<string, string>;
   prefs: StoryPrefs;
+  /** Language the story was started in (the real backend would use it as the default narration language). */
+  language?: string;
   passages: Passage[];
   keys: Record<string, string>; // idempotencyKey -> passage id
 }
@@ -59,14 +62,14 @@ export function createMockStory({ latencyMs = 250, streamMs = 380, storage = glo
   };
 
   return {
-    async create({ workId, character, prefs }) {
+    async create({ workId, character, prefs, language }) {
       await sleep(latencyMs);
       const storyId = `s-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-      save(storyId, { workId, character, prefs, passages: [], keys: {} });
+      save(storyId, { workId, character, prefs, language, passages: [], keys: {} });
       return { storyId };
     },
 
-    async history(storyId) {
+    async history(storyId, _opts) {
       await sleep(latencyMs);
       const s = load(storyId);
       if (!s) throw new Error(translate('This story could not be found on this device.'));
