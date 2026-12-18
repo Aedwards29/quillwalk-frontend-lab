@@ -27,7 +27,7 @@
   --font-display: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
   --font-reading: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
   --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
-  line-break: strict; word-break: normal; overflow-wrap: anywhere;
+  line-break: strict; word-break: normal;
 }
 :lang(ur) {
   --font-display: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", serif;
@@ -51,3 +51,32 @@
 :lang(si) p, :lang(ta) p { line-height: 1.75; }
 /* A language picker option is shown in its own script, whatever the page language is. */
 .qw-lang__select option:lang(ja) { font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+
+/* Drop caps are a Latin and Cyrillic habit. In Japanese they read as a stray box, and in Urdu they cut the
+ * first letter off from the rest of its joined word, so those languages open the chapter plainly. */
+:lang(ja) .qw-leaf__p--first::first-letter,
+:lang(ur) .qw-leaf__p--first::first-letter,
+:lang(si) .qw-leaf__p--first::first-letter,
+:lang(ta) .qw-leaf__p--first::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-family: inherit; }
+
+/* On phones the doorway's picker shrinks to its globe, clear of the wordmark. The native select still sits
+ * on top (transparent), so a tap opens the phone's own language list and screen readers read its label. */
+@media (max-width: 640px) {
+  .qw-doorway__lang { width: 44px; height: 44px; }
+  .qw-doorway__lang .qw-lang__label { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    border: 1px solid rgb(244 232 208 / 0.45); border-radius: 2px; background: rgb(15 10 8 / 0.72); }
+  .qw-doorway__lang .qw-lang__select { position: absolute; inset: 0; width: 44px; max-width: none; padding: 0; color: transparent; background: transparent; border-color: transparent; }
+  .qw-doorway__lang:focus-within .qw-lang__label { box-shadow: var(--focus-ring); }
+}
+/* The reader's page buttons stay on one line in Japanese instead of breaking mid-word. */
+:lang(ja) .qw-reader__controls .qw-btn > span { white-space: nowrap; }
+@media (max-width: 640px) { :lang(ja) .qw-reader__controls { font-size: 0.9rem; } :lang(ja) .qw-reader__controls .qw-btn { font-size: inherit; } }
+/* Longer words (Russian, Ukrainian, Tamil…) need a little more room in the reader's top bar on small phones. */
+@media (max-width: 380px) { .qw-reader__bar { gap: 0.25rem; padding-inline: 0.5rem; } }
+/* On small phones the page buttons show their arrows only (their names stay for screen readers), so long
+ * words such as "Предыдущая страница" never push the page wider than the screen. The page count sits between. */
+@media (max-width: 420px) {
+  .qw-reader__controls .qw-btn { min-width: 44px; padding-inline: 0.75rem; }
+  .qw-reader__controls .qw-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qw-reader__status { flex: 1; min-width: 0; }
+}

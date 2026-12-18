@@ -338,3 +338,7 @@ Owner: live translation of the site and books into French, Spanish, Portuguese, 
 - Story calls send `language`; the backend's model narrates in it, guided by `docs/research/NARRATOR_LANGUAGE_BRIEFS.md`. The mock engine re-tells the whole story in the new language when the reader switches, at the same place.
 - Pagination and canvas text wrap use `Intl.Segmenter` (Japanese, Sinhala, Tamil). Fonts for those scripts and Urdu come from the reader's device; nothing extra downloads.
 - Translations were written for this prototype and need a native read before launch, especially Sinhala, Tamil, Filipino, Vietnamese and Urdu.
+- Phone layout: the welcome picker shrinks to its globe under 640 px; under 420 px the reader's page buttons show arrows only (names kept for screen readers). Checked all 14 languages on the welcome, book, nook and reader pages at 360, 390 and 768 px: nothing wider than the screen.
+- Evidence: `docs/evidence/languages/` (emulated desktop 1440 and iPhone 13 viewports in Chromium; no physical device testing).
+
+Checks: tsc, 30 unit tests, build and budget (initial JS 134.6 KB gzip), e2e at five sizes: 150 passed, 3 skipped, 2 failed in the full run (`sound.spec` "the gramophone plays…" on desktop-1440 and phone-390, timing out waiting for the entrance to skip under load); both passed when re-run alone. Reader, language and journey specs re-run after the last layout change: 55 passed.
