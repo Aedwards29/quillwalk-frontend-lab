@@ -1,4 +1,5 @@
 import type { GenreId } from '../../adapters/contracts';
+import { msg } from '../../i18n';
 
 /**
  * The Quillwalk Library series: each work is a numbered volume, and each kind of story has its colour.
@@ -22,13 +23,13 @@ export const GENRE_COLOUR: Record<GenreId, string> = {
 };
 
 export const GENRE_SHORT: Record<GenreId, string> = {
-  gothic: 'Gothic', 'science-fiction': 'Science fiction', fantasy: 'Fantasy', mystery: 'Mystery', romance: 'Romance', adventure: 'Adventure',
+  gothic: msg('Gothic'), 'science-fiction': msg('Science fiction'), fantasy: msg('Fantasy'), mystery: msg('Mystery'), romance: msg('Romance'), adventure: msg('Adventure'),
 };
 
 /** Short titles for spines, where the full title would not stand. */
 export const SPINE_TITLE: Record<string, string> = {
-  dracula: 'Dracula', frankenstein: 'Frankenstein', 'time-machine': 'The Time Machine', wonderland: 'Alice in Wonderland',
-  oz: 'The Wizard of Oz', sherlock: 'Sherlock Holmes', 'pride-prejudice': 'Pride and Prejudice', 'treasure-island': 'Treasure Island',
+  dracula: msg('Dracula'), frankenstein: msg('Frankenstein'), 'time-machine': msg('The Time Machine'), wonderland: msg('Alice in Wonderland'),
+  oz: msg('The Wizard of Oz'), sherlock: msg('Sherlock Holmes'), 'pride-prejudice': msg('Pride and Prejudice'), 'treasure-island': msg('Treasure Island'),
 };
 
 /**

@@ -1,9 +1,10 @@
 import { TIMELESS_NOOK } from '../../features/sanctuary/rooms';
 import type { ThemePack } from '../types';
+import { msg } from '../../i18n';
 
 export const TIMELESS_NOOK_PACK: ThemePack = {
   id: 'timeless-nook',
-  name: 'The Timeless Reading Nook',
+  name: msg('The Timeless Reading Nook'),
   genres: ['classics', 'gothic', 'fantasy', 'mystery'],
   room: TIMELESS_NOOK,
   frames: {

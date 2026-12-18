@@ -9,17 +9,18 @@
 import { MusicPlayer, makeReverb } from './music';
 import { SceneBed } from './sceneAmbience';
 import type { Ambience, MusicStyle } from '../sanctuary/windowScenes';
+import { msg } from '../../i18n';
 
 export type Channel = 'music' | 'ambience' | 'outside' | 'weather' | 'fire' | 'pages' | 'interface' | 'narration';
 export const CHANNELS: { id: Channel; label: string }[] = [
-  { id: 'music', label: 'Music' },
-  { id: 'ambience', label: 'Room ambience' },
-  { id: 'outside', label: 'Outside the window' },
-  { id: 'weather', label: 'Weather' },
-  { id: 'fire', label: 'Fireplace' },
-  { id: 'pages', label: 'Page turns' },
-  { id: 'interface', label: 'Interface' },
-  { id: 'narration', label: 'Narration' },
+  { id: 'music', label: msg('Music') },
+  { id: 'ambience', label: msg('Room ambience') },
+  { id: 'outside', label: msg('Outside the window') },
+  { id: 'weather', label: msg('Weather') },
+  { id: 'fire', label: msg('Fireplace') },
+  { id: 'pages', label: msg('Page turns') },
+  { id: 'interface', label: msg('Interface') },
+  { id: 'narration', label: msg('Narration') },
 ];
 
 class AudioController {

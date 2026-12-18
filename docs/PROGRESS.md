@@ -330,3 +330,15 @@ Owner: "cannot see the top and span to top and the armchair arms have floor and 
 - CI runs one job per viewport (`check (desktop-1440)` and so on) so the 28 specs x 5 viewports run side by side. Static checks run in the first job.
 - `reader.spec`: on a 360 px phone the shelf (opened when returning from a book) covers the Room menu, so the test closes it first.
 - Local e2e on 4 cores: 137 passed, 3 skipped, 0 failed (17 min before the split). Pinning the run to one core (`taskset -c 0`) reproduces CI's timeouts, and is the way to check changes to this.
+
+### 2026-12-18: languages and live translation (ADR 0004)
+Owner: live translation of the site and books into French, Spanish, Portuguese, Italian, Russian, Ukrainian, Polish, Japanese, Urdu, Sinhala, Tamil, Filipino and Vietnamese, keeping jokes and cultural meaning; then "use the built in translation in the API used … the narrator just changes depending on what the readers language chosen is" (Gemini or OpenAI).
+- Language picker on the welcome doors and in the comfort settings; remembered on the device; `<html lang dir>` follows it (Urdu right to left).
+- Every interface string goes through `t()`/`msg()` (544 strings), with a translation file per language loaded on demand (about 20 KB gzip each).
+- Story calls send `language`; the backend's model narrates in it, guided by `docs/research/NARRATOR_LANGUAGE_BRIEFS.md`. The mock engine re-tells the whole story in the new language when the reader switches, at the same place.
+- Pagination and canvas text wrap use `Intl.Segmenter` (Japanese, Sinhala, Tamil). Fonts for those scripts and Urdu come from the reader's device; nothing extra downloads.
+- Translations were written for this prototype and need a native read before launch, especially Sinhala, Tamil, Filipino, Vietnamese and Urdu.
+- Phone layout: the welcome picker shrinks to its globe under 640 px; under 420 px the reader's page buttons show arrows only (names kept for screen readers). Checked all 14 languages on the welcome, book, nook and reader pages at 360, 390 and 768 px: nothing wider than the screen.
+- Evidence: `docs/evidence/languages/` (emulated desktop 1440 and iPhone 13 viewports in Chromium; no physical device testing).
+
+Checks: tsc, 30 unit tests, build and budget (initial JS 134.6 KB gzip), e2e at five sizes: 150 passed, 3 skipped, 2 failed in the full run (`sound.spec` "the gramophone plays…" on desktop-1440 and phone-390, timing out waiting for the entrance to skip under load); both passed when re-run alone. Reader, language and journey specs re-run after the last layout change: 55 passed.

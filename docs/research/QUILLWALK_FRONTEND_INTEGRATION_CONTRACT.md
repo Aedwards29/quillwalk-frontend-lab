@@ -34,10 +34,10 @@ interface AuthAdapter { current(): Promise<Reader|null>; enterAsGuest(): Promise
 interface CatalogueAdapter { genres(): Promise<Genre[]>; works(q?: {genre?: string; search?: string}): Promise<WorkSummary[]>; work(id: string): Promise<Work>; }
 interface LibraryAdapter { list(): Promise<StoryCard[]>; }
 interface StoryAdapter {
-  create(input: { workId: string; character: CharacterDraft; prefs: StoryPrefs }): Promise<Story>;
+  create(input: { workId: string; character: CharacterDraft; prefs: StoryPrefs; language: string }): Promise<Story>;
   get(storyId: string): Promise<Story>;
-  history(storyId: string, range?: {from: number; to: number}): Promise<Passage[]>;
-  decide(storyId: string, d: { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string }): AsyncIterable<NarrativeChunk>;
+  history(storyId: string, opts: { language: string; range?: {from: number; to: number} }): Promise<Passage[]>;
+  decide(storyId: string, d: { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string; language: string }): AsyncIterable<NarrativeChunk>;
   cancel(storyId: string, requestId: string): Promise<void>;
   bookmark(storyId: string, passageId: string): Promise<void>;
 }
@@ -87,3 +87,10 @@ Mock latency is simulated at 600 to 1,500 ms. A seeded 10% failure toggle exists
 
 - The prototype makes no network calls to Quillwalk.
 - Adapters are chosen by an environment flag (`VITE_ADAPTERS=mock`). Only `mock` is implemented until Milestone 6 is approved.
+
+## Language (ADR 0004, 2026-12-18)
+
+- Every story call carries `language`, a code from `src/i18n/locales.ts` (`en fr es pt it ru uk pl ja ur si ta fil vi`; `pt` is Brazilian Portuguese).
+- The backend's own model (Gemini or OpenAI) writes passages, choices and errors natively in that language, using the shared rules and the brief for that language in `docs/research/NARRATOR_LANGUAGE_BRIEFS.md`.
+- `history()` in a new language returns the earlier passages re-told in it. Text the reader typed is returned exactly as typed.
+- Open questions for the backend: does `/game/session/{id}/history` take a language today; should a re-told passage be cached per language; and does narration audio (`/game/narration/{id}/{turn}`) follow the same language?

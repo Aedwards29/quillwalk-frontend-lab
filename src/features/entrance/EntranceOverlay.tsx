@@ -3,6 +3,7 @@ import { ROOM_CHOICES } from '../sanctuary/rooms';
 import { usePreferences } from '../../state/preferences';
 import { STAND_UP, WALK_BACK } from './shots';
 import './entrance.css';
+import { translate, useT } from '../../i18n';
 
 /** What the entrance drives in the room underneath: the room camera's walk and its seat. */
 export interface IntroPose { walk: number; stand: number; active: boolean }
@@ -71,7 +72,7 @@ export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: 
   const go = (p: Phase) => { phaseRef.current = p; setPhase(p); };
 
   useEffect(() => {
-    document.title = 'Quillwalk · Choose a world';
+    document.title = `Quillwalk · ${translate('Choose a world')}`;
     skipRef.current?.focus();
     intro.current = { walk: WALK_BACK, stand: STAND_UP, active: true };
     const finish = () => {
@@ -144,16 +145,17 @@ export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: 
 
   useEffect(() => { if (phase === 'choose') continueRef.current?.focus(); }, [phase]);
 
-  const caption = phase === 'gather' ? 'The shelves are stirring…'
-    : phase === 'travel' ? 'Through the shelves…'
-    : phase === 'choose' ? 'Choose a world.'
-    : 'Your chair is waiting.';
+  const t = useT();
+  const caption = phase === 'gather' ? t('The shelves are stirring…')
+    : phase === 'travel' ? t('Through the shelves…')
+    : phase === 'choose' ? t('Choose a world.')
+    : t('Your chair is waiting.');
   const showChoice = phase === 'choose';
   const chosen = ROOM_CHOICES.find((r) => r.id === roomId && r.available) ?? ROOM_CHOICES[0]!;
 
   return (
     <div className={`qw-entrance ${reduced ? 'qw-entrance--reduced' : ''}`} data-entrance data-phase={phase}>
-      <h1 className="sr-only">Choose a world to enter</h1>
+      <h1 className="sr-only">{t('Choose a world to enter')}</h1>
       <div ref={hall} className="qw-entrance__hall" aria-hidden="true">
         {/* The landing page's own wall, framed exactly as it is there, so pressing Enter changes nothing on screen. */}
         <img className={`qw-entrance__wall ${videoOn ? 'qw-entrance__wall--gone' : ''}`} src={WALL_SRC}
@@ -170,27 +172,27 @@ export function EntranceOverlay({ intro, roomLoad, reduced, onSeated, onDone }: 
 
       {showChoice && (
         <section className="qw-entrance__choice" aria-labelledby="choose-title">
-          <h2 id="choose-title" className="qw-entrance__choice-title">Which world will you enter?</h2>
+          <h2 id="choose-title" className="qw-entrance__choice-title">{t('Which world will you enter?')}</h2>
           <ul className="qw-entrance__doors" role="list">
             {ROOM_CHOICES.map((r) => (
               <li key={r.id}>
                 <button type="button" className="qw-entrance__door" aria-pressed={r.available && r.id === chosen.id} disabled={!r.available}
                   aria-describedby={`door-${r.id}-note`} onClick={() => setRoomId(r.id)}>
                   <span className="qw-entrance__door-img" aria-hidden="true"><img src={r.door} alt="" loading="lazy" decoding="async" /></span>
-                  <span className="qw-entrance__door-name">{r.displayName}</span>
-                  <span id={`door-${r.id}-note`} className="qw-entrance__door-note">{r.available ? r.blurb : 'Coming soon'}</span>
+                  <span className="qw-entrance__door-name">{t(r.displayName)}</span>
+                  <span id={`door-${r.id}-note`} className="qw-entrance__door-note">{r.available ? t(r.blurb) : t('Coming soon')}</span>
                 </button>
               </li>
             ))}
           </ul>
           <button ref={continueRef} type="button" className="qw-btn qw-btn--ember qw-entrance__go" onClick={() => continueRef2.current()}>
-            Continue to {chosen.displayName}
+            {t('Continue to {place}', { place: t(chosen.displayName) })}
           </button>
         </section>
       )}
 
       <button ref={skipRef} type="button" className={`qw-btn qw-btn--quiet qw-entrance__skip ${seatedNow ? 'qw-entrance__chrome--gone' : ''}`} aria-keyshortcuts="Escape S" tabIndex={seatedNow ? -1 : undefined}>
-        Skip <span className="sr-only">entrance animation</span>
+        {t('Skip')} <span className="sr-only">{t('entrance animation')}</span>
       </button>
     </div>
   );

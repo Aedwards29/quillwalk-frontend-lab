@@ -14,6 +14,7 @@ import { usePreferences, prefersReducedMotion } from '../../state/preferences';
 import { GENRE_COLOUR } from '../book/series';
 import { IconBack, IconClose, IconMinus, IconNext, IconPlus } from '../../design-system/icons';
 import { blockHtml, blocksFrom, choicesHtml, paginate, type PageModel } from './paginate';
+import { lower, translate, useLanguage, useLocale, useT } from '../../i18n';
 import './reader.css';
 
 type Request = { beatId: string; choiceId?: string; customText?: string; idempotencyKey: string };
@@ -39,6 +40,8 @@ export function ReaderPage() {
   const story = useLibrary((s) => s.stories.find((x) => x.id === storyId));
   const touch = useLibrary((s) => s.touch);
   const reduced = prefersReducedMotion(usePreferences((s) => s.motion));
+  const t = useT();
+  const locale = useLocale();
 
   const [work, setWork] = useState<WorkSummary | null>(null);
   const location = useLocation();
@@ -83,12 +86,13 @@ export function ReaderPage() {
     const world = worldFor(work.id, work.genre);
     const c = storyCharacter;
     return {
-      name: c.name || 'The Traveller',
+      name: c.name || translate('The Traveller'),
       background: world.backgrounds.find((b) => b.id === c.background)?.label ?? '',
       location: world.locations.find((l) => l.id === c.location)?.label ?? '',
       relationship: world.relationships.find((r) => r.id === c.relationship)?.label ?? '',
     };
-  }, [storyCharacter, work]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [storyCharacter, work, locale]);
 
   /* ---------- story engine ---------- */
   const send = useCallback(async (req: Request) => {
@@ -96,17 +100,17 @@ export function ReaderPage() {
     const sid = `s${Date.now()}`;
     setStreaming({ id: sid, paragraphs: [] });
     try {
-      for await (const chunk of adapters.story.decide(storyId, req)) {
+      for await (const chunk of adapters.story.decide(storyId, { ...req, language: useLanguage.getState().locale })) {
         if (chunk.type === 'paragraph') setStreaming((s) => (s ? { ...s, paragraphs: [...s.paragraphs, chunk.text] } : s));
         else if (chunk.type === 'error') { setError({ message: chunk.message, ...(chunk.retryable ? { retry: req } : {}) }); return; }
       }
-      const h = await adapters.story.history(storyId);
+      const h = await adapters.story.history(storyId, { language: useLanguage.getState().locale });
       const last = h.at(-1);
       pendingAnchor.current = last ? (last.decision ? `${last.id}-d` : `${last.id}-0`) : null;
       setPassages(h);
       custom.current = '';
     } catch {
-      setError({ message: 'The page could not be written.', retry: req });
+      setError({ message: translate('The page could not be written.'), retry: req });
     } finally {
       setStreaming(null);
     }
@@ -116,14 +120,30 @@ export function ReaderPage() {
     if (!story) return;
     let live = true;
     void adapters.catalogue.work(story.workId).then((w) => live && setWork(w));
-    void adapters.story.history(storyId).then((h) => {
+    void adapters.story.history(storyId, { language: useLanguage.getState().locale }).then((h) => {
       if (!live) return;
       setPassages(h);
       if (h.length === 0) void send({ beatId: 'start', idempotencyKey: `${storyId}:start` });
-    }).catch(() => live && setError({ message: 'This story could not be found on this device.' }));
+    }).catch(() => live && setError({ message: translate('This story could not be found on this device.') }));
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storyId]);
+
+  // Live translation: when the reader changes language, the whole story so far is re-told in it, at the same place.
+  const firstLocale = useRef(locale);
+  useEffect(() => {
+    if (!story || firstLocale.current === locale) return;
+    firstLocale.current = locale;
+    let live = true;
+    void adapters.catalogue.work(story.workId).then((w) => live && setWork(w));
+    void adapters.story.history(storyId, { language: useLanguage.getState().locale }).then((h) => {
+      if (!live) return;
+      pendingAnchor.current = useLibrary.getState().stories.find((x) => x.id === storyId)?.anchor ?? null;
+      setPassages(h);
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   useEffect(() => { if (work) document.title = `Quillwalk · ${work.title}`; }, [work]);
   useEffect(() => { localStorage.setItem(FONT_KEY, String(scale)); }, [scale]);
@@ -162,7 +182,7 @@ export function ReaderPage() {
     const blocks = blocksFrom(passages, streaming ?? undefined);
     setSingle(layout.orientation === 'portrait');
     setPages(paginate(blocks, choices, content, choices ? choicesHtml(choices, '', debugTools() ? false : null) : ''));
-  }, [layout, passages, streaming, work, scale, repour]);
+  }, [layout, passages, streaming, work, scale, repour, locale]);
 
   /* ---------- build page elements and hand them to OpenPageFlip ---------- */
   // On a two-page spread the book opens on a bookplate facing the first page, and an odd last page
@@ -184,7 +204,7 @@ export function ReaderPage() {
       el.innerHTML = html;
       return el;
     };
-    const els = pages.map((pg, i) => sheet(`Page ${i + 1} of ${total}`, `<div class="qw-leaf">
+    const els = pages.map((pg, i) => sheet(translate('Page {n} of {total}', { n: i + 1, total }), `<div class="qw-leaf">
         <div class="qw-leaf__spine" aria-hidden="true"><span>${escHtml(spine)}</span></div>
         <div class="qw-leaf__body">
           <p class="qw-leaf__running" aria-hidden="true">${pg.blocks[0]?.kind === 'chapter' ? '&nbsp;' : escHtml(work.title)}</p>
@@ -192,9 +212,9 @@ export function ReaderPage() {
           <p class="qw-leaf__folio" aria-hidden="true">${i + 1}</p>
         </div></div>`, lead + i));
     if (lead) {
-      els.unshift(sheet('Bookplate', `<div class="qw-leaf qw-leaf--plate"><div class="qw-plate">
+      els.unshift(sheet(translate('Bookplate'), `<div class="qw-leaf qw-leaf--plate"><div class="qw-plate">
         <div class="qw-plate__frame">
-          <p class="qw-plate__ex">Ex libris</p>
+          <p class="qw-plate__ex">${escHtml(translate('Ex libris'))}</p>
           <p class="qw-plate__name">${escHtml(character.name)}</p>
           <p class="qw-plate__role">${escHtml([character.background, character.location].filter(Boolean).join(' · '))}</p>
           <span class="qw-plate__rule">${RULE}</span>
@@ -202,7 +222,7 @@ export function ReaderPage() {
           <p class="qw-plate__author">${escHtml(work.author)}</p>
         </div></div></div>`, 0));
     }
-    if (tail) els.push(sheet('Facing page', `<div class="qw-leaf qw-leaf--blank"><span class="qw-blank__rule">${RULE}</span></div>`, lead + total));
+    if (tail) els.push(sheet(translate('Facing page'), `<div class="qw-leaf qw-leaf--blank"><span class="qw-blank__rule">${RULE}</span></div>`, lead + total));
     const pageOf = (anchor: string | null) => {
       if (!anchor) return -1;
       const base = anchor.split('~')[0];
@@ -264,10 +284,10 @@ export function ReaderPage() {
     // Story page numbers: the bookplate and the facing leaf aren't counted.
     const shown = (single ? [at] : [at, at + 1]).map((p) => p - lead).filter((p) => p >= 0 && p < pages.length);
     if (!shown.length) return;
-    setAnnounce(shown.length > 1 ? `Pages ${shown[0]! + 1} and ${shown[1]! + 1} of ${pages.length}` : `Page ${shown[0]! + 1} of ${pages.length}`);
+    setAnnounce(shown.length > 1 ? t('Pages {a} and {b} of {total}', { a: shown[0]! + 1, b: shown[1]! + 1, total: pages.length }) : t('Page {n} of {total}', { n: shown[0]! + 1, total: pages.length }));
     const first = pages[shown[0]!]?.blocks[0]?.id;
     if (first && !busy) touch(storyId, first);
-  }, [at, pages, single, lead, busy, storyId, touch]);
+  }, [at, pages, single, lead, busy, storyId, touch, t]);
 
   /* ---------- delegated interactions inside the pages ---------- */
   const decide = useCallback((choiceId?: string, text?: string) => {
@@ -336,55 +356,55 @@ export function ReaderPage() {
   return (
     <>
       {intro && work && character && (
-        <ChapterIntro kicker="Chapter One" title={work.title} reduced={reduced}
-          line={`${character.name}, ${character.background.toLowerCase()}, steps into the story.`} onDone={endIntro} />
+        <ChapterIntro kicker={t('Chapter One')} title={work.title} reduced={reduced}
+          line={t('{name}, {background}, steps into the story.', { name: character.name, background: lower(character.background, locale) })} onDone={endIntro} />
       )}
       <div className="qw-reader" inert={intro && !!work && !!character} data-large={scale > 1.05 || undefined} style={{ ['--reader-scale' as string]: scale, ['--band' as string]: work ? GENRE_COLOUR[work.genre] : undefined }}>
         <header className="qw-reader__bar">
-          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet"><IconBack size={16} /><span className="max-sm:sr-only">Return to the nook</span><span className="sm:hidden" aria-hidden="true">Nook</span></Link>
-          <h1 className="qw-reader__title" tabIndex={-1}>{work?.title ?? ''}<span className="sr-only">, Chapter One</span></h1>
+          <Link to="/nook" state={{ returnBook: story?.workId }} className="qw-btn qw-btn--quiet"><IconBack size={16} /><span className="max-sm:sr-only">{t('Return to the nook')}</span><span className="sm:hidden" aria-hidden="true">{t('Nook')}</span></Link>
+          <h1 className="qw-reader__title" tabIndex={-1}>{work?.title ?? ''}<span className="sr-only">, {t('Chapter One')}</span></h1>
           <div className="flex items-center gap-1">
             <button ref={drawerBtn} type="button" className="qw-btn qw-btn--quiet !px-3" aria-expanded={drawer} aria-controls="character-drawer" onClick={() => setDrawer((d) => !d)}>
-              {single ? 'You' : 'Your character'}
+              {single ? t('You') : t('Your character')}
             </button>
-            <span role="group" aria-label="Text size" className="flex">
-              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">: smaller text</span><IconMinus /></button>
-              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">: larger text</span><IconPlus /></button>
+            <span role="group" aria-label={t('Text size')} className="flex">
+              <button type="button" className="qw-btn qw-btn--quiet !px-2" onClick={() => setScale(SCALES[Math.max(0, SCALES.indexOf(scale) - 1)] ?? 1)} disabled={scale <= SCALES[0]!}>A<span className="sr-only">{t(': smaller text')}</span><IconMinus /></button>
+              <button type="button" className="qw-btn qw-btn--quiet !px-2 text-lg" onClick={() => setScale(SCALES[Math.min(SCALES.length - 1, SCALES.indexOf(scale) + 1)] ?? 1)} disabled={scale >= SCALES.at(-1)!}>A<span className="sr-only">{t(': larger text')}</span><IconPlus /></button>
             </span>
           </div>
         </header>
 
         {drawer && character && (
-          <section id="character-drawer" className="qw-reader__drawer" aria-label="Your character">
-            <button type="button" className="qw-reader__drawer-close" aria-label="Close the character card" onClick={() => { setDrawer(false); drawerBtn.current?.focus(); }}><IconClose size={16} /></button>
+          <section id="character-drawer" className="qw-reader__drawer" aria-label={t('Your character')}>
+            <button type="button" className="qw-reader__drawer-close" aria-label={t('Close the character card')} onClick={() => { setDrawer(false); drawerBtn.current?.focus(); }}><IconClose size={16} /></button>
             <dl>
-              <div><dt>Name</dt><dd>{character.name}</dd></div>
-              <div><dt>Background</dt><dd>{character.background}</dd></div>
-              <div><dt>Began in</dt><dd>{character.location}</dd></div>
-              <div><dt>Place in the story</dt><dd>{character.relationship}</dd></div>
+              <div><dt>{t('Name')}</dt><dd>{character.name}</dd></div>
+              <div><dt>{t('Background')}</dt><dd>{character.background}</dd></div>
+              <div><dt>{t('Began in')}</dt><dd>{character.location}</dd></div>
+              <div><dt>{t('Place in the story')}</dt><dd>{character.relationship}</dd></div>
             </dl>
           </section>
         )}
 
         <main id="main" className="qw-reader__stage" ref={stageRef}>
           <div ref={bookEl} className={`qw-reader__book ${single ? 'qw-reader__book--single' : ''}`} />
-          {!pages.length && !error && <p role="status" className="qw-reader__loading">Finding your page…</p>}
+          {!pages.length && !error && <p role="status" className="qw-reader__loading">{t('Finding your page…')}</p>}
         </main>
 
         <div className="qw-reader__controls">
-          <button type="button" className="qw-btn qw-btn--quiet" onClick={() => flip(-1)} disabled={at === 0}><IconBack size={16} /><span>Previous page</span></button>
+          <button type="button" className="qw-btn qw-btn--quiet" onClick={() => flip(-1)} disabled={at === 0}><IconBack size={16} /><span>{t('Previous page')}</span></button>
           <p className="qw-reader__status" role="status" aria-live="polite">
-            {busy ? 'The ink is still drying…' : announce}
+            {busy ? t('The ink is still drying…') : announce}
           </p>
           <button type="button" className={`qw-btn ${tailGrew ? 'qw-btn--ember' : 'qw-btn--quiet'}`} onClick={() => flip(1)} disabled={atEnd}>
-            <span>{tailGrew ? 'More on the next page' : 'Next page'}</span><IconNext size={16} />
+            <span>{tailGrew ? t('More on the next page') : t('Next page')}</span><IconNext size={16} />
           </button>
         </div>
 
         {error && (
           <div role="alert" className="qw-reader__error">
             <p>{error.message}</p>
-            {error.retry && <button type="button" className="qw-btn qw-btn--ember mt-2" onClick={() => void send(error.retry!)}>Try again</button>}
+            {error.retry && <button type="button" className="qw-btn qw-btn--ember mt-2" onClick={() => void send(error.retry!)}>{t('Try again')}</button>}
           </div>
         )}
       </div>

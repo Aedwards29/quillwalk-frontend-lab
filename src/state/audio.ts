@@ -2,15 +2,16 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { Channel } from '../features/audio/audioController';
 import type { MusicStyle } from '../features/sanctuary/windowScenes';
+import { msg } from '../i18n';
 
 /** What the gramophone plays: music to suit the view outside, a style chosen, or none. */
 export type MusicChoice = 'match' | 'off' | MusicStyle;
 
 export type SoundPreset = 'study' | 'rain' | 'fire';
 export const PRESETS: Record<SoundPreset, { label: string; volumes: Partial<Record<Channel, number>> }> = {
-  study: { label: 'Quiet study', volumes: { music: 0.3, ambience: 0.5, outside: 0.3, weather: 0.2, fire: 0.3 } },
-  rain: { label: 'Rain on the glass', volumes: { music: 0.25, ambience: 0.4, outside: 0.3, weather: 0.8, fire: 0.35 } },
-  fire: { label: 'By the fire', volumes: { music: 0.3, ambience: 0.4, outside: 0.25, weather: 0.2, fire: 0.85 } },
+  study: { label: msg('Quiet study'), volumes: { music: 0.3, ambience: 0.5, outside: 0.3, weather: 0.2, fire: 0.3 } },
+  rain: { label: msg('Rain on the glass'), volumes: { music: 0.25, ambience: 0.4, outside: 0.3, weather: 0.8, fire: 0.35 } },
+  fire: { label: msg('By the fire'), volumes: { music: 0.3, ambience: 0.4, outside: 0.25, weather: 0.2, fire: 0.85 } },
 };
 
 interface AudioState {

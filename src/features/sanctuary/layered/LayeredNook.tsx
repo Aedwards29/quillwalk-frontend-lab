@@ -28,6 +28,7 @@ import type { IntroPose } from '../../entrance/EntranceOverlay';
 import { WALK_BACK } from '../../entrance/shots';
 import { DESK_LABELS, placeAt, type Target } from './targets';
 import { LowPowerFrames, isSoftwareRenderer } from './lowPower';
+import { msg, translate } from '../../../i18n';
 
 const { cx: CX, cy: CY, f: F } = CAMERA;
 /** The book nooks between the books (nooks.ts); the books leave each its stretch of shelf. */
@@ -309,11 +310,11 @@ function PointerTarget({ hover, bookUnder, nookUnder, gramHover, curtainPoint, l
     const desk = document.body.dataset.deskHover;
     let t: Target | null = null;
     if (h) {
-      if (desk) t = { kind: 'desk-object', label: DESK_LABELS[desk] ?? 'On the desk' };
-      else if (gramHover.current) t = { kind: 'place', id: 'gramophone', label: 'The gramophone' };
-      else if (nookUnder.current >= 0) { const n = NOOK_LAYOUT[nookUnder.current]!; t = { kind: 'nook', work: n.work, label: `Step into ${SPINE_TITLE[n.work] ?? 'the story'}` }; }
-      else if (bookUnder.current >= 0) t = { kind: 'book', label: 'The bookshelf' };
-      else t = placeAt(h.x, h.y, useEnvironment.getState().curtains === 'closed', curtainPoint.current ?? h);
+      if (desk) t = { kind: 'desk-object', label: translate(DESK_LABELS[desk] ?? msg('On the desk')) };
+      else if (gramHover.current) t = { kind: 'place', id: 'gramophone', label: translate('The gramophone') };
+      else if (nookUnder.current >= 0) { const n = NOOK_LAYOUT[nookUnder.current]!; t = { kind: 'nook', work: n.work, label: translate('Step into {title}', { title: SPINE_TITLE[n.work] ? translate(SPINE_TITLE[n.work]!) : translate('the story') }) }; }
+      else if (bookUnder.current >= 0) t = { kind: 'book', label: translate('The bookshelf') };
+      else { t = placeAt(h.x, h.y, useEnvironment.getState().curtains === 'closed', curtainPoint.current ?? h); if (t) t = { ...t, label: translate(t.label) }; }
     }
     target.current = t;
     document.body.style.cursor = t ? 'pointer' : '';

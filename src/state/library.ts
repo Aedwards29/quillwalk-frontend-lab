@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { StoryPrefs } from '../adapters/contracts';
 import { adapters } from '../adapters';
+import { translate, useLanguage } from '../i18n';
 
 export interface CharacterDraft {
   name: string;
@@ -40,9 +41,9 @@ export const useLibrary = create<LibraryState>()(
       saveDraft: (workId, d) => set((s) => ({ drafts: { ...s.drafts, [workId]: d } })),
       createStory: async (workId) => {
         const draft = get().drafts[workId];
-        if (!draft) throw new Error('No setup found for this book.');
+        if (!draft) throw new Error(translate('No setup found for this book.'));
         const { name, background, location, relationship } = draft.character;
-        const { storyId } = await adapters.story.create({ workId, character: { name, background, location, relationship }, prefs: draft.prefs });
+        const { storyId } = await adapters.story.create({ workId, character: { name, background, location, relationship }, prefs: draft.prefs, language: useLanguage.getState().locale });
         const now = Date.now();
         const story: StoryRecord = { id: storyId, workId, ...draft, createdAt: now, updatedAt: now };
         set((s) => ({ stories: [story, ...s.stories] }));

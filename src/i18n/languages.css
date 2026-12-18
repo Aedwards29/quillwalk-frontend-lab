@@ -1,0 +1,82 @@
+/* ---------- Language picker ---------- */
+.qw-lang { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--color-parchment); font-family: var(--font-sans); }
+.qw-lang__label { display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 600; font-size: 0.95rem; }
+.qw-lang__select {
+  min-height: 44px; max-width: min(17rem, 70vw); padding: 0.45rem 2.1rem 0.45rem 0.75rem; border-radius: 2px;
+  font: inherit; font-size: 1rem; color: var(--color-parchment); background-color: rgb(15 10 8 / 0.72);
+  border: 1px solid rgb(244 232 208 / 0.45); cursor: pointer; appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 1rem center, right 0.65rem center; background-size: 0.35rem 0.35rem; background-repeat: no-repeat;
+}
+[dir='rtl'] .qw-lang__select { padding: 0.45rem 0.75rem 0.45rem 2.1rem; background-position: left 0.65rem center, left 1rem center; }
+.qw-lang__select:hover { border-color: var(--color-ember); }
+.qw-lang__select option { color: #120E0C; background: #F4E8D0; }
+.qw-lang__select[aria-busy='true'] { opacity: 0.6; cursor: progress; }
+/* On the welcome doors: a quiet corner control, clear of the wordmark. */
+.qw-doorway__lang { position: absolute; z-index: 3; top: max(0.75rem, env(safe-area-inset-top)); inset-inline-end: max(0.75rem, env(safe-area-inset-right)); }
+/* Inside the comfort panel the select sits on parchment. */
+.qw-lang--panel { display: flex; flex-wrap: wrap; color: #120E0C; }
+.qw-lang--panel .qw-lang__select { color: #120E0C; background-color: transparent; border-color: #65523F; }
+.qw-lang--panel .qw-lang__select:hover { border-color: #120E0C; }
+
+/* ---------- Scripts the series fonts don't cover ----------
+ * Young Serif and Schibsted Grotesk are Latin only, so these languages use fonts already on the reader's device
+ * (nothing extra downloaded). Literata, which ships Cyrillic and Vietnamese, stands in for the display serif. */
+:lang(ru), :lang(uk), :lang(vi) { --font-display: "Literata Variable", Georgia, serif; }
+:lang(ja) {
+  --font-display: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --font-reading: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", "Noto Serif CJK JP", serif;
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", sans-serif;
+  line-break: strict; word-break: normal;
+}
+:lang(ur) {
+  --font-display: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", serif;
+  --font-reading: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", "Noto Naskh Arabic", serif;
+  --font-sans: "Noto Naskh Arabic", "Segoe UI", "Geeza Pro", Tahoma, sans-serif;
+  letter-spacing: 0 !important;
+}
+/* Nastaliq hangs deep below the line: give it room so lines don't collide. */
+:lang(ur) p, :lang(ur) li { line-height: 2.1; }
+:lang(si) {
+  --font-display: "Noto Serif Sinhala", "Noto Sans Sinhala", "Iskoola Pota", "Sinhala Sangam MN", serif;
+  --font-reading: "Noto Serif Sinhala", "Noto Sans Sinhala", "Iskoola Pota", "Sinhala Sangam MN", serif;
+  --font-sans: "Noto Sans Sinhala", "Iskoola Pota", "Sinhala Sangam MN", sans-serif;
+}
+:lang(ta) {
+  --font-display: "Noto Serif Tamil", "Noto Sans Tamil", "Latha", "Tamil Sangam MN", serif;
+  --font-reading: "Noto Serif Tamil", "Noto Sans Tamil", "Latha", "Tamil Sangam MN", serif;
+  --font-sans: "Noto Sans Tamil", "Latha", "Tamil Sangam MN", sans-serif;
+}
+:lang(si), :lang(ta) { letter-spacing: 0 !important; }
+:lang(si) p, :lang(ta) p { line-height: 1.75; }
+/* A language picker option is shown in its own script, whatever the page language is. */
+.qw-lang__select option:lang(ja) { font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
+
+/* Drop caps are a Latin and Cyrillic habit. In Japanese they read as a stray box, and in Urdu they cut the
+ * first letter off from the rest of its joined word, so those languages open the chapter plainly. */
+:lang(ja) .qw-leaf__p--first::first-letter,
+:lang(ur) .qw-leaf__p--first::first-letter,
+:lang(si) .qw-leaf__p--first::first-letter,
+:lang(ta) .qw-leaf__p--first::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-family: inherit; }
+
+/* On phones the doorway's picker shrinks to its globe, clear of the wordmark. The native select still sits
+ * on top (transparent), so a tap opens the phone's own language list and screen readers read its label. */
+@media (max-width: 640px) {
+  .qw-doorway__lang { width: 44px; height: 44px; }
+  .qw-doorway__lang .qw-lang__label { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+    border: 1px solid rgb(244 232 208 / 0.45); border-radius: 2px; background: rgb(15 10 8 / 0.72); }
+  .qw-doorway__lang .qw-lang__select { position: absolute; inset: 0; width: 44px; max-width: none; padding: 0; color: transparent; background: transparent; border-color: transparent; }
+  .qw-doorway__lang:focus-within .qw-lang__label { box-shadow: var(--focus-ring); }
+}
+/* The reader's page buttons stay on one line in Japanese instead of breaking mid-word. */
+:lang(ja) .qw-reader__controls .qw-btn > span { white-space: nowrap; }
+@media (max-width: 640px) { :lang(ja) .qw-reader__controls { font-size: 0.9rem; } :lang(ja) .qw-reader__controls .qw-btn { font-size: inherit; } }
+/* Longer words (Russian, Ukrainian, Tamil…) need a little more room in the reader's top bar on small phones. */
+@media (max-width: 380px) { .qw-reader__bar { gap: 0.25rem; padding-inline: 0.5rem; } }
+/* On small phones the page buttons show their arrows only (their names stay for screen readers), so long
+ * words such as "Предыдущая страница" never push the page wider than the screen. The page count sits between. */
+@media (max-width: 420px) {
+  .qw-reader__controls .qw-btn { min-width: 44px; padding-inline: 0.75rem; }
+  .qw-reader__controls .qw-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qw-reader__status { flex: 1; min-width: 0; }
+}
